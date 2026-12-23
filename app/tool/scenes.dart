@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:math';
 import 'dart:ui' as ui;
 
@@ -11,14 +12,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Shows one part of the drawing without a break, to find the part that a
-/// virtual phone can't take. The start route names the scene, and without one
-/// it is the whole game:
+/// virtual phone can't take. Without a name it is the whole game:
 ///
-///     adb shell am start -n com.braincrown.brain_crown/.MainActivity --es route /coach
+///     adb shell setprop debug.scene coach
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  final scene = ui.PlatformDispatcher.instance.defaultRouteName.substring(1);
-  if (scene.isEmpty) return await game.main();
+  final answer = await Process.run('getprop', ['debug.scene']);
+  final scene = '${answer.stdout}'.trim();
+  if (scene.isEmpty || scene == 'game') return await game.main();
+  _blend = (await ui.FragmentProgram.fromAsset('shaders/blend.frag'))
+      .fragmentShader();
   final shader = await ui.FragmentProgram.fromAsset(
     'shaders/living_brain.frag',
   );
@@ -33,6 +36,8 @@ Future<void> main() async {
   );
 }
 
+late final ui.FragmentShader _blend;
+
 Widget _sceneOf(String scene) => switch (scene) {
   'coach' => const Center(child: SizedBox(width: 190, child: Coach())),
   'brain' => Center(
@@ -42,6 +47,9 @@ Widget _sceneOf(String scene) => switch (scene) {
     ),
   ),
   'board' => const Ground(child: _Moving(_paintDot)),
+  'linear' => const _Moving(_paintLinear),
+  'radial' => const _Moving(_paintRadial),
+  'blend' => const _Moving(_paintBlend),
   'paths' => const _Moving(_paintPaths),
   'clips' => const _Moving(_paintClips),
   'words' => const _Words(),
@@ -107,22 +115,69 @@ void _paintDot(Canvas canvas, Size size, double seconds) => canvas.drawCircle(
   Paint()..color = Palette.logic,
 );
 
+const _three = [Color(0xFF5478BE), Color(0xFFF7C6A0), Color(0x0022396E)];
+const _stops = [0.0, 0.55, 1.0];
+
+Path _shapeAt(Offset at) => Path()
+  ..moveTo(at.dx, at.dy)
+  ..cubicTo(at.dx + 60, at.dy - 40, at.dx + 80, at.dy + 60, at.dx, at.dy + 70)
+  ..cubicTo(at.dx - 60, at.dy + 40, at.dx - 50, at.dy - 30, at.dx, at.dy)
+  ..close();
+
+void _paintLinear(Canvas canvas, Size size, double seconds) {
+  for (var i = 0; i < 40; i++) {
+    final at = _spot(size, i, seconds);
+    canvas.drawPath(
+      _shapeAt(at),
+      Paint()
+        ..shader = ui.Gradient.linear(
+          at,
+          at + const Offset(50, 70),
+          _three,
+          _stops,
+        ),
+    );
+  }
+}
+
+void _paintRadial(Canvas canvas, Size size, double seconds) {
+  for (var i = 0; i < 40; i++) {
+    final at = _spot(size, i, seconds);
+    canvas.drawCircle(
+      at,
+      40,
+      Paint()..shader = ui.Gradient.radial(at, 40, _three, _stops),
+    );
+  }
+}
+
+/// The same as [_paintLinear] and [_paintRadial], with our own program.
+void _paintBlend(Canvas canvas, Size size, double seconds) {
+  for (var i = 0; i < 40; i++) {
+    final at = _spot(size, i, seconds);
+    final isRound = i.isOdd;
+    final to = at + (isRound ? const Offset(40, 0) : const Offset(50, 70));
+    final numbers = [
+      ...[at.dx, at.dy, to.dx, to.dy, if (isRound) 1.0 else 0.0],
+      ..._stops,
+      for (final colour in _three) ...[colour.r, colour.g, colour.b, colour.a],
+    ];
+    for (final (index, number) in numbers.indexed) {
+      _blend.setFloat(index, number);
+    }
+    final paint = Paint()..shader = _blend;
+    if (isRound) {
+      canvas.drawCircle(at, 40, paint);
+    } else {
+      canvas.drawPath(_shapeAt(at), paint);
+    }
+  }
+}
+
 /// As many filled and stroked curves as the professor has.
 void _paintPaths(Canvas canvas, Size size, double seconds) {
   for (var i = 0; i < 40; i++) {
-    final at = _spot(size, i, seconds);
-    final path = Path()
-      ..moveTo(at.dx, at.dy)
-      ..cubicTo(
-        at.dx + 60,
-        at.dy - 40,
-        at.dx + 80,
-        at.dy + 60,
-        at.dx,
-        at.dy + 70,
-      )
-      ..cubicTo(at.dx - 60, at.dy + 40, at.dx - 50, at.dy - 30, at.dx, at.dy)
-      ..close();
+    final path = _shapeAt(_spot(size, i, seconds));
     canvas
       ..drawPath(path, Paint()..color = Palette.visual)
       ..drawPath(

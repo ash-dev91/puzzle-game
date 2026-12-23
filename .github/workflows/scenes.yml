@@ -7,7 +7,7 @@ on:
     inputs:
       scenes:
         description: Scenes of app/tool/scenes.dart
-        default: '["game", "coach", "brain", "board", "paths", "clips", "words"]'
+        default: '["coach", "board", "linear", "radial", "blend", "paths", "clips", "words"]'
       from:
         description: The number of an earlier run, to use its build again
         default: ''
@@ -89,15 +89,15 @@ jobs:
           adb shell wm size 540x1170
           adb shell wm density 220
           adb install app-release.apk
-      - name: Show the scene for six minutes
+      - name: Show the scene for four minutes
         run: |
-          adb shell am start -W -n com.braincrown.brain_crown/.MainActivity \
-            --es route "/${SCENE/game/}"
+          adb shell setprop debug.scene "$SCENE"
+          adb shell am start -W -n com.braincrown.brain_crown/.MainActivity
           start=$(date +%s)
           sleep 8
           timeout 20 adb exec-out screencap -p > out/scene.png || true
-          result="still drawing after 360 seconds"
-          while [ $(($(date +%s) - start)) -lt 360 ]; do
+          result="still drawing after 240 seconds"
+          while [ $(($(date +%s) - start)) -lt 240 ]; do
             if grep -q "The emulator ended" out/emulator.log; then
               result="the emulator had stopped after $(($(date +%s) - start)) seconds"
               break

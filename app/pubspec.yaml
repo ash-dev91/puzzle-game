@@ -42,6 +42,7 @@ flutter:
     - assets/fonts/PatrickHand-OFL.txt
     - assets/sounds/
   shaders:
+    - shaders/blend.frag
     - shaders/living_brain.frag
   fonts:
     - family: Lexend
