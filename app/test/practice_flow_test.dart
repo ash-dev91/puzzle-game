@@ -65,6 +65,29 @@ void main() {
     expect(saved.lastPractice[Area.calculation], Day(2027, 1, 5));
   });
 
+  testWidgets('no new question opens while the player is asked to stop', (
+    tester,
+  ) async {
+    final database = memoryDatabase();
+    addTearDown(database.close);
+    final clock = TestClock(DateTime(2027, 1, 5, 20));
+    final app = await openApp(tester, database, clock: clock.call);
+    await press(tester, 'Logic');
+    await press(tester, 'Balance the scales');
+    await tapSoon(tester, find.text('Go'));
+    int number() => app.read(practiceGameProvider(Puzzle.scales)).number;
+
+    await tapSoon(tester, find.byTooltip('Stop'));
+    // The time of the open question runs out behind the sheet.
+    await play(tester, const Duration(minutes: 1));
+    expect(number(), 1);
+    expect(find.textContaining('Time’s up'), findsOneWidget);
+    await tester.tap(find.text('Keep playing'));
+    await play(tester, const Duration(seconds: 1));
+    expect(number(), 2);
+    expect(find.textContaining('Time’s up'), findsNothing);
+  });
+
   testWidgets('stopping a practice changes nothing', (tester) async {
     final database = memoryDatabase();
     addTearDown(database.close);

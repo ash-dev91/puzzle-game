@@ -50,6 +50,9 @@ class _GameScreenState extends State<GameScreen> {
   /// The first question after another kind of screen.
   late int _firstAttempt = widget.state.attempt;
 
+  /// Whether the player is asked to stop.
+  bool _isAsking = false;
+
   @override
   void didUpdateWidget(GameScreen old) {
     super.didUpdateWidget(old);
@@ -62,8 +65,11 @@ class _GameScreenState extends State<GameScreen> {
 
   Future<void> _askToQuit() async {
     if (widget.state.stage != GameStage.playing) return _leave();
+    setState(() => _isAsking = true);
     final wantsToStop = await askToStop(context, widget.quitWarning);
-    if (!mounted || !wantsToStop) return;
+    if (!mounted) return;
+    setState(() => _isAsking = false);
+    if (!wantsToStop) return;
     if (widget.usesUpQuestion) widget.game.interrupt();
     _leave();
   }
@@ -101,6 +107,7 @@ class _GameScreenState extends State<GameScreen> {
               key: ValueKey(state.attempt),
               state: state,
               isFirst: state.attempt == _firstAttempt,
+              isHeld: _isAsking,
               onAnswer: game.answer,
               onDone: game.next,
               onInterrupted: game.interrupt,

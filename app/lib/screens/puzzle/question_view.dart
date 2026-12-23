@@ -27,6 +27,7 @@ class QuestionView extends ConsumerStatefulWidget {
     required this.onInterrupted,
     required this.onQuit,
     this.isFirst = false,
+    this.isHeld = false,
     super.key,
   });
 
@@ -34,6 +35,9 @@ class QuestionView extends ConsumerStatefulWidget {
 
   /// Whether the header was not on screen before this question.
   final bool isFirst;
+
+  /// Whether the next question has to wait.
+  final bool isHeld;
   final ValueChanged<Outcome> onAnswer;
   final VoidCallback onDone;
 
@@ -81,6 +85,12 @@ class _QuestionViewState extends ConsumerState<QuestionView>
         if (_clock.phase != QuestionPhase.feedback) widget.onInterrupted();
       },
     );
+  }
+
+  @override
+  void didUpdateWidget(QuestionView old) {
+    super.didUpdateWidget(old);
+    _clock.holdsFeedback = widget.isHeld;
   }
 
   @override
