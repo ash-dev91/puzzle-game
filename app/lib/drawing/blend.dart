@@ -6,9 +6,9 @@ import 'package:material_ui/material_ui.dart';
 ///
 /// On phones with older graphics, Flutter's own gradients send room for 256
 /// colours to the graphics chip for every shape in every frame. The virtual
-/// phone that plays the game even crashes on it. This sends four colours. A
-/// gradient that runs straight down a whole rectangle has a fast way of its
-/// own, and doesn't need this.
+/// phone crashed on that within a minute on the home page. This sends four
+/// colours. A gradient that runs straight down a whole shape has a fast way of
+/// its own, and doesn't need this.
 abstract final class Blend {
   static const _most = 4;
   static ui.FragmentProgram? _program;
