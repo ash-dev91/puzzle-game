@@ -11,6 +11,7 @@ import 'package:brain_crown/data/providers.dart';
 import 'package:brain_crown/drawing/picture_pieces.dart';
 import 'package:brain_crown/flow/daily_game.dart';
 import 'package:brain_crown/flow/practice_game.dart';
+import 'package:brain_crown/flow/trial_game.dart';
 import 'package:brain_engine/brain_engine.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -142,6 +143,39 @@ void main() {
     });
   }
 
+  scene('practice', (tester, camera) async {
+    camera.app
+        .read(routerProvider)
+        .go('/area/${Puzzle.scales.area.key}/practice/${Puzzle.scales.key}');
+    await play(tester, const Duration(milliseconds: 900));
+    await tapSoon(tester, find.text('Go'));
+    for (var i = 0; i < PracticeRun.length; i++) {
+      final question = camera.app
+          .read(practiceGameProvider(Puzzle.scales))
+          .question;
+      await giveAnswer(tester, question, right: i != 2);
+      if (i < PracticeRun.length - 1) {
+        await play(tester, const Duration(milliseconds: 1900));
+      }
+    }
+    await camera.roll(3500);
+  });
+
+  scene('levelup', (tester, camera) async {
+    camera.app.read(routerProvider).go('/area/logic/trial');
+    await play(tester, const Duration(milliseconds: 900));
+    for (var i = 0; i < Trial.length; i++) {
+      // Three questions from one puzzle of the area, and two from the other.
+      if (i == 0 || i == 3) await press(tester, 'Go');
+      final question = camera.app.read(trialGameProvider(Area.logic)).question;
+      await giveAnswer(tester, question);
+      if (i < Trial.length - 1) {
+        await play(tester, const Duration(milliseconds: 1700));
+      }
+    }
+    await camera.roll(5500);
+  }, progress: _readyForTrial);
+
   scene('welcome', isWelcomed: false, (tester, camera) async {
     await camera.roll(1500);
     for (final time in [2000, 1500]) {
@@ -162,6 +196,22 @@ void main() {
     await tester.tap(find.text('Back to home'));
     await camera.roll(3000);
   });
+}
+
+/// A player whose Logic is ready for the Master trial.
+Progress _readyForTrial() {
+  final progress = weekOfProgress();
+  return progress.copyWith(
+    areas: {
+      ...progress.areas,
+      Area.logic: const AreaProgress(
+        area: Area.logic,
+        growth: 30,
+        step: 5,
+        highestStep: 5,
+      ),
+    },
+  );
 }
 
 /// Films the screen at 30 pictures a second, while the game runs at 60.

@@ -3,6 +3,20 @@
 The first number stays 0 until the game is in the stores. The second goes up
 with every stage or large change.
 
+## 0.4.0
+
+December 23, 2026.
+
+- The brain breathes, its light flows, and it gives way under your finger.
+- Screens and questions slide in and out, and buttons sink when you press them.
+- A right answer throws sparks from your finger. A wrong one shakes the board.
+- The result counts up area by area, and then the crown falls and bounces.
+- Birds beat their wings and glide, balloons sway and planes rock.
+- Puzzle pieces follow your finger.
+- The game asks Android for the fastest screen speed, such as 120 Hz.
+- Settings shows the version, and test builds also show how smoothly the game runs on your phone.
+- The brain's light no longer turns jerky after about a minute on some phones.
+
 ## 0.3.0
 
 Build 8, December 23, 2026.
