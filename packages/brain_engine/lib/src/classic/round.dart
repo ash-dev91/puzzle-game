@@ -69,7 +69,7 @@ class ClassicRound {
 /// The brain at the end of a day in the Classic mode.
 @immutable
 class ClassicBrain {
-  /// Creates the brain that belongs to four finished [rounds].
+  /// Creates the brain that belongs to the finished [rounds] of a day.
   new(Iterable<ClassicRound> rounds)
     : scores = {for (final round in rounds) round.exercise.area: round.score};
 

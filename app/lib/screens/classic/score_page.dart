@@ -131,7 +131,11 @@ class _ScorePageState extends ConsumerState<ScorePage>
         ),
         const SizedBox(height: 4),
         Text(
-          'A full brain is 1,000 points',
+          [
+            'Each round gives up to 1,000 points',
+            if (widget.rounds.length > 1)
+              'You have ${withComma(ClassicBrain(widget.rounds).total)} so far',
+          ].join('\n'),
           textAlign: TextAlign.center,
           style: text.bodyMedium!.copyWith(color: Palette.quietText),
         ),

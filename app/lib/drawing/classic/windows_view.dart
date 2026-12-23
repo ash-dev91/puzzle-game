@@ -325,16 +325,17 @@ class _WindowsPainter extends CustomPainter {
     final unit = glass.width / 40;
     final skin = Paint()..color = _skins[place % _skins.length];
     final shirt = Paint()..color = _shirts[place % _shirts.length];
-    final wave = 0.42 * sin(sinceMs / 85);
+    // The hand stays inside the glass.
+    final arm = 0.36 + 0.28 * sin(sinceMs / 85);
     canvas
       ..save()
-      ..translate(glass.center.dx - 3 * unit, glass.bottom)
+      ..translate(glass.center.dx - 5 * unit, glass.bottom)
       ..scale(unit)
       ..translate(0, 36 * (1 - up))
       // The arm, from the shoulder.
       ..save()
       ..translate(9, -11)
-      ..rotate(0.5 + wave)
+      ..rotate(arm)
       ..drawLine(
         Offset.zero,
         const Offset(0, -15),

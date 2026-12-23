@@ -189,6 +189,15 @@ class _BrainPageState extends ConsumerState<BrainPage>
               style: text.bodyLarge,
             ),
           ),
+          const SizedBox(height: 4),
+          _afterShow(
+            120,
+            Text(
+              'A full part is 1,000 points',
+              textAlign: TextAlign.center,
+              style: text.bodyMedium!.copyWith(color: Palette.quietText),
+            ),
+          ),
           const PageGap(),
           _afterShow(
             260,

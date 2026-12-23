@@ -43,7 +43,7 @@ class _ClassicScreenState extends ConsumerState<ClassicScreen> {
     setState(() => _isAsking = true);
     final wantsToStop = await askToStop(
       context,
-      'You will start again from the first exercise.',
+      'You will start again from the first round.',
     );
     if (!mounted) return;
     if (wantsToStop) return context.go('/');

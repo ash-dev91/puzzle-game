@@ -32,6 +32,9 @@ const Map<Area, Offset> _spots = {
 /// The circle in the middle that holds the total.
 const double _hub = 46;
 
+/// How large an empty part is drawn in its colour, just hidden by the circle.
+double _emptyOf(Area area) => _ways[area]!.dx == 0 ? 0.45 : 0.33;
+
 /// The game's brain, moved so that the X has its middle at the origin.
 const _middle = Offset(203, 140);
 final Path _outline = brainOutline.shift(-_middle);
@@ -220,13 +223,14 @@ class _FourPartPainter extends CustomPainter {
       )
       ..save()
       ..clipPath(part);
-    // It grows from the edge of the middle circle to the edge of the brain.
-    const start = 0.24;
+    // It grows from the edge of the middle circle to the edge of the brain. The
+    // coloured share of what the circle leaves free is the share of the points.
+    final empty = pow(_emptyOf(area), 2);
     final fill = now.fill[area] ?? 0;
     if (fill > 0) {
       canvas
         ..save()
-        ..scale(start + (1 - start) * fill)
+        ..scale(sqrt(empty + (1 - empty) * fill))
         ..drawPath(
           part,
           Paint()
