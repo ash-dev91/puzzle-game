@@ -116,24 +116,16 @@ jobs:
           adb shell wm size 540x1170
           adb shell wm density 220
 
-      # The log, the pictures and the memory are kept along the way, because a
-      # virtual phone that stops can't be asked for them afterwards.
+      # The log is kept along the way, because a virtual phone that stops can't
+      # be asked for it afterwards. Don't take pictures of the screen here: the
+      # virtual phone has stopped three times while one was taken of a game that
+      # moves.
       - name: Play the game
         run: |
           set -o pipefail
-          adb logcat > "$OUT/phone.log" &
+          stdbuf -oL adb logcat > "$OUT/phone.log" &
           log=$!
-          (
-            while sleep 20; do
-              now=$(date +%H%M%S)
-              timeout 15 adb exec-out screencap -p > "$OUT/play-$now.png"
-              echo "$now" >> "$OUT/memory.log"
-              free -m >> "$OUT/memory.log"
-              ps -eo rss,comm --sort=-rss | head -6 >> "$OUT/memory.log"
-            done
-          ) &
-          pictures=$!
-          trap 'kill $log $pictures' EXIT
+          trap 'kill $log' EXIT
           flutter test "integration_test/${PLAY}_test.dart" \
             --device-id emulator-5554 2>&1 | tee "$OUT/play.log"
         working-directory: app
@@ -144,5 +136,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           sudo dmesg | tail -100 > "$OUT/computer.log"
+          # If the virtual phone itself crashed, these files say where.
+          cp -r /tmp/android-*/emu-crash-*.db "$OUT/" || true
           zip -qr "virtual-phone-$PLAY.zip" virtual-phone
           gh release upload test-build "virtual-phone-$PLAY.zip" --clobber
