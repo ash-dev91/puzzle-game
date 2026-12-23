@@ -37,22 +37,27 @@ for version in $(sed -n 's/^## //p' CHANGELOG.md | tac); do
 
   # A build that calls itself something else is the wrong one. The first
   # builds were made before the app had its version numbers.
-  inside=$(gh api "repos/$GITHUB_REPOSITORY/contents/app/pubspec.yaml?ref=$commit" \
-    --jq '.content | @base64d' | sed -nE 's/^version: ([0-9.]+).*/\1/p')
+  inside=$(git show "$commit:app/pubspec.yaml" |
+    sed -nE 's/^version: ([0-9.]+).*/\1/p')
   if [[ "$inside" != "$version" && "$inside" != 0.1.0 ]]; then
     echo "::error::Build $build is version $inside, not $version."
     exit 1
   fi
+
+  # GitHub refuses to tag a commit whose workflows differ from the newest ones,
+  # so such a version is tagged here, and its notes say where it came from.
+  target=$commit
+  git diff --quiet "$commit" HEAD -- .github/workflows || target=$GITHUB_SHA
 
   folder=$(mktemp -d)
   gh run download "$run" --name brain-crown-android --dir "$folder"
   file="$folder/brain-crown-$version.apk"
   mv "$folder/brain-crown.apk" "$file"
   gh release create "v$version" "$file" \
-    --target "$commit" \
+    --target "$target" \
     --title "Brain Crown $version (build $build)" \
     --notes "$notes
 
-For testing only. Needs Android 11 or newer. Installs over an older version and keeps your progress."
+For testing only. Needs Android 11 or newer. Installs over an older version and keeps your progress. Built from $commit."
   echo "Published $version, build $build." | tee -a "$GITHUB_STEP_SUMMARY"
 done
