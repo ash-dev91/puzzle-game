@@ -3,6 +3,7 @@ import 'package:brain_crown/data/providers.dart';
 import 'package:brain_crown/data/reminders.dart';
 import 'package:brain_crown/drawing/area_icon.dart';
 import 'package:brain_crown/drawing/brain_view.dart';
+import 'package:brain_crown/name.dart';
 import 'package:brain_crown/screens/dates.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:brain_crown/widgets/buttons.dart';
@@ -51,7 +52,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       children: [
         Row(
           children: [
-            Expanded(child: OneLine('Brain Crown', style: text.headlineSmall)),
+            Expanded(child: OneLine(gameName, style: text.headlineSmall)),
             for (final (icon, name, route) in const [
               (Icons.calendar_month_rounded, 'Streak calendar', '/calendar'),
               (Icons.workspace_premium_rounded, 'Medals and badges', '/medals'),

@@ -2,6 +2,7 @@ import 'package:brain_crown/data/providers.dart';
 import 'package:brain_crown/data/reminders.dart';
 import 'package:brain_crown/data/settings.dart';
 import 'package:brain_crown/data/sharing.dart';
+import 'package:brain_crown/name.dart';
 import 'package:brain_crown/screens/dates.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:brain_crown/widgets/buttons.dart';
@@ -12,8 +13,6 @@ import 'package:material_ui/material_ui.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const new({super.key});
-
-  static const _name = 'Brain Crown';
 
   /// Turns the reminder on only if the phone allows notifications.
   Future<void> _turnReminder(
@@ -128,8 +127,10 @@ class SettingsScreen extends ConsumerWidget {
               ListTile(
                 title: Text('Licences', style: text.bodyLarge),
                 trailing: const Icon(Icons.chevron_right_rounded),
-                onTap: () =>
-                    showLicensePage(context: context, applicationName: _name),
+                onTap: () => showLicensePage(
+                  context: context,
+                  applicationName: gameName,
+                ),
               ),
               ListTile(
                 title: Text(

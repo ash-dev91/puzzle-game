@@ -4,7 +4,8 @@ An offline brain-training game for Android and iPhone, made with Flutter. Each
 day has one short test of logic, calculation, memory and visual puzzles. It ends
 with your brain and a crown on your strongest area.
 
-"Brain Crown" is a placeholder name.
+"Brain Crown" is a placeholder name. `app/lib/name.dart` lists every place to
+change it.
 
 ## Parts
 
@@ -12,6 +13,7 @@ with your brain and a crown on your strongest area.
 | --- | --- |
 | `packages/brain_engine` | The rules: puzzles, scoring, growth and streaks. No Flutter. |
 | `app` | The screens, drawings, sounds and saved progress. |
+| `store` | Words and pictures for Google Play, and a draft privacy page. |
 | `.github/workflows` | Tests and an Android install file for every change. |
 
 The daily test comes from the date alone, so every phone gets the same questions
@@ -83,13 +85,14 @@ the player's answers and times. Put the files in one folder and compare them:
 cd packages/brain_engine && dart run tool/compare_players.dart <folder>
 ```
 
+Builds without `--dart-define TEST_BUILD=true` don't have that button.
+
 Ask at least 12 people to play for 14 days. With 10 people and 7 days, luck
 alone gives a gap above 5 in about one of three tries.
 
-Builds without `--dart-define TEST_BUILD=true` don't have that button.
-
 ## Generated files
 
+- `store/pictures`: `cd app && flutter test test/store_pictures.dart`
 - `app/lib/data/database.g.dart`: `cd app && dart run build_runner build`
 - `app/assets/sounds`: `cd app && dart run tool/make_sounds.dart`
 - `daily_v2.txt`: `cd packages/brain_engine && dart run tool/save_daily_questions.dart`.

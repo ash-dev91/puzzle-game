@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:brain_crown/name.dart';
 import 'package:brain_engine/brain_engine.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:share_plus/share_plus.dart';
@@ -45,5 +46,5 @@ class Sharer {
 
 /// The message that carries a challenge code.
 String challengeText(ChallengeCode code) =>
-    'I scored ${Duel.overall(code.scores)}% in Brain Crown. Can you beat me? '
+    'I scored ${Duel.overall(code.scores)}% in $gameName. Can you beat me? '
     'Tap “Challenge a friend” in the game and type this code: $code';

@@ -1,0 +1,90 @@
+import 'dart:convert';
+
+import 'package:brain_crown/data/database.dart';
+import 'package:brain_crown/data/progress.dart';
+import 'package:brain_engine/brain_engine.dart';
+import 'package:flutter/services.dart';
+
+/// Loads the game's own fonts, which tests leave out.
+Future<void> loadFonts() async {
+  final manifest = json.decode(
+    await rootBundle.loadString('FontManifest.json'),
+  ) as List<Object?>;
+  for (final family in manifest.cast<Map<String, Object?>>()) {
+    final loader = FontLoader(family['family']! as String);
+    for (final font
+        in (family['fonts']! as List).cast<Map<String, Object?>>()) {
+      loader.addFont(rootBundle.load(font['asset']! as String));
+    }
+    await loader.load();
+  }
+}
+
+/// A player who has played for ten days, on January 5, 2027.
+Progress weekOfProgress() {
+  final today = Day(2027, 1, 5);
+  const usedMs = {
+    Area.logic: 1,
+    Area.calculation: 1,
+    Area.memory: 1,
+    Area.visual: 1,
+  };
+  const scores = {
+    Area.logic: 92.0,
+    Area.calculation: 78.0,
+    Area.memory: 64.0,
+    Area.visual: 71.0,
+  };
+  const growth = {
+    Area.logic: 58.0,
+    Area.calculation: 30.0,
+    Area.memory: 21.0,
+    Area.visual: 27.0,
+  };
+  return Progress.fresh().copyWith(
+    areas: {
+      for (final MapEntry(key: area, value: grown) in growth.entries)
+        area: AreaProgress(
+          area: area,
+          growth: grown,
+          step: 6,
+          highestStep: 6,
+          level: area == Area.logic ? Level.master : Level.junior,
+        ),
+    },
+    bestPractice: const {
+      Puzzle.scales: 612,
+      Puzzle.picture: 455,
+      Puzzle.missing: 288,
+    },
+    lastPractice: {Area.logic: today},
+    results: {
+      for (final (back, lower) in const [
+        (0, 0),
+        (1, 6),
+        (2, 3),
+        (4, 9),
+        (5, 16),
+        (6, 20),
+        (9, 25),
+        (10, 12),
+      ])
+        today + -back: TestResult(
+          scores: {
+            for (final MapEntry(key: area, value: score) in scores.entries)
+              area: score - lower * (area.index + 1) / 2,
+          },
+          usedMs: usedMs,
+        ),
+    },
+    badges: {Badge.firstLight: today + -10, Badge.quickThinker: today + -1},
+    streak: Streak(current: 6, best: 9, last: today, rest: today + -3),
+  );
+}
+
+/// Puts [progress] in the save file.
+Future<void> saveProgress(AppDatabase database, Progress progress) async {
+  for (final MapEntry(key: day, value: result) in progress.results.entries) {
+    await database.saveResult(day, result, progress);
+  }
+}

@@ -1,4 +1,5 @@
 import 'dart:typed_data';
+import 'dart:ui' show FragmentProgram;
 
 import 'package:brain_crown/app.dart';
 import 'package:brain_crown/data/database.dart';
@@ -61,6 +62,7 @@ Future<ProviderContainer> openApp(
   bool isWelcomed = true,
   Sharer sharer = const Sharer(),
   bool isTestBuild = false,
+  FragmentProgram? brainShader,
 }) async {
   tester.view
     ..physicalSize = size
@@ -75,6 +77,7 @@ Future<ProviderContainer> openApp(
   final container = await openGame(
     database,
     clock: clock,
+    brainShader: brainShader,
     extraOverrides: [
       sharerProvider.overrideWithValue(sharer),
       testBuildProvider.overrideWithValue(isTestBuild),

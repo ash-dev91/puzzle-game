@@ -1,4 +1,5 @@
 import 'package:brain_crown/data/providers.dart';
+import 'package:brain_crown/name.dart';
 import 'package:brain_crown/screens/area_screen.dart';
 import 'package:brain_crown/screens/calendar_screen.dart';
 import 'package:brain_crown/screens/challenge_screen.dart';
@@ -153,7 +154,7 @@ class BrainCrownApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return MaterialApp.router(
-      title: 'Brain Crown',
+      title: gameName,
       debugShowCheckedModeBanner: false,
       theme: buildTheme(),
       routerConfig: ref.watch(routerProvider),

@@ -2,6 +2,7 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:brain_crown/drawing/brain_view.dart';
+import 'package:brain_crown/name.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:brain_engine/brain_engine.dart';
 import 'package:material_ui/material_ui.dart';
@@ -70,7 +71,7 @@ void _paint(Canvas canvas, TestResult result, Level level, String date) {
       maxWidth: columnWidth,
     );
   }
-  _write(canvas, 'Brain Crown', top: 1180, size: 44, weight: FontWeight.w700);
+  _write(canvas, gameName, top: 1180, size: 44, weight: FontWeight.w700);
   _write(canvas, date, top: 1246, size: 34, colour: Palette.quietText);
 }
 

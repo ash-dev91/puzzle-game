@@ -1,10 +1,7 @@
 @Tags(['screens'])
 library;
 
-import 'dart:convert';
-
 import 'package:brain_crown/app.dart';
-import 'package:brain_crown/data/database.dart';
 import 'package:brain_crown/data/progress.dart';
 import 'package:brain_crown/data/providers.dart';
 import 'package:brain_crown/drawing/share_card.dart';
@@ -19,19 +16,19 @@ import 'package:brain_crown/screens/wording.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:brain_crown/widgets/one_line.dart';
 import 'package:brain_engine/brain_engine.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' hide Badge;
 
 import 'support/game_tester.dart';
+import 'support/sample_player.dart';
 
 /// Pictures of every screen, compared after each change.
 ///
 /// After a change on purpose, run `flutter test --update-goldens`, look at the
 /// new pictures in test/pictures and commit them.
 void main() {
-  setUpAll(_loadFonts);
+  setUpAll(loadFonts);
 
   testWidgets('every hidden object', (tester) async {
     tester.view
@@ -83,7 +80,7 @@ void main() {
   });
 
   test('the picture that players share', () async {
-    final progress = _weekOfProgress();
+    final progress = weekOfProgress();
     final png = await drawShareCard(
       result: progress.results.values.first,
       level: progress.level,
@@ -114,7 +111,7 @@ void main() {
       }) async {
         final database = memoryDatabase();
         addTearDown(database.close);
-        if (progress != null) await _save(database, progress);
+        if (progress != null) await saveProgress(database, progress);
         final app = await openApp(
           tester,
           database,
@@ -182,14 +179,14 @@ void main() {
       });
 
       testWidgets('home after a week', (tester) async {
-        await open(tester, progress: _weekOfProgress());
+        await open(tester, progress: weekOfProgress());
         await expectPicture('home_later');
       });
 
       testWidgets('brain result', (tester) async {
         await open(
           tester,
-          progress: _weekOfProgress(),
+          progress: weekOfProgress(),
           path: '/result/2027-01-05',
         );
         await expectPicture('result');
@@ -237,7 +234,7 @@ void main() {
         ('challenge', '/challenge'),
       ]) {
         testWidgets(screen, (tester) async {
-          await open(tester, progress: _weekOfProgress(), path: path);
+          await open(tester, progress: weekOfProgress(), path: path);
           await expectPicture(screen);
         });
       }
@@ -261,7 +258,7 @@ void main() {
             Area.visual: 44,
           },
         );
-        await open(tester, progress: _weekOfProgress(), path: '/duel/$code');
+        await open(tester, progress: weekOfProgress(), path: '/duel/$code');
         await expectPicture('duel');
       });
 
@@ -276,7 +273,7 @@ void main() {
       });
 
       testWidgets('level up', (tester) async {
-        final app = await open(tester, progress: _weekOfProgress());
+        final app = await open(tester, progress: weekOfProgress());
         await show(
           tester,
           app,
@@ -398,86 +395,5 @@ void main() {
         await expectPicture('stop');
       });
     });
-  }
-}
-
-Future<void> _loadFonts() async {
-  final manifest = json.decode(
-    await rootBundle.loadString('FontManifest.json'),
-  ) as List<Object?>;
-  for (final family in manifest.cast<Map<String, Object?>>()) {
-    final loader = FontLoader(family['family']! as String);
-    for (final font
-        in (family['fonts']! as List).cast<Map<String, Object?>>()) {
-      loader.addFont(rootBundle.load(font['asset']! as String));
-    }
-    await loader.load();
-  }
-}
-
-Progress _weekOfProgress() {
-  final today = Day(2027, 1, 5);
-  const usedMs = {
-    Area.logic: 1,
-    Area.calculation: 1,
-    Area.memory: 1,
-    Area.visual: 1,
-  };
-  const scores = {
-    Area.logic: 92.0,
-    Area.calculation: 78.0,
-    Area.memory: 64.0,
-    Area.visual: 71.0,
-  };
-  const growth = {
-    Area.logic: 58.0,
-    Area.calculation: 30.0,
-    Area.memory: 21.0,
-    Area.visual: 27.0,
-  };
-  return Progress.fresh().copyWith(
-    areas: {
-      for (final MapEntry(key: area, value: grown) in growth.entries)
-        area: AreaProgress(
-          area: area,
-          growth: grown,
-          step: 6,
-          highestStep: 6,
-          level: area == Area.logic ? Level.master : Level.junior,
-        ),
-    },
-    bestPractice: const {
-      Puzzle.scales: 612,
-      Puzzle.picture: 455,
-      Puzzle.missing: 288,
-    },
-    lastPractice: {Area.logic: today},
-    results: {
-      for (final (back, lower) in const [
-        (0, 0),
-        (1, 6),
-        (2, 3),
-        (4, 9),
-        (5, 16),
-        (6, 20),
-        (9, 25),
-        (10, 12),
-      ])
-        today + -back: TestResult(
-          scores: {
-            for (final MapEntry(key: area, value: score) in scores.entries)
-              area: score - lower * (area.index + 1) / 2,
-          },
-          usedMs: usedMs,
-        ),
-    },
-    badges: {Badge.firstLight: today + -10, Badge.quickThinker: today + -1},
-    streak: Streak(current: 6, best: 9, last: today, rest: today + -3),
-  );
-}
-
-Future<void> _save(AppDatabase database, Progress progress) async {
-  for (final MapEntry(key: day, value: result) in progress.results.entries) {
-    await database.saveResult(day, result, progress);
   }
 }

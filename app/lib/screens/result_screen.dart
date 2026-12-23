@@ -4,6 +4,7 @@ import 'package:brain_crown/data/providers.dart';
 import 'package:brain_crown/data/sharing.dart';
 import 'package:brain_crown/drawing/brain_view.dart';
 import 'package:brain_crown/drawing/share_card.dart';
+import 'package:brain_crown/name.dart';
 import 'package:brain_crown/screens/dates.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:brain_crown/widgets/bar.dart';
@@ -210,7 +211,7 @@ class _Actions extends ConsumerWidget {
     );
     await ref
         .read(sharerProvider)
-        .sharePicture(png, text: 'My brain in Brain Crown');
+        .sharePicture(png, text: 'My brain in $gameName');
   }
 
   @override
