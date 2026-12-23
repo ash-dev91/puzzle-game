@@ -1,6 +1,6 @@
 name: brain_crown
 description: An offline brain-training puzzle game.
-version: 0.6.0+1
+version: 0.6.1+1
 publish_to: none
 resolution: workspace
 

@@ -3,7 +3,7 @@
 The first number stays 0 until the game is in the stores. The second goes up
 with every stage or large change.
 
-## 0.6.0
+## 0.6.1
 
 December 23, 2026.
 
@@ -16,6 +16,12 @@ December 23, 2026.
 - After "Keep playing" you get the same sum, clocks, web or picture back. Before, a break brought a new one.
 
 Four AI testers played it. After their reports, Colour flood shows the colours of its answer in order, Untangle the stars looks different every time, Light the lamps gives more time, and the rules fit on small phones with large text.
+
+## 0.6.0
+
+December 23, 2026.
+
+A mistake: this file came from the branch with the chalkboard look, which isn't finished. Please use 0.6.1.
 
 ## 0.5.1
 
