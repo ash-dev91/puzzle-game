@@ -24,6 +24,12 @@ void main() {
       tester.element(find.byType(BrainCrownApp)),
     );
 
+    Future<void> playQuestion(GameState Function() state) async {
+      final question = state().question;
+      await giveAnswer(tester, question);
+      await seeFeedback(tester, question, state);
+    }
+
     // A new player tries one easy question from each area first.
     await tester.tap(find.text('Next'));
     await play(tester, const Duration(milliseconds: 300));
@@ -34,8 +40,7 @@ void main() {
     for (final _ in Area.values) {
       await tester.tap(find.text('Go'));
       await tester.pump();
-      await giveAnswer(tester, app.read(welcomeGameProvider).question);
-      await play(tester, const Duration(milliseconds: 1700));
+      await playQuestion(() => app.read(welcomeGameProvider));
     }
     await tester.tap(find.text('Go to my brain'));
     await play(tester, const Duration(milliseconds: 600));
@@ -64,11 +69,7 @@ void main() {
     await tester.tap(find.text('Go'));
     await tester.pump();
     for (var i = 0; i < PracticeRun.length; i++) {
-      await giveAnswer(
-        tester,
-        app.read(practiceGameProvider(Puzzle.sky)).question,
-      );
-      await play(tester, const Duration(milliseconds: 1700));
+      await playQuestion(() => app.read(practiceGameProvider(Puzzle.sky)));
     }
     expect(find.text('8 of 8 right'), findsOneWidget);
 
@@ -89,8 +90,7 @@ void main() {
         await tester.tap(find.text('Go'));
         await tester.pump();
       }
-      await giveAnswer(tester, app.read(challenge).question);
-      await play(tester, const Duration(milliseconds: 1700));
+      await playQuestion(() => app.read(challenge));
     }
     await play(tester, const Duration(seconds: 5));
 

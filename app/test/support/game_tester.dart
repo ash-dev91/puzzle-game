@@ -10,6 +10,7 @@ import 'package:brain_crown/drawing/spotlight_view.dart';
 import 'package:brain_crown/flow/daily_game.dart';
 import 'package:brain_crown/flow/game.dart';
 import 'package:brain_crown/main.dart';
+import 'package:brain_crown/screens/wording.dart';
 import 'package:brain_crown/widgets/buttons.dart';
 import 'package:brain_engine/brain_engine.dart';
 import 'package:drift/native.dart';
@@ -86,12 +87,41 @@ Future<ProviderContainer> openApp(
 Future<void> closeApp(WidgetTester tester) =>
     tester.pumpWidget(const SizedBox());
 
+const _frame = Duration(milliseconds: 50);
+
 /// Lets [time] pass in small frames, the way a phone does.
 Future<void> play(WidgetTester tester, Duration time) async {
-  const frame = Duration(milliseconds: 50);
-  for (var passed = Duration.zero; passed < time; passed += frame) {
-    await tester.pump(frame);
+  // On a real phone a frame can take longer than asked, so counting frames
+  // would wait too long.
+  final clock = tester.binding.clock;
+  final end = clock.now().add(time);
+  while (clock.now().isBefore(end)) {
+    await tester.pump(_frame);
   }
+}
+
+/// Plays on until [isTrue]. A slow phone can need more time than the game
+/// says, because a late frame only counts for a part of its time.
+Future<void> playUntil(WidgetTester tester, bool Function() isTrue) async {
+  final clock = tester.binding.clock;
+  final end = clock.now().add(const Duration(seconds: 30));
+  while (!isTrue()) {
+    if (clock.now().isAfter(end)) fail('The game stands still');
+    await tester.pump(_frame);
+  }
+}
+
+/// Waits until the feedback on [question] is over.
+Future<void> seeFeedback(
+  WidgetTester tester,
+  Question question,
+  GameState Function() state,
+) async {
+  await play(tester, const Duration(milliseconds: 1700));
+  await playUntil(
+    tester,
+    () => state().stage == GameStage.finished || state().question != question,
+  );
 }
 
 /// Scrolls to the button with [words] and taps it.
@@ -115,6 +145,8 @@ Future<void> giveAnswer(
     tester,
     Duration(milliseconds: question.showMs == 0 ? 0 : question.showMs + 100),
   );
+  final request = find.text(askFor(question, answering: true));
+  await playUntil(tester, () => tester.any(request));
   Future<void> tap(String label) async {
     await tester.tap(answerKey(label));
     await tester.pump(const Duration(milliseconds: 16));
@@ -265,13 +297,10 @@ Future<void> answerDaily(
       await tester.pump();
     }
     final index = answered();
-    await giveAnswer(
-      tester,
-      state().question,
-      right: right?.call(index) ?? true,
-    );
+    final question = state().question;
+    await giveAnswer(tester, question, right: right?.call(index) ?? true);
     expect(answered(), index + 1);
-    await play(tester, const Duration(milliseconds: 1700));
+    await seeFeedback(tester, question, state);
   }
 }
 

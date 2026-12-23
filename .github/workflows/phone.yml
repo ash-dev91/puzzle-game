@@ -78,6 +78,13 @@ jobs:
           adb shell pidof com.braincrown.brain_crown
           adb uninstall com.braincrown.brain_crown
 
+      # This phone has no graphics chip. With a quarter of the dots, it draws
+      # the same screens fast enough to play.
+      - name: Give the phone fewer dots
+        run: |
+          adb shell wm size 540x1170
+          adb shell wm density 220
+
       - name: Play the whole game
         run: |
           set -o pipefail
