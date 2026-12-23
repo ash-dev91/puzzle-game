@@ -97,31 +97,46 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
             ),
           ),
           const PageGap(),
-          BrainView(
+          LightGlide(
             light: page.light,
-            percents: page.percents,
-            leader: page.crown,
-            crownDrop: page.crown == null ? null : 1,
-            lessMotion: lessMotionOf(context, ref),
-            label: 'A brain with four coloured areas',
+            wait: 0,
+            builder: (context, light) => Glide(
+              key: ValueKey(_place),
+              from: 0,
+              value: 1,
+              duration: const Duration(milliseconds: 1500),
+              curve: const Interval(0.3, 1),
+              builder: (context, drop) => BrainView(
+                light: light,
+                percents: page.percents,
+                leader: page.crown,
+                crownDrop: page.crown == null ? null : drop,
+                lessMotion: lessMotionOf(context, ref),
+                label: 'A brain with four coloured areas',
+              ),
+            ),
           ),
           const PageGap(),
           Semantics(
             liveRegion: true,
-            child: Column(
-              children: [
-                Text(
-                  page.title,
-                  textAlign: TextAlign.center,
-                  style: text.headlineMedium,
-                ),
-                const SizedBox(height: 12),
-                Text(
-                  page.words,
-                  textAlign: TextAlign.center,
-                  style: text.bodyLarge!.copyWith(color: Palette.quietText),
-                ),
-              ],
+            child: Entrance(
+              key: ValueKey(_place),
+              from: const Offset(36, 0),
+              child: Column(
+                children: [
+                  Text(
+                    page.title,
+                    textAlign: TextAlign.center,
+                    style: text.headlineMedium,
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    page.words,
+                    textAlign: TextAlign.center,
+                    style: text.bodyLarge!.copyWith(color: Palette.quietText),
+                  ),
+                ],
+              ),
             ),
           ),
           const PageGap(),
@@ -131,11 +146,13 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
               spacing: 8,
               children: [
                 for (var i = 0; i < _pages.length; i++)
-                  Container(
-                    width: 10,
+                  AnimatedContainer(
+                    duration: const Duration(milliseconds: 260),
+                    curve: Curves.easeOutCubic,
+                    width: i == _place ? 26 : 10,
                     height: 10,
                     decoration: BoxDecoration(
-                      shape: BoxShape.circle,
+                      borderRadius: BorderRadius.circular(5),
                       color: i == _place ? Palette.text : Palette.unlit,
                     ),
                   ),

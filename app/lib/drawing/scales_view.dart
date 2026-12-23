@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:brain_crown/drawing/outline.dart';
 import 'package:brain_crown/drawing/shapes.dart';
 import 'package:brain_crown/theme.dart';
+import 'package:brain_crown/widgets/motion.dart';
 import 'package:brain_engine/brain_engine.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -18,6 +19,12 @@ class ScalesView extends StatelessWidget {
 
   static const double aspectRatio = 342 / 164;
 
+  static double leanOf(Scales scales) => switch (scales.tilt) {
+    Tilt.left => -1,
+    Tilt.level => 0,
+    Tilt.right => 1,
+  };
+
   @override
   Widget build(BuildContext context) => Semantics(
     image: true,
@@ -25,17 +32,26 @@ class ScalesView extends StatelessWidget {
     child: AspectRatio(
       aspectRatio: aspectRatio,
       child: CustomPaint(
-        painter: _ScalesPainter(
-          scales,
-          lean ??
-              switch (scales.tilt) {
-                Tilt.left => -1,
-                Tilt.level => 0,
-                Tilt.right => 1,
-              },
-        ),
+        painter: _ScalesPainter(scales, lean ?? leanOf(scales)),
       ),
     ),
+  );
+}
+
+/// Scales that swing into place when they appear.
+class SwingingScales extends StatelessWidget {
+  const new(this.scales, {super.key});
+
+  final Scales scales;
+
+  @override
+  Widget build(BuildContext context) => Glide(
+    from: 0,
+    value: ScalesView.leanOf(scales),
+    duration: const Duration(milliseconds: 1400),
+    // The question comes in first.
+    curve: const Interval(0.12, 1, curve: Springy(13)),
+    builder: (context, lean) => ScalesView(scales, lean: lean),
   );
 }
 

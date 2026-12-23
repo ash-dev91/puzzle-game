@@ -135,10 +135,20 @@ Future<void> seeFeedback(
   );
 }
 
+/// Taps [target] as soon as it is there and nothing covers it.
+Future<void> tapSoon(WidgetTester tester, Finder target) async {
+  final ready = target.hitTestable();
+  await playUntil(tester, () => tester.any(ready));
+  await tester.tap(ready);
+  await tester.pump();
+}
+
 /// Scrolls to the button with [words] and taps it.
 Future<void> press(WidgetTester tester, String words) async {
-  await tester.ensureVisible(find.text(words));
-  await tester.tap(find.text(words));
+  final button = find.text(words);
+  await playUntil(tester, () => tester.any(button));
+  await tester.ensureVisible(button.last);
+  await tapSoon(tester, button);
   await play(tester, const Duration(milliseconds: 600));
 }
 
@@ -151,11 +161,10 @@ Future<void> giveAnswer(
   WidgetTester tester,
   Question question, {
   bool right = true,
+  Future<void> Function(int ms)? wait,
 }) async {
-  await play(
-    tester,
-    Duration(milliseconds: question.showMs == 0 ? 0 : question.showMs + 100),
-  );
+  final pause = wait ?? (int ms) => play(tester, Duration(milliseconds: ms));
+  await pause(question.showMs == 0 ? 0 : question.showMs + 100);
   final request = find.text(askFor(question, answering: true));
   await playUntil(tester, () => tester.any(request));
   Future<void> tap(String label) async {
@@ -191,7 +200,7 @@ Future<void> giveAnswer(
           : List.filled(question.swaps, (0, 1));
       for (final (a, b) in swaps) {
         for (final place in [a, b]) {
-          await tapPlace(tester, find.byType(PicturePieces), place, (
+          await tapPlace(tester, find.byType(PicturePieces).last, place, (
             question.columns,
             question.rows,
           ));
@@ -202,7 +211,7 @@ Future<void> giveAnswer(
       for (final place in (right ? question.answer : wrongPath(question)).skip(
         1,
       )) {
-        await tapPlace(tester, find.byType(NumberGrid), place, (
+        await tapPlace(tester, find.byType(NumberGrid).last, place, (
           question.columns,
           question.rows,
         ));
@@ -302,10 +311,10 @@ Future<void> answerDaily(
 
   while (answered() < until) {
     if (state().stage != GameStage.playing) {
-      await tester.tap(
+      await tapSoon(
+        tester,
         find.text(state().stage == GameStage.intro ? 'Go' : 'Continue'),
       );
-      await tester.pump();
     }
     final index = answered();
     final question = state().question;

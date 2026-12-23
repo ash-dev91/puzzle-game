@@ -1,4 +1,7 @@
+import 'dart:math';
+
 import 'package:brain_crown/theme.dart';
+import 'package:brain_crown/widgets/motion.dart';
 import 'package:brain_engine/brain_engine.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -9,6 +12,7 @@ class NumberGrid extends StatelessWidget {
     required this.numbers,
     required this.path,
     this.next = const {},
+    this.isSolved = false,
     super.key,
   });
 
@@ -20,6 +24,9 @@ class NumberGrid extends StatelessWidget {
 
   /// The places the path can go to.
   final Set<int> next;
+
+  /// Whether the path is right. A wave then runs along it.
+  final bool isSolved;
 
   int get _rows => numbers.length ~/ columns;
 
@@ -63,26 +70,33 @@ class NumberGrid extends StatelessWidget {
       ]),
       child: Padding(
         padding: EdgeInsets.all(size * 0.07),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 120),
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: isOnPath ? Palette.calculation : Palette.card,
-            borderRadius: BorderRadius.circular(size * 0.22),
-            border: Border.all(
-              color: next.contains(place)
-                  ? Palette.calculation
-                  : Colors.transparent,
-              width: 2.5,
-            ),
+        child: Pop(
+          trigger: isOnPath ? isSolved : null,
+          delay: Duration(
+            milliseconds: isSolved ? 45 * max(0, path.indexOf(place)) : 0,
           ),
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(
-              signed(numbers[place]),
-              style: Theme.of(context).textTheme.titleLarge!.copyWith(
-                fontSize: size * 0.36,
-                color: isOnPath ? Palette.ink : Palette.text,
+          size: isSolved ? 0.16 : 0.1,
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 120),
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: isOnPath ? Palette.calculation : Palette.card,
+              borderRadius: BorderRadius.circular(size * 0.22),
+              border: Border.all(
+                color: next.contains(place)
+                    ? Palette.calculation
+                    : Colors.transparent,
+                width: 2.5,
+              ),
+            ),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                signed(numbers[place]),
+                style: Theme.of(context).textTheme.titleLarge!.copyWith(
+                  fontSize: size * 0.36,
+                  color: isOnPath ? Palette.ink : Palette.text,
+                ),
               ),
             ),
           ),

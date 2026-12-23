@@ -8,6 +8,7 @@ import 'package:brain_crown/drawing/share_card.dart';
 import 'package:brain_crown/drawing/spotlight_view.dart';
 import 'package:brain_crown/flow/game.dart';
 import 'package:brain_crown/flow/practice_game.dart';
+import 'package:brain_crown/name.dart';
 import 'package:brain_crown/screens/dates.dart';
 import 'package:brain_crown/screens/practice_screen.dart';
 import 'package:brain_crown/screens/puzzle/question_view.dart';
@@ -19,6 +20,7 @@ import 'package:brain_engine/brain_engine.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' hide Badge;
+import 'package:package_info_plus/package_info_plus.dart';
 
 import 'support/game_tester.dart';
 import 'support/sample_player.dart';
@@ -28,7 +30,20 @@ import 'support/sample_player.dart';
 /// After a change on purpose, run `flutter test --update-goldens`, look at the
 /// new pictures in test/pictures and commit them.
 void main() {
-  setUpAll(loadFonts);
+  setUpAll(() async {
+    await loadFonts();
+    PackageInfo.setMockInitialValues(
+      appName: gameName,
+      packageName: '',
+      version: '1.2.3',
+      buildNumber: '45',
+      buildSignature: '',
+    );
+  });
+
+  /// Lets every part of a screen arrive.
+  Future<void> settle(WidgetTester tester) =>
+      play(tester, const Duration(milliseconds: 1800));
 
   testWidgets('every hidden object', (tester) async {
     tester.view
@@ -123,8 +138,8 @@ void main() {
         );
         if (path != null) {
           app.read(routerProvider).go(path);
-          await play(tester, const Duration(milliseconds: 500));
         }
+        await settle(tester);
         return app;
       }
 
@@ -145,6 +160,7 @@ void main() {
           ),
         );
         await tester.pump();
+        if (screen is! QuestionView) await settle(tester);
       }
 
       Future<void> openQuestion(
@@ -207,7 +223,7 @@ void main() {
         await expectPicture('settings');
         await tester.scrollUntilVisible(find.text('Erase my data'), 200);
         await tester.tap(find.text('Erase my data'));
-        await play(tester, const Duration(milliseconds: 500));
+        await settle(tester);
         await expectPicture('erase');
       });
 
@@ -217,11 +233,11 @@ void main() {
         for (var page = 2; page <= 3; page++) {
           await tester.ensureVisible(find.text('Next'));
           await tester.tap(find.text('Next'));
-          await play(tester, const Duration(milliseconds: 300));
+          await settle(tester);
           await expectPicture('welcome_$page');
         }
         app.read(routerProvider).go('/welcome/try');
-        await play(tester, const Duration(milliseconds: 500));
+        await settle(tester);
         await expectPicture('welcome_try');
       });
 
@@ -269,6 +285,7 @@ void main() {
           'picture',
         );
         await openQuestion(tester, question, marks: const [true, false]);
+        await settle(tester);
         await expectPicture('trial_question');
       });
 
@@ -341,7 +358,7 @@ void main() {
           final question = makeQuestion(puzzle, step, 'picture');
           await openQuestion(tester, question);
           await giveAnswer(tester, question, right: false);
-          await play(tester, const Duration(milliseconds: 500));
+          await play(tester, const Duration(milliseconds: 900));
           await expectPicture('${screen}_wrong');
         });
       }
@@ -386,7 +403,7 @@ void main() {
           run = keeper.answerDaily(run, missedOutcome(run.nextQuestion));
         }
         app.read(routerProvider).go('/test');
-        await play(tester, const Duration(milliseconds: 500));
+        await settle(tester);
         await expectPicture('welcome_back');
         await tester.tap(find.text('Continue'));
         await play(tester, const Duration(milliseconds: 500));

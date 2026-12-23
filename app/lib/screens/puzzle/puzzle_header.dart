@@ -1,5 +1,6 @@
 import 'package:brain_crown/drawing/area_icon.dart';
 import 'package:brain_crown/theme.dart';
+import 'package:brain_crown/widgets/motion.dart';
 import 'package:brain_engine/brain_engine.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
@@ -11,7 +12,9 @@ class PuzzleHeader extends StatelessWidget {
     required this.place,
     required this.title,
     required this.timeLeft,
+    required this.leaving,
     required this.onQuit,
+    this.wasRight,
     this.marks,
     super.key,
   });
@@ -26,8 +29,14 @@ class PuzzleHeader extends StatelessWidget {
   final String place;
   final String title;
 
+  /// Shown as a sign beside the title, or null before the answer.
+  final bool? wasRight;
+
   /// From 1 to 0.
   final ValueListenable<double> timeLeft;
+
+  /// From 0 to 1 while the time fills up for the next question.
+  final ValueListenable<double> leaving;
   final VoidCallback onQuit;
 
   @override
@@ -97,15 +106,13 @@ class PuzzleHeader extends StatelessWidget {
                           fit: BoxFit.scaleDown,
                           child: SizedBox(
                             width: limits.maxWidth,
-                            child: Semantics(
-                              liveRegion: true,
-                              child: Text(
-                                title,
-                                textAlign: TextAlign.center,
-                                style: text.headlineMedium!.copyWith(
-                                  color: Palette.ink,
-                                ),
-                              ),
+                            child: Entrance(
+                              key: ValueKey(title),
+                              duration: const Duration(milliseconds: 260),
+                              from: const Offset(0, 6),
+                              scaleFrom: 0.9,
+                              curve: const Springy(),
+                              child: _title(text.headlineMedium!),
                             ),
                           ),
                         ),
@@ -117,7 +124,7 @@ class PuzzleHeader extends StatelessWidget {
                     padding: const EdgeInsets.only(left: 12),
                     child: CustomPaint(
                       size: const Size(double.infinity, 10),
-                      painter: _TimeBarPainter(timeLeft, area.colour),
+                      painter: _TimeBarPainter(timeLeft, leaving, area.colour),
                     ),
                   ),
                 ],
@@ -126,6 +133,37 @@ class PuzzleHeader extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+
+  /// What to do, or how it went.
+  Widget _title(TextStyle style) {
+    final wasRight = this.wasRight;
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      spacing: 10,
+      children: [
+        if (wasRight != null)
+          ExcludeSemantics(
+            child: Icon(
+              wasRight ? Icons.check_circle_rounded : Icons.cancel_rounded,
+              size: 32,
+              color: Palette.ink,
+            ),
+          ),
+        Flexible(
+          child: Semantics(
+            liveRegion: true,
+            child: Text(
+              title,
+              textAlign: TextAlign.center,
+              // Keeps the sign close to a title of two lines.
+              textWidthBasis: TextWidthBasis.longestLine,
+              style: style.copyWith(color: Palette.ink),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -165,20 +203,30 @@ class AnswerDots extends StatelessWidget {
 
 /// Repaints with the clock without rebuilding the screen.
 class _TimeBarPainter extends CustomPainter {
-  const new(this.timeLeft, this.colour) : super(repaint: timeLeft);
+  new(this.timeLeft, this.leaving, this.colour)
+    : super(repaint: Listenable.merge([timeLeft, leaving]));
 
   final ValueListenable<double> timeLeft;
+  final ValueListenable<double> leaving;
   final Color colour;
 
   @override
   void paint(Canvas canvas, Size size) {
     final track = Color.lerp(colour, Palette.ink, 0.35)!;
     final radius = Radius.circular(size.height / 2);
+    final left = timeLeft.value;
+    final refill = Curves.easeInOut.transform(leaving.value);
     canvas
       ..clipRRect(RRect.fromRectAndRadius(Offset.zero & size, radius))
       ..drawColor(track, BlendMode.src)
       ..drawRRect(
-        RRect.fromLTRBR(0, 0, size.width * timeLeft.value, size.height, radius),
+        RRect.fromLTRBR(
+          0,
+          0,
+          size.width * (left + (1 - left) * refill),
+          size.height,
+          radius,
+        ),
         Paint()..color = Palette.ink,
       );
   }

@@ -1,3 +1,4 @@
+import 'package:brain_crown/widgets/transitions.dart';
 import 'package:brain_engine/brain_engine.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -87,6 +88,17 @@ ThemeData buildTheme() {
     colorScheme: colours,
     scaffoldBackgroundColor: Palette.background,
     fontFamily: 'Lexend',
+    // Buttons sink under the finger, so they need no ripple as well.
+    splashFactory: NoSplash.splashFactory,
+    pageTransitionsTheme: PageTransitionsTheme(
+      builders: {
+        // An iPhone keeps its own, with the swipe back from the edge.
+        ...const PageTransitionsTheme().builders,
+        TargetPlatform.android: const GamePageTransitions(),
+        // The tests run on a computer.
+        TargetPlatform.linux: const GamePageTransitions(),
+      },
+    ),
     textTheme: TextTheme(
       headlineLarge: base.copyWith(fontSize: 32, fontWeight: bold, height: 1.1),
       headlineMedium: base.copyWith(

@@ -1,4 +1,5 @@
 import 'package:brain_crown/theme.dart';
+import 'package:brain_crown/widgets/motion.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Keeps a screen inside the safe area and at phone width on tablets. It
@@ -8,12 +9,30 @@ class PageBody extends StatelessWidget {
   const new({
     required this.children,
     this.padding = const EdgeInsets.fromLTRB(24, 20, 24, 24),
+    this.arrives = true,
     super.key,
   });
 
   /// Shown from top to bottom. A [PageGap] pushes the rest down.
   final List<Widget> children;
   final EdgeInsets padding;
+
+  /// Whether the parts come in one after another. A page with its own show
+  /// turns this off.
+  final bool arrives;
+
+  static const _step = Duration(milliseconds: 28);
+
+  List<Widget> get _parts {
+    var place = 0;
+    return [
+      for (final child in children)
+        if (!arrives || child is PageGap || child is SizedBox)
+          child
+        else
+          Entrance(delay: _step * place++, child: child),
+    ];
+  }
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -31,7 +50,7 @@ class PageBody extends StatelessWidget {
                   padding: padding,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: children,
+                    children: _parts,
                   ),
                 ),
               ),

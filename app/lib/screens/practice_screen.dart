@@ -6,6 +6,7 @@ import 'package:brain_crown/screens/wording.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:brain_crown/widgets/bar.dart';
 import 'package:brain_crown/widgets/buttons.dart';
+import 'package:brain_crown/widgets/motion.dart';
 import 'package:brain_crown/widgets/page_body.dart';
 import 'package:brain_engine/brain_engine.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -53,6 +54,8 @@ class PracticeResult extends StatelessWidget {
   final PracticeSummary summary;
   final VoidCallback onPlayAgain;
 
+  static const _countUp = Duration(milliseconds: 1000);
+
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
@@ -74,10 +77,16 @@ class PracticeResult extends StatelessWidget {
           style: text.titleMedium!.copyWith(color: area.colour),
         ),
         const PageGap(),
-        Text(
-          '$points',
-          textAlign: TextAlign.center,
-          style: text.headlineLarge!.copyWith(fontSize: 88, height: 1),
+        Glide(
+          from: 0,
+          value: points.toDouble(),
+          duration: _countUp,
+          builder: (context, shown) => Text(
+            '${shown.round()}',
+            textAlign: TextAlign.center,
+            style: text.headlineLarge!.copyWith(fontSize: 88, height: 1),
+            semanticsLabel: '$points',
+          ),
         ),
         Text(
           summary.isNewBest ? 'points, your best yet' : 'points',
@@ -92,12 +101,17 @@ class PracticeResult extends StatelessWidget {
         ),
         const PageGap(),
         if (next != null) ...[
-          Bar(
+          Glide(
+            from: 0,
             value: best / next.points,
-            colour: area.colour,
-            label:
-                'Best ${best.round()} of ${next.points} points for '
-                '${next.name}',
+            duration: _countUp,
+            builder: (context, shown) => Bar(
+              value: shown,
+              colour: area.colour,
+              label:
+                  'Best ${best.round()} of ${next.points} points for '
+                  '${next.name}',
+            ),
           ),
           const SizedBox(height: 10),
         ],

@@ -75,21 +75,29 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           style: quiet,
         ),
         const SizedBox(height: 10),
-        BrainView(
+        LightGlide(
           light: {
             for (final area in progress.areas.values)
               area.area: 0.15 + 0.85 * area.growth / 100,
           },
-          leader: progress.strongest,
-          lessMotion: lessMotionOf(context, ref),
-          label: 'Your brain, $lit percent lit',
+          builder: (context, light) => BrainView(
+            light: light,
+            leader: progress.strongest,
+            lessMotion: lessMotionOf(context, ref),
+            label: 'Your brain, $lit percent lit',
+          ),
         ),
         const SizedBox(height: 6),
         ExcludeSemantics(
-          child: Text(
-            'Your brain is $lit% lit',
-            textAlign: TextAlign.center,
-            style: quiet,
+          child: Glide(
+            value: lit.toDouble(),
+            duration: const Duration(milliseconds: 1300),
+            curve: const Interval(0.25, 1, curve: Curves.easeInOutCubic),
+            builder: (context, shown) => Text(
+              'Your brain is ${shown.round()}% lit',
+              textAlign: TextAlign.center,
+              style: quiet,
+            ),
           ),
         ),
         const PageGap(),
@@ -191,21 +199,26 @@ class _DayDot extends StatelessWidget {
   final bool isToday;
 
   @override
-  Widget build(BuildContext context) => Container(
-    width: 30,
-    height: 30,
-    decoration: BoxDecoration(
-      shape: BoxShape.circle,
-      color: isPlayed
-          ? Palette.text
-          : isToday
-          ? null
-          : Palette.unlit,
-      border: isToday ? Border.all(color: Colors.white, width: 3) : null,
+  Widget build(BuildContext context) => Pop(
+    trigger: isPlayed ? isPlayed : null,
+    delay: const Duration(milliseconds: 700),
+    size: 0.35,
+    child: Container(
+      width: 30,
+      height: 30,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: isPlayed
+            ? Palette.text
+            : isToday
+            ? null
+            : Palette.unlit,
+        border: isToday ? Border.all(color: Colors.white, width: 3) : null,
+      ),
+      child: isPlayed
+          ? const Icon(Icons.check_rounded, size: 20, color: Palette.ink)
+          : null,
     ),
-    child: isPlayed
-        ? const Icon(Icons.check_rounded, size: 20, color: Palette.ink)
-        : null,
   );
 }
 
@@ -255,44 +268,49 @@ class _PracticeCard extends ConsumerWidget {
         .copyWith(color: Palette.ink);
     return Semantics(
       button: true,
-      child: Material(
-        color: area.colour,
-        borderRadius: BorderRadius.circular(18),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: () {
-            ref.read(feedbackProvider).tap();
-            context.go('/area/${area.key}');
-          },
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 72),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-              child: Row(
-                spacing: 9,
-                children: [
-                  AreaIcon(area, colour: Palette.ink),
-                  Expanded(
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: Alignment.centerLeft,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(area.title, style: style),
-                          if (hasTrial)
-                            Text(
-                              'Trial open',
-                              style: style.copyWith(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w500,
+      child: Pressable(
+        child: Material(
+          color: area.colour,
+          borderRadius: BorderRadius.circular(18),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: () {
+              ref.read(feedbackProvider).tap();
+              context.go('/area/${area.key}');
+            },
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 72),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 10,
+                ),
+                child: Row(
+                  spacing: 9,
+                  children: [
+                    AreaIcon(area, colour: Palette.ink),
+                    Expanded(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(area.title, style: style),
+                            if (hasTrial)
+                              Text(
+                                'Trial open',
+                                style: style.copyWith(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w500,
+                                ),
                               ),
-                            ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),

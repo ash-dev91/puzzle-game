@@ -33,9 +33,10 @@ void main() {
     await play(tester, const Duration(milliseconds: 500));
     await tester.tap(find.text('Missing number'));
     await play(tester, const Duration(milliseconds: 500));
-    await tester.tap(find.text('Go'));
-    await tester.pump();
+    await tapSoon(tester, find.text('Go'));
     await playEight(right: true);
+    // The points count up.
+    await play(tester, const Duration(milliseconds: 1100));
     expect(find.text('280'), findsOneWidget);
     expect(find.text('120 more points for silver'), findsOneWidget);
     expect(area().step, 6);
@@ -73,9 +74,8 @@ void main() {
     await play(tester, const Duration(milliseconds: 500));
     await tester.tap(find.text('Phone number'));
     await play(tester, const Duration(milliseconds: 500));
-    await tester.tap(find.text('Go'));
-    await tester.pump();
-    await tester.tap(find.byTooltip('Stop'));
+    await tapSoon(tester, find.text('Go'));
+    await tapSoon(tester, find.byTooltip('Stop'));
     await play(tester, const Duration(milliseconds: 500));
     await tester.tap(find.text('Stop'));
     await play(tester, const Duration(milliseconds: 500));

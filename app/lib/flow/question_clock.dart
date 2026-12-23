@@ -32,6 +32,9 @@ class QuestionClock extends ChangeNotifier {
   static const _rightMs = 900;
   static const _wrongMs = 1600;
 
+  /// The last part of the feedback, in which the question moves away.
+  static const _leaveMs = 170;
+
   /// A frame never counts for more than this, however late it is.
   static const _longestFrame = Duration(milliseconds: 250);
 
@@ -55,6 +58,9 @@ class QuestionClock extends ChangeNotifier {
   /// The part of the answering time that is left, from 1 to 0.
   final ValueNotifier<double> timeLeft = ValueNotifier(1);
 
+  /// How far the question has moved away after the feedback, from 0 to 1.
+  final ValueNotifier<double> leaving = ValueNotifier(0);
+
   QuestionPhase get phase => _phase;
 
   /// How long the answer took.
@@ -76,7 +82,9 @@ class QuestionClock extends ChangeNotifier {
         timeLeft.value = (1 - ms / question.limitMs).clamp(0, 1);
         if (ms >= question.limitMs) onTimeOut();
       case QuestionPhase.feedback:
-        if (ms >= (_wasRight ? _rightMs : _wrongMs)) {
+        final end = _wasRight ? _rightMs : _wrongMs;
+        leaving.value = (1 - (end - ms) / _leaveMs).clamp(0, 1);
+        if (ms >= end) {
           _ticker.stop();
           onDone();
         }
@@ -103,6 +111,7 @@ class QuestionClock extends ChangeNotifier {
     shownMs.dispose();
     answeringMs.dispose();
     timeLeft.dispose();
+    leaving.dispose();
     super.dispose();
   }
 }

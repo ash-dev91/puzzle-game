@@ -1,3 +1,5 @@
+import 'dart:ui' as ui;
+
 import 'package:brain_crown/theme.dart';
 import 'package:brain_engine/brain_engine.dart';
 import 'package:flutter/foundation.dart';
@@ -84,12 +86,19 @@ class SpotlightView extends StatelessWidget {
         label: isLit
             ? 'The object was ${question.object.title}'
             : 'A dark picture with a small light moving over it',
-        child: CustomPaint(
-          painter: _SpotlightPainter(
-            question,
-            shownMs,
-            lessMotion: lessMotion,
-            isLit: isLit,
+        child: TweenAnimationBuilder<double>(
+          tween: Tween(end: isLit ? 1 : 0),
+          duration: lessMotion
+              ? Duration.zero
+              : const Duration(milliseconds: 460),
+          curve: Curves.easeInOutCubic,
+          builder: (context, lit, _) => CustomPaint(
+            painter: _SpotlightPainter(
+              question,
+              shownMs,
+              lessMotion: lessMotion,
+              lit: lit,
+            ),
           ),
         ),
       ),
@@ -102,13 +111,15 @@ class _SpotlightPainter extends CustomPainter {
     this.question,
     this.shownMs, {
     required this.lessMotion,
-    required this.isLit,
+    required this.lit,
   }) : super(repaint: shownMs);
 
   final SpotlightQuestion question;
   final ValueListenable<int> shownMs;
   final bool lessMotion;
-  final bool isLit;
+
+  /// How far the light has opened over the whole picture, from 0 to 1.
+  final double lit;
 
   static const _dark = Color(0xFF0B0910);
   static const _light = Color(0xFFFFF0C2);
@@ -117,11 +128,6 @@ class _SpotlightPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final unit = size.width / 100;
     canvas.drawRect(Offset.zero & size, Paint()..color = _dark);
-    if (isLit) {
-      canvas.drawRect(Offset.zero & size, Paint()..color = Palette.visual);
-      _paintObject(canvas, unit, 1);
-      return;
-    }
     final (Offset middle, double strength) = _lightAt(shownMs.value);
     final beam = Rect.fromCircle(
       center: middle * unit,
@@ -130,15 +136,37 @@ class _SpotlightPainter extends CustomPainter {
     canvas
       ..drawCircle(
         beam.center,
-        beam.width * 0.62,
+        beam.width * 0.8,
         Paint()
-          ..color = _light.withValues(alpha: 0.12 * strength)
-          ..maskFilter = MaskFilter.blur(BlurStyle.normal, beam.width * 0.1),
+          ..shader = ui.Gradient.radial(
+            beam.center,
+            beam.width * 0.8,
+            [
+              _light.withValues(alpha: 0.2 * strength),
+              _light.withValues(alpha: 0),
+            ],
+            const [0.55, 1],
+          ),
       )
       ..save()
       ..clipPath(Path()..addOval(beam))
       ..drawRect(beam, Paint()..color = _light.withValues(alpha: strength));
     _paintObject(canvas, unit, strength);
+    canvas.restore();
+    if (lit > 0) _open(canvas, size, beam);
+  }
+
+  /// The light grows from the beam until it fills the picture.
+  void _open(Canvas canvas, Size size, Rect beam) {
+    final whole = Rect.fromCircle(
+      center: size.center(Offset.zero),
+      radius: size.width * 0.75,
+    );
+    canvas
+      ..save()
+      ..clipPath(Path()..addOval(Rect.lerp(beam, whole, lit)!))
+      ..drawRect(Offset.zero & size, Paint()..color = Palette.visual);
+    _paintObject(canvas, size.width / 100, 1);
     canvas.restore();
   }
 
@@ -185,6 +213,6 @@ class _SpotlightPainter extends CustomPainter {
   bool shouldRepaint(_SpotlightPainter old) =>
       old.question != question ||
       old.lessMotion != lessMotion ||
-      old.isLit != isLit ||
+      old.lit != lit ||
       old.shownMs != shownMs;
 }

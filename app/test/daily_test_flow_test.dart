@@ -50,6 +50,8 @@ void main() {
     await tester.tap(find.text('Back to home'));
     await play(tester, const Duration(milliseconds: 500));
     expect(find.text('See today’s brain'), findsOneWidget);
+    // The number counts up while the brain fills with light.
+    await play(tester, const Duration(milliseconds: 1200));
     expect(find.text('Your brain is 3% lit'), findsOneWidget);
 
     // Open the same save file again.
@@ -179,15 +181,14 @@ void main() {
     final app = await openApp(tester, database, clock: clock.call);
     await tester.tap(find.text('Start today’s test'));
     await play(tester, const Duration(milliseconds: 500));
-    await tester.tap(find.text('Go'));
-    await tester.pump();
-    await tester.tap(find.byTooltip('Stop'));
+    await tapSoon(tester, find.text('Go'));
+    await tapSoon(tester, find.byTooltip('Stop'));
     await play(tester, const Duration(milliseconds: 500));
     await tester.tap(find.text('Keep playing'));
     await play(tester, const Duration(milliseconds: 500));
     expect(app.read(progressProvider).run!.replacedIndex, isNull);
 
-    await tester.tap(find.byTooltip('Stop'));
+    await tapSoon(tester, find.byTooltip('Stop'));
     await play(tester, const Duration(milliseconds: 500));
     await tester.tap(find.text('Stop'));
     await play(tester, const Duration(milliseconds: 500));

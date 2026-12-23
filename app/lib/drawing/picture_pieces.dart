@@ -10,6 +10,8 @@ class PicturePieces extends StatelessWidget {
     required this.pieces,
     this.selected,
     this.isDimmed,
+    this.dragged = Offset.zero,
+    this.moved = const {},
     this.gap = 4,
     super.key,
   });
@@ -26,6 +28,12 @@ class PicturePieces extends StatelessWidget {
   /// Whether the piece at a place can't be used now.
   final bool Function(int place)? isDimmed;
 
+  /// How far a finger has pulled the selected piece from its place.
+  final Offset dragged;
+
+  /// The pieces that changed places last. They pass over the others.
+  final Set<int> moved;
+
   /// The space between pieces.
   final double gap;
 
@@ -41,8 +49,9 @@ class PicturePieces extends StatelessWidget {
         return Stack(
           clipBehavior: Clip.none,
           children: [
-            // In the order of the pieces, so that each keeps its own place in
-            // the list. The one picked up is drawn last.
+            // Without this, thin lines would show between joined pieces.
+            if (gap == 0)
+              Positioned.fill(child: CustomPaint(painter: ScenePainter(scene))),
             for (final id in _drawingOrder)
               _place(pieces.indexOf(id), id, whole, piece),
           ],
@@ -51,10 +60,16 @@ class PicturePieces extends StatelessWidget {
     ),
   );
 
+  static const _slide = Duration(milliseconds: 300);
+  static const Curve _curve = Curves.easeOutCubic;
+
+  /// The pieces that move come last, and the one picked up after them.
   List<int> get _drawingOrder {
     final top = selected == null ? null : pieces[selected!];
     return [
       for (var id = 0; id < pieces.length; id++)
+        if (id != top && !moved.contains(id)) id,
+      for (final id in moved)
         if (id != top) id,
       ?top,
     ];
@@ -62,44 +77,54 @@ class PicturePieces extends StatelessWidget {
 
   Widget _place(int place, int id, Size whole, Size piece) {
     final isSelected = place == selected;
+    final pull = isSelected ? dragged : Offset.zero;
     return AnimatedPositioned(
       key: ValueKey(id),
-      duration: const Duration(milliseconds: 180),
-      curve: Curves.easeOut,
+      duration: _slide,
+      curve: _curve,
       left: place % columns * piece.width,
       top: place ~/ columns * piece.height,
       width: piece.width,
       height: piece.height,
-      child: AnimatedScale(
-        scale: isSelected ? 1.06 : 1,
-        duration: const Duration(milliseconds: 120),
-        child: Padding(
-          padding: EdgeInsets.all(gap / 2),
-          child: AnimatedOpacity(
-            opacity: isDimmed?.call(place) ?? false ? 0.45 : 1,
-            duration: const Duration(milliseconds: 120),
-            child: DecoratedBox(
-              position: DecorationPosition.foreground,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(gap * 2),
-                border: Border.all(
-                  color: isSelected ? Colors.white : Colors.transparent,
-                  width: 4,
+      child: TweenAnimationBuilder<Offset>(
+        tween: Tween(end: pull),
+        // Under the finger it follows at once. Let go, it slides home.
+        duration: pull == Offset.zero ? _slide : Duration.zero,
+        curve: _curve,
+        builder: (context, pull, child) =>
+            Transform.translate(offset: pull, child: child),
+        child: AnimatedScale(
+          scale: isSelected ? 1.08 : 1,
+          duration: const Duration(milliseconds: 160),
+          curve: Curves.easeOutBack,
+          child: Padding(
+            padding: EdgeInsets.all(gap / 2),
+            child: AnimatedOpacity(
+              opacity: isDimmed?.call(place) ?? false ? 0.45 : 1,
+              duration: const Duration(milliseconds: 120),
+              child: DecoratedBox(
+                position: DecorationPosition.foreground,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(gap * 2),
+                  border: Border.all(
+                    color: isSelected ? Colors.white : Colors.transparent,
+                    width: 4,
+                  ),
                 ),
-              ),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(gap * 2),
-                child: RepaintBoundary(
-                  child: CustomPaint(
-                    painter: PiecePainter(
-                      scene,
-                      whole: whole,
-                      corner: Offset(
-                        id % columns * piece.width + gap / 2,
-                        id ~/ columns * piece.height + gap / 2,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(gap * 2),
+                  child: RepaintBoundary(
+                    child: CustomPaint(
+                      painter: PiecePainter(
+                        scene,
+                        whole: whole,
+                        corner: Offset(
+                          id % columns * piece.width + gap / 2,
+                          id ~/ columns * piece.height + gap / 2,
+                        ),
                       ),
+                      size: Size.infinite,
                     ),
-                    size: Size.infinite,
                   ),
                 ),
               ),

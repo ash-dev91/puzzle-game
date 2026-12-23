@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:brain_crown/data/providers.dart';
 import 'package:brain_crown/data/sharing.dart';
@@ -9,6 +10,7 @@ import 'package:brain_crown/screens/dates.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:brain_crown/widgets/bar.dart';
 import 'package:brain_crown/widgets/buttons.dart';
+import 'package:brain_crown/widgets/confetti.dart';
 import 'package:brain_crown/widgets/motion.dart';
 import 'package:brain_crown/widgets/page_body.dart';
 import 'package:brain_engine/brain_engine.dart';
@@ -34,10 +36,13 @@ class ResultScreen extends ConsumerStatefulWidget {
 }
 
 class _ResultScreenState extends ConsumerState<ResultScreen>
-    with SingleTickerProviderStateMixin {
-  static const _perAreaMs = 520;
-  static const _crownMs = 620;
-  static final int _totalMs = Area.values.length * _perAreaMs + _crownMs;
+    with TickerProviderStateMixin {
+  // The show, in milliseconds: the areas one by one, a short wait, the crown,
+  // and then the words.
+  static const _areasAt = 300;
+  static const _perAreaMs = 440;
+  static const _waitMs = 240;
+  static const _crownMs = 1000;
 
   late final TestResult _result = ref
       .read(progressProvider)
@@ -47,10 +52,23 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
   late final List<Area> _order = [...Area.values]
     ..sort((a, b) => _result.scores[a]!.compareTo(_result.scores[b]!));
 
+  static final int _crownAt =
+      _areasAt + Area.values.length * _perAreaMs + _waitMs;
+
+  /// When the crown touches the brain. Without a crown the words come then.
+  late final double _landedAt = _result.crown == null
+      ? _crownAt.toDouble()
+      : _crownAt + BrainView.crownLandsAt * _crownMs;
+  late final double _totalMs = _landedAt + 1000;
+
   late final AnimationController _reveal = AnimationController(
     vsync: this,
-    duration: Duration(milliseconds: _totalMs),
+    duration: Duration(milliseconds: _totalMs.round()),
   )..addListener(_soundAlong);
+  late final AnimationController _confetti = AnimationController(
+    vsync: this,
+    duration: Confetti.length,
+  );
 
   int _soundsPlayed = 0;
   bool _started = false;
@@ -74,30 +92,49 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
   @override
   void dispose() {
     _reveal.dispose();
+    _confetti.dispose();
     super.dispose();
   }
 
+  double get _ms => _reveal.value * _totalMs;
+
+  int _startOf(int place) => _areasAt + place * _perAreaMs;
+
   /// How far area number [place] has lit up, from 0 to 1.
-  double _lightAt(int place) => Curves.easeOut.transform(
-    ((_reveal.value * _totalMs - place * _perAreaMs) / _perAreaMs).clamp(0, 1),
+  double _lightAt(int place) => Curves.easeOutCubic.transform(
+    partOf(_ms, _startOf(place).toDouble(), _startOf(place) + 1.4 * _perAreaMs),
   );
 
-  /// How far the crown has dropped, from 0 to 1.
-  double get _crownDrop => Curves.easeInCubic.transform(
-    ((_reveal.value * _totalMs - Area.values.length * _perAreaMs) / _crownMs)
-        .clamp(0, 1),
-  );
+  /// How brightly area number [place] flashes, just after it lights up.
+  double _flashAt(int place) {
+    final t = partOf(
+      _ms,
+      _startOf(place).toDouble(),
+      _startOf(place) + _perAreaMs * 1.3,
+    );
+    return min(1, t * 9) * (1 - t) * (1 - t);
+  }
+
+  /// How far the crown has dropped and settled, from 0 to 1.
+  double get _crownDrop =>
+      partOf(_ms, _crownAt.toDouble(), _crownAt.toDouble() + _crownMs);
+
+  /// How far something that comes [after] the landing is there.
+  double _afterLanding(double after, double length) =>
+      partOf(_ms, _landedAt + after, _landedAt + after + length);
 
   /// Plays a rising note as each area lights up, and the crown as it lands.
   void _soundAlong() {
     final feedback = ref.read(feedbackProvider);
     while (_soundsPlayed < Area.values.length &&
-        _reveal.value * _totalMs >= _soundsPlayed * _perAreaMs) {
+        _ms >= _startOf(_soundsPlayed)) {
       feedback.lightUp(_soundsPlayed++);
     }
-    if (_soundsPlayed == Area.values.length && _reveal.value == 1) {
+    if (_soundsPlayed == Area.values.length && _ms >= _landedAt) {
       _soundsPlayed++;
-      if (_result.crown != null) feedback.crown();
+      if (_result.crown == null) return;
+      feedback.crown();
+      _confetti.forward();
     }
   }
 
@@ -114,21 +151,22 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
     final text = Theme.of(context).textTheme;
     final crown = _result.crown;
     final level = ref.watch(progressProvider.select((one) => one.level));
-    final percents = _result.rounded;
-    final light = lightOf(_result.scores, crown);
     final shown = {
       for (final (place, area) in _order.indexed) area: _lightAt(place),
     };
-    final isDone = _reveal.value == 1;
+    final wordsIn = _afterLanding(0, 560);
     return PageBody(
       padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
+      arrives: !widget.reveal,
       children: [
-        AnimatedOpacity(
-          opacity: isDone ? 1 : 0,
-          duration: const Duration(milliseconds: 250),
-          child: Column(
-            children: [
-              FittedBox(
+        Column(
+          children: [
+            Arriving(
+              amount: const Springy(9).transform(wordsIn),
+              opacity: partOf(wordsIn, 0, 0.35),
+              from: const Offset(0, 14),
+              scaleFrom: 0.6,
+              child: FittedBox(
                 fit: BoxFit.scaleDown,
                 child: Text(
                   crown == null
@@ -137,52 +175,90 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
                   style: text.headlineLarge,
                 ),
               ),
-              const SizedBox(height: 8),
-              Text(
+            ),
+            const SizedBox(height: 8),
+            Arriving(
+              amount: Curves.easeOutCubic.transform(_afterLanding(180, 420)),
+              from: const Offset(0, 10),
+              child: Text(
                 '${_result.overall.round()}% overall, ${level.title} level',
                 textAlign: TextAlign.center,
                 style: text.bodyLarge!.copyWith(color: Palette.quietText),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
         const SizedBox(height: 26),
-        BrainView(
-          light: {
-            for (final area in Area.values) area: shown[area]! * light[area]!,
-          },
-          percents: {
-            for (final area in Area.values)
-              if (shown[area]! > 0) area: percents[area]!,
-          },
-          leader: isDone || _crownDrop > 0 ? crown : null,
-          crownDrop: _crownDrop,
-          lessMotion: lessMotionOf(context, ref),
-          label: [
-            for (final area in Area.values)
-              '${area.title} ${percents[area]} percent',
-            if (crown != null) 'the crown is on ${crown.title}',
-          ].join(', '),
-        ),
+        _brain(context, shown),
         const PageGap(),
         for (final area in _order.reversed)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 7),
             child: _ScoreRow(
               area: area,
-              percent: percents[area]!,
+              percent: _result.rounded[area]!,
               shown: shown[area]!,
+              isLeader: area == crown && _crownDrop >= BrainView.crownLandsAt,
             ),
           ),
         const PageGap(),
-        _Actions(
-          seed: widget.seed,
-          result: _result,
-          friend: widget.friend,
-          isNew: widget.reveal,
+        Arriving(
+          amount: Curves.easeOutCubic.transform(_afterLanding(480, 520)),
+          from: const Offset(0, 40),
+          child: _Actions(
+            seed: widget.seed,
+            result: _result,
+            friend: widget.friend,
+            isNew: widget.reveal,
+          ),
         ),
       ],
     );
+  }
+
+  Widget _brain(BuildContext context, Map<Area, double> shown) {
+    final crown = _result.crown;
+    final percents = _result.rounded;
+    final light = lightOf(_result.scores, crown);
+    final flashes = {
+      for (final (place, area) in _order.indexed) area: _flashAt(place),
+    };
+    final flash = flashes.values.reduce(max);
+    // It shrinks a little while the crown falls, as if holding its breath.
+    final held = crown == null
+        ? 0.0
+        : partOf(_ms, _crownAt.toDouble() - _waitMs, _landedAt);
+    final opens = widget.reveal ? partOf(_ms, 0, _areasAt.toDouble()) : 1.0;
+    final scale =
+        0.94 +
+        0.06 * Curves.easeOutCubic.transform(opens) +
+        0.035 * flash -
+        0.035 * (held < 1 ? Curves.easeInOut.transform(held) : 0);
+    final brain = Transform.scale(
+      scale: scale,
+      child: BrainView(
+        light: {
+          for (final area in Area.values) area: shown[area]! * light[area]!,
+        },
+        percents: {
+          for (final area in Area.values)
+            if (shown[area]! > 0)
+              area: (percents[area]! * shown[area]!).round(),
+        },
+        leader: _crownDrop > 0 ? crown : null,
+        crownDrop: _crownDrop,
+        flashes: flashes,
+        lessMotion: lessMotionOf(context, ref),
+        label: [
+          for (final area in Area.values)
+            '${area.title} ${percents[area]} percent',
+          if (crown != null) 'the crown is on ${crown.title}',
+        ].join(', '),
+      ),
+    );
+    return crown == null
+        ? brain
+        : Confetti(time: _confetti, leader: crown, brain: brain);
   }
 }
 
@@ -281,7 +357,12 @@ class _Actions extends ConsumerWidget {
 }
 
 class _ScoreRow extends StatelessWidget {
-  const new({required this.area, required this.percent, required this.shown});
+  const new({
+    required this.area,
+    required this.percent,
+    required this.shown,
+    required this.isLeader,
+  });
 
   final Area area;
   final int percent;
@@ -289,35 +370,46 @@ class _ScoreRow extends StatelessWidget {
   /// How much of the bar is drawn yet, from 0 to 1.
   final double shown;
 
+  /// Whether the crown is on this area now.
+  final bool isLeader;
+
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 4,
-      children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                area.title,
-                style: text.bodyMedium!.copyWith(fontWeight: FontWeight.w500),
+    return Pop(
+      trigger: isLeader ? area : null,
+      size: 0.04,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 4,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  area.title,
+                  style: text.bodyMedium!.copyWith(fontWeight: FontWeight.w500),
+                ),
               ),
-            ),
-            Opacity(
-              opacity: shown,
-              child: Text('$percent%', style: text.labelLarge),
-            ),
-          ],
-        ),
-        ExcludeSemantics(
-          child: Bar(
-            value: percent / 100 * shown,
-            colour: area.colour,
-            label: '',
+              Opacity(
+                opacity: min(1, shown * 3),
+                child: Text(
+                  '${(percent * shown).round()}%',
+                  style: text.labelLarge,
+                  semanticsLabel: '$percent%',
+                ),
+              ),
+            ],
           ),
-        ),
-      ],
+          ExcludeSemantics(
+            child: Bar(
+              value: percent / 100 * shown,
+              colour: area.colour,
+              label: '',
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

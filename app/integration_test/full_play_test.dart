@@ -31,22 +31,16 @@ void main() {
     }
 
     // A new player tries one easy question from each area first.
-    await tester.tap(find.text('Next'));
-    await play(tester, const Duration(milliseconds: 300));
-    await tester.tap(find.text('Next'));
-    await play(tester, const Duration(milliseconds: 300));
-    await tester.tap(find.text('Try one of each'));
-    await play(tester, const Duration(milliseconds: 600));
+    await press(tester, 'Next');
+    await press(tester, 'Next');
+    await press(tester, 'Try one of each');
     for (final _ in Area.values) {
-      await tester.tap(find.text('Go'));
-      await tester.pump();
+      await tapSoon(tester, find.text('Go'));
       await playQuestion(() => app.read(welcomeGameProvider));
     }
-    await tester.tap(find.text('Go to my brain'));
-    await play(tester, const Duration(milliseconds: 600));
+    await press(tester, 'Go to my brain');
 
-    await tester.tap(find.text('Start today’s test'));
-    await play(tester, const Duration(milliseconds: 600));
+    await press(tester, 'Start today’s test');
     await answerDaily(
       tester,
       app,
@@ -55,19 +49,12 @@ void main() {
     );
     await play(tester, const Duration(seconds: 5));
     expect(find.text('You’re a Logic brain'), findsOneWidget);
-    await tester.ensureVisible(find.text('Back to home'));
-    await tester.tap(find.text('Back to home'));
-    await play(tester, const Duration(milliseconds: 600));
+    await press(tester, 'Back to home');
     expect(find.text('See today’s brain'), findsOneWidget);
 
-    await tester.ensureVisible(find.text('Visual'));
-    await tester.tap(find.text('Visual'));
-    await play(tester, const Duration(milliseconds: 600));
-    await tester.ensureVisible(find.text('Count what flies past'));
-    await tester.tap(find.text('Count what flies past'));
-    await play(tester, const Duration(milliseconds: 600));
-    await tester.tap(find.text('Go'));
-    await tester.pump();
+    await press(tester, 'Visual');
+    await press(tester, 'Count what flies past');
+    await tapSoon(tester, find.text('Go'));
     for (var i = 0; i < PracticeRun.length; i++) {
       await playQuestion(() => app.read(practiceGameProvider(Puzzle.sky)));
     }
@@ -87,8 +74,7 @@ void main() {
     final challenge = challengeGameProvider(seed);
     while (app.read(challenge).stage != GameStage.finished) {
       if (app.read(challenge).stage == GameStage.intro) {
-        await tester.tap(find.text('Go'));
-        await tester.pump();
+        await tapSoon(tester, find.text('Go'));
       }
       await playQuestion(() => app.read(challenge));
     }

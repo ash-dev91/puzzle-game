@@ -2,6 +2,9 @@ import 'package:brain_crown/data/providers.dart';
 import 'package:brain_crown/data/reminders.dart';
 import 'package:brain_crown/data/settings.dart';
 import 'package:brain_crown/data/sharing.dart';
+import 'package:brain_crown/data/version.dart';
+import 'package:brain_crown/drawing/brain_view.dart';
+import 'package:brain_crown/drawing/frame_watch.dart';
 import 'package:brain_crown/name.dart';
 import 'package:brain_crown/screens/dates.dart';
 import 'package:brain_crown/theme.dart';
@@ -113,7 +116,7 @@ class SettingsScreen extends ConsumerWidget {
                   onTap: () => _pickTime(context, ref, reminder),
                 ),
               const Divider(color: Palette.card, height: 32),
-              if (ref.watch(testBuildProvider))
+              if (ref.watch(testBuildProvider)) ...[
                 ListTile(
                   title: Text('Send my results', style: text.bodyLarge),
                   subtitle: Text(
@@ -124,6 +127,8 @@ class SettingsScreen extends ConsumerWidget {
                   trailing: const Icon(Icons.ios_share_rounded),
                   onTap: () => _sendAnswers(ref),
                 ),
+                const _MotionSpeed(),
+              ],
               ListTile(
                 title: Text('Licences', style: text.bodyLarge),
                 trailing: const Icon(Icons.chevron_right_rounded),
@@ -143,9 +148,50 @@ class SettingsScreen extends ConsumerWidget {
                 ),
                 onTap: () => _erase(context, ref),
               ),
+              if (ref.watch(versionProvider).value case final version?)
+                ListTile(
+                  title: Text('Version', style: text.bodyLarge),
+                  subtitle: Text(
+                    version,
+                    style: text.bodySmall!.copyWith(color: Palette.quietText),
+                  ),
+                ),
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// How many pictures a second this phone really shows, for test players.
+class _MotionSpeed extends ConsumerWidget {
+  const new();
+
+  String _describe(BuildContext context, WidgetRef ref) {
+    if (!ref.watch(brainMayMoveProvider)) {
+      return 'The brain stands still, because this phone drew it too slowly.';
+    }
+    final watch = ref.watch(frameWatchProvider);
+    final speed = watch.speed;
+    final screen = View.of(context).display.refreshRate;
+    if (speed == null || screen <= 0) return 'Not measured yet.';
+    // One missed turn of the screen makes a picture late.
+    final late = watch.lateShare(
+      Duration(microseconds: (1.5e6 / screen).round()),
+    );
+    return '${speed.round()} pictures a second on a ${screen.round()} Hz '
+        'screen, ${(100 * late).round()}% late.';
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final text = Theme.of(context).textTheme;
+    return ListTile(
+      title: Text('Motion on this phone', style: text.bodyLarge),
+      subtitle: Text(
+        _describe(context, ref),
+        style: text.bodySmall!.copyWith(color: Palette.quietText),
       ),
     );
   }

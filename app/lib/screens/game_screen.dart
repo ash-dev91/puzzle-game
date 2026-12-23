@@ -6,6 +6,7 @@ import 'package:brain_crown/screens/puzzle/question_view.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:brain_crown/widgets/buttons.dart';
 import 'package:brain_crown/widgets/page_body.dart';
+import 'package:brain_crown/widgets/transitions.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -45,6 +46,17 @@ class GameScreen extends StatefulWidget {
 }
 
 class _GameScreenState extends State<GameScreen> {
+  /// The first question after another kind of screen.
+  late int _firstAttempt = widget.state.attempt;
+
+  @override
+  void didUpdateWidget(GameScreen old) {
+    super.didUpdateWidget(old);
+    if (old.state.stage != GameStage.playing) {
+      _firstAttempt = widget.state.attempt;
+    }
+  }
+
   void _leave() => context.go(widget.exit);
 
   Future<void> _askToQuit() async {
@@ -69,30 +81,39 @@ class _GameScreenState extends State<GameScreen> {
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) unawaited(_askToQuit());
       },
-      child: switch (state.stage) {
-        GameStage.intro => PuzzleIntro(
-          key: ValueKey(state.question.puzzle),
-          puzzle: state.question.puzzle,
-          detail: widget.introDetail,
-          onGo: game.begin,
-          onQuit: _leave,
+      child: PartSwitcher(
+        // Questions follow each other inside one part. The header stays.
+        child: KeyedSubtree(
+          key: ValueKey((
+            state.stage,
+            state.stage == GameStage.intro ? state.question.puzzle : null,
+          )),
+          child: switch (state.stage) {
+            GameStage.intro => PuzzleIntro(
+              puzzle: state.question.puzzle,
+              detail: widget.introDetail,
+              onGo: game.begin,
+              onQuit: _leave,
+            ),
+            GameStage.waiting => _WaitingView(
+              state: state,
+              stopLabel: widget.exit == '/' ? 'Back to home' : 'Stop here',
+              onContinue: game.begin,
+              onQuit: _leave,
+            ),
+            GameStage.playing => QuestionView(
+              key: ValueKey(state.attempt),
+              state: state,
+              isFirst: state.attempt == _firstAttempt,
+              onAnswer: game.answer,
+              onDone: game.next,
+              onInterrupted: game.interrupt,
+              onQuit: () => unawaited(_askToQuit()),
+            ),
+            GameStage.finished => widget.finished,
+          },
         ),
-        GameStage.waiting => _WaitingView(
-          state: state,
-          stopLabel: widget.exit == '/' ? 'Back to home' : 'Stop here',
-          onContinue: game.begin,
-          onQuit: _leave,
-        ),
-        GameStage.playing => QuestionView(
-          key: ValueKey(state.attempt),
-          state: state,
-          onAnswer: game.answer,
-          onDone: game.next,
-          onInterrupted: game.interrupt,
-          onQuit: () => unawaited(_askToQuit()),
-        ),
-        GameStage.finished => widget.finished,
-      },
+      ),
     );
   }
 }

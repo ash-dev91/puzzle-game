@@ -153,11 +153,23 @@ class BrainCrownApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final lessMotion = ref.watch(
+      settingsProvider.select((settings) => settings.lessMotion),
+    );
     return MaterialApp.router(
       title: gameName,
       debugShowCheckedModeBanner: false,
       theme: buildTheme(),
       routerConfig: ref.watch(routerProvider),
+      // The player's own choice works like the phone's setting.
+      builder: (context, screen) => MediaQuery(
+        data: MediaQuery.of(context).copyWith(
+          disableAnimations:
+              lessMotion || MediaQuery.disableAnimationsOf(context),
+        ),
+        // Screens fade into this colour, not into black.
+        child: ColoredBox(color: Palette.background, child: screen),
+      ),
     );
   }
 }

@@ -3,6 +3,7 @@ import 'package:brain_crown/drawing/picture_pieces.dart';
 import 'package:brain_crown/drawing/scene_painter.dart';
 import 'package:brain_crown/flow/question_clock.dart';
 import 'package:brain_crown/theme.dart';
+import 'package:brain_crown/widgets/motion.dart';
 import 'package:brain_engine/brain_engine.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -32,6 +33,13 @@ class _PictureBoardState extends ConsumerState<PictureBoard> {
   int? _draggedFrom;
   int? _draggedTo;
 
+  /// Where the finger took hold, and how far it has pulled the piece.
+  Offset _grip = Offset.zero;
+  Offset _pull = Offset.zero;
+
+  /// The pieces of the last swap.
+  Set<int> _moved = const {};
+
   /// The choice before a drag began.
   int? _selectedBefore;
 
@@ -54,6 +62,7 @@ class _PictureBoardState extends ConsumerState<PictureBoard> {
   void _swap(int a, int b) {
     ref.read(feedbackProvider).tap();
     setState(() {
+      _moved = {_pieces[b], _pieces[a]};
       _pieces = PictureQuestion.swapped(_pieces, a, b);
       _used++;
       _selected = null;
@@ -65,18 +74,23 @@ class _PictureBoardState extends ConsumerState<PictureBoard> {
     }
   }
 
-  void _drag(int? place) {
+  void _drag(Offset position, Size size) {
     if (!_isOpen) return;
+    final place = _placeAt(position, size);
     _draggedTo = place;
-    if (_draggedFrom != null) return;
+    if (_draggedFrom != null) {
+      return setState(() => _pull = position - _grip);
+    }
     _draggedFrom = place;
     _selectedBefore = _selected;
+    _grip = position;
     setState(() => _selected = place);
   }
 
   void _drop() {
     final (from, to) = (_draggedFrom, _draggedTo);
     _draggedFrom = _draggedTo = null;
+    _pull = Offset.zero;
     if (!_isOpen || from == null) return;
     if (to == from) {
       // A finger that slipped a little during a tap.
@@ -104,6 +118,7 @@ class _PictureBoardState extends ConsumerState<PictureBoard> {
   @override
   Widget build(BuildContext context) {
     final isOver = widget.phase == QuestionPhase.feedback;
+    final isSolved = PictureQuestion.isSolved(_pieces);
     final selected = _selected;
     return Column(
       spacing: 14,
@@ -120,24 +135,39 @@ class _PictureBoardState extends ConsumerState<PictureBoard> {
                     if (place != null) _tap(place);
                   },
                   onPanStart: (drag) =>
-                      _drag(_placeAt(drag.localPosition, limits.biggest)),
+                      _drag(drag.localPosition, limits.biggest),
                   onPanUpdate: (drag) =>
-                      _drag(_placeAt(drag.localPosition, limits.biggest)),
+                      _drag(drag.localPosition, limits.biggest),
                   onPanEnd: (_) => _drop(),
                   onPanCancel: _drop,
                   excludeFromSemantics: true,
                   child: Stack(
                     children: [
-                      PicturePieces(
-                        scene: _question.scene,
-                        columns: _question.columns,
-                        pieces: isOver ? ([..._pieces]..sort()) : _pieces,
-                        selected: selected,
-                        isDimmed: selected == null
-                            ? null
-                            : (place) =>
-                                  place != selected &&
-                                  !_question.canSwap(selected, place),
+                      Pop(
+                        trigger: isSolved && isOver ? isSolved : null,
+                        size: 0.05,
+                        // A finished picture closes its gaps.
+                        child: Glide(
+                          value: isOver ? 0 : 4,
+                          builder: (context, gap) => ClipRRect(
+                            borderRadius: BorderRadius.circular(20 - 5 * gap),
+                            clipBehavior: isOver ? Clip.antiAlias : Clip.none,
+                            child: PicturePieces(
+                              scene: _question.scene,
+                              columns: _question.columns,
+                              pieces: isOver ? ([..._pieces]..sort()) : _pieces,
+                              gap: gap,
+                              selected: selected,
+                              dragged: _pull,
+                              moved: _moved,
+                              isDimmed: selected == null
+                                  ? null
+                                  : (place) =>
+                                        place != selected &&
+                                        !_question.canSwap(selected, place),
+                            ),
+                          ),
+                        ),
                       ),
                       Positioned.fill(child: _spokenPlaces()),
                     ],
@@ -209,7 +239,11 @@ class _Goal extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('$left', style: text.headlineLarge),
+                  Pop(
+                    trigger: left,
+                    size: 0.25,
+                    child: Text('$left', style: text.headlineLarge),
+                  ),
                   Text(
                     left == 1 ? 'swap left' : 'swaps left',
                     style: text.bodyMedium!.copyWith(color: Palette.quietText),

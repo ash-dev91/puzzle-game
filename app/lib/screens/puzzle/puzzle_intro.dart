@@ -196,9 +196,14 @@ class _PuzzleExampleState extends ConsumerState<PuzzleExample>
   /// Squares are added until they balance the circle.
   Widget _weighing(double t) {
     final squares = (t * 5).floor().clamp(0, 3);
-    return ScalesView(
-      Scales(const Pan(shapes: [Shape.circle]), Pan(squares: squares)),
-      lean: squares / 3 - 1,
+    return Glide(
+      value: squares / 3 - 1,
+      duration: const Duration(milliseconds: 700),
+      curve: const Springy(12),
+      builder: (context, lean) => ScalesView(
+        Scales(const Pan(shapes: [Shape.circle]), Pan(squares: squares)),
+        lean: lean,
+      ),
     );
   }
 }
@@ -223,12 +228,16 @@ class _FlashingShapes extends StatelessWidget {
             Flexible(
               child: AspectRatio(
                 aspectRatio: 1,
-                child: DecoratedBox(
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 90),
+                  alignment: Alignment.center,
                   decoration: BoxDecoration(
                     color: i == lit ? Palette.memory : Palette.card,
                     borderRadius: BorderRadius.circular(24),
                   ),
-                  child: Center(
+                  child: Pop(
+                    trigger: i == lit ? lit : null,
+                    size: 0.2,
                     child: ShapeIcon(
                       shape,
                       size: 58,

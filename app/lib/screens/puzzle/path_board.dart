@@ -82,6 +82,10 @@ class _PathBoardState extends ConsumerState<PathBoard> {
                       numbers: _question.numbers,
                       path: isOver ? _question.answer : _path,
                       next: _isOpen ? _question.nextFor(_path) : const {},
+                      isSolved:
+                          isOver &&
+                          _question.totalOf(_path) == _question.target &&
+                          _path.last == _question.numbers.length - 1,
                     ),
                   ),
                   Positioned.fill(child: _spokenPlaces()),

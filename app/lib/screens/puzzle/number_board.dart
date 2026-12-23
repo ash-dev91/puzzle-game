@@ -1,6 +1,7 @@
 import 'package:brain_crown/flow/question_clock.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:brain_crown/widgets/keypad.dart';
+import 'package:brain_crown/widgets/motion.dart';
 import 'package:brain_engine/brain_engine.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -34,17 +35,28 @@ class _NumberBoardState extends State<NumberBoard> {
       children: [
         Expanded(
           child: Center(
-            child: switch (widget.phase) {
-              QuestionPhase.show => NumberLine(question.digits),
-              QuestionPhase.answer => NumberLine(
-                _typed,
-                count: question.digits.length,
+            child: Entrance(
+              key: ValueKey(widget.phase),
+              duration: const Duration(milliseconds: 260),
+              from: Offset.zero,
+              scaleFrom: 0.8,
+              curve: const Springy(),
+              child: Pop(
+                trigger: _typed,
+                size: 0.05,
+                child: switch (widget.phase) {
+                  QuestionPhase.show => NumberLine(question.digits),
+                  QuestionPhase.answer => NumberLine(
+                    _typed,
+                    count: question.digits.length,
+                  ),
+                  QuestionPhase.feedback => NumberLine(
+                    question.answer,
+                    typed: _typed,
+                  ),
+                },
               ),
-              QuestionPhase.feedback => NumberLine(
-                question.answer,
-                typed: _typed,
-              ),
-            },
+            ),
           ),
         ),
         Flexible(

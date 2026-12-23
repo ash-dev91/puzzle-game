@@ -1,3 +1,6 @@
+import 'dart:math';
+
+import 'package:brain_crown/data/progress.dart';
 import 'package:brain_crown/data/providers.dart';
 import 'package:brain_crown/drawing/brain_view.dart';
 import 'package:brain_crown/flow/game.dart';
@@ -7,6 +10,7 @@ import 'package:brain_crown/screens/puzzle/puzzle_header.dart';
 import 'package:brain_crown/screens/wording.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:brain_crown/widgets/buttons.dart';
+import 'package:brain_crown/widgets/confetti.dart';
 import 'package:brain_crown/widgets/motion.dart';
 import 'package:brain_crown/widgets/page_body.dart';
 import 'package:brain_engine/brain_engine.dart';
@@ -66,11 +70,24 @@ class LevelUp extends ConsumerStatefulWidget {
 }
 
 class _LevelUpState extends ConsumerState<LevelUp>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _glow = AnimationController(
+    with TickerProviderStateMixin {
+  // The show, in milliseconds: the area lights up, and then the crown drops.
+  static const double _glowAt = 350;
+  static const double _glowMs = 700;
+  static const double _crownAt = 1150;
+  static const double _crownMs = 1000;
+  static const double _landedAt = _crownAt + BrainView.crownLandsAt * _crownMs;
+  static const double _totalMs = _landedAt + 900;
+
+  late final AnimationController _show = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 1400),
+    duration: Duration(milliseconds: _totalMs.round()),
+  )..addListener(_celebrate);
+  late final AnimationController _confetti = AnimationController(
+    vsync: this,
+    duration: Confetti.length,
   );
+  bool _isLanded = false;
   bool _started = false;
 
   @override
@@ -78,17 +95,28 @@ class _LevelUpState extends ConsumerState<LevelUp>
     super.didChangeDependencies();
     if (_started) return;
     _started = true;
-    ref.read(feedbackProvider).crown();
     if (lessMotionOf(context, ref)) {
-      _glow.value = 1;
+      _isLanded = true;
+      _show.value = 1;
+      ref.read(feedbackProvider).crown();
     } else {
-      _glow.forward();
+      _show.forward();
     }
+  }
+
+  double get _ms => _show.value * _totalMs;
+
+  void _celebrate() {
+    if (_isLanded || _ms < _landedAt) return;
+    _isLanded = true;
+    ref.read(feedbackProvider).crown();
+    _confetti.forward();
   }
 
   @override
   void dispose() {
-    _glow.dispose();
+    _show.dispose();
+    _confetti.dispose();
     super.dispose();
   }
 
@@ -103,55 +131,96 @@ class _LevelUpState extends ConsumerState<LevelUp>
         const SizedBox(height: 8),
         Center(child: AnswerDots(widget.marks, colour: area.colour, size: 28)),
         const PageGap(),
-        AnimatedBuilder(
-          animation: _glow,
-          builder: (context, _) {
-            final glow = Curves.easeOutBack.transform(_glow.value);
-            return Transform.scale(
-              scale: 0.9 + 0.1 * glow,
-              child: BrainView(
-                light: {
-                  for (final one in progress.areas.values)
-                    one.area: one.area == area
-                        ? (0.3 + 0.7 * glow).clamp(0, 1).toDouble()
-                        : 0.15 + 0.35 * one.growth / 100,
-                },
-                leader: area,
-                crownDrop: Curves.easeInCubic.transform(_glow.value),
-                lessMotion: lessMotionOf(context, ref),
-                label: 'Your brain, with ${area.title} glowing brightly',
-              ),
-            );
-          },
+        Confetti(
+          time: _confetti,
+          leader: area,
+          brain: AnimatedBuilder(
+            animation: _show,
+            builder: (context, _) => _brain(context, progress),
+          ),
         ),
         const PageGap(),
-        Text(
-          '${area.title} ${widget.level.title}',
-          textAlign: TextAlign.center,
-          style: text.headlineLarge!.copyWith(color: area.colour),
+        _afterLanding(
+          0,
+          Text(
+            '${area.title} ${widget.level.title}',
+            textAlign: TextAlign.center,
+            style: text.headlineLarge!.copyWith(color: area.colour),
+          ),
+          pops: true,
         ),
         const SizedBox(height: 10),
-        Text(
-          'You passed the trial. ${area.title} can now fill up to '
-          '${widget.level.ceiling.round()}%.',
-          textAlign: TextAlign.center,
-          style: text.bodyLarge,
+        _afterLanding(
+          160,
+          Text(
+            'You passed the trial. ${area.title} can now fill up to '
+            '${widget.level.ceiling.round()}%.',
+            textAlign: TextAlign.center,
+            style: text.bodyLarge,
+          ),
         ),
         if (overall != widget.overallBefore) ...[
           const SizedBox(height: 10),
-          Text(
-            'You are now a ${overall.title} overall.',
-            textAlign: TextAlign.center,
-            style: text.titleMedium,
+          _afterLanding(
+            260,
+            Text(
+              'You are now a ${overall.title} overall.',
+              textAlign: TextAlign.center,
+              style: text.titleMedium,
+            ),
           ),
         ],
         const PageGap(),
-        BigButton(
-          label: 'Continue',
-          colour: area.colour,
-          onPressed: () => context.go('/area/${area.key}'),
+        _afterLanding(
+          380,
+          BigButton(
+            label: 'Continue',
+            colour: area.colour,
+            onPressed: () => context.go('/area/${area.key}'),
+          ),
         ),
       ],
+    );
+  }
+
+  /// Brings [child] in when the crown has landed for [after] milliseconds.
+  Widget _afterLanding(double after, Widget child, {bool pops = false}) =>
+      AnimatedBuilder(
+        animation: _show,
+        child: child,
+        builder: (context, child) {
+          final start = _landedAt + after;
+          final t = partOf(_ms, start, start + 520);
+          final curve = pops ? const Springy(9) : Curves.easeOutCubic;
+          return Arriving(
+            amount: curve.transform(t),
+            opacity: partOf(t, 0, 0.4),
+            scaleFrom: pops ? 0.6 : 1,
+            child: child!,
+          );
+        },
+      );
+
+  Widget _brain(BuildContext context, Progress progress) {
+    final t = partOf(_ms, _glowAt, _glowAt + _glowMs);
+    final glow = Curves.easeOutCubic.transform(t);
+    final flash = min(1, t * 8) * (1 - t) * (1 - t);
+    final held = partOf(_ms, _crownAt - 150, _landedAt);
+    return Transform.scale(
+      scale: 1 + 0.05 * flash - (held < 1 ? 0.035 * held : 0),
+      child: BrainView(
+        light: {
+          for (final one in progress.areas.values)
+            one.area: one.area == widget.area
+                ? 0.3 + 0.7 * glow
+                : 0.15 + 0.35 * one.growth / 100,
+        },
+        leader: widget.area,
+        crownDrop: partOf(_ms, _crownAt, _crownAt + _crownMs),
+        flashes: {widget.area: flash},
+        lessMotion: lessMotionOf(context, ref),
+        label: 'Your brain, with ${widget.area.title} glowing brightly',
+      ),
     );
   }
 }

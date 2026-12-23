@@ -3,3 +3,5 @@ tags:
   screens:
   # Run by hand to draw the pictures for the stores.
   store:
+  # Run by hand to film how the game moves.
+  film:

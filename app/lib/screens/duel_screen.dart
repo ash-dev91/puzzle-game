@@ -40,8 +40,24 @@ class DuelScreen extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           spacing: 18,
           children: [
-            _Side(name: 'You', scores: mine, crown: result.crown),
-            _Side(name: 'Friend', scores: theirs, crown: _crownOf(theirs)),
+            Expanded(
+              child: Entrance(
+                duration: const Duration(milliseconds: 460),
+                from: const Offset(-60, 0),
+                child: _Side(name: 'You', scores: mine, crown: result.crown),
+              ),
+            ),
+            Expanded(
+              child: Entrance(
+                duration: const Duration(milliseconds: 460),
+                from: const Offset(60, 0),
+                child: _Side(
+                  name: 'Friend',
+                  scores: theirs,
+                  crown: _crownOf(theirs),
+                ),
+              ),
+            ),
           ],
         ),
         const PageGap(),
@@ -81,30 +97,34 @@ class _Side extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final text = Theme.of(context).textTheme;
     final overall = Duel.overall(scores);
-    return Expanded(
-      child: Column(
-        spacing: 8,
-        children: [
-          BrainView(
+    return Column(
+      spacing: 8,
+      children: [
+        Glide(
+          from: 0,
+          value: 1,
+          duration: const Duration(milliseconds: 1600),
+          curve: const Interval(0.35, 1),
+          builder: (context, drop) => BrainView(
             light: lightOf(scores, crown),
             leader: crown,
-            crownDrop: 1,
+            crownDrop: drop,
             lessMotion: lessMotionOf(context, ref),
             label: '$name, crown on ${crown?.title ?? 'no area'}',
           ),
-          MergeSemantics(
-            child: Column(
-              children: [
-                Text('$overall%', style: text.headlineMedium),
-                Text(
-                  name,
-                  style: text.bodyMedium!.copyWith(color: Palette.quietText),
-                ),
-              ],
-            ),
+        ),
+        MergeSemantics(
+          child: Column(
+            children: [
+              Text('$overall%', style: text.headlineMedium),
+              Text(
+                name,
+                style: text.bodyMedium!.copyWith(color: Palette.quietText),
+              ),
+            ],
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

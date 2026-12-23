@@ -1,4 +1,5 @@
 import 'package:brain_crown/data/providers.dart';
+import 'package:brain_crown/drawing/burst.dart';
 import 'package:brain_crown/flow/game.dart';
 import 'package:brain_crown/flow/question_clock.dart';
 import 'package:brain_crown/screens/puzzle/calculation_board.dart';
@@ -25,10 +26,14 @@ class QuestionView extends ConsumerStatefulWidget {
     required this.onDone,
     required this.onInterrupted,
     required this.onQuit,
+    this.isFirst = false,
     super.key,
   });
 
   final GameState state;
+
+  /// Whether the header was not on screen before this question.
+  final bool isFirst;
   final ValueChanged<Outcome> onAnswer;
   final VoidCallback onDone;
 
@@ -43,10 +48,19 @@ class QuestionView extends ConsumerStatefulWidget {
 }
 
 class _QuestionViewState extends ConsumerState<QuestionView>
-    with SingleTickerProviderStateMixin {
+    with TickerProviderStateMixin {
+  static const _burstLength = Duration(milliseconds: 720);
+
   late final QuestionClock _clock;
+  late final AnimationController _burst = AnimationController(
+    vsync: this,
+    duration: _burstLength,
+  );
   late final AppLifecycleListener _lifecycle;
   bool _ranOut = false;
+
+  /// Where the last finger touched the screen.
+  Offset? _finger;
 
   Question get _question => widget.state.question;
 
@@ -73,6 +87,7 @@ class _QuestionViewState extends ConsumerState<QuestionView>
   void dispose() {
     _lifecycle.dispose();
     _clock.dispose();
+    _burst.dispose();
     super.dispose();
   }
 
@@ -81,6 +96,7 @@ class _QuestionViewState extends ConsumerState<QuestionView>
     _clock.finish(right: right);
     final feedback = ref.read(feedbackProvider);
     right ? feedback.right() : feedback.wrong();
+    if (right && !lessMotionOf(context, ref)) _burst.forward();
     widget.onAnswer(
       Outcome(
         puzzle: _question.puzzle,
@@ -114,6 +130,8 @@ class _QuestionViewState extends ConsumerState<QuestionView>
     QuestionPhase.feedback => correction(_question),
   };
 
+  bool get _isOver => _clock.phase == QuestionPhase.feedback;
+
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: _clock,
@@ -122,32 +140,84 @@ class _QuestionViewState extends ConsumerState<QuestionView>
     builder: (context, _) => MediaQuery.withClampedTextScaling(
       maxScaleFactor: 1.2,
       child: Scaffold(
-        body: Column(
-          children: [
-            PuzzleHeader(
-              area: _question.area,
-              place: '${widget.state.number}/${widget.state.count}',
-              marks: _marks,
-              title: _title,
-              timeLeft: _clock.timeLeft,
-              onQuit: widget.onQuit,
-            ),
-            Expanded(
-              child: SafeArea(
-                top: false,
-                child: Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(
-                      maxWidth: maxContentWidth,
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.all(18),
-                      child: _board(context),
-                    ),
-                  ),
-                ),
+        body: Listener(
+          onPointerDown: (finger) => _finger = finger.localPosition,
+          onPointerMove: (finger) => _finger = finger.localPosition,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              Column(
+                children: [
+                  if (widget.isFirst)
+                    Entrance(from: const Offset(0, -150), child: _header())
+                  else
+                    _header(),
+                  Expanded(child: _movingBoard(context)),
+                ],
+              ),
+              if (_isOver && _clock.wasRight) _sparks(),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+
+  Widget _header() => PuzzleHeader(
+    area: _question.area,
+    place: '${widget.state.number}/${widget.state.count}',
+    marks: _marks,
+    title: _title,
+    wasRight: _isOver ? _clock.wasRight : null,
+    timeLeft: _clock.timeLeft,
+    leaving: _clock.leaving,
+    onQuit: widget.onQuit,
+  );
+
+  /// The board comes in from the right, shakes after a wrong answer, and
+  /// leaves to the left.
+  Widget _movingBoard(BuildContext context) => ValueListenableBuilder(
+    valueListenable: _clock.leaving,
+    builder: (context, leaving, board) {
+      final gone = Curves.easeIn.transform(leaving);
+      return Arriving(
+        amount: 1 - gone,
+        from: lessMotionOf(context, ref) ? Offset.zero : const Offset(-40, 0),
+        child: board!,
+      );
+    },
+    child: Entrance(
+      duration: const Duration(milliseconds: 300),
+      from: Offset(widget.isFirst ? 0 : 40, widget.isFirst ? 30 : 0),
+      child: Shake(
+        active: _isOver && !_clock.wasRight,
+        child: SafeArea(
+          top: false,
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: maxContentWidth),
+              child: Padding(
+                padding: const EdgeInsets.all(18),
+                child: _board(context),
               ),
             ),
+          ),
+        ),
+      ),
+    ),
+  );
+
+  Widget _sparks() => IgnorePointer(
+    child: LayoutBuilder(
+      builder: (context, limits) => CustomPaint(
+        painter: BurstPainter(
+          time: _burst,
+          length: _burstLength,
+          origin: _finger ?? limits.biggest.center(Offset.zero),
+          colours: [
+            _question.area.colour,
+            Colors.white,
+            Color.lerp(_question.area.colour, Colors.white, 0.5)!,
           ],
         ),
       ),

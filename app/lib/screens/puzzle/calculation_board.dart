@@ -1,6 +1,7 @@
 import 'package:brain_crown/flow/question_clock.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:brain_crown/widgets/keypad.dart';
+import 'package:brain_crown/widgets/motion.dart';
 import 'package:brain_engine/brain_engine.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -39,6 +40,7 @@ class _CalculationBoardState extends State<CalculationBoard> {
             child: SumView(
               tokens: widget.question.tokens,
               gap: _isOpen ? _typed : '${widget.question.answer}',
+              isSolved: widget.phase == QuestionPhase.feedback,
             ),
           ),
         ),
@@ -61,10 +63,18 @@ class _CalculationBoardState extends State<CalculationBoard> {
 
 /// The sum, with [gap] or a question mark in the box.
 class SumView extends StatelessWidget {
-  const new({required this.tokens, required this.gap, super.key});
+  const new({
+    required this.tokens,
+    required this.gap,
+    this.isSolved = false,
+    super.key,
+  });
 
   final List<String> tokens;
   final String gap;
+
+  /// Whether [gap] is the answer, after the question.
+  final bool isSolved;
 
   static final _isNumber = RegExp(r'^\d+$');
 
@@ -78,18 +88,28 @@ class SumView extends StatelessWidget {
       children: [
         for (final token in tokens)
           if (token == CalculationQuestion.unknown)
-            Container(
-              constraints: const BoxConstraints(minWidth: 68, minHeight: 72),
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(18),
-                border: Border.all(color: Palette.calculation, width: 4),
-              ),
-              child: Text(
-                gap.isEmpty ? '?' : gap,
-                style: style.copyWith(color: Palette.calculation),
-                semanticsLabel: gap.isEmpty ? 'missing number' : null,
+            Pop(
+              trigger: (gap, isSolved),
+              size: isSolved ? 0.2 : 0.08,
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 160),
+                constraints: const BoxConstraints(minWidth: 68, minHeight: 72),
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(18),
+                  color: Palette.calculation.withValues(
+                    alpha: isSolved ? 1 : 0,
+                  ),
+                  border: Border.all(color: Palette.calculation, width: 4),
+                ),
+                child: Text(
+                  gap.isEmpty ? '?' : gap,
+                  style: style.copyWith(
+                    color: isSolved ? Palette.ink : Palette.calculation,
+                  ),
+                  semanticsLabel: gap.isEmpty ? 'missing number' : null,
+                ),
               ),
             )
           else

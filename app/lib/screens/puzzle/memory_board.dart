@@ -4,6 +4,7 @@ import 'package:brain_crown/drawing/shapes.dart';
 import 'package:brain_crown/flow/question_clock.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:brain_crown/widgets/buttons.dart';
+import 'package:brain_crown/widgets/motion.dart';
 import 'package:brain_engine/brain_engine.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -87,10 +88,17 @@ class _MemoryBoardState extends ConsumerState<MemoryBoard> {
                     spacing: 8,
                     children: [
                       for (final (i, shape) in question.answer.indexed)
-                        ShapeIcon(
-                          shape,
-                          size: 36,
-                          colour: i < _tapped ? Palette.memory : Palette.text,
+                        Entrance(
+                          delay: Duration(milliseconds: 45 * i),
+                          duration: const Duration(milliseconds: 320),
+                          from: Offset.zero,
+                          scaleFrom: 0.3,
+                          curve: const Springy(10),
+                          child: ShapeIcon(
+                            shape,
+                            size: 36,
+                            colour: i < _tapped ? Palette.memory : Palette.text,
+                          ),
                         ),
                     ],
                   ),
@@ -114,14 +122,18 @@ class _MemoryBoardState extends ConsumerState<MemoryBoard> {
                             area: Area.memory,
                             radius: 28,
                             lit: shape == lit,
+                            glows: true,
                             mark: isOver && shape == _mistake
                                 ? KeyMark.wrong
                                 : KeyMark.none,
                             onTap: widget.phase == QuestionPhase.answer
                                 ? () => _tap(shape)
                                 : null,
-                            child: (ink) =>
-                                ShapeIcon(shape, size: 74, colour: ink),
+                            child: (ink) => Pop(
+                              trigger: shape == lit ? _litIndex : null,
+                              size: 0.2,
+                              child: ShapeIcon(shape, size: 74, colour: ink),
+                            ),
                           ),
                         ),
                     ],
@@ -149,12 +161,16 @@ class _Dots extends StatelessWidget {
       spacing: 12,
       children: [
         for (var i = 0; i < count; i++)
-          DecoratedBox(
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: i < done ? Palette.memory : Palette.unlit,
+          Pop(
+            trigger: i < done ? i : null,
+            size: 0.4,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: i < done ? Palette.memory : Palette.unlit,
+              ),
+              child: const SizedBox.square(dimension: 20),
             ),
-            child: const SizedBox.square(dimension: 20),
           ),
       ],
     ),

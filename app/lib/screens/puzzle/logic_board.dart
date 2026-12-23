@@ -1,9 +1,12 @@
+import 'dart:math';
+
 import 'package:brain_crown/data/providers.dart';
 import 'package:brain_crown/drawing/scales_view.dart';
 import 'package:brain_crown/drawing/shapes.dart';
 import 'package:brain_crown/flow/question_clock.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:brain_crown/widgets/buttons.dart';
+import 'package:brain_crown/widgets/motion.dart';
 import 'package:brain_crown/widgets/number_pad.dart';
 import 'package:brain_engine/brain_engine.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -30,7 +33,7 @@ class LogicBoard extends StatelessWidget {
         child: Column(
           children: [
             for (final scales in question.scales)
-              Expanded(child: Center(child: ScalesView(scales))),
+              Expanded(child: Center(child: SwingingScales(scales))),
           ],
         ),
       ),
@@ -105,6 +108,9 @@ class _OrderKeysState extends ConsumerState<_OrderKeys> {
                 radius: 22,
                 lit: !isOver && _tapped.contains(shape),
                 mark: isOver ? KeyMark.right : KeyMark.none,
+                popDelay: Duration(
+                  milliseconds: 70 * max(0, numbered.indexOf(shape)),
+                ),
                 onTap: widget.phase == QuestionPhase.answer
                     ? () => _tap(shape)
                     : null,
@@ -137,15 +143,25 @@ class _OrderKeyFace extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         if (number > 0)
-          Text(
-            '$number',
-            style: Theme.of(context).textTheme.titleLarge!
-                .copyWith(color: ink, fontSize: 22),
+          Entrance(
+            duration: const Duration(milliseconds: 240),
+            from: const Offset(0, 8),
+            scaleFrom: 0.5,
+            curve: const Springy(),
+            child: Text(
+              '$number',
+              style: Theme.of(context).textTheme.titleLarge!
+                  .copyWith(color: ink, fontSize: 22),
+            ),
           ),
-        ShapeIcon(
-          shape,
-          size: number > 0 ? 46 : 54,
-          colour: number > 0 ? Palette.ink : shape.colour,
+        Glide(
+          value: number > 0 ? 46 : 54,
+          curve: const Springy(),
+          builder: (context, size) => ShapeIcon(
+            shape,
+            size: size,
+            colour: number > 0 ? Palette.ink : shape.colour,
+          ),
         ),
       ],
     ),
