@@ -109,7 +109,7 @@ class _Side extends ConsumerWidget {
             light: lightOf(scores, crown),
             leader: crown,
             crownDrop: drop,
-            lessMotion: lessMotionOf(context, ref),
+            lessMotion: lessMotionOf(context),
             label: '$name, crown on ${crown?.title ?? 'no area'}',
           ),
         ),

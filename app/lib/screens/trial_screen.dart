@@ -95,7 +95,7 @@ class _LevelUpState extends ConsumerState<LevelUp>
     super.didChangeDependencies();
     if (_started) return;
     _started = true;
-    if (lessMotionOf(context, ref)) {
+    if (lessMotionOf(context)) {
       _isLanded = true;
       _show.value = 1;
       ref.read(feedbackProvider).crown();
@@ -218,7 +218,7 @@ class _LevelUpState extends ConsumerState<LevelUp>
         leader: widget.area,
         crownDrop: partOf(_ms, _crownAt, _crownAt + _crownMs),
         flashes: {widget.area: flash},
-        lessMotion: lessMotionOf(context, ref),
+        lessMotion: lessMotionOf(context),
         label: 'Your brain, with ${widget.area.title} glowing brightly',
       ),
     );

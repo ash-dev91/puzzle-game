@@ -83,7 +83,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           builder: (context, light) => BrainView(
             light: light,
             leader: progress.strongest,
-            lessMotion: lessMotionOf(context, ref),
+            lessMotion: lessMotionOf(context),
             label: 'Your brain, $lit percent lit',
           ),
         ),

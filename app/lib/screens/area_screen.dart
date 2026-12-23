@@ -34,7 +34,7 @@ class AreaScreen extends ConsumerWidget {
                 for (final one in Area.values)
                   one: one == area ? 0.15 + 0.85 * own.growth / 100 : 0,
               },
-              lessMotion: lessMotionOf(context, ref),
+              lessMotion: lessMotionOf(context),
               label: '${area.title}, ${own.growth.floor()} percent lit',
             ),
           ),

@@ -1,14 +1,11 @@
 import 'dart:math';
 
-import 'package:brain_crown/data/providers.dart';
 import 'package:flutter/widgets.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Whether to show still pictures, because the player or the phone asks for
-/// it.
-bool lessMotionOf(BuildContext context, WidgetRef ref) =>
-    MediaQuery.disableAnimationsOf(context) ||
-    ref.watch(settingsProvider.select((settings) => settings.lessMotion));
+/// it. The app adds the player's own choice to the phone's settings.
+bool lessMotionOf(BuildContext context) =>
+    MediaQuery.disableAnimationsOf(context);
 
 /// Runs a little past its end and swings back, like something on a spring.
 class Springy extends Curve {
@@ -26,7 +23,7 @@ double partOf(double t, double from, double to) =>
     ((t - from) / (to - from)).clamp(0, 1).toDouble();
 
 /// Fades and slides its child into place when it first appears.
-class Entrance extends ConsumerStatefulWidget {
+class Entrance extends StatefulWidget {
   const new({
     required this.child,
     this.delay = Duration.zero,
@@ -49,10 +46,10 @@ class Entrance extends ConsumerStatefulWidget {
   final Curve curve;
 
   @override
-  ConsumerState<Entrance> createState() => _EntranceState();
+  State<Entrance> createState() => _EntranceState();
 }
 
-class _EntranceState extends ConsumerState<Entrance>
+class _EntranceState extends State<Entrance>
     with SingleTickerProviderStateMixin {
   late final AnimationController _time = AnimationController(
     vsync: this,
@@ -65,7 +62,7 @@ class _EntranceState extends ConsumerState<Entrance>
     super.didChangeDependencies();
     if (_started) return;
     _started = true;
-    if (lessMotionOf(context, ref)) {
+    if (lessMotionOf(context)) {
       _time.value = 1;
     } else {
       _time.forward();
@@ -131,7 +128,7 @@ class Arriving extends StatelessWidget {
 
 /// Makes its child jump up in size whenever [trigger] changes to something
 /// other than null.
-class Pop extends ConsumerStatefulWidget {
+class Pop extends StatefulWidget {
   const new({
     required this.trigger,
     required this.child,
@@ -148,10 +145,10 @@ class Pop extends ConsumerStatefulWidget {
   final Widget child;
 
   @override
-  ConsumerState<Pop> createState() => _PopState();
+  State<Pop> createState() => _PopState();
 }
 
-class _PopState extends ConsumerState<Pop> with SingleTickerProviderStateMixin {
+class _PopState extends State<Pop> with SingleTickerProviderStateMixin {
   static const _length = Duration(milliseconds: 420);
 
   late final AnimationController _time = AnimationController(
@@ -163,7 +160,7 @@ class _PopState extends ConsumerState<Pop> with SingleTickerProviderStateMixin {
   void didUpdateWidget(Pop old) {
     super.didUpdateWidget(old);
     if (widget.trigger == old.trigger || widget.trigger == null) return;
-    if (lessMotionOf(context, ref)) return;
+    if (lessMotionOf(context)) return;
     _time
       ..duration = widget.delay + _length
       ..forward(from: 0);
@@ -195,18 +192,17 @@ class _PopState extends ConsumerState<Pop> with SingleTickerProviderStateMixin {
 }
 
 /// Shakes its child from side to side when [active] turns true.
-class Shake extends ConsumerStatefulWidget {
+class Shake extends StatefulWidget {
   const new({required this.active, required this.child, super.key});
 
   final bool active;
   final Widget child;
 
   @override
-  ConsumerState<Shake> createState() => _ShakeState();
+  State<Shake> createState() => _ShakeState();
 }
 
-class _ShakeState extends ConsumerState<Shake>
-    with SingleTickerProviderStateMixin {
+class _ShakeState extends State<Shake> with SingleTickerProviderStateMixin {
   static const double _distance = 9;
 
   late final AnimationController _time = AnimationController(
@@ -218,7 +214,7 @@ class _ShakeState extends ConsumerState<Shake>
   @override
   void didUpdateWidget(Shake old) {
     super.didUpdateWidget(old);
-    if (!widget.active || old.active || lessMotionOf(context, ref)) return;
+    if (!widget.active || old.active || lessMotionOf(context)) return;
     _time.forward(from: 0);
   }
 
@@ -243,7 +239,7 @@ class _ShakeState extends ConsumerState<Shake>
 }
 
 /// Sinks a little under the finger and springs back.
-class Pressable extends ConsumerStatefulWidget {
+class Pressable extends StatefulWidget {
   const new({
     required this.child,
     this.enabled = true,
@@ -258,10 +254,10 @@ class Pressable extends ConsumerStatefulWidget {
   final Widget child;
 
   @override
-  ConsumerState<Pressable> createState() => _PressableState();
+  State<Pressable> createState() => _PressableState();
 }
 
-class _PressableState extends ConsumerState<Pressable>
+class _PressableState extends State<Pressable>
     with SingleTickerProviderStateMixin {
   late final AnimationController _press = AnimationController(
     vsync: this,
@@ -277,7 +273,7 @@ class _PressableState extends ConsumerState<Pressable>
   }
 
   void _down(PointerDownEvent _) {
-    if (!widget.enabled || lessMotionOf(context, ref)) return;
+    if (!widget.enabled || lessMotionOf(context)) return;
     _isHeld = true;
     _press.forward();
   }
@@ -312,7 +308,7 @@ class _PressableState extends ConsumerState<Pressable>
 }
 
 /// Builds a picture that glides to [value] whenever it changes.
-class Glide extends ConsumerWidget {
+class Glide extends StatelessWidget {
   const new({
     required this.value,
     required this.builder,
@@ -331,11 +327,10 @@ class Glide extends ConsumerWidget {
   final Widget Function(BuildContext context, double value) builder;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) =>
-      TweenAnimationBuilder<double>(
-        tween: Tween(begin: from, end: value),
-        duration: lessMotionOf(context, ref) ? Duration.zero : duration,
-        curve: curve,
-        builder: (context, value, _) => builder(context, value),
-      );
+  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
+    tween: Tween(begin: from, end: value),
+    duration: lessMotionOf(context) ? Duration.zero : duration,
+    curve: curve,
+    builder: (context, value, _) => builder(context, value),
+  );
 }

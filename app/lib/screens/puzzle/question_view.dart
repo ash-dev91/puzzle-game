@@ -96,7 +96,7 @@ class _QuestionViewState extends ConsumerState<QuestionView>
     _clock.finish(right: right);
     final feedback = ref.read(feedbackProvider);
     right ? feedback.right() : feedback.wrong();
-    if (right && !lessMotionOf(context, ref)) _burst.forward();
+    if (right && !lessMotionOf(context)) _burst.forward();
     widget.onAnswer(
       Outcome(
         puzzle: _question.puzzle,
@@ -182,7 +182,7 @@ class _QuestionViewState extends ConsumerState<QuestionView>
       final gone = Curves.easeIn.transform(leaving);
       return Arriving(
         amount: 1 - gone,
-        from: lessMotionOf(context, ref) ? Offset.zero : const Offset(-40, 0),
+        from: lessMotionOf(context) ? Offset.zero : const Offset(-40, 0),
         child: board!,
       );
     },
@@ -247,7 +247,7 @@ class _QuestionViewState extends ConsumerState<QuestionView>
         question: question,
         phase: _clock.phase,
         shownMs: _clock.shownMs,
-        lessMotion: lessMotionOf(context, ref),
+        lessMotion: lessMotionOf(context),
         onAnswer: answer,
       ),
       final PictureQuestion question => PictureBoard(
@@ -269,7 +269,7 @@ class _QuestionViewState extends ConsumerState<QuestionView>
         question: question,
         phase: _clock.phase,
         answeringMs: _clock.answeringMs,
-        lessMotion: lessMotionOf(context, ref),
+        lessMotion: lessMotionOf(context),
         onAnswer: answer,
       ),
       _ => throw StateError('No board for $_question'),

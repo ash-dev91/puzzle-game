@@ -78,7 +78,7 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
     super.didChangeDependencies();
     if (_started) return;
     _started = true;
-    if (widget.reveal && !lessMotionOf(context, ref)) {
+    if (widget.reveal && !lessMotionOf(context)) {
       _reveal.forward();
     } else {
       _soundsPlayed = Area.values.length + 1;
@@ -248,7 +248,7 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
         leader: _crownDrop > 0 ? crown : null,
         crownDrop: _crownDrop,
         flashes: flashes,
-        lessMotion: lessMotionOf(context, ref),
+        lessMotion: lessMotionOf(context),
         label: [
           for (final area in Area.values)
             '${area.title} ${percents[area]} percent',

@@ -111,7 +111,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                 percents: page.percents,
                 leader: page.crown,
                 crownDrop: page.crown == null ? null : drop,
-                lessMotion: lessMotionOf(context, ref),
+                lessMotion: lessMotionOf(context),
                 label: 'A brain with four coloured areas',
               ),
             ),
@@ -211,7 +211,7 @@ class _Ready extends ConsumerWidget {
         const PageGap(),
         BrainView(
           light: {for (final area in Area.values) area: 0.15},
-          lessMotion: lessMotionOf(context, ref),
+          lessMotion: lessMotionOf(context),
           label: 'Your brain, still dark',
         ),
         const PageGap(),

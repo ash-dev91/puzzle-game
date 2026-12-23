@@ -172,7 +172,7 @@ class LightGlide extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) =>
       TweenAnimationBuilder<_Light>(
         tween: _LightTween(begin: _Light._dark, end: _Light(light)),
-        duration: lessMotionOf(context, ref)
+        duration: lessMotionOf(context)
             ? Duration.zero
             : const Duration(milliseconds: 1300),
         curve: Interval(wait, 1, curve: Curves.easeInOutCubic),

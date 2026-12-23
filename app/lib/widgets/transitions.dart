@@ -58,7 +58,7 @@ class _Passing extends StatelessWidget {
       return Opacity(
         opacity: isLeaving ? partOf(here, 0.67, 1) : partOf(here, 0.33, 0.8),
         child: Transform.translate(
-          offset: MediaQuery.disableAnimationsOf(context)
+          offset: lessMotionOf(context)
               ? Offset.zero
               : Offset((isBelow ? -_slide : _slide) * (1 - shift), 0),
           child: child,
@@ -99,7 +99,7 @@ class PartSwitcher extends StatelessWidget {
                     ? 1 - partOf(gone, 0, 0.35)
                     : partOf(animation.value, 0.33, 0.75),
                 child: Transform.translate(
-                  offset: MediaQuery.disableAnimationsOf(context)
+                  offset: lessMotionOf(context)
                       ? Offset.zero
                       : Offset(-_slide * Curves.easeInCubic.transform(gone), 0),
                   child: child,

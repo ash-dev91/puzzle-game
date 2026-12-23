@@ -117,7 +117,7 @@ class _PuzzleExampleState extends ConsumerState<PuzzleExample>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (lessMotionOf(context, ref)) {
+    if (lessMotionOf(context)) {
       _loop.value = _stillAt;
     } else if (!_loop.isAnimating) {
       _loop.repeat();
