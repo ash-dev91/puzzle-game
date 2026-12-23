@@ -3,6 +3,26 @@
 The first number stays 0 until the game is in the stores. The second goes up
 with every stage or large change.
 
+## 0.6.1
+
+December 23, 2026.
+
+- Four more Classic exercises: Star count, Shape order, Clock gap and Picture slider. There are eight now, two for each part of the brain, and every day picks four.
+- Every exercise has three levels: Junior, Master and Genius. A gold medal opens the next one. Higher levels are harder and give more points.
+- Classic is saved. A finished day keeps your streak, and you find it in the calendar with its brain. If you stop between two rounds, you go on later the same day.
+- "All exercises" plays any exercise by itself, as often as you like, and shows your best score and medals.
+- A new medal drops onto the score page.
+- Four more puzzles to practise: Colour flood and Candy jars in Logic, Untangle the stars and Light the lamps in Visual. They don't come in today's test.
+- After "Keep playing" you get the same sum, clocks, web or picture back. Before, a break brought a new one.
+
+Four AI testers played it. After their reports, Colour flood shows the colours of its answer in order, Untangle the stars looks different every time, Light the lamps gives more time, and the rules fit on small phones with large text.
+
+## 0.6.0
+
+December 23, 2026.
+
+A mistake: this file came from the branch with the chalkboard look, which isn't finished. Please use 0.6.1.
+
 ## 0.5.1
 
 December 23, 2026.

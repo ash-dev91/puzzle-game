@@ -3,10 +3,12 @@
 # install file. Versions that already have a release are left alone.
 #
 # A version names its build ("Build 8, December 23, 2026."). A version without
-# a build gets the newest build that passed all checks.
+# a build gets the newest build of this branch that passed all checks. Work on
+# other branches can carry the same version number, and isn't released yet.
 set -euo pipefail
 
 runs="repos/$GITHUB_REPOSITORY/actions/workflows/checks.yml/runs"
+runs+="?branch=$GITHUB_REF_NAME&per_page=100"
 
 # The text below the title of a version.
 notes_of() {
@@ -31,7 +33,7 @@ for version in $(sed -n 's/^## //p' CHANGELOG.md | tac); do
     query="[.workflow_runs[] | select(.conclusion == \"success\")][0]"
   fi
   read -r run build commit < <(
-    gh api "$runs?per_page=100" \
+    gh api "$runs" \
       --jq "$query | \"\(.id) \(.run_number) \(.head_sha)\""
   )
 
