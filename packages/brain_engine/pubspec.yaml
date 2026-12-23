@@ -1,0 +1,15 @@
+name: brain_engine
+description: The rules of Brain Crown. Puzzles, scoring, growth and streaks, with no Flutter import.
+version: 0.1.0
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.14.4
+
+dependencies:
+  meta: ^1.16.0
+
+dev_dependencies:
+  test: ^1.26.0
+  very_good_analysis: ^11.1.0
