@@ -23,7 +23,7 @@ class MemoryQuestion extends Question {
       sequence: List.unmodifiable(
         rule.triple
             ? _sequenceWithTriple(rule.length, random)
-            : _sequence(rule.length, random),
+            : shapesInARow(rule.length, random),
       ),
       backwards: rule.backwards,
       flashMs: rule.flashMs,
@@ -83,24 +83,6 @@ class MemoryQuestion extends Question {
   String describe() =>
       'memory|$step|${sequence.map((shape) => shape.name).join(' ')}|'
       '${backwards ? 'backwards' : 'forwards'}|$flashMs';
-
-  /// No shape twice in a row, and none more than twice in all.
-  static List<Shape> _sequence(int length, SeededRandom random) {
-    while (true) {
-      final result = <Shape>[];
-      while (result.length < length) {
-        final options = [
-          for (final shape in Shape.values)
-            if ((result.isEmpty || result.last != shape) &&
-                result.where((used) => used == shape).length < 2)
-              shape,
-        ];
-        if (options.isEmpty) break;
-        result.add(random.pick(options));
-      }
-      if (result.length == length) return result;
-    }
-  }
 
   /// One shape exactly three times, the others once, never twice in a row.
   static List<Shape> _sequenceWithTriple(int length, SeededRandom random) {

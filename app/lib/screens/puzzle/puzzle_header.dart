@@ -35,49 +35,35 @@ class PuzzleHeader extends StatelessWidget {
         left: QuitButton(onQuit),
         right: RoundBadge.area(puzzle.area),
       ),
-      DecoratedBox(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [Color(0xFFD2D2E0), Color(0xFFB0B0C6)],
+      MetalTray(
+        child: Container(
+          height: 32,
+
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          decoration: BoxDecoration(
+            color: Palette.paper,
+            border: Border.all(color: Palette.darkMetal, width: 1.5),
+            borderRadius: BorderRadius.circular(5),
           ),
-          border: Border(
-            bottom: BorderSide(color: Palette.darkMetal, width: 2),
-          ),
-        ),
-        child: Center(
-          heightFactor: 1,
-          child: Container(
-            constraints: const BoxConstraints(maxWidth: maxContentWidth - 32),
-            height: 32,
-            margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            decoration: BoxDecoration(
-              color: Palette.paper,
-              border: Border.all(color: Palette.darkMetal, width: 1.5),
-              borderRadius: BorderRadius.circular(5),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              spacing: 14,
-              children: [
-                Flexible(
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(
-                      place,
-                      style: plainStyle(
-                        15,
-                        Palette.ink,
-                      ).copyWith(fontWeight: FontWeight.w500),
-                    ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            spacing: 14,
+            children: [
+              Flexible(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    place,
+                    style: plainStyle(
+                      15,
+                      Palette.ink,
+                    ).copyWith(fontWeight: FontWeight.w500),
                   ),
                 ),
-                if (marks case final marks?)
-                  AnswerDots(marks, colour: Palette.background, size: 20),
-              ],
-            ),
+              ),
+              if (marks case final marks?)
+                AnswerDots(marks, colour: Palette.background, size: 20),
+            ],
           ),
         ),
       ),

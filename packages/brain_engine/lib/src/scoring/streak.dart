@@ -3,8 +3,8 @@ import 'dart:math';
 import 'package:brain_engine/src/day.dart';
 import 'package:meta/meta.dart';
 
-/// Days in a row with a finished daily test. One missed day in any seven is a
-/// rest day: it keeps the streak but adds nothing.
+/// Days in a row with a finished daily test or Classic day. One missed day in
+/// any seven is a rest day: it keeps the streak but adds nothing.
 @immutable
 class Streak {
   /// Creates a streak from saved numbers.
@@ -16,13 +16,13 @@ class Streak {
   /// The longest streak ever.
   final int best;
 
-  /// The last day with a finished test.
+  /// The last day that counted.
   final Day? last;
 
   /// The last missed day that was forgiven.
   final Day? rest;
 
-  /// The missed days that were forgiven for a player with tests on [played].
+  /// The missed days that were forgiven for a player who played on [played].
   static Set<Day> restDays(Iterable<Day> played) {
     var streak = const Streak();
     final rests = <Day>{};
@@ -33,7 +33,7 @@ class Streak {
     return rests;
   }
 
-  /// The streak after finishing the daily test of [day].
+  /// The streak after finishing the daily test or the Classic day of [day].
   Streak afterTest(Day day) {
     final last = this.last;
     if (last == null) return _next(1, day);

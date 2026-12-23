@@ -5,6 +5,7 @@ import 'package:brain_crown/drawing/label.dart';
 import 'package:brain_crown/drawing/shaded_ball.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:brain_crown/widgets/motion.dart';
+import 'package:brain_crown/widgets/school.dart';
 import 'package:brain_engine/brain_engine.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
@@ -44,15 +45,17 @@ class BallsView extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) => RepaintBoundary(
-    child: CustomPaint(
-      size: Size.infinite,
-      painter: _BallsPainter(
-        task: task,
-        taskMs: taskMs,
-        feedbackMs: feedbackMs,
-        isOver: isOver,
-        chosen: chosen,
+  Widget build(BuildContext context) => MetalRim(
+    child: RepaintBoundary(
+      child: CustomPaint(
+        size: Size.infinite,
+        painter: _BallsPainter(
+          task: task,
+          taskMs: taskMs,
+          feedbackMs: feedbackMs,
+          isOver: isOver,
+          chosen: chosen,
+        ),
       ),
     ),
   );
@@ -104,7 +107,9 @@ class _BallsPainter extends CustomPainter {
     final room = Offset.zero & size;
     canvas
       ..save()
-      ..clipRRect(RRect.fromRectAndRadius(room, const Radius.circular(28)))
+      ..clipRRect(
+        RRect.fromRectAndRadius(room, const Radius.circular(MetalRim.radius)),
+      )
       ..drawRect(
         room,
         Paint()

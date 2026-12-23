@@ -11,13 +11,17 @@ The parts of the game:
 - Today's test: 20 questions in four areas (Logic, Calculation, Memory, Visual).
   It ends with a brain and a crown on the strongest area.
 - Practice: eight puzzles, two for each area, 8 questions at a time.
+- The home page is a chalkboard. Its menu leads to Classic, Practise, Challenge,
+  Calendar and Medals. Practice of one area starts under Practise.
 - Growth: each area fills up with light. At 30% and 70% a trial opens, and
   passing it gives the next level. There are medals, badges, a streak, a
   calendar and a weekly report.
 - Challenge a friend: two players answer the same questions and compare them
   with a code.
 - Classic: four rounds of 45 seconds, one for each area, then a brain in four
-  parts. It says that nothing is saved yet, and that is right.
+  parts. There is one such day for each date. "All exercises" plays any of the
+  eight exercises by itself, as often as you like. Every exercise has three
+  levels, and a gold medal opens the next one.
 - Settings.
 
 Other testers cover the parts that your goal doesn't name. Stay with your goal.

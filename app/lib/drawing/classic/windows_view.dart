@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 
 import 'package:brain_crown/theme.dart';
 import 'package:brain_crown/widgets/motion.dart';
+import 'package:brain_crown/widgets/school.dart';
 import 'package:brain_engine/brain_engine.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
@@ -38,16 +39,18 @@ class WindowsView extends StatelessWidget {
       _House(side, size).window(place);
 
   @override
-  Widget build(BuildContext context) => RepaintBoundary(
-    child: CustomPaint(
-      size: Size.infinite,
-      painter: _WindowsPainter(
-        task: task,
-        taskMs: taskMs,
-        feedbackMs: feedbackMs,
-        found: found,
-        missed: missed,
-        isOver: isOver,
+  Widget build(BuildContext context) => MetalRim(
+    child: RepaintBoundary(
+      child: CustomPaint(
+        size: Size.infinite,
+        painter: _WindowsPainter(
+          task: task,
+          taskMs: taskMs,
+          feedbackMs: feedbackMs,
+          found: found,
+          missed: missed,
+          isOver: isOver,
+        ),
       ),
     ),
   );
@@ -137,7 +140,9 @@ class _WindowsPainter extends CustomPainter {
     final house = _House(task.side, size);
     canvas
       ..save()
-      ..clipRRect(RRect.fromRectAndRadius(sky, const Radius.circular(28)));
+      ..clipRRect(
+        RRect.fromRectAndRadius(sky, const Radius.circular(MetalRim.radius)),
+      );
     _paintNight(canvas, sky, house);
     _paintHouse(canvas, house);
     for (var place = 0; place < task.side * task.side; place++) {

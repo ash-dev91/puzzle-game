@@ -94,9 +94,18 @@ class _WallPainter extends CustomPainter {
 
 /// The green bar with chalk words at the top of a puzzle.
 class ChalkBar extends StatelessWidget {
-  const new({required this.title, this.left, this.right, super.key});
+  const new({
+    required this.title,
+    this.left,
+    this.right,
+    this.sideWidth = 50,
+    super.key,
+  });
 
   final String title;
+
+  /// The room at both ends of the title.
+  final double sideWidth;
   final Widget? left;
   final Widget? right;
 
@@ -127,7 +136,13 @@ class ChalkBar extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 8),
                   child: Row(
                     children: [
-                      SizedBox(width: 50, child: left),
+                      SizedBox(
+                        width: sideWidth,
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: left,
+                        ),
+                      ),
                       Expanded(
                         child: OneLine(
                           title,
@@ -137,7 +152,7 @@ class ChalkBar extends StatelessWidget {
                         ),
                       ),
                       SizedBox(
-                        width: 50,
+                        width: sideWidth,
                         child: right == null ? null : Center(child: right),
                       ),
                     ],
@@ -170,6 +185,35 @@ class _Metal extends StatelessWidget {
           colors: [Palette.lightMetal, Color(0xFFB0B0C6)],
         ),
         border: Border(bottom: BorderSide(color: Palette.darkMetal, width: 2)),
+      ),
+    ),
+  );
+}
+
+/// A band of metal below a [ChalkBar], with what belongs to it.
+class MetalTray extends StatelessWidget {
+  const new({required this.child, super.key});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: const BoxDecoration(
+      gradient: LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [Color(0xFFD2D2E0), Color(0xFFB0B0C6)],
+      ),
+      border: Border(bottom: BorderSide(color: Palette.darkMetal, width: 2)),
+    ),
+    child: Center(
+      heightFactor: 1,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: maxContentWidth),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+          child: child,
+        ),
       ),
     ),
   );
@@ -353,6 +397,26 @@ class PictureFrame extends StatelessWidget {
         ),
       ),
     ),
+  );
+}
+
+/// A thin metal frame over the edge of a drawing that fills its room.
+class MetalRim extends StatelessWidget {
+  const new({required this.child, super.key});
+
+  /// The corners of a drawing that sits in a rim.
+  static const double radius = 8;
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+    position: DecorationPosition.foreground,
+    decoration: BoxDecoration(
+      borderRadius: BorderRadius.circular(radius),
+      border: Border.all(color: const Color(0xFFDAD9E6), width: 4),
+    ),
+    child: child,
   );
 }
 

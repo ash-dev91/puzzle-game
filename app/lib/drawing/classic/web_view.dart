@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 import 'package:brain_crown/drawing/shaded_ball.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:brain_crown/widgets/motion.dart';
+import 'package:brain_crown/widgets/school.dart';
 import 'package:brain_engine/brain_engine.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
@@ -30,14 +31,16 @@ class WebView extends StatelessWidget {
   static int runMs(WebTask task) => min(1150, 480 + 90 * task.crossed);
 
   @override
-  Widget build(BuildContext context) => RepaintBoundary(
-    child: CustomPaint(
-      size: Size.infinite,
-      painter: _WebPainter(
-        task: task,
-        taskMs: taskMs,
-        feedbackMs: feedbackMs,
-        isOver: isOver,
+  Widget build(BuildContext context) => MetalRim(
+    child: RepaintBoundary(
+      child: CustomPaint(
+        size: Size.infinite,
+        painter: _WebPainter(
+          task: task,
+          taskMs: taskMs,
+          feedbackMs: feedbackMs,
+          isOver: isOver,
+        ),
       ),
     ),
   );
@@ -126,10 +129,10 @@ class _WebPainter extends CustomPainter {
       ..clipRRect(
         RRect.fromRectAndCorners(
           room,
-          topLeft: const Radius.circular(28),
-          topRight: const Radius.circular(28),
-          bottomLeft: const Radius.circular(10),
-          bottomRight: const Radius.circular(10),
+          topLeft: const Radius.circular(MetalRim.radius),
+          topRight: const Radius.circular(MetalRim.radius),
+          bottomLeft: const Radius.circular(MetalRim.radius),
+          bottomRight: const Radius.circular(MetalRim.radius),
         ),
       )
       ..drawRect(

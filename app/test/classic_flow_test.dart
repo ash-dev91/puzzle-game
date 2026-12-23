@@ -1,6 +1,11 @@
 import 'dart:math';
 
+import 'package:brain_crown/app.dart';
+import 'package:brain_crown/data/database.dart';
+import 'package:brain_crown/data/progress.dart';
 import 'package:brain_crown/data/providers.dart';
+import 'package:brain_crown/drawing/classic/medal_view.dart';
+import 'package:brain_crown/drawing/classic/slider_view.dart';
 import 'package:brain_crown/flow/classic_game.dart';
 import 'package:brain_crown/screens/classic/exercise_words.dart';
 import 'package:brain_crown/screens/classic/round_header.dart';
@@ -12,17 +17,22 @@ import 'package:flutter_test/flutter_test.dart';
 import 'support/game_tester.dart';
 
 void main() {
-  final clock = TestClock(DateTime(2027, 1, 5, 20));
+  late TestClock clock;
+  final day = Day(2027, 1, 5);
 
-  Future<ProviderContainer> openClassic(WidgetTester tester) async {
+  setUp(() => clock = TestClock(DateTime(2027, 1, 5, 20)));
+
+  AppDatabase newDatabase() {
     final database = memoryDatabase();
     addTearDown(database.close);
-    final app = await openApp(
-      tester,
-      database,
-      clock: clock.call,
-      random: Random(5),
-    );
+    return database;
+  }
+
+  Future<ProviderContainer> open(WidgetTester tester, AppDatabase database) =>
+      openApp(tester, database, clock: clock.call, random: Random(5));
+
+  Future<ProviderContainer> openClassic(WidgetTester tester) async {
+    final app = await open(tester, newDatabase());
     await press(tester, 'Play Classic');
     await press(tester, 'Start');
     return app;
@@ -31,60 +41,235 @@ void main() {
   double leftMs(WidgetTester tester) =>
       tester.widget<RoundHeader>(find.byType(RoundHeader)).leftMs.value;
 
-  testWidgets('a day has four rounds and ends with the brain', (tester) async {
-    final app = await openClassic(tester);
-    final before = app.read(progressProvider);
-    ClassicState state() => app.read(classicGameProvider);
+  RoundResult result(
+    Exercise exercise, {
+    int score = 300,
+    Level level = Level.junior,
+  }) => RoundResult(
+    exercise: exercise,
+    level: level,
+    score: score,
+    rightCount: 9,
+    wrongCount: 2,
+  );
 
-    for (final (place, exercise) in Exercise.values.indexed) {
-      expect(find.text(exercise.title), findsOneWidget);
-      await press(tester, 'Go');
-      // Each round goes a little worse than the one before.
-      await playClassicRound(tester, right: (index) => index % (6 - place) > 0);
-      expect(state().stage, ClassicStage.score);
-      final round = state().finished.last;
-      expect(round.exercise, exercise);
-      expect(round.rightCount, greaterThan(4));
-      expect(round.wrongCount, greaterThan(0));
-      await play(tester, const Duration(milliseconds: 1500));
-      expect(find.text(roundCount(round)), findsOneWidget);
-      if (place < 3) {
-        await press(tester, 'Next: ${Exercise.values[place + 1].title}');
+  testWidgets('a day has four rounds, ends with the brain and is saved', (
+    tester,
+  ) async {
+    final database = newDatabase();
+    final app = await open(tester, database);
+    await playClassicDay(tester, app);
+
+    final progress = app.read(progressProvider);
+    final rounds = progress.classic.roundsOn(day);
+    expect(progress.classic.isFinished(day), isTrue);
+    expect(progress.streak.current, 1);
+    expect(find.text('1-day streak'), findsOneWidget);
+    // It doesn't touch the brain of the daily test.
+    expect(progress.growth, 0);
+    expect(progress.results, isEmpty);
+
+    final again = await open(tester, database);
+    final loaded = again.read(progressProvider);
+    expect(
+      [for (final round in loaded.classic.roundsOn(day)) round.score],
+      [for (final round in rounds) round.score],
+    );
+    expect(loaded.classic.best, progress.classic.best);
+    expect(loaded.streak.current, 1);
+    // The brain of today can be seen again, and tomorrow has new rounds.
+    await press(tester, 'Classic brain');
+    await play(tester, const Duration(seconds: 6));
+    final total = ClassicBrain(rounds).total;
+    expect(find.text('${withComma(total)} of 4,000 points'), findsOneWidget);
+    await press(tester, 'Back to home');
+    clock.now = clock.now.add(const Duration(days: 1));
+    await leaveAndReturn(tester);
+    await play(tester, const Duration(milliseconds: 100));
+    expect(find.text('Play Classic'), findsOneWidget);
+  }, timeout: const Timeout(Duration(minutes: 3)));
+
+  testWidgets('a day goes on where the player stopped', (tester) async {
+    final database = newDatabase();
+    final first = await open(tester, database);
+    final exercises = first.read(progressProvider).classic.exercisesOn(day);
+    first
+        .read(progressProvider.notifier)
+        .finishRound(result(exercises.first), day: day);
+
+    final app = await open(tester, database);
+    expect(find.text('1 of 4 rounds done'), findsOneWidget);
+    expect(app.read(progressProvider).streak.current, 0);
+    await press(tester, 'Go on with Classic');
+    expect(find.text('300'), findsOneWidget);
+    await press(tester, 'Go on');
+    expect(find.text(exercises[1].title), findsOneWidget);
+    // Nothing is lost before the clock runs, so nobody asks.
+    await tapSoon(tester, find.byTooltip('Back'));
+    expect(find.text('Go on with Classic'), findsOneWidget);
+  });
+
+  testWidgets('either game keeps the streak, and both count once', (
+    tester,
+  ) async {
+    final app = await open(tester, newDatabase());
+    final keeper = app.read(progressProvider.notifier);
+    void playClassic(Day day) {
+      for (final exercise
+          in app.read(progressProvider).classic.exercisesOn(day)) {
+        keeper.finishRound(result(exercise), day: day);
       }
     }
-    await press(tester, 'See your brain');
+
+    void playTest(Day day) {
+      var run = TestRun.daily(day);
+      while (!run.isComplete) {
+        run = keeper.answerDaily(run, missedOutcome(run.nextQuestion));
+      }
+    }
+
+    playClassic(day);
+    playTest(day);
+    expect(app.read(progressProvider).streak.current, 1);
+    playTest(day + 1);
+    playClassic(day + 2);
+    final progress = app.read(progressProvider);
+    expect(progress.streak.current, 3);
+    expect(progress.playedDays, {day, day + 1, day + 2});
+    for (var i = 3; i < 7; i++) {
+      playClassic(day + i);
+    }
+    expect(app.read(progressProvider).badges.keys, contains(Badge.fullWeek));
+  });
+
+  testWidgets('the calendar shows both results of a day', (tester) async {
+    final app = await open(tester, newDatabase());
+    final keeper = app.read(progressProvider.notifier);
+    for (final day in [day, day + -1]) {
+      for (final exercise
+          in app.read(progressProvider).classic.exercisesOn(day)) {
+        keeper.finishRound(result(exercise), day: day);
+      }
+    }
+    var run = TestRun.daily(day);
+    while (!run.isComplete) {
+      run = keeper.answerDaily(run, missedOutcome(run.nextQuestion));
+    }
+    app.read(routerProvider).go('/calendar');
+    await play(tester, const Duration(milliseconds: 600));
+    await press(tester, '4');
     await play(tester, const Duration(seconds: 6));
-    final brain = ClassicBrain(state().finished);
-    expect(
-      find.text('${withComma(brain.total)} of 4,000 points'),
-      findsOneWidget,
-    );
-    // It is only there to try, so nothing is saved.
-    expect(app.read(progressProvider), same(before));
+    expect(find.text('1,200 of 4,000 points'), findsOneWidget);
+    await press(tester, 'Back to the calendar');
+    await press(tester, '5');
+    expect(find.text('0% overall'), findsOneWidget);
+    await press(tester, 'Classic');
+    await play(tester, const Duration(seconds: 6));
+    expect(find.text('1,200 of 4,000 points'), findsOneWidget);
+  });
+
+  testWidgets('gold opens the next level of an exercise', (tester) async {
+    final database = newDatabase();
+    final app = await open(tester, database);
+    app.read(routerProvider).go('/classic/exercises');
+    await play(tester, const Duration(milliseconds: 600));
+    await press(tester, 'Star count');
+    await press(tester, 'Master');
+    expect(find.text('Win gold in Junior to open Master'), findsOneWidget);
+    final game = app.read(classicGameProvider(Exercise.stars).notifier)
+      ..finish(result(Exercise.stars, score: 540));
+    await play(tester, const Duration(seconds: 3));
+    expect(find.text('Superb!'), findsOneWidget);
+    expect(find.text('Master is open'), findsOneWidget);
+    expect(find.byType(MedalView), findsOneWidget);
+    // One exercise by itself is not a day.
+    expect(app.read(progressProvider).classic.days, isEmpty);
 
     await press(tester, 'Play again');
-    expect(find.text('Highest ball'), findsOneWidget);
-    expect(state().finished, isEmpty);
+    await press(tester, 'Go');
+    expect(classicTask(tester).step, 5);
+    game.finish(result(Exercise.stars, score: 400, level: Level.master));
+    await play(tester, const Duration(seconds: 3));
+    expect(find.text('Star count, Master'), findsOneWidget);
+    expect(find.textContaining('160 more points for silver'), findsOneWidget);
+    await press(tester, 'All exercises');
+    expect(find.text('Master, best 400'), findsOneWidget);
+    await press(tester, 'Star count');
+    await press(tester, 'Junior');
+    expect(find.text('Your best is 540. You have gold here'), findsOneWidget);
+
+    // The chosen level is kept.
+    final again = await open(tester, database);
+    final classic = again.read(progressProvider).classic;
+    expect(classic.levelOf(Exercise.stars), Level.junior);
+    expect(classic.isOpen(Exercise.stars, Level.master), isTrue);
+  });
+
+  for (final exercise in [
+    Exercise.stars,
+    Exercise.shapes,
+    Exercise.clocks,
+    Exercise.slider,
+  ]) {
+    testWidgets('a round of ${exercise.title}', (tester) async {
+      final app = await open(tester, newDatabase());
+      app.read(routerProvider).go('/classic/exercises/${exercise.key}');
+      await play(tester, const Duration(milliseconds: 600));
+      await press(tester, 'Go');
+      await playClassicRound(tester, right: (index) => index != 1);
+      final round = app.read(classicGameProvider(exercise)).finished.single;
+      expect(round.wrongCount, 1);
+      expect(round.rightCount, greaterThan(3));
+      await play(tester, const Duration(milliseconds: 1900));
+      expect(find.text(roundCount(round)), findsOneWidget);
+    }, timeout: const Timeout(Duration(minutes: 3)));
+  }
+
+  testWidgets('tiles follow the finger', (tester) async {
+    final app = await open(tester, newDatabase());
+    app.read(routerProvider).go('/classic/exercises/slider');
+    await play(tester, const Duration(milliseconds: 600));
+    await press(tester, 'Go');
+    final task = classicTask(tester) as SliderTask;
+    List<int> tiles() =>
+        tester.widget<SliderView>(find.byType(SliderView)).tiles;
+    final place = SliderTask.solve(task.tiles).first;
+    final hole = task.tiles.indexOf(SliderTask.hole);
+    final board = tester.getRect(find.byType(SliderView));
+    Offset middleOf(int place) => Offset(
+      board.left + (place % 3 + 0.5) * board.width / 3,
+      board.top + (place ~/ 3 + 0.5) * board.height / 3,
+    );
+    final way = middleOf(hole) - middleOf(place);
+
+    // A short pull slides back.
+    await tester.dragFrom(middleOf(place), way * 0.25);
+    await play(tester, const Duration(milliseconds: 300));
+    expect(tiles(), task.tiles);
+    // A long one goes all the way.
+    await tester.dragFrom(middleOf(place), way * 0.6);
+    await play(tester, const Duration(milliseconds: 300));
+    expect(tiles(), SliderTask.after(task.tiles, place));
   });
 
   testWidgets('a tap skips the show at the end', (tester) async {
     final app = await openClassic(tester);
-    final game = app.read(classicGameProvider.notifier);
-    for (final exercise in Exercise.values) {
-      game.finish(ClassicRound.start(exercise).after(right: true));
+    final game = app.read(classicGameProvider(null).notifier);
+    for (final exercise in app.read(classicGameProvider(null)).exercises) {
+      game.finish(ClassicRound.start(exercise).after(right: true).result);
     }
     game.next();
     await play(tester, const Duration(milliseconds: 900));
-    expect(find.text('Play again').hitTestable(), findsNothing);
+    expect(find.text('Play more').hitTestable(), findsNothing);
     await tester.tapAt(const Offset(200, 300));
     await play(tester, const Duration(milliseconds: 1100));
-    expect(find.text('Play again').hitTestable(), findsOneWidget);
+    expect(find.text('Play more').hitTestable(), findsOneWidget);
   });
 
   testWidgets('the time stands still while the player is asked to stop', (
     tester,
   ) async {
-    final app = await openClassic(tester);
+    await openClassic(tester);
     await press(tester, 'Go');
     await play(tester, const Duration(seconds: 2));
     final task = classicTask(tester);
@@ -100,7 +285,6 @@ void main() {
     await tapSoon(tester, find.byTooltip('Stop'));
     await press(tester, 'Stop');
     expect(find.text('Play Classic'), findsOneWidget);
-    expect(app.read(classicGameProvider).stage, ClassicStage.start);
   });
 
   testWidgets('leaving the app stops the time', (tester) async {
@@ -148,7 +332,7 @@ void main() {
       );
     }
     await play(tester, const Duration(seconds: 3));
-    expect(app.read(classicGameProvider).finished.single.score, 0);
+    expect(app.read(classicGameProvider(null)).finished.single.score, 0);
     expect(find.text('It gets easier with practice'), findsOneWidget);
   }, timeout: const Timeout(Duration(minutes: 3)));
 }

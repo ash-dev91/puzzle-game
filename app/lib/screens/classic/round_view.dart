@@ -5,11 +5,12 @@ import 'package:brain_crown/data/sounds.dart';
 import 'package:brain_crown/drawing/burst.dart';
 import 'package:brain_crown/flow/random_game.dart';
 import 'package:brain_crown/flow/round_clock.dart';
-import 'package:brain_crown/screens/classic/classic_boards.dart';
+import 'package:brain_crown/screens/classic/classic_board.dart';
 import 'package:brain_crown/screens/classic/exercise_words.dart';
 import 'package:brain_crown/screens/classic/round_header.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:brain_crown/widgets/motion.dart';
+import 'package:brain_crown/widgets/school.dart';
 import 'package:brain_engine/brain_engine.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -18,6 +19,7 @@ import 'package:material_ui/material_ui.dart';
 class RoundView extends ConsumerStatefulWidget {
   const new({
     required this.exercise,
+    required this.level,
     required this.isPaused,
     required this.onFinished,
     required this.onAway,
@@ -26,10 +28,11 @@ class RoundView extends ConsumerStatefulWidget {
   });
 
   final Exercise exercise;
+  final Level level;
 
   /// Whether the player is asked something in front of the round.
   final bool isPaused;
-  final ValueChanged<ClassicRound> onFinished;
+  final ValueChanged<RoundResult> onFinished;
 
   /// The player left the app.
   final VoidCallback onAway;
@@ -55,7 +58,7 @@ class _RoundViewState extends ConsumerState<RoundView>
   );
   late final AppLifecycleListener _lifecycle;
   final List<String> _recent = [];
-  late ClassicRound _round = ClassicRound.start(widget.exercise);
+  late ClassicRound _round = ClassicRound.start(widget.exercise, widget.level);
   late ClassicTask _task;
   int _number = 0;
   int _lastSecond = ClassicRound.lengthMs ~/ 1000;
@@ -72,7 +75,7 @@ class _RoundViewState extends ConsumerState<RoundView>
     _clock = RoundClock(
       vsync: this,
       onNext: () => setState(_ask),
-      onOver: () => widget.onFinished(_round),
+      onOver: () => widget.onFinished(_round.result),
     );
     _ask();
     _clock.leftMs.addListener(_countDown);
@@ -125,7 +128,7 @@ class _RoundViewState extends ConsumerState<RoundView>
       _round = _round.after(right: right);
       _sparksAt = at ?? _finger ?? MediaQuery.sizeOf(context).center(.zero);
     });
-    _clock.finish(lengthMs: feedbackLengthOf(_task, right: right));
+    _clock.finish(lengthMs: ClassicBoard.feedbackMs(_task, right: right));
     final feedback = ref.read(feedbackProvider);
     right ? feedback.right() : feedback.wrong();
     if (right && !lessMotionOf(context)) _burst.forward(from: 0);
@@ -143,97 +146,76 @@ class _RoundViewState extends ConsumerState<RoundView>
   bool get _isOver => _clock.phase == RoundPhase.over;
 
   @override
-  Widget build(BuildContext context) => ListenableBuilder(
-    listenable: _clock,
-    // The header and keys are already large, so very large text sizes only
-    // grow them a little.
-    builder: (context, _) => MediaQuery.withClampedTextScaling(
-      maxScaleFactor: 1.2,
-      child: Scaffold(
-        body: Listener(
-          onPointerDown: (finger) {
-            _finger = finger.localPosition;
-            _clock.hurry();
-          },
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              Column(
+  Widget build(BuildContext context) => WallTheme(
+    child: ListenableBuilder(
+      listenable: _clock,
+      // The header and keys are already large, so very large text sizes only
+      // grow them a little.
+      builder: (context, _) => MediaQuery.withClampedTextScaling(
+        maxScaleFactor: 1.2,
+        child: Scaffold(
+          body: Ground(
+            child: Listener(
+              onPointerDown: (finger) {
+                _finger = finger.localPosition;
+                _clock.hurry();
+              },
+              child: Stack(
+                fit: StackFit.expand,
                 children: [
-                  Entrance(
-                    from: const Offset(0, -150),
-                    child: RoundHeader(
-                      round: _round,
-                      leftMs: _clock.leftMs,
-                      request: _isOver
-                          ? 'Time’s up!'
-                          : widget.exercise.ask(
-                              answering: _clock.phase != RoundPhase.show,
-                            ),
-                      onQuit: widget.onQuit,
-                    ),
-                  ),
-                  Expanded(
-                    child: SafeArea(
-                      top: false,
-                      child: Center(
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(
-                            maxWidth: maxContentWidth,
-                          ),
-                          child: Padding(
-                            padding: const EdgeInsets.all(16),
-                            child: AnimatedOpacity(
-                              opacity: _isOver ? 0.35 : 1,
-                              duration: const Duration(milliseconds: 240),
-                              child: _board(context),
+                  Column(
+                    children: [
+                      Entrance(
+                        from: const Offset(0, -150),
+                        child: RoundHeader(
+                          round: _round,
+                          leftMs: _clock.leftMs,
+                          request: _isOver
+                              ? 'Time’s up!'
+                              : widget.exercise.ask(
+                                  answering: _clock.phase != RoundPhase.show,
+                                ),
+                          onQuit: widget.onQuit,
+                        ),
+                      ),
+                      Expanded(
+                        child: SafeArea(
+                          top: false,
+                          child: Center(
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(
+                                maxWidth: maxContentWidth,
+                              ),
+                              child: Padding(
+                                padding: const EdgeInsets.all(16),
+                                child: AnimatedOpacity(
+                                  opacity: _isOver ? 0.35 : 1,
+                                  duration: const Duration(milliseconds: 240),
+                                  child: _board(),
+                                ),
+                              ),
                             ),
                           ),
                         ),
                       ),
-                    ),
+                    ],
                   ),
+                  _sparks(),
+                  if (_isOver) const _TimeUp(),
                 ],
               ),
-              _sparks(),
-              if (_isOver) const _TimeUp(),
-            ],
+            ),
           ),
         ),
       ),
     ),
   );
 
-  Widget _board(BuildContext context) => switch (_task) {
-    // The number pad stands still, and the till moves the sums itself.
-    final SumTask task => SumsBoard(
-      task: task,
-      clock: _clock,
-      onAnswer: _answer,
-    ),
-    final task => _Passing(
-      key: ValueKey(_number),
-      clock: _clock,
-      child: switch (task) {
-        final BallsTask task => BallsBoard(
-          task: task,
-          clock: _clock,
-          onAnswer: _answer,
-        ),
-        final WindowsTask task => WindowsBoard(
-          task: task,
-          clock: _clock,
-          onAnswer: _answer,
-        ),
-        final WebTask task => WebBoard(
-          task: task,
-          clock: _clock,
-          onAnswer: _answer,
-        ),
-        _ => throw StateError('No board for $task'),
-      },
-    ),
-  };
+  Widget _board() {
+    final board = ClassicBoard(task: _task, clock: _clock, onAnswer: _answer);
+    if (ClassicBoard.staysFor(widget.exercise)) return board;
+    return _Passing(key: ValueKey(_number), clock: _clock, child: board);
+  }
 
   /// Sparks for a right answer. They get larger with every one in a row.
   Widget _sparks() {
@@ -301,8 +283,9 @@ class _TimeUp extends StatelessWidget {
           margin: const EdgeInsets.only(top: 120),
           padding: const EdgeInsets.symmetric(horizontal: 34, vertical: 22),
           decoration: BoxDecoration(
-            color: Palette.text,
-            borderRadius: BorderRadius.circular(32),
+            color: Palette.background,
+            border: Border.all(color: const Color(0xFFDAD9E6), width: 4),
+            borderRadius: BorderRadius.circular(10),
             boxShadow: const [
               BoxShadow(color: Color(0x99000000), blurRadius: 40),
             ],
@@ -310,7 +293,7 @@ class _TimeUp extends StatelessWidget {
           child: Text(
             'Time’s up!',
             style: Theme.of(context).textTheme.headlineLarge!
-                .copyWith(color: Palette.ink, fontSize: 38),
+                .copyWith(color: Palette.text, fontSize: 42),
           ),
         ),
       ),

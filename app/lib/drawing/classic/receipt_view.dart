@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 
 import 'package:brain_crown/theme.dart';
 import 'package:brain_crown/widgets/motion.dart';
+import 'package:brain_crown/widgets/school.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -44,66 +45,71 @@ class ReceiptView extends StatelessWidget {
       final line = (height / 3).clamp(56.0, 96.0);
       final width = min(limits.maxWidth - 24, 380).toDouble();
       final shown = lines.reversed.take(5).toList();
-      return ClipRRect(
-        borderRadius: BorderRadius.circular(28),
-        child: Stack(
-          alignment: Alignment.bottomCenter,
-          children: [
-            const Positioned.fill(child: ColoredBox(color: Color(0xFF2E2620))),
-            AnimatedBuilder(
-              animation: taskMs,
-              builder: (context, _) {
-                final out = lessMotionOf(context)
-                    ? 1.0
-                    : const Springy(6).transform(partOf(taskMs.value, 0, 420));
-                return SizedBox(
-                  width: width,
-                  height: height,
-                  child: Stack(
-                    children: [
-                      Positioned.fill(
-                        child: CustomPaint(
-                          painter: _PaperPainter(line, -line * (1 - out)),
+      return MetalRim(
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(MetalRim.radius),
+          child: Stack(
+            alignment: Alignment.bottomCenter,
+            children: [
+              const Positioned.fill(
+                child: ColoredBox(color: Color(0xFF2E2620)),
+              ),
+              AnimatedBuilder(
+                animation: taskMs,
+                builder: (context, _) {
+                  final out = lessMotionOf(context)
+                      ? 1.0
+                      : const Springy(6)
+                            .transform(partOf(taskMs.value, 0, 420));
+                  return SizedBox(
+                    width: width,
+                    height: height,
+                    child: Stack(
+                      children: [
+                        Positioned.fill(
+                          child: CustomPaint(
+                            painter: _PaperPainter(line, -line * (1 - out)),
+                          ),
                         ),
+                        for (final (back, one) in shown.indexed)
+                          Positioned(
+                            left: 0,
+                            right: 0,
+                            height: line,
+                            bottom: _till + line * (back - 1 + out) + 6,
+                            child: _Line(one, isNewest: back == 0),
+                          ),
+                      ],
+                    ),
+                  );
+                },
+              ),
+              // Old lines fade out at the top.
+              Positioned(
+                top: 0,
+                left: 0,
+                right: 0,
+                height: height * 0.4,
+                child: const IgnorePointer(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [Color(0xFF2E2620), Color(0x002E2620)],
                       ),
-                      for (final (back, one) in shown.indexed)
-                        Positioned(
-                          left: 0,
-                          right: 0,
-                          height: line,
-                          bottom: _till + line * (back - 1 + out) + 6,
-                          child: _Line(one, isNewest: back == 0),
-                        ),
-                    ],
-                  ),
-                );
-              },
-            ),
-            // Old lines fade out at the top.
-            Positioned(
-              top: 0,
-              left: 0,
-              right: 0,
-              height: height * 0.4,
-              child: const IgnorePointer(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [Color(0xFF2E2620), Color(0x002E2620)],
                     ),
                   ),
                 ),
               ),
-            ),
-            Positioned(
-              left: 0,
-              right: 0,
-              height: _till,
-              child: CustomPaint(painter: _TillPainter()),
-            ),
-          ],
+              Positioned(
+                left: 0,
+                right: 0,
+                height: _till,
+                child: CustomPaint(painter: _TillPainter()),
+              ),
+            ],
+          ),
         ),
       );
     },
@@ -121,8 +127,7 @@ class _Line extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = Theme.of(context).textTheme.headlineLarge!
-        .copyWith(fontSize: 44, color: Palette.ink, height: 1.1);
+    final style = plainStyle(36, Palette.ink).copyWith(height: 1.1);
     final wasRight = line.wasRight;
     final typed = line.typed;
     return Opacity(

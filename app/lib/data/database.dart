@@ -132,6 +132,31 @@ class BadgeRows extends Table {
   Set<Column<Object>> get primaryKey => {badge};
 }
 
+/// Every finished round of the Classic mode.
+class ClassicRoundRows extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get day => text().map(const _DayConverter())();
+
+  /// Whether it was one of the four rounds of its day.
+  BoolColumn get ofDay => boolean()();
+
+  /// The [Exercise.key], such as `balls`.
+  TextColumn get exercise => text()();
+  TextColumn get level => textEnum<Level>()();
+  IntColumn get score => integer()();
+  IntColumn get rightCount => integer()();
+  IntColumn get wrongCount => integer()();
+}
+
+/// The level a player chose for a Classic exercise.
+class ClassicLevelRows extends Table {
+  TextColumn get exercise => text()();
+  TextColumn get level => textEnum<Level>()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {exercise};
+}
+
 /// Settings and small counters.
 class SavedValues extends Table {
   TextColumn get name => text()();
@@ -151,6 +176,8 @@ class SavedValues extends Table {
     PuzzleRows,
     StreakRows,
     BadgeRows,
+    ClassicRoundRows,
+    ClassicLevelRows,
     SavedValues,
   ],
 )
@@ -175,12 +202,16 @@ class AppDatabase extends _$AppDatabase {
   static const _isWelcomed = 'welcomed';
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onUpgrade: (migrator, from, to) async {
       if (from < 2) await migrator.createTable(challengeScores);
+      if (from < 3) {
+        await migrator.createTable(classicRoundRows);
+        await migrator.createTable(classicLevelRows);
+      }
     },
   );
 
@@ -251,6 +282,36 @@ class AppDatabase extends _$AppDatabase {
             ),
       quickRun: int.parse(values[_quickRun] ?? '0'),
       run: await _loadRun(finished: scores.keys.toSet()),
+      classic: await _loadClassic(),
+    );
+  }
+
+  Future<ClassicProgress> _loadClassic() async {
+    final rows = await (select(
+      classicRoundRows,
+    )..orderBy([(row) => OrderingTerm.asc(row.id)])).get();
+    final chosen = await select(classicLevelRows).get();
+    var progress = const ClassicProgress();
+    for (final row in rows) {
+      final exercise = Exercise.fromKey(row.exercise);
+      if (exercise == null) continue;
+      progress = progress.afterRound(
+        RoundResult(
+          exercise: exercise,
+          level: row.level,
+          score: row.score,
+          rightCount: row.rightCount,
+          wrongCount: row.wrongCount,
+        ),
+        day: row.ofDay ? row.day : null,
+      );
+    }
+    return ClassicProgress(
+      days: progress.days,
+      best: progress.best,
+      chosen: {
+        for (final row in chosen) ?Exercise.fromKey(row.exercise): row.level,
+      },
     );
   }
 
@@ -363,6 +424,44 @@ class AppDatabase extends _$AppDatabase {
               area: area,
               score: result.scores[area]!,
               usedMs: result.usedMs[area]!,
+            ),
+          );
+        }
+      });
+
+  /// Saves a finished round of the Classic mode, together with everything it
+  /// changed.
+  Future<void> saveRound(
+    RoundResult round, {
+    required Day day,
+    required bool ofDay,
+    required Progress progress,
+  }) => transaction(() async {
+    await into(classicRoundRows).insert(
+      ClassicRoundRowsCompanion.insert(
+        day: day,
+        ofDay: ofDay,
+        exercise: round.exercise.key,
+        level: round.level,
+        score: round.score,
+        rightCount: round.rightCount,
+        wrongCount: round.wrongCount,
+      ),
+    );
+    await saveClassicLevels(progress.classic);
+    if (ofDay) await saveProgress(progress);
+  });
+
+  /// Saves which level the player chose for each Classic exercise.
+  Future<void> saveClassicLevels(ClassicProgress classic) =>
+      transaction(() async {
+        await delete(classicLevelRows).go();
+        for (final MapEntry(key: exercise, value: level)
+            in classic.chosen.entries) {
+          await into(classicLevelRows).insert(
+            ClassicLevelRowsCompanion.insert(
+              exercise: exercise.key,
+              level: level,
             ),
           );
         }

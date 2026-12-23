@@ -196,6 +196,36 @@ class ProgressKeeper extends Notifier<Progress> {
     unawaited(_database.saveProgress(state));
   }
 
+  /// Saves a finished round of the Classic mode. It is one of the four rounds
+  /// of [day], or null when the exercise was played by itself. The last round
+  /// of a day counts for the streak, just as a daily test does.
+  void finishRound(RoundResult round, {required Day? day}) {
+    final classic = state.classic.afterRound(round, day: day);
+    var next = state.copyWith(classic: classic);
+    if (day != null && classic.isFinished(day)) {
+      final streak = state.streak.afterTest(day);
+      next = next.copyWith(
+        streak: streak,
+        badges: _withBadges(state.badges, Badge.forStreak(streak.current), day),
+      );
+    }
+    state = next;
+    unawaited(
+      _database.saveRound(
+        round,
+        day: day ?? today,
+        ofDay: day != null,
+        progress: next,
+      ),
+    );
+  }
+
+  /// Plays [exercise] at [level] from now on.
+  void chooseLevel(Exercise exercise, Level level) {
+    state = state.copyWith(classic: state.classic.choosing(exercise, level));
+    unawaited(_database.saveClassicLevels(state.classic));
+  }
+
   /// Marks the open trial of [area] as started. From now on it counts as
   /// failed until it is passed.
   void startTrial(Area area) => _setArea(state.areas[area]!.afterTrialStart());

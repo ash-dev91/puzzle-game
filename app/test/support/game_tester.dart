@@ -14,7 +14,7 @@ import 'package:brain_crown/flow/daily_game.dart';
 import 'package:brain_crown/flow/game.dart';
 import 'package:brain_crown/flow/random_game.dart';
 import 'package:brain_crown/main.dart';
-import 'package:brain_crown/screens/classic/classic_boards.dart';
+import 'package:brain_crown/screens/classic/classic_board.dart';
 import 'package:brain_crown/screens/classic/exercise_words.dart';
 import 'package:brain_crown/screens/classic/round_view.dart';
 import 'package:brain_crown/screens/wording.dart';
@@ -236,23 +236,8 @@ Future<void> giveAnswer(
 }
 
 /// The question of the Classic round on screen.
-ClassicTask classicTask(WidgetTester tester) => switch (tester.widget(
-  find
-      .byWidgetPredicate(
-        (widget) =>
-            widget is BallsBoard ||
-            widget is WindowsBoard ||
-            widget is SumsBoard ||
-            widget is WebBoard,
-      )
-      .last,
-)) {
-  BallsBoard(:final task) => task,
-  WindowsBoard(:final task) => task,
-  SumsBoard(:final task) => task,
-  WebBoard(:final task) => task,
-  final other => throw StateError('No question in $other'),
-};
+ClassicTask classicTask(WidgetTester tester) =>
+    tester.widget<ClassicBoard>(find.byType(ClassicBoard).last).task;
 
 /// Whether a Classic round is on screen and still has time.
 bool isClassicOpen(WidgetTester tester) =>
@@ -274,16 +259,37 @@ Future<void> giveClassicAnswer(
   }
   // Nobody answers before the question has landed.
   await pause(250);
+  await answerClassicTask(tester, task, right: right, pause: pause);
+}
+
+/// Taps the answer to [task], as far as the time allows.
+Future<void> answerClassicTask(
+  WidgetTester tester,
+  ClassicTask task, {
+  required Future<void> Function(int ms) pause,
+  bool right = true,
+}) async {
   Future<void> tap(String label, {required int thenWait}) async {
-    if (!isClassicOpen(tester)) return;
+    if (tester.any(find.text('Time’s up!'))) return;
     final spot = find.byWidgetPredicate(
       (widget) =>
           (widget is TapSpot && widget.label == label) ||
-          (widget is AnswerKey && widget.label == label),
+          (widget is AnswerKey && widget.label == label) ||
+          (widget is Semantics && widget.properties.label == label),
     );
-    await tester.tap(spot.last);
+    if (!tester.any(spot)) return;
+    await tester.tap(spot.last, warnIfMissed: false);
     await tester.pump(const Duration(milliseconds: 16));
     await pause(thenWait);
+  }
+
+  Future<void> type(int answer) async {
+    final typed = right
+        ? '$answer'
+        : '$answer'.split('').map((one) => one == '1' ? '2' : '1').join();
+    for (final digit in typed.split('')) {
+      await tap(digit, thenWait: 150);
+    }
   }
 
   switch (task) {
@@ -302,15 +308,33 @@ Future<void> giveClassicAnswer(
         );
       }
     case SumTask(:final answer):
-      final typed = right
-          ? '$answer'
-          : '$answer'.split('').map((one) => one == '1' ? '2' : '1').join();
-      for (final digit in typed.split('')) {
-        await tap(digit, thenWait: 150);
-      }
+      await type(answer);
     case WebTask(:final threads, :final answer):
       final thread = right ? answer : (answer + 1) % threads;
       await tap('${thread + 1}', thenWait: 0);
+    case StarsTask(:final answer, :final choices):
+      final other = choices.firstWhere((one) => one != answer);
+      await tap('${right ? answer : other}', thenWait: 0);
+    case ShapesTask(:final sequence):
+      final other = Shape.values.firstWhere((one) => one != sequence.first);
+      for (final shape in right ? sequence : [other]) {
+        await tap(shape.name, thenWait: 180);
+      }
+    case ClocksTask(:final answer):
+      await type(answer);
+    case SliderTask(:final tiles):
+      if (!right) {
+        await tap('Skip', thenWait: 0);
+        return;
+      }
+      var now = tiles;
+      for (final place in SliderTask.solve(tiles)) {
+        await tap(
+          'Place ${place + 1} has tile ${now[place] + 1}',
+          thenWait: 200,
+        );
+        now = SliderTask.after(now, place);
+      }
     default:
       throw ArgumentError.value(task, 'task');
   }
@@ -339,23 +363,25 @@ Future<void> playClassicRound(
 Future<void> playClassicDay(WidgetTester tester, ProviderContainer app) async {
   await press(tester, 'Play Classic');
   await press(tester, 'Start');
-  for (final (place, exercise) in Exercise.values.indexed) {
+  final exercises = app.read(classicGameProvider(null)).exercises;
+  for (final (place, exercise) in exercises.indexed) {
     await press(tester, 'Go');
     await playClassicRound(tester, right: (index) => index % (6 - place) > 0);
-    final round = app.read(classicGameProvider).finished.last;
+    final round = app.read(classicGameProvider(null)).finished.last;
     expect(round.exercise, exercise);
-    expect(round.rightCount, greaterThan(3));
-    await play(tester, const Duration(milliseconds: 1500));
+    // A picture takes far longer than a sum.
+    expect(round.rightCount, greaterThan(exercise == Exercise.slider ? 1 : 3));
+    await play(tester, const Duration(milliseconds: 1900));
     expect(find.text(roundCount(round)), findsOneWidget);
-    if (place < Exercise.values.length - 1) {
-      await press(tester, 'Next: ${Exercise.values[place + 1].title}');
+    if (place < exercises.length - 1) {
+      await press(tester, 'Next: ${exercises[place + 1].title}');
     }
   }
   await press(tester, 'See your brain');
   await play(tester, const Duration(seconds: 7));
   expect(find.textContaining('of 4,000 points'), findsOneWidget);
   await press(tester, 'Back to home');
-  expect(find.text('Play Classic'), findsOneWidget);
+  expect(find.text('Classic brain'), findsOneWidget);
 }
 
 /// Taps the middle of a [place] in a grid of [size], in columns and rows.

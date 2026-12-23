@@ -3,7 +3,9 @@ import 'package:brain_crown/name.dart';
 import 'package:brain_crown/screens/area_screen.dart';
 import 'package:brain_crown/screens/calendar_screen.dart';
 import 'package:brain_crown/screens/challenge_screen.dart';
+import 'package:brain_crown/screens/classic/brain_page.dart';
 import 'package:brain_crown/screens/classic/classic_screen.dart';
+import 'package:brain_crown/screens/classic/exercises_page.dart';
 import 'package:brain_crown/screens/daily_test_screen.dart';
 import 'package:brain_crown/screens/duel_screen.dart';
 import 'package:brain_crown/screens/home_screen.dart';
@@ -26,6 +28,9 @@ Area _areaOf(GoRouterState state) =>
     Area.fromKey(state.pathParameters['area']!);
 
 Day _dayOf(GoRouterState state) => Day.parse(state.pathParameters['day']!);
+
+Exercise? _exerciseOf(GoRouterState state) =>
+    Exercise.fromKey(state.pathParameters['exercise']!);
 
 ChallengeCode? _friendOf(GoRouterState state) =>
     ChallengeCode.tryParse(state.uri.queryParameters['friend'] ?? '');
@@ -109,6 +114,22 @@ final routerProvider = Provider<GoRouter>((ref) {
                     : null,
                 builder: (context, state) => ReportScreen(_dayOf(state)),
               ),
+              GoRoute(
+                path: 'classic/:day',
+                redirect: (context, state) =>
+                    ref.read(progressProvider).classic.isFinished(_dayOf(state))
+                    ? null
+                    : '/calendar',
+                builder: (context, state) {
+                  final day = _dayOf(state);
+                  final classic = ref.read(progressProvider).classic;
+                  return BrainPage(
+                    brain: ClassicBrain(classic.roundsOn(day)),
+                    day: day,
+                    onQuit: () => context.go('/calendar'),
+                  );
+                },
+              ),
             ],
           ),
           GoRoute(
@@ -146,6 +167,22 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: 'classic',
             builder: (context, state) => const ClassicScreen(),
+            routes: [
+              GoRoute(
+                path: 'exercises',
+                builder: (context, state) => const ExercisesPage(),
+                routes: [
+                  GoRoute(
+                    path: ':exercise',
+                    redirect: (context, state) => _exerciseOf(state) == null
+                        ? '/classic/exercises'
+                        : null,
+                    builder: (context, state) =>
+                        ClassicScreen(single: _exerciseOf(state)),
+                  ),
+                ],
+              ),
+            ],
           ),
           GoRoute(
             path: 'settings',

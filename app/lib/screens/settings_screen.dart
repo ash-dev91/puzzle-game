@@ -107,7 +107,9 @@ class SettingsScreen extends ConsumerWidget {
               ),
               _Choice(
                 title: 'Daily reminder',
-                detail: 'Only on days when you haven’t finished the test.',
+                detail:
+                    'Only on days when you haven’t finished the test or '
+                    'Classic.',
                 value: reminder != null,
                 onChanged: (on) => _turnReminder(context, ref, on: on),
               ),

@@ -24,7 +24,17 @@
     "platform": "android",
     "copy": "slow",
     "profile": "Student, 21, skips every text and taps fast. Loved brain games on an old Nokia phone.",
-    "goal": "Skip the welcome pages and play a whole Classic day of four rounds. Look at the points after each round and at the brain at the end. Then start a second day, press Back in the middle of a round, choose to go on, and stop in the round after it.",
+    "goal": "Skip the welcome pages and play a whole Classic day of four rounds. In the second round press Back, choose to go on, and stop in the third. Go back to the home page, and check that Classic goes on where you stopped. Look at the points after each round and at the brain at the end. Then check that the home page, the calendar and the medals page show what you did.",
+    "locale": "en-US",
+    "geo": [40.7128, -74.006],
+    "device": {"name": "Pixel 7, Android 14", "profile": "pixel_7", "android_api": 34, "font_scale": 1.0, "theme": "dark"}
+  },
+  {
+    "id": "june",
+    "platform": "android",
+    "copy": "slow",
+    "profile": "Shop assistant, 26, plays puzzle games on the train and wants to see everything that is new.",
+    "goal": "Skip the welcome pages, open Classic and then All exercises. Play one round each of Star count, Shape order, Clock gap and Picture slider. Try to win a medal, and give one wrong answer on purpose in each. In Picture slider, drag some tiles and tap others, and skip one picture. Tap a level that is locked, and find out how to open it.",
     "locale": "en-US",
     "geo": [40.7128, -74.006],
     "device": {"name": "Pixel 7, Android 14", "profile": "pixel_7", "android_api": 34, "font_scale": 1.0, "theme": "dark"}

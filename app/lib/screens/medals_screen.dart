@@ -1,4 +1,5 @@
 import 'package:brain_crown/data/providers.dart';
+import 'package:brain_crown/screens/classic/exercise_words.dart';
 import 'package:brain_crown/screens/dates.dart';
 import 'package:brain_crown/screens/wording.dart';
 import 'package:brain_crown/theme.dart';
@@ -20,13 +21,21 @@ class MedalsScreen extends ConsumerWidget {
       title: 'Medals and badges',
       spacing: 10,
       children: [
-        Text('Medals', style: text.titleMedium),
+        Text('Practice medals', style: text.titleMedium),
         Text(
           'Each puzzle has its own medal, for your best practice.',
           style: text.bodyMedium!.copyWith(color: Palette.quietText),
         ),
         for (final puzzle in Puzzle.values)
           _MedalRow(puzzle: puzzle, best: progress.bestPractice[puzzle] ?? 0),
+        const SizedBox(height: 8),
+        Text('Classic medals', style: text.titleMedium),
+        Text(
+          'Each exercise has a medal for every level.',
+          style: text.bodyMedium!.copyWith(color: Palette.quietText),
+        ),
+        for (final exercise in Exercise.values)
+          _ExerciseRow(exercise, progress.classic),
         const SizedBox(height: 8),
         Text(
           'Badges, ${progress.badges.length} of ${Badge.values.length}',
@@ -61,6 +70,42 @@ class _MedalRow extends StatelessWidget {
           'That is the highest medal.',
       ].join(' '),
       onTap: () => context.go('/area/${puzzle.area.key}'),
+    );
+  }
+}
+
+class _ExerciseRow extends StatelessWidget {
+  const new(this.exercise, this.classic);
+
+  final Exercise exercise;
+  final ClassicProgress classic;
+
+  @override
+  Widget build(BuildContext context) {
+    // The medal at the hardest level that has one.
+    final won = Level.values.reversed
+        .where((level) => classic.medalOf(exercise, level) != null)
+        .firstOrNull;
+    final medal = won == null ? null : classic.medalOf(exercise, won);
+    final level = classic.levelOf(exercise);
+    final best = classic.bestOf(exercise, level);
+    final next = level.medalAfter(best);
+    return _AwardRow(
+      icon: Icons.workspace_premium_rounded,
+      colour: medal?.colour,
+      title: medal == null
+          ? exercise.title
+          : '${exercise.title}, ${medal.name} in ${won!.title}',
+      detail: [
+        if (best > 0) 'Best in ${level.title}: $best points.',
+        if (next == null)
+          'That is the highest medal.'
+        else if (best > 0)
+          '${level.pointsFor(next) - best} more points for ${next.name}.'
+        else
+          '${next.title} in ${level.title} takes ${level.pointsFor(next)}.',
+      ].join(' '),
+      onTap: () => context.go('/classic/exercises/${exercise.key}'),
     );
   }
 }

@@ -39,12 +39,14 @@ class CoachSpot extends StatelessWidget {
 
   final Mood mood;
 
+  /// Whether the words need all the room.
+  static bool isTight(BuildContext context) =>
+      MediaQuery.textScalerOf(context).scale(10) > 13 ||
+      MediaQuery.sizeOf(context).height < 600;
+
   @override
   Widget build(BuildContext context) {
-    final isTight =
-        MediaQuery.textScalerOf(context).scale(10) > 13 ||
-        MediaQuery.sizeOf(context).height < 600;
-    if (isTight) return const SizedBox.shrink();
+    if (isTight(context)) return const SizedBox.shrink();
     return Center(
       child: SizedBox(width: 190, child: Coach(mood: mood)),
     );

@@ -351,7 +351,7 @@ class BrainShow {
       final score = brain.scores[area]!;
       final t = partOf(ms, start, start + _fillMs);
       fill[area] =
-          score / ClassicRound.fullScore * const Springy(9).transform(t);
+          score / ClassicBrain.fullPart * const Springy(9).transform(t);
       if (ms >= start) {
         points[area] = (score * Curves.easeOutCubic.transform(t)).round();
       }

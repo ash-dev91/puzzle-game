@@ -4,6 +4,7 @@ import 'package:brain_crown/data/reminders.dart';
 import 'package:brain_crown/drawing/brain_view.dart';
 import 'package:brain_crown/drawing/coach.dart';
 import 'package:brain_crown/name.dart';
+import 'package:brain_crown/screens/classic/exercise_words.dart';
 import 'package:brain_crown/screens/dates.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:brain_crown/widgets/buttons.dart';
@@ -51,6 +52,18 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       for (final area in progress.areas.values)
         if (area.openTrial != null) area,
     ].firstOrNull;
+    final rounds = progress.classic.roundsOn(today);
+    final (classicLabel, classicDetail) = switch (rounds.length) {
+      0 => ('Play Classic', 'Four quick rounds'),
+      _ when progress.classic.isFinished(today) => (
+        'Classic brain',
+        '${withComma(ClassicBrain(rounds).total)} points today',
+      ),
+      final done => (
+        'Go on with Classic',
+        '$done of ${ClassicProgress.roundsPerDay} rounds done',
+      ),
+    };
     return PageBody(
       padding: const EdgeInsets.fromLTRB(20, 14, 20, 0),
       footer: const _Tray(),
@@ -96,11 +109,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   spacing: 4,
                   children: [
-                    const _MenuLine(
-                      label: 'Play Classic',
-                      detail: 'Four quick rounds',
+                    _MenuLine(
+                      label: classicLabel,
+                      detail: classicDetail,
                       icon: Icons.timer_outlined,
-                      colour: Color(0xFFC09AE6),
+                      colour: const Color(0xFFC09AE6),
                       route: '/classic',
                     ),
                     _MenuLine(
@@ -388,7 +401,7 @@ class _LastSevenDays extends StatelessWidget {
             child: Semantics(
               label: [
                 weekdayNames[day.weekday - 1],
-                if (!progress.results.containsKey(day)) 'not',
+                if (!progress.isPlayedOn(day)) 'not',
                 'played',
               ].join(' '),
               excludeSemantics: true,
@@ -396,7 +409,7 @@ class _LastSevenDays extends StatelessWidget {
                 spacing: 5,
                 children: [
                   _DayDot(
-                    isPlayed: progress.results.containsKey(day),
+                    isPlayed: progress.isPlayedOn(day),
                     isToday: day == today,
                   ),
                   FittedBox(

@@ -3,11 +3,13 @@ import 'package:brain_crown/data/sounds.dart';
 import 'package:brain_crown/drawing/area_icon.dart';
 import 'package:brain_crown/drawing/burst.dart';
 import 'package:brain_crown/drawing/classic/four_part_brain.dart';
+import 'package:brain_crown/drawing/coach.dart';
 import 'package:brain_crown/screens/classic/exercise_words.dart';
+import 'package:brain_crown/screens/dates.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:brain_crown/widgets/buttons.dart';
 import 'package:brain_crown/widgets/motion.dart';
-import 'package:brain_crown/widgets/one_line.dart';
+import 'package:brain_crown/widgets/owl_says.dart';
 import 'package:brain_crown/widgets/page_body.dart';
 import 'package:brain_engine/brain_engine.dart';
 import 'package:flutter/scheduler.dart';
@@ -19,13 +21,19 @@ import 'package:material_ui/material_ui.dart';
 class BrainPage extends ConsumerStatefulWidget {
   const new({
     required this.brain,
-    required this.onPlayAgain,
     required this.onQuit,
+    this.day,
+    this.onExercises,
     super.key,
   });
 
   final ClassicBrain brain;
-  final VoidCallback onPlayAgain;
+
+  /// The date of an older day, or null for today.
+  final Day? day;
+
+  /// Opens the page with all exercises. An older day has no button for it.
+  final VoidCallback? onExercises;
   final VoidCallback onQuit;
 
   @override
@@ -108,16 +116,40 @@ class _BrainPageState extends ConsumerState<BrainPage>
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final brain = widget.brain;
+    final BrainPage(:day) = widget;
     final strongest = _strongest;
+    final streak = ref
+        .read(progressProvider)
+        .streak
+        .shownOn(ref.read(progressProvider.notifier).today);
     return GestureDetector(
       behavior: HitTestBehavior.translucent,
       onTap: _isOver ? null : _skip,
       child: PageBody(
         arrives: false,
+        footer: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 10,
+          children: [
+            if (widget.onExercises case final onExercises?)
+              _afterShow(
+                260,
+                BigButton(label: 'Play more', onPressed: onExercises),
+              ),
+
+            _afterShow(
+              340,
+              BigButton.quiet(
+                label: day == null ? 'Back to home' : 'Back to the calendar',
+                onPressed: widget.onQuit,
+              ),
+            ),
+          ],
+        ),
         children: [
           const SizedBox(height: 8),
           Text(
-            'Today’s result',
+            widget.day?.inFull ?? 'Today’s result',
             textAlign: TextAlign.center,
             style: text.titleLarge!.copyWith(color: Palette.quietText),
           ),
@@ -171,43 +203,43 @@ class _BrainPageState extends ConsumerState<BrainPage>
           const PageGap(),
           _afterShow(
             0,
-            OneLine(
-              strongest == null
-                  ? 'No points this time'
-                  : '${strongest.title} is your strongest part',
-              alignment: Alignment.center,
-              style: text.headlineMedium!.copyWith(color: strongest?.colour),
+            OwlSays(
+              mood: strongest == null ? Mood.calm : Mood.happy,
+              child: Column(
+                spacing: 4,
+                children: [
+                  Text(
+                    strongest == null
+                        ? 'No points this time'
+                        : '${strongest.title} is your strongest part',
+                    textAlign: TextAlign.center,
+                    style: text.titleLarge!.copyWith(
+                      color: Palette.background,
+                      height: 1.15,
+                    ),
+                  ),
+                  Text(
+                    '${withComma(brain.total)} of 4,000 points',
+                    textAlign: TextAlign.center,
+                    style: text.bodyMedium!.copyWith(
+                      color: Palette.ink,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  Text(
+                    [
+                      'A full part is 1,000 points. Harder levels give more.',
+                      if (day == null && streak > 0) '$streak-day streak',
+                    ].join('\n'),
+                    textAlign: TextAlign.center,
+                    style: text.bodySmall!.copyWith(color: Palette.quietInk),
+                  ),
+                ],
+              ),
             ),
             pops: true,
           ),
-          const SizedBox(height: 8),
-          _afterShow(
-            120,
-            Text(
-              '${withComma(brain.total)} of 4,000 points',
-              textAlign: TextAlign.center,
-              style: text.bodyLarge,
-            ),
-          ),
-          const SizedBox(height: 4),
-          _afterShow(
-            120,
-            Text(
-              'A full part is 1,000 points',
-              textAlign: TextAlign.center,
-              style: text.bodyMedium!.copyWith(color: Palette.quietText),
-            ),
-          ),
           const PageGap(),
-          _afterShow(
-            260,
-            BigButton(label: 'Play again', onPressed: widget.onPlayAgain),
-          ),
-          const SizedBox(height: 10),
-          _afterShow(
-            340,
-            BigButton.quiet(label: 'Back to home', onPressed: widget.onQuit),
-          ),
         ],
       ),
     );

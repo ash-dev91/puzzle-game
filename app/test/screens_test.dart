@@ -13,16 +13,15 @@ import 'package:brain_crown/flow/game.dart';
 import 'package:brain_crown/flow/practice_game.dart';
 import 'package:brain_crown/flow/round_clock.dart';
 import 'package:brain_crown/name.dart';
-import 'package:brain_crown/screens/classic/classic_boards.dart';
+import 'package:brain_crown/screens/classic/classic_board.dart';
 import 'package:brain_crown/screens/dates.dart';
 import 'package:brain_crown/screens/practice_screen.dart';
 import 'package:brain_crown/screens/puzzle/question_view.dart';
 import 'package:brain_crown/screens/trial_screen.dart';
 import 'package:brain_crown/screens/wording.dart';
 import 'package:brain_crown/theme.dart';
-import 'package:brain_crown/widgets/buttons.dart';
 import 'package:brain_crown/widgets/one_line.dart';
-import 'package:brain_crown/widgets/tap_spot.dart';
+import 'package:brain_crown/widgets/school.dart';
 import 'package:brain_engine/brain_engine.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -410,21 +409,42 @@ void main() {
         await expectPicture('classic_start');
       });
 
-      for (final (place, exercise) in Exercise.values.indexed) {
+      testWidgets('a Classic day under way', (tester) async {
+        final app = await open(tester);
+        final keeper = app.read(progressProvider.notifier);
+        final exercises = app
+            .read(progressProvider)
+            .classic
+            .exercisesOn(keeper.today);
+        for (final (exercise, right) in [
+          (exercises[0], 14),
+          (exercises[1], 6),
+        ]) {
+          keeper.finishRound(classicRound(exercise, right), day: keeper.today);
+        }
+        await play(tester, const Duration(milliseconds: 300));
+        await tester.ensureVisible(find.text('Go on with Classic'));
+        await expectPicture('home_classic');
+        await tester.tap(find.text('Go on with Classic'));
+        await settle(tester);
+        await expectPicture('classic_under_way');
+      });
+
+      testWidgets('all Classic exercises', (tester) async {
+        final app = await open(tester);
+        playSomeClassic(app);
+        app.read(routerProvider).go('/classic/exercises');
+        await settle(tester);
+        await expectPicture('classic_exercises');
+      });
+
+      for (final exercise in Exercise.values) {
         testWidgets('Classic ${exercise.key}', (tester) async {
           final app = await open(tester, random: Random(12));
-          final game =
-              app.listen(classicGameProvider.notifier, (_, _) {}).read()
-                ..start();
-          var round = ClassicRound.start(exercise);
-          for (final right in [true, true, true, false, true, true]) {
-            round = round.after(right: right);
-          }
-          for (var i = 0; i < place; i++) {
-            game.finish(ClassicRound.start(Exercise.values[i]));
-          }
-          game.next();
-          app.read(routerProvider).go('/classic');
+          playSomeClassic(app);
+          final provider = classicGameProvider(exercise);
+          final game = app.listen(provider.notifier, (_, _) {}).read();
+          app.read(routerProvider).go('/classic/exercises/${exercise.key}');
           await settle(tester);
           await play(tester, const Duration(milliseconds: 1500));
           await expectPicture('classic_${exercise.key}_intro');
@@ -432,59 +452,78 @@ void main() {
           await play(tester, const Duration(milliseconds: 900));
           await expectPicture('classic_${exercise.key}');
           await giveClassicAnswer(tester, right: false);
-          await play(tester, const Duration(milliseconds: 600));
+          await play(tester, const Duration(milliseconds: 950));
           await expectPicture('classic_${exercise.key}_wrong');
-          game.finish(round);
+          game.finish(classicRound(exercise, exercise.fullRound(.junior) ~/ 2));
           await settle(tester);
           await expectPicture('classic_${exercise.key}_score');
         });
       }
 
-      for (final exercise in [Exercise.windows, Exercise.web]) {
+      testWidgets('the score that opens a level', (tester) async {
+        final app = await open(tester);
+        final provider = classicGameProvider(null);
+        final game = app.listen(provider.notifier, (_, _) {}).read()..start();
+        app.read(routerProvider).go('/classic');
+        await settle(tester);
+        for (final exercise in app.read(provider).exercises.take(2)) {
+          game.finish(classicRound(exercise, 30));
+        }
+        await settle(tester);
+        await expectPicture('classic_level_opens');
+      });
+
+      for (final exercise in [
+        Exercise.windows,
+        Exercise.web,
+        Exercise.stars,
+        Exercise.shapes,
+        Exercise.clocks,
+        Exercise.slider,
+      ]) {
         testWidgets('the hardest Classic ${exercise.key}', (tester) async {
           final app = await open(tester);
           final task = ClassicTask.generate(exercise, 12, SeededRandom(4));
           final clock = RoundClock(vsync: tester, onNext: () {}, onOver: () {})
-            ..open(showMs: 0);
+            ..open(showMs: task.showMs);
+          var isRight = false;
           await show(
             tester,
             app,
-            Scaffold(
-              body: SafeArea(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 170, 16, 16),
-                  child: switch (task) {
-                    final WindowsTask task => WindowsBoard(
-                      task: task,
-                      clock: clock,
-                      onAnswer: (_) => clock.finish(lengthMs: 9000),
+            WallTheme(
+              child: Scaffold(
+                body: Ground(
+                  child: SafeArea(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 170, 16, 16),
+                      child: ListenableBuilder(
+                        listenable: clock,
+                        builder: (context, _) => ClassicBoard(
+                          task: task,
+                          clock: clock,
+                          onAnswer: (right, [_]) {
+                            isRight = right;
+                            clock.finish(lengthMs: 9000);
+                          },
+                        ),
+                      ),
                     ),
-                    final WebTask task => WebBoard(
-                      task: task,
-                      clock: clock,
-                      onAnswer: (_) => clock.finish(lengthMs: 9000),
-                    ),
-                    _ => throw StateError('$task'),
-                  },
+                  ),
                 ),
               ),
             ),
           );
-          final first = switch (task) {
-            WindowsTask(:final lit) =>
-              'Window ${lit.first % 5 + 1} on floor ${5 - lit.first ~/ 5}',
-            WebTask(:final answer) => '${answer + 1}',
-            _ => '',
-          };
-          await tester.tap(
-            find.byWidgetPredicate(
-              (widget) =>
-                  (widget is TapSpot && widget.label == first) ||
-                  (widget is AnswerKey && widget.label == first),
-            ),
-          );
-          await play(tester, const Duration(milliseconds: 700));
+          await play(tester, const Duration(milliseconds: 1400));
           await expectPicture('classic_${exercise.key}_hard');
+          await play(tester, Duration(milliseconds: task.showMs));
+          await answerClassicTask(
+            tester,
+            task,
+            pause: (ms) => play(tester, Duration(milliseconds: ms)),
+          );
+          expect(isRight, isTrue);
+          await play(tester, const Duration(milliseconds: 1300));
+          await expectPicture('classic_${exercise.key}_hard_right');
           await tester.pumpWidget(const SizedBox());
           clock.dispose();
         });
@@ -492,14 +531,11 @@ void main() {
 
       testWidgets('the brain at the end of Classic', (tester) async {
         final app = await open(tester);
-        final game = app.listen(classicGameProvider.notifier, (_, _) {}).read()
-          ..start();
+        final provider = classicGameProvider(null);
+        final game = app.listen(provider.notifier, (_, _) {}).read()..start();
+        final exercises = app.read(provider).exercises;
         for (final (place, count) in const [9, 12, 6, 3].indexed) {
-          var round = ClassicRound.start(Exercise.values[place]);
-          for (var i = 0; i < count; i++) {
-            round = round.after(right: true);
-          }
-          game.finish(round);
+          game.finish(classicRound(exercises[place], count));
         }
         game.next();
         app.read(routerProvider).go('/classic');

@@ -1,18 +1,14 @@
-import 'dart:math';
-
-import 'package:brain_crown/drawing/coach.dart';
 import 'package:brain_crown/drawing/number_grid.dart';
 import 'package:brain_crown/drawing/picture_pieces.dart';
 import 'package:brain_crown/drawing/scales_view.dart';
 import 'package:brain_crown/drawing/shapes.dart';
 import 'package:brain_crown/drawing/sky_view.dart';
 import 'package:brain_crown/drawing/spotlight_view.dart';
+import 'package:brain_crown/screens/lesson_page.dart';
 import 'package:brain_crown/screens/puzzle/calculation_board.dart';
 import 'package:brain_crown/screens/puzzle/number_board.dart';
-import 'package:brain_crown/screens/puzzle/puzzle_header.dart';
 import 'package:brain_crown/screens/wording.dart';
 import 'package:brain_crown/theme.dart';
-import 'package:brain_crown/widgets/buttons.dart';
 import 'package:brain_crown/widgets/motion.dart';
 import 'package:brain_crown/widgets/one_line.dart';
 import 'package:brain_crown/widgets/school.dart';
@@ -38,130 +34,24 @@ class PuzzleIntro extends StatelessWidget {
   final VoidCallback onQuit;
 
   @override
-  Widget build(BuildContext context) =>
-      WallTheme(child: Builder(builder: _page));
-
-  Widget _page(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    return Scaffold(
-      body: Ground(
-        child: Column(
-          children: [
-            ChalkBar(
-              title: puzzle.area.title,
-              left: QuitButton(onQuit, tooltip: 'Back'),
-              right: RoundBadge.area(puzzle.area),
-            ),
-            Expanded(
-              child: LayoutBuilder(
-                builder: (context, limits) => SingleChildScrollView(
-                  child: Center(
-                    child: ConstrainedBox(
-                      constraints: BoxConstraints(
-                        maxWidth: maxContentWidth,
-                        minHeight: limits.maxHeight,
-                      ),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Padding(
-                            padding: const EdgeInsets.fromLTRB(18, 18, 18, 0),
-                            child: Entrance(
-                              scaleFrom: 0.94,
-                              child: _bubble(context, text),
-                            ),
-                          ),
-                          _owl(text),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            MetalFooter(
-              child: SizedBox(
-                width: double.infinity,
-                child: BigButton(label: 'Go', onPressed: onGo),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _bubble(BuildContext context, TextTheme text) => Column(
-    crossAxisAlignment: CrossAxisAlignment.end,
-    children: [
-      PaperCard(
-        cornerSize: 22,
-        padding: const EdgeInsets.fromLTRB(22, 22, 22, 24),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 12,
-          children: [
-            OneLine(
-              puzzle.title,
-              style: text.headlineLarge,
-              alignment: Alignment.center,
-            ),
-            Text(
-              ruleOf(puzzle),
-              textAlign: TextAlign.center,
-              style: text.bodyLarge!.copyWith(fontSize: 17),
-            ),
-            SizedBox(
-              height: exampleHeight(context, most: 210),
-              child: PictureFrame(
-                colour: switch (puzzle) {
-                  Puzzle.scales ||
-                  Puzzle.missing ||
-                  Puzzle.number => PictureFrame.cream,
-                  _ => PictureFrame.night,
-                },
-                padding: puzzle == Puzzle.sky
-                    ? EdgeInsets.zero
-                    : const EdgeInsets.all(12),
-                child: SizedBox.expand(child: PuzzleExample(puzzle)),
-              ),
-            ),
-          ],
-        ),
-      ),
-      Padding(
-        padding: const EdgeInsets.only(right: 120),
-        child: Transform.translate(
-          offset: const Offset(0, -1),
-          child: const CustomPaint(size: Size(46, 30), painter: SpeechTail()),
-        ),
-      ),
-    ],
-  );
-
-  Widget _owl(TextTheme text) => Padding(
-    padding: const EdgeInsets.only(left: 22, right: 10),
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.end,
-      children: [
-        Expanded(
-          child: Padding(
-            padding: const EdgeInsets.only(bottom: 40),
-            child: Text(detail, style: text.titleMedium),
-          ),
-        ),
-        const SizedBox(width: 200, child: Coach()),
-      ],
+  Widget build(BuildContext context) => LessonPage(
+    area: puzzle.area,
+    title: puzzle.title,
+    rule: ruleOf(puzzle),
+    note: detail,
+    example: PictureFrame(
+      colour: switch (puzzle) {
+        Puzzle.scales || Puzzle.missing || Puzzle.number => PictureFrame.cream,
+        _ => PictureFrame.night,
+      },
+      padding: puzzle == Puzzle.sky
+          ? EdgeInsets.zero
+          : const EdgeInsets.all(12),
+      child: SizedBox.expand(child: PuzzleExample(puzzle)),
     ),
+    onGo: onGo,
+    onQuit: onQuit,
   );
-}
-
-/// How high an example may be, so that the rule below it fits on a small phone
-/// and with large text.
-double exampleHeight(BuildContext context, {required double most}) {
-  final growth = max(1, MediaQuery.textScalerOf(context).scale(16) / 16);
-  final screen = MediaQuery.heightOf(context) / 844;
-  return (most * screen / growth).clamp(0.55 * most, most);
 }
 
 /// A looping example of a puzzle. It stands still at a telling moment when

@@ -1126,8 +1126,7 @@ class Answer extends DataClass implements Insertable<Answer> {
   final AnswerMode mode;
   final Day day;
 
-  /// The question's key name, such as `logic`. An area can have more than one
-  /// puzzle later, so this is stored apart from [area].
+  /// The [Puzzle.key], such as `logic`.
   final String puzzle;
   final Area area;
   final int step;
@@ -2676,6 +2675,741 @@ class BadgeRowsCompanion extends UpdateCompanion<BadgeRow> {
   }
 }
 
+class $ClassicRoundRowsTable extends ClassicRoundRows
+    with TableInfo<$ClassicRoundRowsTable, ClassicRoundRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ClassicRoundRowsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<Day, String> day =
+      GeneratedColumn<String>(
+        'day',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<Day>($ClassicRoundRowsTable.$converterday);
+  static const VerificationMeta _ofDayMeta = const VerificationMeta('ofDay');
+  @override
+  late final GeneratedColumn<bool> ofDay = GeneratedColumn<bool>(
+    'of_day',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("of_day" IN (0, 1))',
+    ),
+  );
+  static const VerificationMeta _exerciseMeta = const VerificationMeta(
+    'exercise',
+  );
+  @override
+  late final GeneratedColumn<String> exercise = GeneratedColumn<String>(
+    'exercise',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<Level, String> level =
+      GeneratedColumn<String>(
+        'level',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<Level>($ClassicRoundRowsTable.$converterlevel);
+  static const VerificationMeta _scoreMeta = const VerificationMeta('score');
+  @override
+  late final GeneratedColumn<int> score = GeneratedColumn<int>(
+    'score',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _rightCountMeta = const VerificationMeta(
+    'rightCount',
+  );
+  @override
+  late final GeneratedColumn<int> rightCount = GeneratedColumn<int>(
+    'right_count',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _wrongCountMeta = const VerificationMeta(
+    'wrongCount',
+  );
+  @override
+  late final GeneratedColumn<int> wrongCount = GeneratedColumn<int>(
+    'wrong_count',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    day,
+    ofDay,
+    exercise,
+    level,
+    score,
+    rightCount,
+    wrongCount,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'classic_round_rows';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ClassicRoundRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('of_day')) {
+      context.handle(
+        _ofDayMeta,
+        ofDay.isAcceptableOrUnknown(data['of_day']!, _ofDayMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_ofDayMeta);
+    }
+    if (data.containsKey('exercise')) {
+      context.handle(
+        _exerciseMeta,
+        exercise.isAcceptableOrUnknown(data['exercise']!, _exerciseMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_exerciseMeta);
+    }
+    if (data.containsKey('score')) {
+      context.handle(
+        _scoreMeta,
+        score.isAcceptableOrUnknown(data['score']!, _scoreMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_scoreMeta);
+    }
+    if (data.containsKey('right_count')) {
+      context.handle(
+        _rightCountMeta,
+        rightCount.isAcceptableOrUnknown(data['right_count']!, _rightCountMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_rightCountMeta);
+    }
+    if (data.containsKey('wrong_count')) {
+      context.handle(
+        _wrongCountMeta,
+        wrongCount.isAcceptableOrUnknown(data['wrong_count']!, _wrongCountMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_wrongCountMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  ClassicRoundRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ClassicRoundRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      day: $ClassicRoundRowsTable.$converterday.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}day'],
+        )!,
+      ),
+      ofDay: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}of_day'],
+      )!,
+      exercise: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}exercise'],
+      )!,
+      level: $ClassicRoundRowsTable.$converterlevel.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}level'],
+        )!,
+      ),
+      score: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}score'],
+      )!,
+      rightCount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}right_count'],
+      )!,
+      wrongCount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}wrong_count'],
+      )!,
+    );
+  }
+
+  @override
+  $ClassicRoundRowsTable createAlias(String alias) {
+    return $ClassicRoundRowsTable(attachedDatabase, alias);
+  }
+
+  static TypeConverter<Day, String> $converterday = const _DayConverter();
+  static JsonTypeConverter2<Level, String, String> $converterlevel =
+      const EnumNameConverter<Level>(Level.values);
+}
+
+class ClassicRoundRow extends DataClass implements Insertable<ClassicRoundRow> {
+  final int id;
+  final Day day;
+
+  /// Whether it was one of the four rounds of its day.
+  final bool ofDay;
+
+  /// The [Exercise.key], such as `balls`.
+  final String exercise;
+  final Level level;
+  final int score;
+  final int rightCount;
+  final int wrongCount;
+  const ClassicRoundRow({
+    required this.id,
+    required this.day,
+    required this.ofDay,
+    required this.exercise,
+    required this.level,
+    required this.score,
+    required this.rightCount,
+    required this.wrongCount,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    {
+      map['day'] = Variable<String>(
+        $ClassicRoundRowsTable.$converterday.toSql(day),
+      );
+    }
+    map['of_day'] = Variable<bool>(ofDay);
+    map['exercise'] = Variable<String>(exercise);
+    {
+      map['level'] = Variable<String>(
+        $ClassicRoundRowsTable.$converterlevel.toSql(level),
+      );
+    }
+    map['score'] = Variable<int>(score);
+    map['right_count'] = Variable<int>(rightCount);
+    map['wrong_count'] = Variable<int>(wrongCount);
+    return map;
+  }
+
+  ClassicRoundRowsCompanion toCompanion(bool nullToAbsent) {
+    return ClassicRoundRowsCompanion(
+      id: Value(id),
+      day: Value(day),
+      ofDay: Value(ofDay),
+      exercise: Value(exercise),
+      level: Value(level),
+      score: Value(score),
+      rightCount: Value(rightCount),
+      wrongCount: Value(wrongCount),
+    );
+  }
+
+  factory ClassicRoundRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ClassicRoundRow(
+      id: serializer.fromJson<int>(json['id']),
+      day: serializer.fromJson<Day>(json['day']),
+      ofDay: serializer.fromJson<bool>(json['ofDay']),
+      exercise: serializer.fromJson<String>(json['exercise']),
+      level: $ClassicRoundRowsTable.$converterlevel.fromJson(
+        serializer.fromJson<String>(json['level']),
+      ),
+      score: serializer.fromJson<int>(json['score']),
+      rightCount: serializer.fromJson<int>(json['rightCount']),
+      wrongCount: serializer.fromJson<int>(json['wrongCount']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'day': serializer.toJson<Day>(day),
+      'ofDay': serializer.toJson<bool>(ofDay),
+      'exercise': serializer.toJson<String>(exercise),
+      'level': serializer.toJson<String>(
+        $ClassicRoundRowsTable.$converterlevel.toJson(level),
+      ),
+      'score': serializer.toJson<int>(score),
+      'rightCount': serializer.toJson<int>(rightCount),
+      'wrongCount': serializer.toJson<int>(wrongCount),
+    };
+  }
+
+  ClassicRoundRow copyWith({
+    int? id,
+    Day? day,
+    bool? ofDay,
+    String? exercise,
+    Level? level,
+    int? score,
+    int? rightCount,
+    int? wrongCount,
+  }) => ClassicRoundRow(
+    id: id ?? this.id,
+    day: day ?? this.day,
+    ofDay: ofDay ?? this.ofDay,
+    exercise: exercise ?? this.exercise,
+    level: level ?? this.level,
+    score: score ?? this.score,
+    rightCount: rightCount ?? this.rightCount,
+    wrongCount: wrongCount ?? this.wrongCount,
+  );
+  ClassicRoundRow copyWithCompanion(ClassicRoundRowsCompanion data) {
+    return ClassicRoundRow(
+      id: data.id.present ? data.id.value : this.id,
+      day: data.day.present ? data.day.value : this.day,
+      ofDay: data.ofDay.present ? data.ofDay.value : this.ofDay,
+      exercise: data.exercise.present ? data.exercise.value : this.exercise,
+      level: data.level.present ? data.level.value : this.level,
+      score: data.score.present ? data.score.value : this.score,
+      rightCount: data.rightCount.present
+          ? data.rightCount.value
+          : this.rightCount,
+      wrongCount: data.wrongCount.present
+          ? data.wrongCount.value
+          : this.wrongCount,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ClassicRoundRow(')
+          ..write('id: $id, ')
+          ..write('day: $day, ')
+          ..write('ofDay: $ofDay, ')
+          ..write('exercise: $exercise, ')
+          ..write('level: $level, ')
+          ..write('score: $score, ')
+          ..write('rightCount: $rightCount, ')
+          ..write('wrongCount: $wrongCount')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    day,
+    ofDay,
+    exercise,
+    level,
+    score,
+    rightCount,
+    wrongCount,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ClassicRoundRow &&
+          other.id == this.id &&
+          other.day == this.day &&
+          other.ofDay == this.ofDay &&
+          other.exercise == this.exercise &&
+          other.level == this.level &&
+          other.score == this.score &&
+          other.rightCount == this.rightCount &&
+          other.wrongCount == this.wrongCount);
+}
+
+class ClassicRoundRowsCompanion extends UpdateCompanion<ClassicRoundRow> {
+  final Value<int> id;
+  final Value<Day> day;
+  final Value<bool> ofDay;
+  final Value<String> exercise;
+  final Value<Level> level;
+  final Value<int> score;
+  final Value<int> rightCount;
+  final Value<int> wrongCount;
+  const ClassicRoundRowsCompanion({
+    this.id = const Value.absent(),
+    this.day = const Value.absent(),
+    this.ofDay = const Value.absent(),
+    this.exercise = const Value.absent(),
+    this.level = const Value.absent(),
+    this.score = const Value.absent(),
+    this.rightCount = const Value.absent(),
+    this.wrongCount = const Value.absent(),
+  });
+  ClassicRoundRowsCompanion.insert({
+    this.id = const Value.absent(),
+    required Day day,
+    required bool ofDay,
+    required String exercise,
+    required Level level,
+    required int score,
+    required int rightCount,
+    required int wrongCount,
+  }) : day = Value(day),
+       ofDay = Value(ofDay),
+       exercise = Value(exercise),
+       level = Value(level),
+       score = Value(score),
+       rightCount = Value(rightCount),
+       wrongCount = Value(wrongCount);
+  static Insertable<ClassicRoundRow> custom({
+    Expression<int>? id,
+    Expression<String>? day,
+    Expression<bool>? ofDay,
+    Expression<String>? exercise,
+    Expression<String>? level,
+    Expression<int>? score,
+    Expression<int>? rightCount,
+    Expression<int>? wrongCount,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (day != null) 'day': day,
+      if (ofDay != null) 'of_day': ofDay,
+      if (exercise != null) 'exercise': exercise,
+      if (level != null) 'level': level,
+      if (score != null) 'score': score,
+      if (rightCount != null) 'right_count': rightCount,
+      if (wrongCount != null) 'wrong_count': wrongCount,
+    });
+  }
+
+  ClassicRoundRowsCompanion copyWith({
+    Value<int>? id,
+    Value<Day>? day,
+    Value<bool>? ofDay,
+    Value<String>? exercise,
+    Value<Level>? level,
+    Value<int>? score,
+    Value<int>? rightCount,
+    Value<int>? wrongCount,
+  }) {
+    return ClassicRoundRowsCompanion(
+      id: id ?? this.id,
+      day: day ?? this.day,
+      ofDay: ofDay ?? this.ofDay,
+      exercise: exercise ?? this.exercise,
+      level: level ?? this.level,
+      score: score ?? this.score,
+      rightCount: rightCount ?? this.rightCount,
+      wrongCount: wrongCount ?? this.wrongCount,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (day.present) {
+      map['day'] = Variable<String>(
+        $ClassicRoundRowsTable.$converterday.toSql(day.value),
+      );
+    }
+    if (ofDay.present) {
+      map['of_day'] = Variable<bool>(ofDay.value);
+    }
+    if (exercise.present) {
+      map['exercise'] = Variable<String>(exercise.value);
+    }
+    if (level.present) {
+      map['level'] = Variable<String>(
+        $ClassicRoundRowsTable.$converterlevel.toSql(level.value),
+      );
+    }
+    if (score.present) {
+      map['score'] = Variable<int>(score.value);
+    }
+    if (rightCount.present) {
+      map['right_count'] = Variable<int>(rightCount.value);
+    }
+    if (wrongCount.present) {
+      map['wrong_count'] = Variable<int>(wrongCount.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ClassicRoundRowsCompanion(')
+          ..write('id: $id, ')
+          ..write('day: $day, ')
+          ..write('ofDay: $ofDay, ')
+          ..write('exercise: $exercise, ')
+          ..write('level: $level, ')
+          ..write('score: $score, ')
+          ..write('rightCount: $rightCount, ')
+          ..write('wrongCount: $wrongCount')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $ClassicLevelRowsTable extends ClassicLevelRows
+    with TableInfo<$ClassicLevelRowsTable, ClassicLevelRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ClassicLevelRowsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _exerciseMeta = const VerificationMeta(
+    'exercise',
+  );
+  @override
+  late final GeneratedColumn<String> exercise = GeneratedColumn<String>(
+    'exercise',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<Level, String> level =
+      GeneratedColumn<String>(
+        'level',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<Level>($ClassicLevelRowsTable.$converterlevel);
+  @override
+  List<GeneratedColumn> get $columns => [exercise, level];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'classic_level_rows';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ClassicLevelRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('exercise')) {
+      context.handle(
+        _exerciseMeta,
+        exercise.isAcceptableOrUnknown(data['exercise']!, _exerciseMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_exerciseMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {exercise};
+  @override
+  ClassicLevelRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ClassicLevelRow(
+      exercise: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}exercise'],
+      )!,
+      level: $ClassicLevelRowsTable.$converterlevel.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}level'],
+        )!,
+      ),
+    );
+  }
+
+  @override
+  $ClassicLevelRowsTable createAlias(String alias) {
+    return $ClassicLevelRowsTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<Level, String, String> $converterlevel =
+      const EnumNameConverter<Level>(Level.values);
+}
+
+class ClassicLevelRow extends DataClass implements Insertable<ClassicLevelRow> {
+  final String exercise;
+  final Level level;
+  const ClassicLevelRow({required this.exercise, required this.level});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['exercise'] = Variable<String>(exercise);
+    {
+      map['level'] = Variable<String>(
+        $ClassicLevelRowsTable.$converterlevel.toSql(level),
+      );
+    }
+    return map;
+  }
+
+  ClassicLevelRowsCompanion toCompanion(bool nullToAbsent) {
+    return ClassicLevelRowsCompanion(
+      exercise: Value(exercise),
+      level: Value(level),
+    );
+  }
+
+  factory ClassicLevelRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ClassicLevelRow(
+      exercise: serializer.fromJson<String>(json['exercise']),
+      level: $ClassicLevelRowsTable.$converterlevel.fromJson(
+        serializer.fromJson<String>(json['level']),
+      ),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'exercise': serializer.toJson<String>(exercise),
+      'level': serializer.toJson<String>(
+        $ClassicLevelRowsTable.$converterlevel.toJson(level),
+      ),
+    };
+  }
+
+  ClassicLevelRow copyWith({String? exercise, Level? level}) => ClassicLevelRow(
+    exercise: exercise ?? this.exercise,
+    level: level ?? this.level,
+  );
+  ClassicLevelRow copyWithCompanion(ClassicLevelRowsCompanion data) {
+    return ClassicLevelRow(
+      exercise: data.exercise.present ? data.exercise.value : this.exercise,
+      level: data.level.present ? data.level.value : this.level,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ClassicLevelRow(')
+          ..write('exercise: $exercise, ')
+          ..write('level: $level')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(exercise, level);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ClassicLevelRow &&
+          other.exercise == this.exercise &&
+          other.level == this.level);
+}
+
+class ClassicLevelRowsCompanion extends UpdateCompanion<ClassicLevelRow> {
+  final Value<String> exercise;
+  final Value<Level> level;
+  final Value<int> rowid;
+  const ClassicLevelRowsCompanion({
+    this.exercise = const Value.absent(),
+    this.level = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ClassicLevelRowsCompanion.insert({
+    required String exercise,
+    required Level level,
+    this.rowid = const Value.absent(),
+  }) : exercise = Value(exercise),
+       level = Value(level);
+  static Insertable<ClassicLevelRow> custom({
+    Expression<String>? exercise,
+    Expression<String>? level,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (exercise != null) 'exercise': exercise,
+      if (level != null) 'level': level,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ClassicLevelRowsCompanion copyWith({
+    Value<String>? exercise,
+    Value<Level>? level,
+    Value<int>? rowid,
+  }) {
+    return ClassicLevelRowsCompanion(
+      exercise: exercise ?? this.exercise,
+      level: level ?? this.level,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (exercise.present) {
+      map['exercise'] = Variable<String>(exercise.value);
+    }
+    if (level.present) {
+      map['level'] = Variable<String>(
+        $ClassicLevelRowsTable.$converterlevel.toSql(level.value),
+      );
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ClassicLevelRowsCompanion(')
+          ..write('exercise: $exercise, ')
+          ..write('level: $level, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $SavedValuesTable extends SavedValues
     with TableInfo<$SavedValuesTable, SavedValue> {
   @override
@@ -2897,6 +3631,12 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $PuzzleRowsTable puzzleRows = $PuzzleRowsTable(this);
   late final $StreakRowsTable streakRows = $StreakRowsTable(this);
   late final $BadgeRowsTable badgeRows = $BadgeRowsTable(this);
+  late final $ClassicRoundRowsTable classicRoundRows = $ClassicRoundRowsTable(
+    this,
+  );
+  late final $ClassicLevelRowsTable classicLevelRows = $ClassicLevelRowsTable(
+    this,
+  );
   late final $SavedValuesTable savedValues = $SavedValuesTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
@@ -2911,6 +3651,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     puzzleRows,
     streakRows,
     badgeRows,
+    classicRoundRows,
+    classicLevelRows,
     savedValues,
   ];
 }
@@ -4484,6 +5226,437 @@ typedef $$BadgeRowsTableProcessedTableManager =
       BadgeRow,
       PrefetchHooks Function()
     >;
+typedef $$ClassicRoundRowsTableCreateCompanionBuilder =
+    ClassicRoundRowsCompanion Function({
+      Value<int> id,
+      required Day day,
+      required bool ofDay,
+      required String exercise,
+      required Level level,
+      required int score,
+      required int rightCount,
+      required int wrongCount,
+    });
+typedef $$ClassicRoundRowsTableUpdateCompanionBuilder =
+    ClassicRoundRowsCompanion Function({
+      Value<int> id,
+      Value<Day> day,
+      Value<bool> ofDay,
+      Value<String> exercise,
+      Value<Level> level,
+      Value<int> score,
+      Value<int> rightCount,
+      Value<int> wrongCount,
+    });
+
+class $$ClassicRoundRowsTableFilterComposer
+    extends Composer<_$AppDatabase, $ClassicRoundRowsTable> {
+  $$ClassicRoundRowsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<Day, Day, String> get day =>
+      $composableBuilder(
+        column: $table.day,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<bool> get ofDay => $composableBuilder(
+    column: $table.ofDay,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get exercise => $composableBuilder(
+    column: $table.exercise,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<Level, Level, String> get level =>
+      $composableBuilder(
+        column: $table.level,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<int> get score => $composableBuilder(
+    column: $table.score,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get rightCount => $composableBuilder(
+    column: $table.rightCount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get wrongCount => $composableBuilder(
+    column: $table.wrongCount,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$ClassicRoundRowsTableOrderingComposer
+    extends Composer<_$AppDatabase, $ClassicRoundRowsTable> {
+  $$ClassicRoundRowsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get day => $composableBuilder(
+    column: $table.day,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get ofDay => $composableBuilder(
+    column: $table.ofDay,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get exercise => $composableBuilder(
+    column: $table.exercise,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get level => $composableBuilder(
+    column: $table.level,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get score => $composableBuilder(
+    column: $table.score,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get rightCount => $composableBuilder(
+    column: $table.rightCount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get wrongCount => $composableBuilder(
+    column: $table.wrongCount,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$ClassicRoundRowsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ClassicRoundRowsTable> {
+  $$ClassicRoundRowsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<Day, String> get day =>
+      $composableBuilder(column: $table.day, builder: (column) => column);
+
+  GeneratedColumn<bool> get ofDay =>
+      $composableBuilder(column: $table.ofDay, builder: (column) => column);
+
+  GeneratedColumn<String> get exercise =>
+      $composableBuilder(column: $table.exercise, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<Level, String> get level =>
+      $composableBuilder(column: $table.level, builder: (column) => column);
+
+  GeneratedColumn<int> get score =>
+      $composableBuilder(column: $table.score, builder: (column) => column);
+
+  GeneratedColumn<int> get rightCount => $composableBuilder(
+    column: $table.rightCount,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get wrongCount => $composableBuilder(
+    column: $table.wrongCount,
+    builder: (column) => column,
+  );
+}
+
+class $$ClassicRoundRowsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ClassicRoundRowsTable,
+          ClassicRoundRow,
+          $$ClassicRoundRowsTableFilterComposer,
+          $$ClassicRoundRowsTableOrderingComposer,
+          $$ClassicRoundRowsTableAnnotationComposer,
+          $$ClassicRoundRowsTableCreateCompanionBuilder,
+          $$ClassicRoundRowsTableUpdateCompanionBuilder,
+          (
+            ClassicRoundRow,
+            BaseReferences<
+              _$AppDatabase,
+              $ClassicRoundRowsTable,
+              ClassicRoundRow
+            >,
+          ),
+          ClassicRoundRow,
+          PrefetchHooks Function()
+        > {
+  $$ClassicRoundRowsTableTableManager(
+    _$AppDatabase db,
+    $ClassicRoundRowsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ClassicRoundRowsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ClassicRoundRowsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ClassicRoundRowsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<Day> day = const Value.absent(),
+                Value<bool> ofDay = const Value.absent(),
+                Value<String> exercise = const Value.absent(),
+                Value<Level> level = const Value.absent(),
+                Value<int> score = const Value.absent(),
+                Value<int> rightCount = const Value.absent(),
+                Value<int> wrongCount = const Value.absent(),
+              }) => ClassicRoundRowsCompanion(
+                id: id,
+                day: day,
+                ofDay: ofDay,
+                exercise: exercise,
+                level: level,
+                score: score,
+                rightCount: rightCount,
+                wrongCount: wrongCount,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required Day day,
+                required bool ofDay,
+                required String exercise,
+                required Level level,
+                required int score,
+                required int rightCount,
+                required int wrongCount,
+              }) => ClassicRoundRowsCompanion.insert(
+                id: id,
+                day: day,
+                ofDay: ofDay,
+                exercise: exercise,
+                level: level,
+                score: score,
+                rightCount: rightCount,
+                wrongCount: wrongCount,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ClassicRoundRowsTable, ClassicRoundRow>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $ClassicRoundRowsTable,
+                    ClassicRoundRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$ClassicRoundRowsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ClassicRoundRowsTable,
+      ClassicRoundRow,
+      $$ClassicRoundRowsTableFilterComposer,
+      $$ClassicRoundRowsTableOrderingComposer,
+      $$ClassicRoundRowsTableAnnotationComposer,
+      $$ClassicRoundRowsTableCreateCompanionBuilder,
+      $$ClassicRoundRowsTableUpdateCompanionBuilder,
+      (
+        ClassicRoundRow,
+        BaseReferences<_$AppDatabase, $ClassicRoundRowsTable, ClassicRoundRow>,
+      ),
+      ClassicRoundRow,
+      PrefetchHooks Function()
+    >;
+typedef $$ClassicLevelRowsTableCreateCompanionBuilder =
+    ClassicLevelRowsCompanion Function({
+      required String exercise,
+      required Level level,
+      Value<int> rowid,
+    });
+typedef $$ClassicLevelRowsTableUpdateCompanionBuilder =
+    ClassicLevelRowsCompanion Function({
+      Value<String> exercise,
+      Value<Level> level,
+      Value<int> rowid,
+    });
+
+class $$ClassicLevelRowsTableFilterComposer
+    extends Composer<_$AppDatabase, $ClassicLevelRowsTable> {
+  $$ClassicLevelRowsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get exercise => $composableBuilder(
+    column: $table.exercise,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<Level, Level, String> get level =>
+      $composableBuilder(
+        column: $table.level,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+}
+
+class $$ClassicLevelRowsTableOrderingComposer
+    extends Composer<_$AppDatabase, $ClassicLevelRowsTable> {
+  $$ClassicLevelRowsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get exercise => $composableBuilder(
+    column: $table.exercise,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get level => $composableBuilder(
+    column: $table.level,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$ClassicLevelRowsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ClassicLevelRowsTable> {
+  $$ClassicLevelRowsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get exercise =>
+      $composableBuilder(column: $table.exercise, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<Level, String> get level =>
+      $composableBuilder(column: $table.level, builder: (column) => column);
+}
+
+class $$ClassicLevelRowsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ClassicLevelRowsTable,
+          ClassicLevelRow,
+          $$ClassicLevelRowsTableFilterComposer,
+          $$ClassicLevelRowsTableOrderingComposer,
+          $$ClassicLevelRowsTableAnnotationComposer,
+          $$ClassicLevelRowsTableCreateCompanionBuilder,
+          $$ClassicLevelRowsTableUpdateCompanionBuilder,
+          (
+            ClassicLevelRow,
+            BaseReferences<
+              _$AppDatabase,
+              $ClassicLevelRowsTable,
+              ClassicLevelRow
+            >,
+          ),
+          ClassicLevelRow,
+          PrefetchHooks Function()
+        > {
+  $$ClassicLevelRowsTableTableManager(
+    _$AppDatabase db,
+    $ClassicLevelRowsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ClassicLevelRowsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ClassicLevelRowsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ClassicLevelRowsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> exercise = const Value.absent(),
+                Value<Level> level = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ClassicLevelRowsCompanion(
+                exercise: exercise,
+                level: level,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String exercise,
+                required Level level,
+                Value<int> rowid = const Value.absent(),
+              }) => ClassicLevelRowsCompanion.insert(
+                exercise: exercise,
+                level: level,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ClassicLevelRowsTable, ClassicLevelRow>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $ClassicLevelRowsTable,
+                    ClassicLevelRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$ClassicLevelRowsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ClassicLevelRowsTable,
+      ClassicLevelRow,
+      $$ClassicLevelRowsTableFilterComposer,
+      $$ClassicLevelRowsTableOrderingComposer,
+      $$ClassicLevelRowsTableAnnotationComposer,
+      $$ClassicLevelRowsTableCreateCompanionBuilder,
+      $$ClassicLevelRowsTableUpdateCompanionBuilder,
+      (
+        ClassicLevelRow,
+        BaseReferences<_$AppDatabase, $ClassicLevelRowsTable, ClassicLevelRow>,
+      ),
+      ClassicLevelRow,
+      PrefetchHooks Function()
+    >;
 typedef $$SavedValuesTableCreateCompanionBuilder =
     SavedValuesCompanion Function({
       required String name,
@@ -4651,6 +5824,10 @@ class $AppDatabaseManager {
       $$StreakRowsTableTableManager(_db, _db.streakRows);
   $$BadgeRowsTableTableManager get badgeRows =>
       $$BadgeRowsTableTableManager(_db, _db.badgeRows);
+  $$ClassicRoundRowsTableTableManager get classicRoundRows =>
+      $$ClassicRoundRowsTableTableManager(_db, _db.classicRoundRows);
+  $$ClassicLevelRowsTableTableManager get classicLevelRows =>
+      $$ClassicLevelRowsTableTableManager(_db, _db.classicLevelRows);
   $$SavedValuesTableTableManager get savedValues =>
       $$SavedValuesTableTableManager(_db, _db.savedValues);
 }
