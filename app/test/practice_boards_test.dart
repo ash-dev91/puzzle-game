@@ -132,6 +132,7 @@ void main() {
         clock: TestClock(DateTime(2027, 1, 5, 20)).call,
         random: Random(3),
       );
+      await press(tester, 'Practise');
       await press(tester, puzzle.area.title);
       await press(tester, puzzle.title);
       await tapSoon(tester, find.text('Go'));

@@ -28,7 +28,7 @@ class FloodView extends StatelessWidget {
     return AspectRatio(
       aspectRatio: 1,
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(4),
         child: Column(
           children: [
             for (var row = 0; row < side; row++)

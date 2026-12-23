@@ -186,13 +186,12 @@ class _ShapesBoardState extends ConsumerState<ShapesBoard> {
     return AnswerKey(
       label: shape.name,
       area: Area.memory,
-      radius: 22,
       mark: mark,
       onTap: isOpen ? () => _tap(shape) : null,
       child: (ink) => ShapeIcon(
         shape,
         size: 54,
-        colour: mark == KeyMark.none ? shape.colour : ink,
+        colour: mark == KeyMark.none ? shape.onPaper : ink,
       ),
     );
   }

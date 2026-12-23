@@ -2,6 +2,7 @@ import 'package:brain_crown/flow/question_clock.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:brain_crown/widgets/keypad.dart';
 import 'package:brain_crown/widgets/motion.dart';
+import 'package:brain_crown/widgets/school.dart';
 import 'package:brain_engine/brain_engine.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -11,12 +12,16 @@ class NumberBoard extends StatefulWidget {
     required this.question,
     required this.phase,
     required this.onAnswer,
+    required this.ask,
     super.key,
   });
 
   final NumberQuestion question;
   final QuestionPhase phase;
   final ValueChanged<bool> onAnswer;
+
+  /// What to do now.
+  final Widget ask;
 
   @override
   State<NumberBoard> createState() => _NumberBoardState();
@@ -31,57 +36,50 @@ class _NumberBoardState extends State<NumberBoard> {
     final isShown = widget.phase == QuestionPhase.show;
     final isOpen = widget.phase == QuestionPhase.answer;
     return Column(
-      spacing: 16,
+      spacing: 12,
       children: [
+        widget.ask,
         Expanded(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Flexible(
-                child: Entrance(
-                  key: ValueKey(widget.phase),
-                  duration: const Duration(milliseconds: 260),
-                  from: Offset.zero,
-                  scaleFrom: 0.8,
-                  curve: const Springy(),
-                  child: Pop(
-                    trigger: _typed,
-                    size: 0.05,
-                    child: switch (widget.phase) {
-                      QuestionPhase.show => NumberLine(question.digits),
-                      QuestionPhase.answer => NumberLine(
-                        _typed,
-                        count: question.digits.length,
-                      ),
-                      QuestionPhase.feedback => NumberLine(
-                        question.answer,
-                        typed: _typed,
-                      ),
-                    },
+          child: Calculator(
+            display: Entrance(
+              key: ValueKey(widget.phase),
+              duration: const Duration(milliseconds: 260),
+              from: Offset.zero,
+              scaleFrom: 0.8,
+              curve: const Springy(),
+              child: Pop(
+                trigger: _typed,
+                size: 0.05,
+                child: switch (widget.phase) {
+                  QuestionPhase.show => NumberLine(question.digits),
+                  QuestionPhase.answer => NumberLine(
+                    _typed,
+                    count: question.digits.length,
                   ),
-                ),
+                  QuestionPhase.feedback => NumberLine(
+                    question.answer,
+                    typed: _typed,
+                  ),
+                },
               ),
-              TypedBefore(
-                isShown || isOpen || _typed == question.answer
-                    ? ''
-                    : NumberQuestion.grouped(_typed),
+            ),
+            below: TypedBefore(
+              isShown || isOpen || _typed == question.answer
+                  ? ''
+                  : NumberQuestion.grouped(_typed),
+            ),
+            keys: AnimatedOpacity(
+              opacity: isShown ? 0.45 : 1,
+              duration: const Duration(milliseconds: 150),
+              child: Keypad(
+                area: Area.memory,
+                typed: () => _typed,
+                mostDigits: question.digits.length,
+                isOpen: isOpen,
+                keepsZeros: true,
+                onTyped: (typed) => setState(() => _typed = typed),
+                onSubmit: () => widget.onAnswer(_typed == question.answer),
               ),
-            ],
-          ),
-        ),
-        Flexible(
-          flex: 3,
-          child: AnimatedOpacity(
-            opacity: isShown ? 0.45 : 1,
-            duration: const Duration(milliseconds: 150),
-            child: Keypad(
-              area: Area.memory,
-              typed: () => _typed,
-              mostDigits: question.digits.length,
-              isOpen: isOpen,
-              keepsZeros: true,
-              onTyped: (typed) => setState(() => _typed = typed),
-              onSubmit: () => widget.onAnswer(_typed == question.answer),
             ),
           ),
         ),
@@ -103,8 +101,7 @@ class NumberLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = Theme.of(context).textTheme.headlineLarge!
-        .copyWith(fontSize: 46, letterSpacing: 2);
+    final style = plainStyle(46, Palette.ink).copyWith(letterSpacing: 2);
     final length = count ?? digits.length;
     final places = NumberQuestion.grouped(digits.padRight(length, '·'));
     var place = 0;
@@ -129,10 +126,12 @@ class NumberLine extends StatelessWidget {
   }
 
   TextStyle _styleAt(int place) {
-    if (place >= digits.length) return const TextStyle(color: Palette.unlit);
+    if (place >= digits.length) {
+      return const TextStyle(color: Palette.darkMetal);
+    }
     final typed = this.typed;
     if (typed == null) return const TextStyle();
     final isRight = place < typed.length && typed[place] == digits[place];
-    return TextStyle(color: isRight ? Palette.text : Palette.memory);
+    return TextStyle(color: isRight ? Palette.ink : Palette.wrongOnPaper);
   }
 }

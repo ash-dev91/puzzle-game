@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 import 'package:brain_crown/drawing/label.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:brain_crown/widgets/motion.dart';
+import 'package:brain_crown/widgets/school.dart';
 import 'package:brain_engine/brain_engine.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
@@ -31,14 +32,16 @@ class StarsView extends StatelessWidget {
       _StarsPainter._countEachMs * task.stars.length + 300;
 
   @override
-  Widget build(BuildContext context) => RepaintBoundary(
-    child: CustomPaint(
-      size: Size.infinite,
-      painter: _StarsPainter(
-        task: task,
-        taskMs: taskMs,
-        feedbackMs: feedbackMs,
-        isOver: isOver,
+  Widget build(BuildContext context) => MetalRim(
+    child: RepaintBoundary(
+      child: CustomPaint(
+        size: Size.infinite,
+        painter: _StarsPainter(
+          task: task,
+          taskMs: taskMs,
+          feedbackMs: feedbackMs,
+          isOver: isOver,
+        ),
       ),
     ),
   );
@@ -85,7 +88,9 @@ class _StarsPainter extends CustomPainter {
     final room = Offset.zero & size;
     canvas
       ..save()
-      ..clipRRect(RRect.fromRectAndRadius(room, const Radius.circular(28)))
+      ..clipRRect(
+        RRect.fromRectAndRadius(room, const Radius.circular(MetalRim.radius)),
+      )
       ..drawRect(
         room,
         Paint()

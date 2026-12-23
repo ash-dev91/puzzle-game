@@ -80,7 +80,7 @@ class SpotlightView extends StatelessWidget {
   Widget build(BuildContext context) => AspectRatio(
     aspectRatio: 1,
     child: ClipRRect(
-      borderRadius: BorderRadius.circular(28),
+      borderRadius: BorderRadius.circular(4),
       child: Semantics(
         image: true,
         label: isLit

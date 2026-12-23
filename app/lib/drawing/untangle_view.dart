@@ -1,6 +1,7 @@
 import 'dart:ui' as ui;
 
 import 'package:brain_crown/theme.dart';
+import 'package:brain_crown/widgets/school.dart';
 import 'package:brain_engine/brain_engine.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
@@ -44,13 +45,7 @@ class UntangleView extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AspectRatio(
     aspectRatio: 1,
-    child: DecoratedBox(
-      decoration: BoxDecoration(
-        color: Palette.card,
-        borderRadius: BorderRadius.circular(24),
-      ),
-      child: CustomPaint(painter: _StarsPainter(this)),
-    ),
+    child: CustomPaint(painter: _StarsPainter(this)),
   );
 }
 
@@ -107,7 +102,7 @@ class _StarsPainter extends CustomPainter {
     }
     canvas
       // A dark ring keeps the lines apart from the star.
-      ..drawCircle(place, radius + 3, Paint()..color = Palette.card)
+      ..drawCircle(place, radius + 3, Paint()..color = PictureFrame.night)
       ..drawCircle(place, radius, Paint()..color = Palette.glow);
   }
 

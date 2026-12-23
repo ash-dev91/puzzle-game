@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 import 'package:brain_crown/drawing/label.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:brain_crown/widgets/motion.dart';
+import 'package:brain_crown/widgets/school.dart';
 import 'package:brain_engine/brain_engine.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
@@ -34,36 +35,38 @@ class ClocksView extends StatelessWidget {
   static const int sweepMs = 850;
 
   @override
-  Widget build(BuildContext context) => ClipRRect(
-    borderRadius: BorderRadius.circular(28),
-    child: DecoratedBox(
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [Color(0xFF4A3526), Color(0xFF2F241C)],
+  Widget build(BuildContext context) => MetalRim(
+    child: ClipRRect(
+      borderRadius: BorderRadius.circular(MetalRim.radius),
+      child: DecoratedBox(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Color(0xFF4A3526), Color(0xFF2F241C)],
+          ),
         ),
-      ),
-      child: Column(
-        children: [
-          Expanded(
-            child: RepaintBoundary(
-              child: CustomPaint(
-                size: Size.infinite,
-                painter: _ClocksPainter(
-                  task: task,
-                  taskMs: taskMs,
-                  feedbackMs: feedbackMs,
-                  isOver: wasRight != null,
+        child: Column(
+          children: [
+            Expanded(
+              child: RepaintBoundary(
+                child: CustomPaint(
+                  size: Size.infinite,
+                  painter: _ClocksPainter(
+                    task: task,
+                    taskMs: taskMs,
+                    feedbackMs: feedbackMs,
+                    isOver: wasRight != null,
+                  ),
                 ),
               ),
             ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(14, 0, 14, 12),
-            child: _Answer(task.answer, typed: typed, wasRight: wasRight),
-          ),
-        ],
+            Padding(
+              padding: const EdgeInsets.fromLTRB(14, 0, 14, 12),
+              child: _Answer(task.answer, typed: typed, wasRight: wasRight),
+            ),
+          ],
+        ),
       ),
     ),
   );
@@ -236,8 +239,7 @@ class _Answer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = Theme.of(context).textTheme.headlineSmall!
-        .copyWith(height: 1.1);
+    final style = plainStyle(24, Palette.text).copyWith(height: 1.1);
     final wasRight = this.wasRight;
     return SizedBox(
       height: 46,

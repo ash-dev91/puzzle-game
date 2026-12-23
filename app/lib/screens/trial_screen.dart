@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:brain_crown/data/progress.dart';
 import 'package:brain_crown/data/providers.dart';
 import 'package:brain_crown/drawing/brain_view.dart';
+import 'package:brain_crown/drawing/coach.dart';
 import 'package:brain_crown/flow/game.dart';
 import 'package:brain_crown/flow/trial_game.dart';
 import 'package:brain_crown/screens/game_screen.dart';
@@ -129,7 +130,7 @@ class _LevelUpState extends ConsumerState<LevelUp>
     return PageBody(
       children: [
         const SizedBox(height: 8),
-        Center(child: AnswerDots(widget.marks, colour: area.colour, size: 28)),
+        Center(child: AnswerDots(widget.marks, colour: area.chalk, size: 28)),
         const PageGap(),
         Confetti(
           time: _confetti,
@@ -145,7 +146,7 @@ class _LevelUpState extends ConsumerState<LevelUp>
           Text(
             '${area.title} ${widget.level.title}',
             textAlign: TextAlign.center,
-            style: text.headlineLarge!.copyWith(color: area.colour),
+            style: text.headlineLarge!.copyWith(color: area.chalk),
           ),
           pops: true,
         ),
@@ -246,9 +247,16 @@ class TrialFailed extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final rightCount = marks.where((right) => right).length;
     return PageBody(
+      footer: BigButton(
+        label: 'Back to ${area.title}',
+        colour: area.colour,
+        onPressed: () => context.go('/area/${area.key}'),
+      ),
       children: [
         const PageGap(),
-        Center(child: AnswerDots(marks, colour: area.colour, size: 40)),
+        const CoachSpot(mood: Mood.sorry),
+        const SizedBox(height: 26),
+        Center(child: AnswerDots(marks, colour: area.chalk, size: 40)),
         const SizedBox(height: 26),
         Text(
           'Not this time',
@@ -269,11 +277,6 @@ class TrialFailed extends StatelessWidget {
           style: text.bodyLarge!.copyWith(color: Palette.quietText),
         ),
         const PageGap(),
-        BigButton(
-          label: 'Back to ${area.title}',
-          colour: area.colour,
-          onPressed: () => context.go('/area/${area.key}'),
-        ),
       ],
     );
   }

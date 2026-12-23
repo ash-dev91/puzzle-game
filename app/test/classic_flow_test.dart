@@ -65,7 +65,7 @@ void main() {
     final rounds = progress.classic.roundsOn(day);
     expect(progress.classic.isFinished(day), isTrue);
     expect(progress.streak.current, 1);
-    expect(find.text('Junior level, 1-day streak'), findsOneWidget);
+    expect(find.text('1-day streak'), findsOneWidget);
     // It doesn't touch the brain of the daily test.
     expect(progress.growth, 0);
     expect(progress.results, isEmpty);
@@ -79,7 +79,7 @@ void main() {
     expect(loaded.classic.best, progress.classic.best);
     expect(loaded.streak.current, 1);
     // The brain of today can be seen again, and tomorrow has new rounds.
-    await press(tester, 'See your Classic brain');
+    await press(tester, 'Classic brain');
     await play(tester, const Duration(seconds: 6));
     final total = ClassicBrain(rounds).total;
     expect(find.text('${withComma(total)} of 4,000 points'), findsOneWidget);

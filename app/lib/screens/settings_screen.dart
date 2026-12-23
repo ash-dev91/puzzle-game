@@ -75,7 +75,8 @@ class SettingsScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text('Settings', style: text.titleLarge),
-        backgroundColor: Palette.background,
+        backgroundColor: Palette.deepBoard,
+        shape: const Border(bottom: BorderSide(color: Palette.metal, width: 4)),
         scrolledUnderElevation: 0,
       ),
       body: Center(

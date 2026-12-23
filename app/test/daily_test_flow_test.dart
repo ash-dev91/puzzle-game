@@ -52,14 +52,14 @@ void main() {
     expect(find.text('See today’s brain'), findsOneWidget);
     // The number counts up while the brain fills with light.
     await play(tester, const Duration(milliseconds: 1200));
-    expect(find.text('Your brain is 3% lit'), findsOneWidget);
+    expect(find.text('3% lit'), findsOneWidget);
 
     // Open the same save file again.
     await closeApp(tester);
     final reopened = await openApp(tester, database, clock: clock.call);
     final saved = reopened.read(progressProvider);
     expect(find.text('See today’s brain'), findsOneWidget);
-    expect(find.text('Your brain is 3% lit'), findsOneWidget);
+    expect(find.text('3% lit'), findsOneWidget);
     expect(saved.results[_day]!.scores, result.scores);
     expect(saved.areas[Area.logic]!.step, 3);
     expect(saved.streak.current, 1);

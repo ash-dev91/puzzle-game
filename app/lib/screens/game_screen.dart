@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:brain_crown/drawing/coach.dart';
 import 'package:brain_crown/flow/game.dart';
 import 'package:brain_crown/screens/puzzle/puzzle_intro.dart';
 import 'package:brain_crown/screens/puzzle/question_view.dart';
@@ -139,8 +140,22 @@ class _WaitingView extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     return PageBody(
+      footer: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 10,
+        children: [
+          BigButton(
+            label: 'Continue',
+            colour: state.area.colour,
+            onPressed: onContinue,
+          ),
+          BigButton.quiet(label: stopLabel, onPressed: onQuit),
+        ],
+      ),
       children: [
         const PageGap(),
+        const CoachSpot(),
+        const SizedBox(height: 20),
         Text(
           'Welcome back',
           style: text.headlineLarge,
@@ -165,16 +180,9 @@ class _WaitingView extends StatelessWidget {
           'Next: ${state.area.title}, '
           'question ${state.number} of ${state.count}',
           textAlign: TextAlign.center,
-          style: text.titleMedium!.copyWith(color: state.area.colour),
+          style: text.titleMedium!.copyWith(color: state.area.chalk),
         ),
         const PageGap(),
-        BigButton(
-          label: 'Continue',
-          colour: state.area.colour,
-          onPressed: onContinue,
-        ),
-        const SizedBox(height: 10),
-        BigButton.quiet(label: stopLabel, onPressed: onQuit),
       ],
     );
   }

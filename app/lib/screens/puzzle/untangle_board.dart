@@ -2,6 +2,7 @@ import 'package:brain_crown/data/providers.dart';
 import 'package:brain_crown/drawing/untangle_view.dart';
 import 'package:brain_crown/flow/question_clock.dart';
 import 'package:brain_crown/widgets/motion.dart';
+import 'package:brain_crown/widgets/school.dart';
 import 'package:brain_engine/brain_engine.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/semantics.dart';
@@ -14,12 +15,16 @@ class UntangleBoard extends ConsumerStatefulWidget {
     required this.question,
     required this.phase,
     required this.onAnswer,
+    required this.ask,
     super.key,
   });
 
   final UntangleQuestion question;
   final QuestionPhase phase;
   final ValueChanged<bool> onAnswer;
+
+  /// What to do, or how it went.
+  final Widget ask;
 
   @override
   ConsumerState<UntangleBoard> createState() => _UntangleBoardState();
@@ -85,51 +90,66 @@ class _UntangleBoardState extends ConsumerState<UntangleBoard> {
   Widget build(BuildContext context) {
     final isOver = widget.phase == QuestionPhase.feedback;
     final isSolved = _question.isSolved(_spots) && _held == null;
-    return Center(
-      child: AspectRatio(
-        aspectRatio: 1,
-        child: LayoutBuilder(
-          builder: (context, limits) {
-            final size = limits.biggest.shortestSide;
-            return GestureDetector(
-              dragStartBehavior: DragStartBehavior.down,
-              onPanStart: (drag) => _take(drag.localPosition, size),
-              onPanUpdate: (drag) => _pull(drag.localPosition, size),
-              onPanEnd: (_) => _drop(),
-              onPanCancel: _drop,
-              excludeFromSemantics: true,
-              child: Stack(
-                children: [
-                  // After the time is up, the stars go to an answer.
-                  Glide(
-                    value: isOver && !isSolved ? 1 : 0,
-                    duration: const Duration(milliseconds: 800),
-                    curve: Curves.easeInOutCubic,
-                    builder: (context, moved) => UntangleView(
-                      lines: _question.lines,
-                      spots: [
-                        for (var i = 0; i < _spots.length; i++)
-                          Offset.lerp(
-                            _offset(_spots[i]),
-                            _offset(_question.answer[i]),
-                            moved,
-                          )!,
-                      ],
-                      crossed: moved == 0
-                          ? UntangleQuestion.crossed(_spots, _question.lines)
-                          : const {},
-                      held: isOver ? null : _held,
-                      isSolved: isOver && isSolved,
-                    ),
-                  ),
-                  for (var star = 0; star < _spots.length; star++)
-                    _spokenStar(star, size),
-                ],
+    return Column(
+      spacing: 12,
+      children: [
+        Expanded(
+          child: PictureFrame(
+            colour: PictureFrame.night,
+            padding: const EdgeInsets.all(8),
+            child: Center(
+              child: AspectRatio(
+                aspectRatio: 1,
+                child: LayoutBuilder(
+                  builder: (context, limits) {
+                    final size = limits.biggest.shortestSide;
+                    return GestureDetector(
+                      dragStartBehavior: DragStartBehavior.down,
+                      onPanStart: (drag) => _take(drag.localPosition, size),
+                      onPanUpdate: (drag) => _pull(drag.localPosition, size),
+                      onPanEnd: (_) => _drop(),
+                      onPanCancel: _drop,
+                      excludeFromSemantics: true,
+                      child: Stack(
+                        children: [
+                          // After the time is up, the stars go to an answer.
+                          Glide(
+                            value: isOver && !isSolved ? 1 : 0,
+                            duration: const Duration(milliseconds: 800),
+                            curve: Curves.easeInOutCubic,
+                            builder: (context, moved) => UntangleView(
+                              lines: _question.lines,
+                              spots: [
+                                for (var i = 0; i < _spots.length; i++)
+                                  Offset.lerp(
+                                    _offset(_spots[i]),
+                                    _offset(_question.answer[i]),
+                                    moved,
+                                  )!,
+                              ],
+                              crossed: moved == 0
+                                  ? UntangleQuestion.crossed(
+                                      _spots,
+                                      _question.lines,
+                                    )
+                                  : const {},
+                              held: isOver ? null : _held,
+                              isSolved: isOver && isSolved,
+                            ),
+                          ),
+                          for (var star = 0; star < _spots.length; star++)
+                            _spokenStar(star, size),
+                        ],
+                      ),
+                    );
+                  },
+                ),
               ),
-            );
-          },
+            ),
+          ),
         ),
-      ),
+        widget.ask,
+      ],
     );
   }
 

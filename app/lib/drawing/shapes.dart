@@ -44,34 +44,55 @@ void paintShape(
   required Offset topLeft,
   required double size,
   required Color colour,
+  bool hasEdge = false,
 }) {
   canvas
     ..save()
     ..translate(topLeft.dx, topLeft.dy)
     ..scale(size / shapeBox)
-    ..drawPath(_paths[shape]!, Paint()..color = colour)
-    ..restore();
+    ..drawPath(_paths[shape]!, Paint()..color = colour);
+  if (hasEdge) {
+    canvas.drawPath(
+      _paths[shape]!,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2
+        ..strokeJoin = StrokeJoin.round
+        ..color = Palette.ink,
+    );
+  }
+  canvas.restore();
 }
 
 class ShapeIcon extends StatelessWidget {
-  const new(this.shape, {required this.size, required this.colour, super.key});
+  const new(
+    this.shape, {
+    required this.size,
+    required this.colour,
+    this.hasEdge = false,
+    super.key,
+  });
 
   final Shape shape;
   final double size;
   final Color colour;
 
+  /// Whether a dark line goes around it.
+  final bool hasEdge;
+
   @override
   Widget build(BuildContext context) => CustomPaint(
     size: Size.square(size),
-    painter: _ShapePainter(shape, colour),
+    painter: _ShapePainter(shape, colour, hasEdge: hasEdge),
   );
 }
 
 class _ShapePainter extends CustomPainter {
-  const new(this.shape, this.colour);
+  const new(this.shape, this.colour, {required this.hasEdge});
 
   final Shape shape;
   final Color colour;
+  final bool hasEdge;
 
   @override
   void paint(Canvas canvas, Size size) => paintShape(
@@ -80,6 +101,7 @@ class _ShapePainter extends CustomPainter {
     topLeft: Offset.zero,
     size: size.shortestSide,
     colour: colour,
+    hasEdge: hasEdge,
   );
 
   @override

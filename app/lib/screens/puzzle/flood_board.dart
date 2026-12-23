@@ -4,6 +4,7 @@ import 'package:brain_crown/drawing/shapes.dart';
 import 'package:brain_crown/flow/question_clock.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:brain_crown/widgets/motion.dart';
+import 'package:brain_crown/widgets/school.dart';
 import 'package:brain_crown/widgets/tap_spot.dart';
 import 'package:brain_engine/brain_engine.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -18,12 +19,16 @@ class FloodBoard extends ConsumerStatefulWidget {
     required this.question,
     required this.phase,
     required this.onAnswer,
+    required this.ask,
     super.key,
   });
 
   final FloodQuestion question;
   final QuestionPhase phase;
   final ValueChanged<bool> onAnswer;
+
+  /// What to do, or how it went.
+  final Widget ask;
 
   @override
   ConsumerState<FloodBoard> createState() => _FloodBoardState();
@@ -66,20 +71,25 @@ class _FloodBoardState extends ConsumerState<FloodBoard> {
     final isOver = widget.phase == QuestionPhase.feedback;
     final isSolved = FloodQuestion.isSolved(_tiles);
     return Column(
-      spacing: 14,
+      spacing: 10,
       children: [
         _MovesLeft(_left),
         Expanded(
-          child: Center(
-            child: Pop(
-              trigger: isSolved ? isSolved : null,
-              size: 0.05,
-              child: isOver && !isSolved ? _replay() : _board(),
+          child: PictureFrame(
+            colour: PictureFrame.night,
+            padding: const EdgeInsets.all(10),
+            child: Center(
+              child: Pop(
+                trigger: isSolved ? isSolved : null,
+                size: 0.05,
+                child: isOver && !isSolved ? _replay() : _board(),
+              ),
             ),
           ),
         ),
+        widget.ask,
         SizedBox(
-          height: 64,
+          height: 60,
           child: isOver && !isSolved ? _AnswerRow(_question.answer) : _keys(),
         ),
       ],
@@ -201,11 +211,11 @@ class _MovesLeft extends StatelessWidget {
           Pop(
             trigger: count,
             size: 0.25,
-            child: Text('$count', style: text.headlineLarge),
+            child: Text('$count', style: plainStyle(26, Palette.ink)),
           ),
           Text(
             count == 1 ? 'move left' : 'moves left',
-            style: text.bodyLarge!.copyWith(color: Palette.quietText),
+            style: text.bodyLarge!.copyWith(color: context.quietColour),
           ),
         ],
       ),
@@ -255,7 +265,8 @@ class _TintTile extends StatelessWidget {
     alignment: Alignment.center,
     decoration: BoxDecoration(
       color: tint.colour,
-      borderRadius: BorderRadius.circular(18),
+      borderRadius: BorderRadius.circular(10),
+      border: Border.all(color: Palette.ink, width: 2),
     ),
     child: ShapeIcon(tint.mark, size: 30, colour: Palette.ink),
   );

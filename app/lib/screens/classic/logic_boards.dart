@@ -5,6 +5,7 @@ import 'package:brain_crown/drawing/classic/slider_view.dart';
 import 'package:brain_crown/drawing/classic/web_view.dart';
 import 'package:brain_crown/drawing/scene_painter.dart';
 import 'package:brain_crown/flow/round_clock.dart';
+import 'package:brain_crown/theme.dart';
 import 'package:brain_crown/widgets/buttons.dart';
 import 'package:brain_crown/widgets/motion.dart';
 import 'package:brain_engine/brain_engine.dart';
@@ -73,11 +74,8 @@ class _WebBoardState extends State<WebBoard> {
                       // It jumps when the spider arrives.
                       popDelay: Duration(milliseconds: WebView.runMs(task)),
                       onTap: isOpen ? () => _choose(thread) : null,
-                      child: (ink) => Text(
-                        '${thread + 1}',
-                        style: Theme.of(context).textTheme.titleLarge!
-                            .copyWith(fontSize: 26, color: ink),
-                      ),
+                      child: (ink) =>
+                          Text('${thread + 1}', style: plainStyle(24, ink)),
                     ),
                   ),
                 ),
@@ -237,7 +235,7 @@ class _SliderBoardState extends ConsumerState<SliderBoard> {
         child: AspectRatio(
           aspectRatio: 1,
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(8),
             child: CustomPaint(painter: ScenePainter(widget.task.scene)),
           ),
         ),

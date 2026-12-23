@@ -102,15 +102,15 @@ class _PiecePainter extends CustomPainter {
         width: cell,
         height: cell,
       ).deflate(cell * 0.02),
-      Radius.circular(cell * 0.16),
+      Radius.circular(cell * 0.08),
     );
     canvas
-      ..drawRRect(tile, Paint()..color = Palette.card)
+      ..drawRRect(tile, Paint()..color = const Color(0xFF1B3150))
       ..save()
       ..translate(middle.dx, middle.dy)
       ..rotate(turn * pi / 2);
     final wire = Paint()
-      ..color = Color.lerp(Palette.quietText, Palette.visual, power)!
+      ..color = Color.lerp(const Color(0xFF9FB3CC), Palette.visual, power)!
       ..strokeWidth = cell * 0.13
       ..strokeCap = StrokeCap.round;
     for (var side = 0; side < 4; side++) {
@@ -144,7 +144,8 @@ class _PiecePainter extends CustomPainter {
       ..drawCircle(
         middle,
         radius,
-        Paint()..color = Color.lerp(Palette.unlit, Palette.glow, power)!,
+        Paint()
+          ..color = Color.lerp(const Color(0xFF3F5E85), Palette.glow, power)!,
       )
       ..drawCircle(
         middle,
@@ -152,7 +153,7 @@ class _PiecePainter extends CustomPainter {
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = radius * 0.28
-          ..color = Color.lerp(Palette.quietText, Palette.glow, power)!,
+          ..color = Color.lerp(const Color(0xFF9FB3CC), Palette.glow, power)!,
       );
   }
 

@@ -21,6 +21,7 @@ import 'package:brain_crown/screens/trial_screen.dart';
 import 'package:brain_crown/screens/wording.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:brain_crown/widgets/one_line.dart';
+import 'package:brain_crown/widgets/school.dart';
 import 'package:brain_engine/brain_engine.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -249,6 +250,7 @@ void main() {
       });
 
       for (final (screen, path) in const [
+        ('practise', '/practise'),
         ('area', '/area/logic'),
         ('area_trial', '/area/calc'),
         ('calendar', '/calendar'),
@@ -496,19 +498,23 @@ void main() {
           await show(
             tester,
             app,
-            Scaffold(
-              body: SafeArea(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 170, 16, 16),
-                  child: ListenableBuilder(
-                    listenable: clock,
-                    builder: (context, _) => ClassicBoard(
-                      task: task,
-                      clock: clock,
-                      onAnswer: (right, [_]) {
-                        isRight = right;
-                        clock.finish(lengthMs: 9000);
-                      },
+            WallTheme(
+              child: Scaffold(
+                body: Ground(
+                  child: SafeArea(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 170, 16, 16),
+                      child: ListenableBuilder(
+                        listenable: clock,
+                        builder: (context, _) => ClassicBoard(
+                          task: task,
+                          clock: clock,
+                          onAnswer: (right, [_]) {
+                            isRight = right;
+                            clock.finish(lengthMs: 9000);
+                          },
+                        ),
+                      ),
                     ),
                   ),
                 ),

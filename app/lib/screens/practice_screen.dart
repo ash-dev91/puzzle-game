@@ -76,7 +76,7 @@ class PracticeResult extends StatelessWidget {
         Text(
           puzzle.title,
           textAlign: TextAlign.center,
-          style: text.titleMedium!.copyWith(color: area.colour),
+          style: text.titleLarge!.copyWith(color: area.chalk),
         ),
         const PageGap(),
         Glide(

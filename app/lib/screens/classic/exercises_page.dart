@@ -1,5 +1,6 @@
 import 'package:brain_crown/data/providers.dart';
 import 'package:brain_crown/drawing/area_icon.dart';
+import 'package:brain_crown/drawing/classic/medal_view.dart';
 import 'package:brain_crown/screens/classic/exercise_card.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:brain_crown/widgets/simple_page.dart';
@@ -35,7 +36,7 @@ class ExercisesPage extends ConsumerWidget {
                 Flexible(
                   child: Text(
                     area.title,
-                    style: text.titleMedium!.copyWith(color: area.colour),
+                    style: text.titleLarge!.copyWith(color: area.chalk),
                   ),
                 ),
               ],
@@ -89,21 +90,24 @@ class _Medals extends StatelessWidget {
     ),
   );
 
-  Widget _spot(Medal? medal, {required bool isOpen}) => Container(
-    width: 26,
-    height: 26,
-    alignment: Alignment.center,
-    decoration: BoxDecoration(
-      shape: BoxShape.circle,
-      color: medal?.colour,
-      border: medal == null && isOpen
-          ? Border.all(color: Palette.unlit, width: 3)
-          : null,
-    ),
-    child: medal != null
-        ? const Icon(Icons.star_rounded, size: 18, color: Palette.ink)
-        : isOpen
-        ? null
-        : const Icon(Icons.lock_rounded, size: 16, color: Palette.quietText),
-  );
+  Widget _spot(Medal? medal, {required bool isOpen}) => medal != null
+      ? MedalDot(medal)
+      : Container(
+          width: 26,
+          height: 26,
+          alignment: Alignment.center,
+          decoration: isOpen
+              ? BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(color: const Color(0xFFB4B5C8), width: 2),
+                )
+              : null,
+          child: isOpen
+              ? null
+              : const Icon(
+                  Icons.lock_rounded,
+                  size: 16,
+                  color: Palette.quietInk,
+                ),
+        );
 }

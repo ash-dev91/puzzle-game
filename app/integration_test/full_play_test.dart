@@ -53,6 +53,7 @@ void main() {
     await press(tester, 'Back to home');
     expect(find.text('See today’s brain'), findsOneWidget);
 
+    await press(tester, 'Practise');
     await press(tester, 'Visual');
     await press(tester, 'Count what flies past');
     await tapSoon(tester, find.text('Go'));

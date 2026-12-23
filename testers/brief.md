@@ -13,6 +13,8 @@ The parts of the game:
 - Practice: twelve puzzles, 8 questions at a time. Logic and Visual have four
   each, Calculation and Memory two each. Colour flood, Candy jars, Untangle the
   stars and Light the lamps are for practice only and never come in today's test.
+- The home page is a chalkboard. Its menu leads to Classic, Practise, Challenge,
+  Calendar and Medals. Practice of one area starts under Practise.
 - Growth: each area fills up with light. At 30% and 70% a trial opens, and
   passing it gives the next level. There are medals, badges, a streak, a
   calendar and a weekly report.

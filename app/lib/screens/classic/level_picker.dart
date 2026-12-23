@@ -1,4 +1,5 @@
 import 'package:brain_crown/data/providers.dart';
+import 'package:brain_crown/drawing/classic/medal_view.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:brain_crown/widgets/motion.dart';
 import 'package:brain_crown/widgets/one_line.dart';
@@ -75,7 +76,7 @@ class _LevelPickerState extends ConsumerState<LevelPicker> {
             _words(classic, chosen),
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.bodyMedium!
-                .copyWith(color: Palette.quietText),
+                .copyWith(color: context.quietColour),
           ),
         ),
       ],
@@ -108,11 +109,7 @@ class _LevelKey extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ink = isChosen
-        ? colour
-        : isOpen
-        ? Palette.text
-        : Palette.quietText;
+    final ink = isOpen ? Palette.ink : Palette.quietInk;
     void tap() => onTap(level, isOpen: isOpen);
     return Semantics(
       button: true,
@@ -128,12 +125,13 @@ class _LevelKey extends StatelessWidget {
         active: isRefused,
         child: Pressable(
           child: Material(
-            color: Palette.card,
+            color: isChosen ? colour : Palette.paper,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(18),
-              side: isChosen
-                  ? BorderSide(color: colour, width: 3)
-                  : BorderSide.none,
+              borderRadius: BorderRadius.circular(10),
+              side: BorderSide(
+                color: isChosen ? Palette.ink : const Color(0xFFB4B5C8),
+                width: 2,
+              ),
             ),
             clipBehavior: Clip.antiAlias,
             child: InkWell(
@@ -150,11 +148,7 @@ class _LevelKey extends StatelessWidget {
                     if (!isOpen)
                       Icon(Icons.lock_rounded, size: 18, color: ink)
                     else if (medal case final medal?)
-                      Icon(
-                        Icons.workspace_premium_rounded,
-                        size: 20,
-                        color: medal.colour,
-                      ),
+                      MedalDot(medal, size: 20),
                     Flexible(
                       child: OneLine(
                         level.title,

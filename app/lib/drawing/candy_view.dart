@@ -147,7 +147,7 @@ class _Jar extends StatelessWidget {
       builder: (context, done) => CustomPaint(
         painter: _JarPainter(
           candy: candy,
-          colour: Color.lerp(Palette.quietText, Palette.logic, done)!,
+          colour: Color.lerp(Palette.metal, Palette.logic, done)!,
         ),
       ),
     ),
@@ -188,7 +188,7 @@ class _JarPainter extends CustomPainter {
       )
       ..lineTo(glass.right, glass.top);
     canvas
-      ..drawPath(outline, Paint()..color = Palette.card)
+      ..drawPath(outline, Paint()..color = const Color(0xFF1B3150))
       ..drawPath(
         outline,
         Paint()

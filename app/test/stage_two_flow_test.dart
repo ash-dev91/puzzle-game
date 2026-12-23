@@ -72,6 +72,7 @@ void main() {
     await saveTrialReady(database);
     final app = await openApp(tester, database, clock: clock.call);
     expect(find.text('Trial open'), findsOneWidget);
+    await press(tester, 'Practise');
     await press(tester, 'Logic');
     await press(tester, 'Take the Master trial');
     await playTrial(tester, app, rightCount: 4);
@@ -149,7 +150,7 @@ void main() {
       clock: clock.call,
       sharer: firstShare,
     );
-    await press(tester, 'Challenge a friend');
+    await press(tester, 'Challenge');
     await press(tester, 'Play a new test');
     final seed = TestSeed.parse(
       first
@@ -178,7 +179,7 @@ void main() {
       clock: clock.call,
       sharer: secondShare,
     );
-    await press(tester, 'Challenge a friend');
+    await press(tester, 'Challenge');
     await tester.enterText(find.byType(TextField), '$code'.toLowerCase());
     await press(tester, 'Use this code');
     await playChallenge(tester, second, seed, right: (_) => true);
@@ -193,7 +194,7 @@ void main() {
     // The first friend pastes the whole message, and sees both brains without
     // playing again.
     await openApp(tester, firstDatabase, clock: clock.call);
-    await press(tester, 'Challenge a friend');
+    await press(tester, 'Challenge');
     expect(
       tester.getSemantics(find.byType(TextField)).label,
       contains('Your friend’s code'),
@@ -211,7 +212,7 @@ void main() {
       scores: {for (final area in Area.values) area: 40},
     );
     final app = await openApp(tester, newDatabase(), clock: clock.call);
-    await press(tester, 'Challenge a friend');
+    await press(tester, 'Challenge');
     await tester.enterText(find.byType(TextField), '$code');
     await press(tester, 'Use this code');
     await answerDaily(tester, app, until: DailyTest.length);
@@ -227,7 +228,7 @@ void main() {
       scores: {for (final area in Area.values) area: 50},
     );
     await openApp(tester, newDatabase(), clock: clock.call);
-    await press(tester, 'Challenge a friend');
+    await press(tester, 'Challenge');
     await tester.enterText(find.byType(TextField), '$code');
     await press(tester, 'Use this code');
     expect(find.textContaining('That test is for 6 January'), findsOneWidget);

@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:brain_crown/data/providers.dart';
-import 'package:brain_crown/drawing/area_icon.dart';
 import 'package:brain_crown/flow/classic_game.dart';
 import 'package:brain_crown/screens/classic/brain_page.dart';
 import 'package:brain_crown/screens/classic/classic_example.dart';
@@ -10,11 +9,11 @@ import 'package:brain_crown/screens/classic/exercise_words.dart';
 import 'package:brain_crown/screens/classic/level_picker.dart';
 import 'package:brain_crown/screens/classic/round_view.dart';
 import 'package:brain_crown/screens/classic/score_page.dart';
-import 'package:brain_crown/screens/puzzle/puzzle_intro.dart';
+import 'package:brain_crown/screens/lesson_page.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:brain_crown/widgets/buttons.dart';
-import 'package:brain_crown/widgets/one_line.dart';
 import 'package:brain_crown/widgets/page_body.dart';
+import 'package:brain_crown/widgets/professor_says.dart';
 import 'package:brain_crown/widgets/quit_sheet.dart';
 import 'package:brain_crown/widgets/transitions.dart';
 import 'package:brain_engine/brain_engine.dart';
@@ -160,13 +159,22 @@ class ClassicStart extends ConsumerWidget {
       ),
       children: [
         _CloseButton(onQuit),
-        const SizedBox(height: 6),
-        Text('Classic', style: text.headlineLarge),
-        const SizedBox(height: 8),
-        Text(
-          'Four rounds of 45 seconds, one for each part of your brain. '
-          'Finish all four to keep your streak.',
-          style: text.bodyLarge!.copyWith(color: Palette.quietText),
+        ProfessorSays(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 4,
+            children: [
+              Text(
+                'Classic',
+                style: text.headlineMedium!.copyWith(color: Palette.ink),
+              ),
+              Text(
+                'Four rounds of 45 seconds, one for each part of your brain. '
+                'Finish all four to keep your streak.',
+                style: text.bodySmall!.copyWith(color: Palette.ink),
+              ),
+            ],
+          ),
         ),
         const PageGap(),
         for (final (place, exercise) in state.exercises.indexed) ...[
@@ -201,9 +209,13 @@ class _Done extends StatelessWidget {
       Text(
         '$score',
         semanticsLabel: 'Done, $score points',
-        style: Theme.of(context).textTheme.titleMedium,
+        style: plainStyle(18, Palette.ink),
       ),
-      const Icon(Icons.check_circle_rounded, color: Palette.text, size: 26),
+      const Icon(
+        Icons.check_circle_rounded,
+        color: Palette.background,
+        size: 26,
+      ),
     ],
   );
 }
@@ -228,54 +240,23 @@ class ExerciseIntro extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final text = Theme.of(context).textTheme;
-    final area = exercise.area;
     final level = ref.watch(
       progressProvider.select((one) => one.classic.levelOf(exercise)),
     );
-    return PageBody(
-      footer: BigButton(label: 'Go', colour: area.colour, onPressed: onGo),
-      children: [
-        _CloseButton(onQuit),
-        const PageGap(),
-        SizedBox(
-          height: exampleHeight(context, most: ClassicExample.size.height),
-          child: ClassicExample(exercise),
-        ),
-        const PageGap(),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          spacing: 8,
-          children: [
-            AreaIcon(area, colour: area.colour),
-            Flexible(
-              child: Text(
-                [
-                  area.title,
-                  if (place case final place?)
-                    'round ${place + 1} of ${ClassicProgress.roundsPerDay}',
-                ].join(', '),
-                style: text.titleMedium!.copyWith(color: area.colour),
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 6),
-        OneLine(
-          exercise.title,
-          style: text.headlineLarge,
-          alignment: Alignment.center,
-        ),
-        const SizedBox(height: 10),
-        Text(
-          exercise.ruleAt(level),
-          textAlign: TextAlign.center,
-          style: text.titleMedium!.copyWith(fontWeight: FontWeight.w500),
-        ),
-        const PageGap(),
-        LevelPicker(exercise),
-        const SizedBox(height: 8),
-      ],
+    return LessonPage(
+      area: exercise.area,
+      title: exercise.title,
+      rule: exercise.ruleAt(level),
+      note: switch (place) {
+        final place? => 'Round ${place + 1} of ${ClassicProgress.roundsPerDay}',
+        null => '45 seconds',
+      },
+      example: ClassicExample(exercise),
+      mostExampleHeight: 200,
+      choice: LevelPicker(exercise),
+      coachWidth: 140,
+      onGo: onGo,
+      onQuit: onQuit,
     );
   }
 }

@@ -1,12 +1,14 @@
 import 'package:brain_crown/data/providers.dart';
 import 'package:brain_crown/drawing/classic/four_part_brain.dart';
 import 'package:brain_crown/drawing/classic/medal_view.dart';
+import 'package:brain_crown/drawing/coach.dart';
 import 'package:brain_crown/flow/classic_game.dart';
 import 'package:brain_crown/screens/classic/exercise_words.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:brain_crown/widgets/buttons.dart';
 import 'package:brain_crown/widgets/motion.dart';
 import 'package:brain_crown/widgets/page_body.dart';
+import 'package:brain_crown/widgets/professor_says.dart';
 import 'package:brain_crown/widgets/simple_page.dart';
 import 'package:brain_engine/brain_engine.dart';
 import 'package:flutter/scheduler.dart';
@@ -154,6 +156,26 @@ class _ScorePageState extends ConsumerState<ScorePage>
     final next = state.next;
     final medal = _round.medal;
     return PageBody(
+      footer: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 10,
+        children: [
+          if (widget.isSingle) ...[
+            BigButton(
+              label: 'Play again',
+              colour: area.colour,
+              onPressed: widget.onNext,
+            ),
+
+            BigButton.quiet(label: 'All exercises', onPressed: widget.onQuit),
+          ] else
+            BigButton(
+              label: next == null ? 'See your brain' : 'Next: ${next.title}',
+              colour: next?.area.colour,
+              onPressed: widget.onNext,
+            ),
+        ],
+      ),
       children: [
         const SizedBox(height: 8),
         if (!widget.isSingle) _RoundDots(state),
@@ -161,7 +183,7 @@ class _ScorePageState extends ConsumerState<ScorePage>
         Text(
           '${exercise.title}, ${_round.level.title}',
           textAlign: TextAlign.center,
-          style: text.titleLarge!.copyWith(color: area.colour),
+          style: text.headlineSmall!.copyWith(color: area.chalk),
         ),
         const SizedBox(height: 4),
         Stack(
@@ -176,49 +198,48 @@ class _ScorePageState extends ConsumerState<ScorePage>
             if (medal != null) _medal(medal),
           ],
         ),
+        const SizedBox(height: 10),
         AnimatedOpacity(
           opacity: _isFull ? 1 : 0,
           duration: const Duration(milliseconds: 180),
           child: Pop(
             trigger: _isFull ? true : null,
-            child: Text(
-              _praise,
-              textAlign: TextAlign.center,
-              style: text.headlineMedium,
+            size: 0.06,
+            child: ProfessorSays(
+              mood: medal != null && _isFull ? Mood.happy : Mood.calm,
+              child: Column(
+                spacing: 4,
+                children: [
+                  Text(
+                    _praise,
+                    textAlign: TextAlign.center,
+                    style: text.headlineSmall!.copyWith(
+                      color: Palette.background,
+                    ),
+                  ),
+                  Text(
+                    roundCount(_round),
+                    textAlign: TextAlign.center,
+                    style: text.bodyMedium!.copyWith(
+                      color: Palette.ink,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  Text(
+                    _meaning,
+                    textAlign: TextAlign.center,
+                    style: text.bodySmall!.copyWith(color: Palette.quietInk),
+                  ),
+                ],
+              ),
             ),
           ),
-        ),
-        const SizedBox(height: 8),
-        Text(
-          roundCount(_round),
-          textAlign: TextAlign.center,
-          style: text.bodyLarge,
-        ),
-        const SizedBox(height: 4),
-        Text(
-          _meaning,
-          textAlign: TextAlign.center,
-          style: text.bodyMedium!.copyWith(color: Palette.quietText),
         ),
         const PageGap(),
         if (state.news.opened case final opened?) ...[
           _OpenedLevel(opened),
           const PageGap(),
         ],
-        if (widget.isSingle) ...[
-          BigButton(
-            label: 'Play again',
-            colour: area.colour,
-            onPressed: widget.onNext,
-          ),
-          const SizedBox(height: 10),
-          BigButton.quiet(label: 'All exercises', onPressed: widget.onQuit),
-        ] else
-          BigButton(
-            label: next == null ? 'See your brain' : 'Next: ${next.title}',
-            colour: next?.area.colour ?? Colors.white,
-            onPressed: widget.onNext,
-          ),
       ],
     );
   }

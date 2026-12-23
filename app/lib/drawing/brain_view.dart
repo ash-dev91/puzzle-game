@@ -32,29 +32,18 @@ class BrainMayMove extends Notifier<bool> {
 /// The part of the drawing plane that the brain fills.
 const _view = Rect.fromLTWH(22, 14, 362, 260);
 
+/// Four parts, cut by an X through the middle.
 final Map<Area, Path> _regions = {
-  Area.logic: outline(
-    'M0 0H190C170 50 200 90 165 150C130 150 100 165 40 195H0Z',
-  ),
-  Area.calculation: outline(
-    'M190 0H320C300 60 310 110 285 165C250 165 210 150 165 150 '
-    'C200 90 170 50 190 0Z',
-  ),
-  Area.memory: outline(
-    'M40 195C100 165 130 150 165 150C210 150 250 165 285 165 '
-    'C270 200 300 240 290 320H0V195Z',
-  ),
-  Area.visual: outline(
-    'M320 0H420V320H290C300 240 270 200 285 165C310 110 300 60 320 0Z',
-  ),
+  Area.logic: outline('M203 140L623 -150V430Z'),
+  Area.calculation: outline('M203 140L-217 -150V430Z'),
+  Area.memory: outline('M203 140L-217 -150H623Z'),
+  Area.visual: outline('M203 140L-217 430H623Z'),
 };
 
 /// The lines between the areas, from the middle outwards. Light runs along
 /// them.
 final Path _seams = outline(
-  'M165 150C200 90 170 50 190 0M165 150C130 150 100 165 40 195 '
-  'M285 165C310 110 300 60 320 0M285 165C250 165 210 150 165 150 '
-  'M285 165C270 200 300 240 290 320',
+  'M203 140L346 41M203 140L60 41M203 140L346 239M203 140L60 239',
 );
 
 final List<ui.PathMetric> _seamLines = _seams.computeMetrics().toList();
@@ -63,17 +52,17 @@ final Path _crown = outline('M6 50L0 10l19 16L36 0l17 26 19-16-6 40z');
 
 /// Where the percentage of each area is written.
 const Map<Area, Offset> _labelSpots = {
-  Area.logic: Offset(110, 128),
-  Area.calculation: Offset(238, 104),
-  Area.memory: Offset(202, 206),
-  Area.visual: Offset(332, 150),
+  Area.logic: Offset(318, 146),
+  Area.calculation: Offset(88, 146),
+  Area.memory: Offset(203, 72),
+  Area.visual: Offset(203, 212),
 };
 
 /// How bright each area is for the [scores] of one test. The crowned area gets
 /// its full colour.
 Map<Area, double> lightOf(Map<Area, num> scores, Area? crown) => {
   for (final area in Area.values)
-    area: area == crown ? 1 : 0.3 + 0.6 * scores[area]! / 100,
+    area: area == crown ? 1 : 0.5 + 0.4 * scores[area]! / 100,
 };
 
 /// Draws a still brain with its crown onto a picture.
@@ -366,6 +355,7 @@ class _BrainViewState extends ConsumerState<BrainView>
                         moving: moving,
                         flashes: widget.flashes,
                         touch: _recentTouch,
+                        ground: Theme.of(context).colorScheme.surface,
                       ),
                     ),
                   ),
@@ -467,6 +457,7 @@ class _BrainPainter extends CustomPainter {
     required this.moving,
     required this.flashes,
     required this.touch,
+    this.ground = Palette.background,
   }) : super(repaint: moving ? seconds : null);
 
   final Map<Area, double> light;
@@ -476,6 +467,9 @@ class _BrainPainter extends CustomPainter {
   final bool moving;
   final Map<Area, double> flashes;
   final (Offset, double)? Function() touch;
+
+  /// What shows between the areas.
+  final Color ground;
 
   /// Light along the top left edge and shade along the bottom right one.
   static final Paint _edge = Paint()
@@ -509,7 +503,7 @@ class _BrainPainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round
       ..strokeWidth = 8
-      ..color = Palette.background;
+      ..color = ground;
     for (final region in _regions.values) {
       canvas.drawPath(region, line);
     }
@@ -517,7 +511,7 @@ class _BrainPainter extends CustomPainter {
       brainFolds,
       line
         ..strokeWidth = 6
-        ..color = Palette.background.withValues(alpha: 0.32),
+        ..color = Palette.ink.withValues(alpha: 0.26),
     );
     if (moving) _paintSparks(canvas);
   }
@@ -610,6 +604,7 @@ class _BrainPainter extends CustomPainter {
   @override
   bool shouldRepaint(_BrainPainter old) =>
       old.moving != moving ||
+      old.ground != ground ||
       old.leader != leader ||
       !mapEquals(old.light, light) ||
       !mapEquals(old.flashes, flashes);
@@ -632,8 +627,8 @@ class _LabelPainter extends CustomPainter {
   final double? crownDrop;
   final Map<Area, double> flashes;
 
-  static const double _size = 27;
-  static const double _leaderSize = 36;
+  static const double _size = 23;
+  static const double _leaderSize = 30;
 
   double _sizeOf(Area area) {
     final jump = 1 + 0.35 * (flashes[area] ?? 0);
@@ -648,15 +643,14 @@ class _LabelPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     _enterView(canvas, size);
     for (final MapEntry(key: area, value: percent) in percents.entries) {
-      final bright = _colourOf(area, light[area]!).computeLuminance() > 0.18;
       final text = TextPainter(
         text: TextSpan(
           text: '$percent%',
-          style: TextStyle(
+          style: const TextStyle(
             fontFamily: 'Lexend',
             fontWeight: FontWeight.w700,
             fontSize: _leaderSize,
-            color: bright ? Palette.ink : Palette.text,
+            color: Palette.ink,
           ),
         ),
         textDirection: TextDirection.ltr,
@@ -667,6 +661,23 @@ class _LabelPainter extends CustomPainter {
         ..translate(spot.dx, spot.dy)
         // Letters of one size, made smaller, grow without jumping.
         ..scale(_sizeOf(area) / _leaderSize);
+      final pill = RRect.fromRectAndRadius(
+        Rect.fromCenter(
+          center: Offset.zero,
+          width: text.width + 26,
+          height: text.height + 4,
+        ),
+        const Radius.circular(40),
+      );
+      canvas
+        ..drawRRect(pill, Paint()..color = Palette.paper)
+        ..drawRRect(
+          pill,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 3
+            ..color = Palette.ink,
+        );
       text
         ..paint(canvas, -text.size.center(Offset.zero))
         ..dispose();
@@ -720,7 +731,7 @@ class _CrownPainter extends CustomPainter {
       )
       ..drawPath(
         _crown,
-        Paint()..color = const Color(0xFFFFFFFF).withValues(alpha: opacity),
+        Paint()..color = const Color(0xFFFFD75E).withValues(alpha: opacity),
       );
   }
 

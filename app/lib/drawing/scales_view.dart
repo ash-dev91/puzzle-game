@@ -87,6 +87,13 @@ class _ScalesPainter extends CustomPainter {
   static const double _squareSize = 24;
   static const double _gap = 4;
 
+  static const _wood = Color(0xFF8A5A34);
+  static final Paint _edge = Paint()
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = 2.4
+    ..strokeJoin = StrokeJoin.round
+    ..color = Palette.ink;
+
   /// Squares up to this number are drawn one by one.
   static const _countable = 6;
 
@@ -102,13 +109,11 @@ class _ScalesPainter extends CustomPainter {
     final left = _pivot + Offset(-_arm, -lean * _drop);
     final right = _pivot + Offset(_arm, lean * _drop);
     canvas
-      ..drawLine(
-        _pivot,
-        const Offset(171, 150),
-        wood..color = Palette.quietText,
-      )
+      ..drawLine(_pivot, const Offset(171, 150), wood..color = _wood)
       ..drawLine(const Offset(131, 154), const Offset(211, 154), wood)
-      ..drawLine(left, right, wood..color = Palette.logic);
+      ..drawLine(left, right, wood..color = _wood)
+      ..drawCircle(_pivot, 8, Paint()..color = const Color(0xFFF0BE4A))
+      ..drawCircle(_pivot, 8, _edge);
     _paintPan(canvas, left, scales.left);
     _paintPan(canvas, right, scales.right);
   }
@@ -117,7 +122,8 @@ class _ScalesPainter extends CustomPainter {
     canvas
       ..save()
       ..translate(at.dx, at.dy)
-      ..drawPath(_pan, Paint()..color = Palette.logic);
+      ..drawPath(_pan, Paint()..color = const Color(0xFFF0BE4A))
+      ..drawPath(_pan, _edge);
     final many = pan.squares > _countable;
     final number = many ? _numberText(pan.squares) : null;
     final columns = min(pan.squares, 3);
@@ -141,6 +147,7 @@ class _ScalesPainter extends CustomPainter {
         topLeft: Offset(x, -_shapeSize + 6),
         size: _shapeSize,
         colour: shape.colour,
+        hasEdge: true,
       );
       x += _shapeSize;
     }
@@ -166,14 +173,15 @@ class _ScalesPainter extends CustomPainter {
     canvas.restore();
   }
 
-  static void _paintSquare(Canvas canvas, Offset topLeft, double size) =>
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(
-          topLeft & Size.square(size),
-          Radius.circular(size / 5),
-        ),
-        Paint()..color = Shape.square.colour,
-      );
+  static void _paintSquare(Canvas canvas, Offset topLeft, double size) {
+    final square = RRect.fromRectAndRadius(
+      topLeft & Size.square(size),
+      Radius.circular(size / 7),
+    );
+    canvas
+      ..drawRRect(square, Paint()..color = Shape.square.colour)
+      ..drawRRect(square, _edge);
+  }
 
   static TextPainter _numberText(int squares) => TextPainter(
     text: TextSpan(
@@ -182,7 +190,7 @@ class _ScalesPainter extends CustomPainter {
         fontFamily: 'Lexend',
         fontWeight: FontWeight.w700,
         fontSize: 30,
-        color: Palette.text,
+        color: Palette.ink,
       ),
     ),
     textDirection: TextDirection.ltr,

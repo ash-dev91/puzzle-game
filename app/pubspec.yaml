@@ -39,6 +39,7 @@ flutter:
   uses-material-design: true
   assets:
     - assets/fonts/OFL.txt
+    - assets/fonts/PatrickHand-OFL.txt
     - assets/sounds/
   shaders:
     - shaders/living_brain.frag
@@ -51,3 +52,6 @@ flutter:
           weight: 500
         - asset: assets/fonts/Lexend-700.ttf
           weight: 700
+    - family: Patrick Hand
+      fonts:
+        - asset: assets/fonts/PatrickHand-400.ttf

@@ -46,7 +46,7 @@ class SliderView extends StatelessWidget {
         final frame = frameOf(limits.biggest);
         return DecoratedBox(
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(24),
+            borderRadius: BorderRadius.circular(10),
             gradient: const LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
@@ -56,7 +56,7 @@ class SliderView extends StatelessWidget {
           child: Padding(
             padding: EdgeInsets.all(frame),
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(5),
               child: ColoredBox(
                 color: const Color(0xFF2E1D10),
                 child: _tiles(limits.biggest.shortestSide - 2 * frame),

@@ -1,6 +1,3 @@
-import 'dart:math';
-
-import 'package:brain_crown/drawing/area_icon.dart';
 import 'package:brain_crown/drawing/candy_view.dart';
 import 'package:brain_crown/drawing/flood_view.dart';
 import 'package:brain_crown/drawing/lamps_view.dart';
@@ -11,14 +8,14 @@ import 'package:brain_crown/drawing/shapes.dart';
 import 'package:brain_crown/drawing/sky_view.dart';
 import 'package:brain_crown/drawing/spotlight_view.dart';
 import 'package:brain_crown/drawing/untangle_view.dart';
+import 'package:brain_crown/screens/lesson_page.dart';
 import 'package:brain_crown/screens/puzzle/calculation_board.dart';
 import 'package:brain_crown/screens/puzzle/number_board.dart';
 import 'package:brain_crown/screens/wording.dart';
 import 'package:brain_crown/theme.dart';
-import 'package:brain_crown/widgets/buttons.dart';
 import 'package:brain_crown/widgets/motion.dart';
 import 'package:brain_crown/widgets/one_line.dart';
-import 'package:brain_crown/widgets/page_body.dart';
+import 'package:brain_crown/widgets/school.dart';
 import 'package:brain_engine/brain_engine.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -41,78 +38,28 @@ class PuzzleIntro extends StatelessWidget {
   final VoidCallback onQuit;
 
   @override
-  Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    final area = puzzle.area;
-    return PageBody(
-      footer: BigButton(label: 'Go', colour: area.colour, onPressed: onGo),
-      children: [
-        Align(
-          alignment: Alignment.centerLeft,
-          child: Transform.translate(
-            offset: const Offset(-12, 0),
-            child: IconButton(
-              onPressed: onQuit,
-              tooltip: 'Back',
-              iconSize: 30,
-              icon: const Icon(Icons.close_rounded),
-            ),
-          ),
-        ),
-        const PageGap(),
-        SizedBox(
-          height: exampleHeight(context, most: 230),
-          // The numbers in the picture leave room for the rest of it.
-          child: MediaQuery.withClampedTextScaling(
-            maxScaleFactor: 1.2,
-            child: PuzzleExample(puzzle),
-          ),
-        ),
-        const PageGap(),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          spacing: 8,
-          children: [
-            AreaIcon(area, colour: area.colour),
-            Flexible(
-              child: Text(
-                area.title,
-                style: text.titleMedium!.copyWith(color: area.colour),
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 6),
-        OneLine(
-          puzzle.title,
-          style: text.headlineLarge,
-          alignment: Alignment.center,
-        ),
-        const SizedBox(height: 12),
-        Text(
-          ruleOf(puzzle),
-          textAlign: TextAlign.center,
-          style: text.titleLarge!.copyWith(fontWeight: FontWeight.w500),
-        ),
-        const SizedBox(height: 10),
-        Text(
-          detail,
-          textAlign: TextAlign.center,
-          style: text.bodyMedium!.copyWith(color: Palette.quietText),
-        ),
-        const PageGap(flex: 2),
-      ],
-    );
-  }
-}
-
-/// How high an example may be, so that the rule below it fits on a small phone
-/// and with large text. Large text needs more lines, and each is higher.
-double exampleHeight(BuildContext context, {required double most}) {
-  final growth = max(1, MediaQuery.textScalerOf(context).scale(16) / 16);
-  final bars = MediaQuery.viewPaddingOf(context).vertical;
-  final screen = (MediaQuery.heightOf(context) - bars) / 780;
-  return (most * screen / (growth * growth)).clamp(0.42 * most, most);
+  Widget build(BuildContext context) => LessonPage(
+    area: puzzle.area,
+    title: puzzle.title,
+    rule: ruleOf(puzzle),
+    note: detail,
+    example: PictureFrame(
+      colour: switch (puzzle) {
+        Puzzle.scales || Puzzle.missing || Puzzle.number => PictureFrame.cream,
+        _ => PictureFrame.night,
+      },
+      padding: puzzle == Puzzle.sky
+          ? EdgeInsets.zero
+          : const EdgeInsets.all(12),
+      // The numbers in the picture leave room for the rest of it.
+      child: MediaQuery.withClampedTextScaling(
+        maxScaleFactor: 1.2,
+        child: SizedBox.expand(child: PuzzleExample(puzzle)),
+      ),
+    ),
+    onGo: onGo,
+    onQuit: onQuit,
+  );
 }
 
 /// A looping example of a puzzle. It stands still at a telling moment when
@@ -288,7 +235,7 @@ class _PuzzleExampleState extends ConsumerState<PuzzleExample>
         ),
         OneLine(
           length == path.length ? '2 + 4 + 1 + 6 = 13' : 'Target 13',
-          style: Theme.of(context).textTheme.titleLarge,
+          style: plainStyle(20, Palette.text),
           alignment: Alignment.center,
         ),
       ],
@@ -334,17 +281,13 @@ class _FlashingShapes extends StatelessWidget {
                   duration: const Duration(milliseconds: 90),
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: i == lit ? Palette.memory : Palette.card,
-                    borderRadius: BorderRadius.circular(24),
+                    color: i == lit ? Palette.memory : Palette.paper,
+                    borderRadius: BorderRadius.circular(14),
                   ),
                   child: Pop(
                     trigger: i == lit ? lit : null,
                     size: 0.2,
-                    child: ShapeIcon(
-                      shape,
-                      size: 58,
-                      colour: i == lit ? Palette.ink : Palette.text,
-                    ),
+                    child: ShapeIcon(shape, size: 58, colour: Palette.ink),
                   ),
                 ),
               ),

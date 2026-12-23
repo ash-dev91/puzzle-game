@@ -90,3 +90,24 @@ class _MedalPainter extends CustomPainter {
   @override
   bool shouldRepaint(_MedalPainter old) => old.medal != medal;
 }
+
+/// A small round medal with a star.
+class MedalDot extends StatelessWidget {
+  const new(this.medal, {this.size = 26, super.key});
+
+  final Medal medal;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: size,
+    height: size,
+    alignment: Alignment.center,
+    decoration: BoxDecoration(
+      shape: BoxShape.circle,
+      color: medal.colour,
+      border: Border.all(color: Palette.ink, width: 1.5),
+    ),
+    child: Icon(Icons.star_rounded, size: size * 0.7, color: Palette.ink),
+  );
+}

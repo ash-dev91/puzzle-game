@@ -1,3 +1,4 @@
+import 'package:brain_crown/theme.dart';
 import 'package:brain_crown/widgets/buttons.dart';
 import 'package:brain_engine/brain_engine.dart';
 import 'package:material_ui/material_ui.dart';
@@ -33,8 +34,7 @@ class NumberRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final perRow = numbers.length > 6 ? numbers.length ~/ 2 : numbers.length;
-    final style = Theme.of(context).textTheme.titleLarge!
-        .copyWith(fontSize: 26);
+    final style = plainStyle(24, Palette.ink);
     return Column(
       spacing: 8,
       children: [

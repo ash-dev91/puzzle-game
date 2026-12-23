@@ -2,6 +2,7 @@ import 'package:brain_crown/data/providers.dart';
 import 'package:brain_crown/drawing/lamps_view.dart';
 import 'package:brain_crown/flow/question_clock.dart';
 import 'package:brain_crown/widgets/motion.dart';
+import 'package:brain_crown/widgets/school.dart';
 import 'package:brain_crown/widgets/tap_spot.dart';
 import 'package:brain_engine/brain_engine.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -13,12 +14,16 @@ class LampsBoard extends ConsumerStatefulWidget {
     required this.question,
     required this.phase,
     required this.onAnswer,
+    required this.ask,
     super.key,
   });
 
   final LampsQuestion question;
   final QuestionPhase phase;
   final ValueChanged<bool> onAnswer;
+
+  /// What to do, or how it went.
+  final Widget ask;
 
   @override
   ConsumerState<LampsBoard> createState() => _LampsBoardState();
@@ -66,39 +71,54 @@ class _LampsBoardState extends ConsumerState<LampsBoard> {
       _question.columns,
       _question.battery,
     );
-    return Center(
-      child: AspectRatio(
-        aspectRatio: _question.columns / _question.rows,
-        child: Stack(
-          children: [
-            Pop(
-              trigger: isSolved ? isSolved : null,
-              size: 0.05,
-              child: LampsView(
-                columns: _question.columns,
-                battery: _question.battery,
-                pieces: _question.start,
-                turns: isOver && !isSolved ? _answerTurns : [..._turns],
-              ),
-            ),
-            Column(
-              children: [
-                for (var row = 0; row < _question.rows; row++)
-                  Expanded(
-                    child: Row(
+    return Column(
+      spacing: 12,
+      children: [
+        Expanded(
+          child: PictureFrame(
+            colour: PictureFrame.night,
+            padding: const EdgeInsets.all(8),
+            child: Center(
+              child: AspectRatio(
+                aspectRatio: _question.columns / _question.rows,
+                child: Stack(
+                  children: [
+                    Pop(
+                      trigger: isSolved ? isSolved : null,
+                      size: 0.05,
+                      child: LampsView(
+                        columns: _question.columns,
+                        battery: _question.battery,
+                        pieces: _question.start,
+                        turns: isOver && !isSolved ? _answerTurns : [..._turns],
+                      ),
+                    ),
+                    Column(
                       children: [
-                        for (var i = 0; i < _question.columns; i++)
+                        for (var row = 0; row < _question.rows; row++)
                           Expanded(
-                            child: _spot(row * _question.columns + i, lit),
+                            child: Row(
+                              children: [
+                                for (var i = 0; i < _question.columns; i++)
+                                  Expanded(
+                                    child: _spot(
+                                      row * _question.columns + i,
+                                      lit,
+                                    ),
+                                  ),
+                              ],
+                            ),
                           ),
                       ],
                     ),
-                  ),
-              ],
+                  ],
+                ),
+              ),
             ),
-          ],
+          ),
         ),
-      ),
+        widget.ask,
+      ],
     );
   }
 

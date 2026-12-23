@@ -2,6 +2,7 @@ import 'package:brain_crown/drawing/classic/exercise_icon.dart';
 import 'package:brain_crown/screens/classic/exercise_words.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:brain_crown/widgets/motion.dart';
+import 'package:brain_crown/widgets/school.dart';
 import 'package:brain_engine/brain_engine.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -26,18 +27,15 @@ class ExerciseCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
     final colour = exercise.area.colour;
     final isLarge = MediaQuery.textScalerOf(context).scale(16) > 16 * 1.4;
-    final card = Material(
-      color: Palette.card,
-      borderRadius: BorderRadius.circular(22),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(12, 12, 16, 12),
-          child: Row(
+    final card = GestureDetector(
+      onTap: onTap,
+      child: PaperCard(
+        hasCorners: false,
+        padding: const EdgeInsets.fromLTRB(12, 11, 14, 11),
+        child: Builder(
+          builder: (context) => Row(
             spacing: 14,
             children: [
               Container(
@@ -46,19 +44,21 @@ class ExerciseCard extends StatelessWidget {
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: colour,
-                  borderRadius: BorderRadius.circular(16),
+                  shape: BoxShape.circle,
+                  border: Border.all(color: Palette.ink, width: 2),
                 ),
-                child: ExerciseIcon(exercise, colour: Palette.ink, size: 32),
+                child: ExerciseIcon(exercise, colour: Palette.ink, size: 30),
               ),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(exercise.title, style: text.titleMedium),
                     Text(
-                      detail,
-                      style: text.bodyMedium!.copyWith(color: colour),
+                      exercise.title,
+                      style: Theme.of(context).textTheme.titleLarge!
+                          .copyWith(height: 1.1),
                     ),
+                    Text(detail, style: Theme.of(context).textTheme.bodySmall),
                     if (isLarge) ?trailing,
                   ],
                 ),

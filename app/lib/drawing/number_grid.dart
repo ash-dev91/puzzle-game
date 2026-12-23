@@ -80,23 +80,20 @@ class NumberGrid extends StatelessWidget {
             duration: const Duration(milliseconds: 120),
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: isOnPath ? Palette.calculation : Palette.card,
-              borderRadius: BorderRadius.circular(size * 0.22),
+              color: isOnPath ? Palette.calculation : Palette.paper,
+              borderRadius: BorderRadius.circular(size * 0.14),
               border: Border.all(
                 color: next.contains(place)
                     ? Palette.calculation
                     : Colors.transparent,
-                width: 2.5,
+                width: 4,
               ),
             ),
             child: FittedBox(
               fit: BoxFit.scaleDown,
               child: Text(
                 signed(numbers[place]),
-                style: Theme.of(context).textTheme.titleLarge!.copyWith(
-                  fontSize: size * 0.36,
-                  color: isOnPath ? Palette.ink : Palette.text,
-                ),
+                style: plainStyle(size * 0.36, Palette.ink),
               ),
             ),
           ),
@@ -151,7 +148,7 @@ class _FlagPainter extends CustomPainter {
             fontFamily: icon.fontFamily,
             package: icon.fontPackage,
             fontSize: cell * 0.26,
-            color: Palette.quietText,
+            color: Palette.wrongOnPaper,
           ),
         ),
         textDirection: TextDirection.ltr,

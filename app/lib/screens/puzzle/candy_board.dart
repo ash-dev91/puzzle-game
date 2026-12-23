@@ -3,6 +3,7 @@ import 'package:brain_crown/drawing/candy_view.dart';
 import 'package:brain_crown/flow/question_clock.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:brain_crown/widgets/buttons.dart';
+import 'package:brain_crown/widgets/school.dart';
 import 'package:brain_crown/widgets/tap_spot.dart';
 import 'package:brain_engine/brain_engine.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -15,12 +16,16 @@ class CandyBoard extends ConsumerStatefulWidget {
     required this.question,
     required this.phase,
     required this.onAnswer,
+    required this.ask,
     super.key,
   });
 
   final CandyQuestion question;
   final QuestionPhase phase;
   final ValueChanged<bool> onAnswer;
+
+  /// What to do, or how it went.
+  final Widget ask;
 
   @override
   ConsumerState<CandyBoard> createState() => _CandyBoardState();
@@ -116,32 +121,38 @@ class _CandyBoardState extends ConsumerState<CandyBoard> {
     final isSolved = _question.isSolved(_colours);
     final isStuck = _isOpen && _isStuck;
     return Column(
-      spacing: 14,
+      spacing: 10,
       children: [
         Expanded(
-          child: Center(
-            child: CandyView(
-              height: _question.height,
-              tints: _tints,
-              jars: isOver && !isSolved ? _sorted : _jars,
-              lifted: isOver ? const {} : _lifted,
-              jarBuilder: (jar) => TapSpot(
-                label: _spokenJar(jar),
-                onTap: _isOpen ? () => _tap(jar) : null,
+          child: PictureFrame(
+            colour: PictureFrame.night,
+            padding: const EdgeInsets.all(10),
+            child: Center(
+              child: CandyView(
+                height: _question.height,
+                tints: _tints,
+                jars: isOver && !isSolved ? _sorted : _jars,
+                lifted: isOver ? const {} : _lifted,
+                jarBuilder: (jar) => TapSpot(
+                  label: _spokenJar(jar),
+                  onTap: _isOpen ? () => _tap(jar) : null,
+                ),
               ),
             ),
           ),
         ),
+        widget.ask,
         AnimatedOpacity(
           opacity: isOver ? 0 : 1,
           duration: const Duration(milliseconds: 160),
-          child: BigButton(
-            label: 'Start over',
-            minHeight: 52,
-            colour: isStuck ? Palette.logic : Palette.card,
-            ink: isStuck ? Palette.ink : Palette.text,
-            onPressed: _startOver,
-          ),
+          child: isStuck
+              ? BigButton(
+                  label: 'Start over',
+                  minHeight: 52,
+                  colour: Palette.logic,
+                  onPressed: _startOver,
+                )
+              : BigButton.quiet(label: 'Start over', onPressed: _startOver),
         ),
       ],
     );

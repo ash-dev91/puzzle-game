@@ -15,12 +15,16 @@ class PictureBoard extends ConsumerStatefulWidget {
     required this.question,
     required this.phase,
     required this.onAnswer,
+    required this.ask,
     super.key,
   });
 
   final PictureQuestion question;
   final QuestionPhase phase;
   final ValueChanged<bool> onAnswer;
+
+  /// What to do now.
+  final Widget ask;
 
   @override
   ConsumerState<PictureBoard> createState() => _PictureBoardState();
@@ -121,7 +125,7 @@ class _PictureBoardState extends ConsumerState<PictureBoard> {
     final isSolved = PictureQuestion.isSolved(_pieces);
     final selected = _selected;
     return Column(
-      spacing: 14,
+      spacing: 12,
       children: [
         _Goal(question: _question, left: _left),
         Expanded(
@@ -177,6 +181,7 @@ class _PictureBoardState extends ConsumerState<PictureBoard> {
             ),
           ),
         ),
+        widget.ask,
       ],
     );
   }
@@ -217,7 +222,7 @@ class _Goal extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     return SizedBox(
-      height: 104,
+      height: 92,
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         spacing: 20,
@@ -242,11 +247,11 @@ class _Goal extends StatelessWidget {
                   Pop(
                     trigger: left,
                     size: 0.25,
-                    child: Text('$left', style: text.headlineLarge),
+                    child: Text('$left', style: plainStyle(34, Palette.ink)),
                   ),
                   Text(
                     left == 1 ? 'swap left' : 'swaps left',
-                    style: text.bodyMedium!.copyWith(color: Palette.quietText),
+                    style: text.bodyMedium!.copyWith(color: Palette.quietInk),
                   ),
                 ],
               ),

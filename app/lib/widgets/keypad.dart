@@ -61,7 +61,7 @@ class Keypad extends ConsumerWidget {
     return ConstrainedBox(
       constraints: const BoxConstraints(maxHeight: 330),
       child: Column(
-        spacing: 10,
+        spacing: 12,
         children: [
           for (final digits in const ['123', '456', '789'])
             _row([for (final one in digits.split('')) digit(one)]),
@@ -101,7 +101,7 @@ class Keypad extends ConsumerWidget {
 
   Widget _row(List<Widget> keys) => Expanded(
     child: Row(
-      spacing: 10,
+      spacing: 12,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [for (final key in keys) Expanded(child: key)],
     ),
@@ -118,16 +118,12 @@ class Keypad extends ConsumerWidget {
     label: label,
     area: area,
     lit: lit,
-    radius: 20,
+    kind: KeyKind.slate,
     onTap: isOpen ? onTap : null,
     child: (ink) {
-      final colour = onTap == null ? Palette.quietText : ink;
+      final colour = onTap == null ? ink.withValues(alpha: 0.6) : ink;
       if (icon != null) return Icon(icon, size: size, color: colour);
-      return Text(
-        label,
-        style: Theme.of(context).textTheme.titleLarge!
-            .copyWith(fontSize: size, color: colour),
-      );
+      return Text(label, style: plainStyle(size, colour));
     },
   );
 }
@@ -143,7 +139,6 @@ class TypedBefore extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Text(
     typed.isEmpty ? '' : 'You typed $typed',
-    style: Theme.of(context).textTheme.titleMedium!
-        .copyWith(color: Palette.quietText),
+    style: plainStyle(17, Palette.ink),
   );
 }

@@ -446,7 +446,7 @@ Future<void> playClassicDay(WidgetTester tester, ProviderContainer app) async {
   await play(tester, const Duration(seconds: 7));
   expect(find.textContaining('of 4,000 points'), findsOneWidget);
   await press(tester, 'Back to home');
-  expect(find.text('See your Classic brain'), findsOneWidget);
+  expect(find.text('Classic brain'), findsOneWidget);
 }
 
 /// Taps the middle of a [place] in a grid of [size], in columns and rows.

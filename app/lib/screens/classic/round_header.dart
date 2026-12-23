@@ -1,16 +1,17 @@
 import 'dart:math';
 
-import 'package:brain_crown/drawing/area_icon.dart';
 import 'package:brain_crown/drawing/label.dart';
 import 'package:brain_crown/screens/classic/exercise_words.dart';
+import 'package:brain_crown/screens/puzzle/puzzle_header.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:brain_crown/widgets/motion.dart';
 import 'package:brain_crown/widgets/one_line.dart';
+import 'package:brain_crown/widgets/school.dart';
 import 'package:brain_engine/brain_engine.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The coloured top of a Classic round: the time, what to do, and the points.
+/// The top of a Classic round: the points, the time and what to do.
 class RoundHeader extends StatelessWidget {
   const new({
     required this.round,
@@ -32,111 +33,88 @@ class RoundHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    final area = round.exercise.area;
-    final ink = text.labelLarge!.copyWith(color: Palette.ink);
     final isOnStreak = round.rightInARow >= streak;
-    return Material(
-      color: area.colour,
-      borderRadius: const BorderRadius.vertical(bottom: Radius.circular(32)),
-      child: SafeArea(
-        bottom: false,
-        child: Center(
-          heightFactor: 1,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: maxContentWidth),
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(12, 6, 20, 18),
-              child: Column(
-                children: [
-                  Row(
-                    children: [
-                      IconButton(
-                        onPressed: onQuit,
-                        tooltip: 'Stop',
-                        iconSize: 30,
-                        color: Palette.ink,
-                        icon: const Icon(Icons.close_rounded),
-                      ),
-                      const SizedBox(width: 4),
-                      AreaIcon(area, colour: Palette.ink),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Pop(
-                          trigger: isOnStreak ? round.rightInARow : null,
-                          size: 0.1,
-                          child: OneLine(
-                            isOnStreak
-                                ? '${round.rightInARow} in a row!'
-                                : round.exercise.title,
-                            style: ink,
-                          ),
-                        ),
-                      ),
-                      Pop(
-                        trigger: round.score,
-                        size: 0.16,
-                        child: Glide(
-                          value: round.score.toDouble(),
-                          duration: const Duration(milliseconds: 420),
-                          builder: (context, shown) => Text(
-                            '${shown.round()}',
-                            semanticsLabel: '${round.score} points',
-                            style: text.headlineSmall!.copyWith(
-                              color: Palette.ink,
-                              height: 1.1,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  Row(
-                    children: [
-                      const SizedBox(width: 10),
-                      Glide(
-                        value: isOnStreak ? 1 : 0,
-                        builder: (context, glow) => CustomPaint(
-                          size: const Size.square(68),
-                          painter: _ClockPainter(leftMs, glow),
-                        ),
-                      ),
-                      const SizedBox(width: 16),
-                      Expanded(
-                        child: SizedBox(
-                          height: 68,
-                          child: Align(
-                            alignment: Alignment.centerLeft,
-                            child: Entrance(
-                              key: ValueKey(request),
-                              duration: const Duration(milliseconds: 260),
-                              from: const Offset(14, 0),
-                              child: Semantics(
-                                liveRegion: true,
-                                child: _Request(
-                                  request,
-                                  style: text.titleLarge!.copyWith(
-                                    fontSize: 23,
-                                    height: 1.2,
-                                    color: Palette.ink,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        ChalkBar(
+          title: isOnStreak
+              ? '${round.rightInARow} in a row!'
+              : round.exercise.title,
+          sideWidth: 70,
+          left: QuitButton(onQuit),
+          right: _Points(round.score),
+        ),
+        MetalTray(
+          child: Row(
+            spacing: 14,
+            children: [
+              Glide(
+                value: isOnStreak ? 1 : 0,
+                builder: (context, glow) => CustomPaint(
+                  size: const Size.square(62),
+                  painter: _ClockPainter(leftMs, glow),
+                ),
               ),
-            ),
+              Expanded(
+                child: Container(
+                  height: 58,
+                  padding: const EdgeInsets.symmetric(horizontal: 18),
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: Palette.paper,
+                    border: Border.all(color: Palette.darkMetal, width: 2),
+                    borderRadius: BorderRadius.circular(29),
+                  ),
+                  child: Entrance(
+                    key: ValueKey(request),
+                    duration: const Duration(milliseconds: 260),
+                    from: const Offset(14, 0),
+                    child: Semantics(
+                      liveRegion: true,
+                      child: _Request(
+                        request,
+                        style: plainStyle(
+                          18,
+                          Palette.ink,
+                        ).copyWith(fontWeight: FontWeight.w500, height: 1.2),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
-      ),
+      ],
     );
   }
+}
+
+/// The points so far, which count up.
+class _Points extends StatelessWidget {
+  const new(this.score);
+
+  final int score;
+
+  @override
+  Widget build(BuildContext context) => Pop(
+    trigger: score,
+    size: 0.16,
+    child: Glide(
+      value: score.toDouble(),
+      duration: const Duration(milliseconds: 420),
+      builder: (context, shown) => Semantics(
+        label: '$score points',
+        excludeSemantics: true,
+        child: OneLine(
+          '${shown.round()}',
+          alignment: Alignment.center,
+          style: plainStyle(24, Palette.visual),
+        ),
+      ),
+    ),
+  );
 }
 
 /// What to do, on as many lines as it needs. It is drawn smaller when large
@@ -151,10 +129,10 @@ class _Request extends StatelessWidget {
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, room) => FittedBox(
       fit: BoxFit.scaleDown,
-      alignment: Alignment.centerLeft,
+
       child: ConstrainedBox(
         constraints: BoxConstraints(maxWidth: room.maxWidth),
-        child: Text(words, style: style),
+        child: Text(words, style: style, textAlign: TextAlign.center),
       ),
     ),
   );
@@ -210,7 +188,7 @@ class _ClockPainter extends CustomPainter {
         false,
         ring..color = Palette.ink,
       );
-    paintLabel(canvas, '$seconds', middle, size: 25, colour: Palette.ink);
+    paintLabel(canvas, '$seconds', middle, size: 23, colour: Palette.ink);
   }
 
   @override

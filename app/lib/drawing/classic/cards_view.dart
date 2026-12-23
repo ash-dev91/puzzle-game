@@ -5,6 +5,7 @@ import 'package:brain_crown/drawing/label.dart';
 import 'package:brain_crown/drawing/shapes.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:brain_crown/widgets/motion.dart';
+import 'package:brain_crown/widgets/school.dart';
 import 'package:brain_engine/brain_engine.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
@@ -32,23 +33,25 @@ class CardsView extends StatelessWidget {
   final bool isOver;
 
   @override
-  Widget build(BuildContext context) => RepaintBoundary(
-    child: CustomPaint(
-      size: Size.infinite,
-      painter: _CardsPainter(
-        task: task,
-        taskMs: taskMs,
-        feedbackMs: feedbackMs,
-        found: found,
-        isOver: isOver,
+  Widget build(BuildContext context) => MetalRim(
+    child: RepaintBoundary(
+      child: CustomPaint(
+        size: Size.infinite,
+        painter: _CardsPainter(
+          task: task,
+          taskMs: taskMs,
+          feedbackMs: feedbackMs,
+          found: found,
+          isOver: isOver,
+        ),
       ),
     ),
   );
 }
 
-/// The colours of the shapes on a white card.
-extension on Shape {
-  Color get onCard => switch (this) {
+/// The colours of the shapes on white paper.
+extension ShapeOnPaper on Shape {
+  Color get onPaper => switch (this) {
     Shape.circle => const Color(0xFFEB8F00),
     Shape.triangle => const Color(0xFFDB2F6B),
     Shape.square => const Color(0xFF4B4266),
@@ -108,7 +111,7 @@ class _CardsPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final table = Offset.zero & size;
     canvas.drawRRect(
-      RRect.fromRectAndRadius(table, const Radius.circular(28)),
+      RRect.fromRectAndRadius(table, const Radius.circular(MetalRim.radius)),
       Paint()
         ..shader = ui.Gradient.radial(table.center, size.longestSide * 0.7, [
           const Color(0xFF4A2A50),
@@ -186,7 +189,7 @@ class _CardsPainter extends CustomPainter {
       shape,
       topLeft: -Offset(size, size) / 2,
       size: size,
-      colour: shape.onCard,
+      colour: shape.onPaper,
     );
   }
 
