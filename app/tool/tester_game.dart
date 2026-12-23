@@ -33,7 +33,20 @@ Future<void> _saveSampleOnce() async {
   final database = AppDatabase();
   // Today's test is still open.
   final yesterday = Day.of(DateTime.now()) + -1;
-  await saveProgress(database, weekOfProgress(lastDay: yesterday));
+  final sample = weekOfProgress(lastDay: yesterday);
+  final streak = sample.streak;
+  await saveProgress(
+    database,
+    // The best streak has to fit the days that the calendar shows.
+    sample.copyWith(
+      streak: Streak(
+        current: streak.current,
+        best: streak.current,
+        last: streak.last,
+        rest: streak.rest,
+      ),
+    ),
+  );
   await database.saveSettings(const Settings(isWelcomed: true));
   await database.close();
 }

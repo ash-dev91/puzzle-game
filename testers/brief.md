@@ -39,6 +39,10 @@ percentages that don't add up are.
   `adb shell input tap X Y && python3 scripts/android/screen.py results/<persona> NN`
 - When something moves or flashes on the screen, take up to four screenshots in
   one command, with `&&` between them, and read all of them.
+- `screen.py` is too slow for shapes that flash one after the other. Start the
+  question and film it in one command, then fetch the pictures and read them:
+  `adb shell input tap X Y && adb shell "for i in 1 2 3 4 5 6 7 8 9; do screencap -p /data/local/tmp/f$i.png; done"`
+  `adb pull /data/local/tmp/f1.png results/<persona>/f1.png`
 - When you know several taps already (a number to type, squares in order), send
   them in one command.
 - If you only have to wait, use `sleep 30`.
@@ -63,6 +67,10 @@ actions, so that nothing is lost, and write them again at the end.
   weren't warned about?
 - Is any text cut, too small, or on top of something else?
 - Does anything look unfinished, or behave differently from what it says?
+
+Already known, so don't report these again: the clock runs on while "Stop for
+now?" is open, "150 more for bronze" doesn't say that it means points, and nothing
+explains why the overall level can be lower than the level of an area.
 
 Only report what you saw on a screenshot, and name it. Say in your report what
 you played, how many questions you answered, and which part of your goal you
