@@ -10,6 +10,7 @@ on:
         default: '["game", "coach", "brain", "board", "paths", "clips", "words"]'
 
 permissions:
+  actions: read
   contents: write
 
 jobs:
