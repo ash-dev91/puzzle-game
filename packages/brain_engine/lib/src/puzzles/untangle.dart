@@ -21,18 +21,18 @@ class UntangleQuestion extends Question {
   /// Makes a random question at [step].
   ///
   /// It draws a picture without crossings first, and then moves its stars to
-  /// a circle. So there is always an answer.
+  /// a ring. So there is always an answer.
   factory generate(int step, SeededRandom random) {
     final rule = _rules[step - 1];
     while (true) {
       final answer = rule.scatter(random);
       final lines = rule.join(answer, random);
       if (lines == null) continue;
-      final circle = _circle(rule.stars);
       for (var i = 0; i < 30; i++) {
-        final start = random.shuffled(circle);
+        final start = random.shuffled(_ring(rule.stars, random));
         final crossings = crossed(start, lines).length;
         if (crossings < rule.fewest || crossings > rule.most) continue;
+        if (!lines.every((line) => _isClear(start, line, by: 40))) continue;
         return UntangleQuestion(
           step: step,
           limitMs: rule.seconds * 1000,
@@ -91,13 +91,22 @@ class UntangleQuestion extends Question {
       '${[for (final (x, y) in start) '$x,$y'].join(' ')}|'
       '${[for (final (x, y) in answer) '$x,$y'].join(' ')}';
 
-  static List<Spot> _circle(int count) => [
-    for (var i = 0; i < count; i++)
-      (
-        (side / 2 + 440 * sin(2 * pi * i / count)).round(),
-        (side / 2 - 440 * cos(2 * pi * i / count)).round(),
-      ),
-  ];
+  /// Places on an uneven ring, which starts anywhere. So even a few stars
+  /// look different each time.
+  static List<Spot> _ring(int count, SeededRandom random) {
+    final first = random.between(0, 99);
+    Spot at(int star) {
+      final part = star + (first + random.between(-20, 20)) / 100;
+      final radius = 440 - random.between(0, 700 ~/ count);
+      final angle = 2 * pi * part / count;
+      return (
+        (side / 2 + radius * sin(angle)).round(),
+        (side / 2 - radius * cos(angle)).round(),
+      );
+    }
+
+    return [for (var star = 0; star < count; star++) at(star)];
+  }
 }
 
 /// Above zero when a, b and c turn right, below when they turn left, and zero
@@ -134,6 +143,22 @@ bool _meet(List<Spot> spots, (int, int) one, (int, int) other) {
       bSide == 0 && _isBetween(b, c, d) ||
       cSide == 0 && _isBetween(c, a, b) ||
       dSide == 0 && _isBetween(d, a, b);
+}
+
+/// Whether the [line] passes all other [spots] at least [by] away.
+bool _isClear(List<Spot> spots, (int, int) line, {required int by}) {
+  final (a, b) = (spots[line.$1], spots[line.$2]);
+  final (dx, dy) = (b.$1 - a.$1, b.$2 - a.$2);
+  final squared = dx * dx + dy * dy;
+  for (var i = 0; i < spots.length; i++) {
+    if (i == line.$1 || i == line.$2) continue;
+    final spot = spots[i];
+    final along = (spot.$1 - a.$1) * dx + (spot.$2 - a.$2) * dy;
+    if (along < 0 || along > squared) continue;
+    final away = _turn(a, b, spot);
+    if (away * away < by * by * squared) return false;
+  }
+  return true;
 }
 
 class _UntangleRule {
@@ -191,7 +216,7 @@ class _UntangleRule {
         if (min(counts[a], counts[b]) >= least) continue;
         if (max(counts[a], counts[b]) >= _mostLinesAtStar) continue;
         if (joined.any((one) => _meet(spots, one, pair))) continue;
-        if (!_isClear(spots, pair)) continue;
+        if (!_isClear(spots, pair, by: 50)) continue;
         joined.add(pair);
         counts[a]++;
         counts[b]++;
@@ -199,21 +224,5 @@ class _UntangleRule {
     }
     if (joined.length < lines || counts.any((count) => count < 2)) return null;
     return joined;
-  }
-
-  /// Whether no other star is almost on the line.
-  bool _isClear(List<Spot> spots, (int, int) line) {
-    final (a, b) = (spots[line.$1], spots[line.$2]);
-    final (dx, dy) = (b.$1 - a.$1, b.$2 - a.$2);
-    final squared = dx * dx + dy * dy;
-    for (var i = 0; i < spots.length; i++) {
-      if (i == line.$1 || i == line.$2) continue;
-      final spot = spots[i];
-      final along = (spot.$1 - a.$1) * dx + (spot.$2 - a.$2) * dy;
-      if (along < 0 || along > squared) continue;
-      final away = _turn(a, b, spot);
-      if (away * away < 50 * 50 * squared) return false;
-    }
-    return true;
   }
 }

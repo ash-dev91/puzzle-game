@@ -69,7 +69,7 @@ String correction(Question question) => switch (question) {
   NumberQuestion() => 'This was the number',
   SpotlightQuestion(:final object) =>
     'It was the ${object.title.toLowerCase()}',
-  FloodQuestion(:final answer) => 'It takes ${answer.length} moves, like this',
+  FloodQuestion(:final answer) => 'It takes ${answer.length} moves',
   CandyQuestion() => 'This is how they belong',
   UntangleQuestion() => 'Like this, no lines cross',
   LampsQuestion() => 'This lights every lamp',

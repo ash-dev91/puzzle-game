@@ -62,7 +62,11 @@ class PuzzleIntro extends StatelessWidget {
         const PageGap(),
         SizedBox(
           height: exampleHeight(context, most: 230),
-          child: PuzzleExample(puzzle),
+          // The numbers in the picture leave room for the rest of it.
+          child: MediaQuery.withClampedTextScaling(
+            maxScaleFactor: 1.2,
+            child: PuzzleExample(puzzle),
+          ),
         ),
         const PageGap(),
         Row(
@@ -103,11 +107,12 @@ class PuzzleIntro extends StatelessWidget {
 }
 
 /// How high an example may be, so that the rule below it fits on a small phone
-/// and with large text.
+/// and with large text. Large text needs more lines, and each is higher.
 double exampleHeight(BuildContext context, {required double most}) {
   final growth = max(1, MediaQuery.textScalerOf(context).scale(16) / 16);
-  final screen = MediaQuery.heightOf(context) / 844;
-  return (most * screen / growth).clamp(0.55 * most, most);
+  final bars = MediaQuery.viewPaddingOf(context).vertical;
+  final screen = (MediaQuery.heightOf(context) - bars) / 780;
+  return (most * screen / (growth * growth)).clamp(0.42 * most, most);
 }
 
 /// A looping example of a puzzle. It stands still at a telling moment when

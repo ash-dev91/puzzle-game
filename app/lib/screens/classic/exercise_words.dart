@@ -24,9 +24,11 @@ extension ExerciseWords on Exercise {
       'Windows light up and go dark. Tap the ones that were lit.',
     Exercise.shapes =>
       'Cards turn over one by one. Tap their shapes in the same order.',
-    Exercise.sums => 'Type the answer to each sum.',
+    Exercise.sums =>
+      'Type the answer to each sum. It counts as soon as it is typed.',
     Exercise.clocks =>
-      'Two clocks show two times. Type how many minutes are between them.',
+      'Two clocks show two times. Type how many minutes are between them. '
+          'It counts as soon as it is typed.',
     Exercise.web =>
       'The spider climbs down and crosses every side thread it meets. '
           'Tap where it comes out.',

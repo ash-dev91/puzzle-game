@@ -173,6 +173,15 @@ void main() {
       });
     }
 
+    test('even the easiest ones all look different', () {
+      final questions = _questions<UntangleQuestion>(Puzzle.untangle, 1);
+      final pictures = {
+        for (final question in questions)
+          ([for (final (x, y) in question.start) '$x,$y']..sort()).join(' '),
+      };
+      expect(pictures, hasLength(400));
+    });
+
     test('lines that touch or lie on each other also count', () {
       Set<int> crossed(List<Spot> spots, List<(int, int)> lines) =>
           UntangleQuestion.crossed(spots, lines);

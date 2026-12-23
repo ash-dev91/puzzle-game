@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:brain_crown/data/providers.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:brain_crown/widgets/buttons.dart';
@@ -20,8 +22,9 @@ class Keypad extends ConsumerWidget {
 
   final Area area;
 
-  /// What is typed so far.
-  final String typed;
+  /// What is typed so far. Two fast taps can come before the next frame, so
+  /// each one asks again.
+  final ValueGetter<String> typed;
   final int mostDigits;
 
   /// Whether the player may type now.
@@ -37,17 +40,18 @@ class Keypad extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    void change(String typed) {
+    void change(String Function(String typed) next) {
       ref.read(feedbackProvider).tap();
-      onTyped(typed);
+      onTyped(next(typed()));
     }
 
+    final isEmpty = typed().isEmpty;
     Widget digit(String digit) => _key(
       context,
       label: digit,
       size: 28,
       onTap: () => change(
-        typed.length == mostDigits
+        (typed) => typed.length == mostDigits
             ? typed
             : typed == '0' && !keepsZeros
             ? digit
@@ -66,7 +70,7 @@ class Keypad extends ConsumerWidget {
               context,
               label: 'Clear',
               size: 18,
-              onTap: typed.isEmpty ? null : () => change(''),
+              onTap: isEmpty ? null : () => change((_) => ''),
             ),
             digit('0'),
             if (onSubmit != null)
@@ -74,8 +78,8 @@ class Keypad extends ConsumerWidget {
                 context,
                 label: 'OK',
                 size: 22,
-                lit: typed.isNotEmpty,
-                onTap: typed.isEmpty ? null : onSubmit,
+                lit: !isEmpty,
+                onTap: isEmpty ? null : onSubmit,
               )
             else
               _key(
@@ -83,9 +87,11 @@ class Keypad extends ConsumerWidget {
                 label: 'Erase',
                 icon: Icons.backspace_rounded,
                 size: 24,
-                onTap: typed.isEmpty
+                onTap: isEmpty
                     ? null
-                    : () => change(typed.substring(0, typed.length - 1)),
+                    : () => change(
+                        (typed) => typed.substring(0, max(0, typed.length - 1)),
+                      ),
               ),
           ]),
         ],

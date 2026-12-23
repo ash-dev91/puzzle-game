@@ -43,6 +43,11 @@ class _BrainPageState extends ConsumerState<BrainPage>
     with TickerProviderStateMixin {
   static const _confettiLength = Duration(milliseconds: 2200);
 
+  static final String _mostPerLevel =
+      '${Level.junior.title} gives up to ${Level.junior.mostPoints}, '
+      '${Level.master.title} ${Level.master.mostPoints} and '
+      '${Level.genius.title} ${withComma(Level.genius.mostPoints)}.';
+
   late final BrainShow _show = BrainShow(widget.brain);
   final ValueNotifier<double> _ms = ValueNotifier(0);
   late final Ticker _ticker = createTicker(_tick);
@@ -206,8 +211,7 @@ class _BrainPageState extends ConsumerState<BrainPage>
             120,
             Text(
               [
-                'A full part is 1,000 points.',
-                'Harder levels give more.',
+                'A full part is 1,000 points. $_mostPerLevel',
                 if (day == null && streak > 0) '$streak-day streak',
               ].join('\n'),
               textAlign: TextAlign.center,

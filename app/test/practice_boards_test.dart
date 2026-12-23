@@ -167,9 +167,13 @@ void main() {
       await tapSpot(tester, tint);
     }
     expect(outcomes.single.right, isFalse);
-    // Then it plays the shortest answer.
-    expect(find.text('It takes 3 moves, like this'), findsOneWidget);
-    await play(tester, const Duration(milliseconds: 1600));
+    // Then it plays the shortest answer, and shows its colours in order.
+    expect(find.text('It takes 3 moves'), findsOneWidget);
+    expect(
+      find.bySemanticsLabel('The colours in order: blue, green, red'),
+      findsOneWidget,
+    );
+    await play(tester, const Duration(milliseconds: 1100));
     expect(FloodQuestion.isSolved(tiles()), isTrue);
   });
 

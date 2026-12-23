@@ -44,8 +44,7 @@ class _SumsBoardState extends State<SumsBoard> {
         sum: old.task.sum,
         answer: old.task.answer,
         typed: _typed,
-        // A sum that was swapped after a break has no answer.
-        wasRight: _wasRight ?? false,
+        wasRight: _wasRight,
       ),
     );
     _typed = '';
@@ -54,6 +53,7 @@ class _SumsBoardState extends State<SumsBoard> {
 
   /// The answer counts as soon as it has all its digits.
   void _type(String typed) {
+    if (_wasRight != null) return;
     setState(() => _typed = typed);
     final answer = '${widget.task.answer}';
     if (typed.length < answer.length) return;
@@ -63,7 +63,7 @@ class _SumsBoardState extends State<SumsBoard> {
 
   @override
   Widget build(BuildContext context) => _OverKeypad(
-    typed: _typed,
+    typed: () => _typed,
     isOpen: widget.clock.phase == RoundPhase.answer && _wasRight == null,
     onTyped: _type,
     child: ReceiptView(
@@ -105,6 +105,7 @@ class _ClocksBoardState extends State<ClocksBoard> {
 
   /// The answer counts as soon as it has all its digits.
   void _type(String typed) {
+    if (_wasRight != null) return;
     setState(() => _typed = typed);
     final answer = '${widget.task.answer}';
     if (typed.length < answer.length) return;
@@ -114,7 +115,7 @@ class _ClocksBoardState extends State<ClocksBoard> {
 
   @override
   Widget build(BuildContext context) => _OverKeypad(
-    typed: _typed,
+    typed: () => _typed,
     isOpen: widget.clock.phase == RoundPhase.answer && _wasRight == null,
     onTyped: _type,
     child: ClocksView(
@@ -137,7 +138,7 @@ class _OverKeypad extends StatelessWidget {
     required this.child,
   });
 
-  final String typed;
+  final ValueGetter<String> typed;
   final bool isOpen;
   final ValueChanged<String> onTyped;
   final Widget child;

@@ -92,8 +92,8 @@ class _RoundViewState extends ConsumerState<RoundView>
     _clock.isPaused = widget.isPaused;
     final isOpen =
         _clock.phase == RoundPhase.show || _clock.phase == RoundPhase.answer;
-    // A question that was open has been seen for too long.
-    if (!widget.isPaused && isOpen) _ask();
+    // Nobody can go on in the middle of something to remember.
+    if (!widget.isPaused && isOpen && _task.showMs > 0) _ask();
   }
 
   @override
@@ -188,7 +188,11 @@ class _RoundViewState extends ConsumerState<RoundView>
                             child: AnimatedOpacity(
                               opacity: _isOver ? 0.35 : 1,
                               duration: const Duration(milliseconds: 240),
-                              child: _board(),
+                              // Nobody can think on behind the sheet.
+                              child: Visibility.maintain(
+                                visible: !widget.isPaused,
+                                child: _board(),
+                              ),
                             ),
                           ),
                         ),

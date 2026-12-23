@@ -76,7 +76,7 @@ class _NumberBoardState extends State<NumberBoard> {
             duration: const Duration(milliseconds: 150),
             child: Keypad(
               area: Area.memory,
-              typed: _typed,
+              typed: () => _typed,
               mostDigits: question.digits.length,
               isOpen: isOpen,
               keepsZeros: true,

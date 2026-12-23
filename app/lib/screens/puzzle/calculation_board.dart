@@ -59,7 +59,7 @@ class _CalculationBoardState extends State<CalculationBoard> {
         flex: 3,
         child: Keypad(
           area: Area.calculation,
-          typed: _typed,
+          typed: () => _typed,
           mostDigits: _mostDigits,
           isOpen: _isOpen,
           onTyped: (typed) => setState(() => _typed = typed),

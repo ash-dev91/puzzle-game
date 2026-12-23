@@ -30,7 +30,6 @@ class QuestionClock extends ChangeNotifier {
   }
 
   static const _rightMs = 900;
-  static const _wrongMs = 2000;
 
   /// The last part of the feedback, in which the question moves away.
   static const _leaveMs = 170;
@@ -67,6 +66,16 @@ class QuestionClock extends ChangeNotifier {
 
   QuestionPhase get phase => _phase;
 
+  /// How long the right answer stays after a wrong one.
+  static int wrongMs(Question question) => switch (question) {
+    // Its moves play one by one.
+    FloodQuestion(:final answer) => 1100 + answer.length * floodMoveMs,
+    _ => 2000,
+  };
+
+  /// How long each move of a Colour flood answer takes.
+  static const floodMoveMs = 320;
+
   /// How long the answer took.
   int get usedMs => _usedMs;
 
@@ -86,7 +95,7 @@ class QuestionClock extends ChangeNotifier {
         timeLeft.value = (1 - ms / question.limitMs).clamp(0, 1);
         if (ms >= question.limitMs) onTimeOut();
       case QuestionPhase.feedback:
-        final end = _wasRight ? _rightMs : _wrongMs;
+        final end = _wasRight ? _rightMs : wrongMs(question);
         leaving.value = (1 - (end - ms) / _leaveMs).clamp(0, 1);
         if (ms >= end) {
           _ticker.stop();

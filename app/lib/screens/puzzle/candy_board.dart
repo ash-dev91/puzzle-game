@@ -132,12 +132,16 @@ class _CandyBoardState extends ConsumerState<CandyBoard> {
             ),
           ),
         ),
-        BigButton(
-          label: 'Start over',
-          minHeight: 52,
-          colour: isStuck ? Palette.logic : Palette.card,
-          ink: isStuck ? Palette.ink : Palette.text,
-          onPressed: _startOver,
+        AnimatedOpacity(
+          opacity: isOver ? 0 : 1,
+          duration: const Duration(milliseconds: 160),
+          child: BigButton(
+            label: 'Start over',
+            minHeight: 52,
+            colour: isStuck ? Palette.logic : Palette.card,
+            ink: isStuck ? Palette.ink : Palette.text,
+            onPressed: _startOver,
+          ),
         ),
       ],
     );

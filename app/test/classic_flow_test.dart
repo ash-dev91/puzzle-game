@@ -7,6 +7,7 @@ import 'package:brain_crown/data/providers.dart';
 import 'package:brain_crown/drawing/classic/medal_view.dart';
 import 'package:brain_crown/drawing/classic/slider_view.dart';
 import 'package:brain_crown/flow/classic_game.dart';
+import 'package:brain_crown/screens/classic/classic_board.dart';
 import 'package:brain_crown/screens/classic/exercise_words.dart';
 import 'package:brain_crown/screens/classic/round_header.dart';
 import 'package:brain_crown/screens/classic/round_view.dart';
@@ -279,12 +280,64 @@ void main() {
     expect(leftMs(tester), closeTo(left, 60));
     await press(tester, 'Keep playing');
     expect(leftMs(tester), closeTo(left, 1200));
-    // They could have looked at the old question for too long.
-    expect(classicTask(tester), isNot(task));
+    expect(classicTask(tester), task);
 
     await tapSoon(tester, find.byTooltip('Stop'));
     await press(tester, 'Stop');
     expect(find.text('Play Classic'), findsOneWidget);
+  });
+
+  for (final (exercise, keeps) in [
+    (Exercise.slider, true),
+    (Exercise.clocks, true),
+    (Exercise.shapes, false),
+  ]) {
+    final what = keeps ? 'goes on after' : 'asks something new after';
+    testWidgets('${exercise.title} $what a break', (tester) async {
+      final app = await open(tester, newDatabase());
+      app.read(routerProvider).go('/classic/exercises/${exercise.key}');
+      await play(tester, const Duration(milliseconds: 600));
+      await press(tester, 'Go');
+      final task = classicTask(tester);
+      List<int> tiles() =>
+          tester.widget<SliderView>(find.byType(SliderView)).tiles;
+      if (task case SliderTask(tiles: final start)) {
+        final place = SliderTask.solve(start).first;
+        await tester.tapAt(
+          tester.getRect(find.byType(SliderView)).topLeft +
+              Offset(place % 3 + 0.5, place ~/ 3 + 0.5) *
+                  (tester.getSize(find.byType(SliderView)).width / 3),
+        );
+        await play(tester, const Duration(milliseconds: 300));
+        expect(tiles(), isNot(start));
+      }
+      final before = task is SliderTask ? tiles() : null;
+      await tapSoon(tester, find.byTooltip('Stop'));
+      await play(tester, const Duration(milliseconds: 400));
+      // Nobody can think on behind the sheet.
+      expect(find.byType(ClassicBoard).hitTestable(), findsNothing);
+      await press(tester, 'Keep playing');
+      expect(classicTask(tester) == task, keeps);
+      if (before != null) expect(tiles(), before);
+    });
+  }
+
+  testWidgets('two fast digits both count', (tester) async {
+    final app = await open(tester, newDatabase());
+    app.read(routerProvider).go('/classic/exercises/clocks');
+    await play(tester, const Duration(milliseconds: 600));
+    await press(tester, 'Go');
+    // Before the next frame.
+    for (final digit in '${(classicTask(tester) as ClocksTask).answer}'.split(
+      '',
+    )) {
+      await tester.tap(answerKey(digit));
+    }
+    await play(tester, const Duration(milliseconds: 300));
+    expect(
+      tester.widget<RoundHeader>(find.byType(RoundHeader)).round.rightCount,
+      1,
+    );
   });
 
   testWidgets('leaving the app stops the time', (tester) async {
