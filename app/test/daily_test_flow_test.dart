@@ -16,33 +16,6 @@ void main() {
 
   GameState state(ProviderContainer app) => app.read(dailyGameProvider);
 
-  /// Plays from the screen that is open until [until] questions are answered.
-  Future<void> answerUntil(
-    WidgetTester tester,
-    ProviderContainer app, {
-    required int until,
-    bool Function(int index)? right,
-  }) async {
-    int answered() =>
-        app.read(progressProvider).run?.outcomes.length ??
-        (app.read(progressProvider).results.isEmpty ? 0 : DailyTest.length);
-    while (answered() < until) {
-      if (state(app).stage != GameStage.playing) {
-        final button = state(app).stage == GameStage.intro ? 'Go' : 'Continue';
-        await tester.tap(find.text(button));
-        await tester.pump();
-      }
-      final index = answered();
-      await giveAnswer(
-        tester,
-        state(app).question,
-        right: right?.call(index) ?? true,
-      );
-      expect(answered(), index + 1);
-      await play(tester, const Duration(milliseconds: 1700));
-    }
-  }
-
   testWidgets('a whole test ends at the brain, which survives a restart', (
     tester,
   ) async {
@@ -53,7 +26,7 @@ void main() {
     await play(tester, const Duration(milliseconds: 500));
 
     // Every Logic answer right, and one wrong in each other area.
-    await answerUntil(
+    await answerDaily(
       tester,
       app,
       until: DailyTest.length,
@@ -100,7 +73,7 @@ void main() {
     final app = await openApp(tester, database, clock: clock.call);
     await tester.tap(find.text('Start today’s test'));
     await play(tester, const Duration(milliseconds: 500));
-    await answerUntil(tester, app, until: 1);
+    await answerDaily(tester, app, until: 1);
 
     final before = state(app).question.describe();
     expect(before, DailyTest.questionAt(_day, 1).describe());
@@ -111,7 +84,7 @@ void main() {
       state(app).question.describe(),
       DailyTest.questionAt(_day, 1, replacement: 1).describe(),
     );
-    await answerUntil(tester, app, until: 2);
+    await answerDaily(tester, app, until: 2);
 
     await leaveAndReturn(tester);
     expect(find.textContaining('it counted as wrong'), findsOneWidget);
@@ -129,7 +102,7 @@ void main() {
     final app = await openApp(tester, database, clock: clock.call);
     await tester.tap(find.text('Start today’s test'));
     await play(tester, const Duration(milliseconds: 500));
-    await answerUntil(tester, app, until: 2);
+    await answerDaily(tester, app, until: 2);
     expect(state(app).stage, GameStage.playing);
 
     // The phone kills the app with question 3 on screen.
@@ -143,7 +116,7 @@ void main() {
       state(reopened).question.describe(),
       DailyTest.questionAt(_day, 2, replacement: 1).describe(),
     );
-    await answerUntil(tester, reopened, until: 4);
+    await answerDaily(tester, reopened, until: 4);
   });
 
   testWidgets('an unfinished test is dropped at midnight', (tester) async {
@@ -152,7 +125,7 @@ void main() {
     final app = await openApp(tester, database, clock: clock.call);
     await tester.tap(find.text('Start today’s test'));
     await play(tester, const Duration(milliseconds: 500));
-    await answerUntil(tester, app, until: 2);
+    await answerDaily(tester, app, until: 2);
     await closeApp(tester);
 
     clock.now = DateTime(2027, 1, 6, 0, 1);
@@ -172,9 +145,9 @@ void main() {
     final app = await openApp(tester, database, clock: clock.call);
     await tester.tap(find.text('Start today’s test'));
     await play(tester, const Duration(milliseconds: 500));
-    await answerUntil(tester, app, until: 6);
+    await answerDaily(tester, app, until: 6);
     clock.now = DateTime(2027, 1, 6, 0, 1);
-    await answerUntil(tester, app, until: DailyTest.length);
+    await answerDaily(tester, app, until: DailyTest.length);
     await play(tester, const Duration(seconds: 4));
     expect(app.read(progressProvider).results.keys, [_day]);
     await tester.tap(find.text('Back to home'));

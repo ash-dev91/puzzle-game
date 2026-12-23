@@ -1,5 +1,8 @@
 import 'package:brain_crown/app.dart';
 import 'package:brain_crown/data/database.dart';
+import 'package:brain_crown/data/providers.dart';
+import 'package:brain_crown/flow/daily_game.dart';
+import 'package:brain_crown/flow/game.dart';
 import 'package:brain_crown/main.dart';
 import 'package:brain_crown/widgets/buttons.dart';
 import 'package:brain_engine/brain_engine.dart';
@@ -99,6 +102,39 @@ Future<void> giveAnswer(
       }
     case VisualQuestion(:final answer):
       await tap('${right ? answer : answer % 12 + 1}');
+  }
+}
+
+/// Plays today's test from the screen that is open, until [until] questions
+/// are answered.
+Future<void> answerDaily(
+  WidgetTester tester,
+  ProviderContainer app, {
+  required int until,
+  bool Function(int index)? right,
+}) async {
+  GameState state() => app.read(dailyGameProvider);
+  int answered() {
+    final progress = app.read(progressProvider);
+    return progress.run?.outcomes.length ??
+        (progress.results.isEmpty ? 0 : DailyTest.length);
+  }
+
+  while (answered() < until) {
+    if (state().stage != GameStage.playing) {
+      await tester.tap(
+        find.text(state().stage == GameStage.intro ? 'Go' : 'Continue'),
+      );
+      await tester.pump();
+    }
+    final index = answered();
+    await giveAnswer(
+      tester,
+      state().question,
+      right: right?.call(index) ?? true,
+    );
+    expect(answered(), index + 1);
+    await play(tester, const Duration(milliseconds: 1700));
   }
 }
 

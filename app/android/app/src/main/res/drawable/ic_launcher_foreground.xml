@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A placeholder icon until the game has its final name. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group android:translateX="20.911" android:translateY="36.550" android:scaleX="0.163" android:scaleY="0.163">
+        <path android:fillColor="#3A3249" android:pathData="M212 235c4 20 0 30 -6 38h40c-4 -14 2 -28 6 -44z" />
+        <clip-path android:pathData="M70 200C30 190 25 140 60 125C50 80 95 50 130 62C150 25 215 20 235 45C275 25 330 50 335 90C380 105 388 165 354 190C356 230 312 250 282 235C260 262 215 262 195 240C165 262 120 255 112 228C90 232 72 220 70 200Z" />
+        <path android:fillColor="#35D08F" android:pathData="M0 0H190C170 50 200 90 165 150C130 150 100 165 40 195H0Z" />
+        <path android:fillColor="#FFB330" android:pathData="M190 0H320C300 60 310 110 285 165C250 165 210 150 165 150C200 90 170 50 190 0Z" />
+        <path android:fillColor="#FF6A9B" android:pathData="M40 195C100 165 130 150 165 150C210 150 250 165 285 165C270 200 300 240 290 320H0V195Z" />
+        <path android:fillColor="#58B0FF" android:pathData="M320 0H420V320H290C300 240 270 200 285 165C310 110 300 60 320 0Z" />
+        <path android:strokeColor="#17131F" android:strokeWidth="10" android:pathData="M0 0H190C170 50 200 90 165 150C130 150 100 165 40 195H0Z" />
+        <path android:strokeColor="#17131F" android:strokeWidth="10" android:pathData="M190 0H320C300 60 310 110 285 165C250 165 210 150 165 150C200 90 170 50 190 0Z" />
+        <path android:strokeColor="#17131F" android:strokeWidth="10" android:pathData="M40 195C100 165 130 150 165 150C210 150 250 165 285 165C270 200 300 240 290 320H0V195Z" />
+        <path android:strokeColor="#17131F" android:strokeWidth="10" android:pathData="M320 0H420V320H290C300 240 270 200 285 165C310 110 300 60 320 0Z" />
+        <path android:strokeColor="#17131F" android:strokeAlpha="0.32" android:strokeWidth="7" android:strokeLineCap="round" android:pathData="M128 78c18 -6 32 6 22 20M70 160c8 10 22 8 26 -2M212 58c-6 14 8 24 22 16M268 62c16 0 22 14 10 22M318 104c16 2 22 14 14 24M350 172c6 12 -2 22 -14 22M100 200c8 14 24 12 30 2M246 186c8 12 22 10 28 2" />
+    </group>
+    <group android:translateX="41.040" android:translateY="22.5" android:scaleX="0.36" android:scaleY="0.36">
+        <path android:fillColor="#FFFFFF" android:pathData="M6 50L0 10l19 16L36 0l17 26 19 -16 -6 40z" />
+    </group>
+</vector>
