@@ -1,10 +1,13 @@
 import 'dart:async';
 
+import 'package:brain_crown/data/providers.dart';
 import 'package:brain_crown/drawing/area_icon.dart';
 import 'package:brain_crown/flow/classic_game.dart';
 import 'package:brain_crown/screens/classic/brain_page.dart';
 import 'package:brain_crown/screens/classic/classic_example.dart';
+import 'package:brain_crown/screens/classic/exercise_card.dart';
 import 'package:brain_crown/screens/classic/exercise_words.dart';
+import 'package:brain_crown/screens/classic/level_picker.dart';
 import 'package:brain_crown/screens/classic/round_view.dart';
 import 'package:brain_crown/screens/classic/score_page.dart';
 import 'package:brain_crown/screens/puzzle/puzzle_intro.dart';
@@ -19,44 +22,52 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// A day in the Classic mode, from its four exercises to the brain.
+/// A day in the Classic mode, from its four exercises to the brain, or one
+/// exercise by itself.
 class ClassicScreen extends ConsumerStatefulWidget {
-  const new({super.key});
+  const new({this.single, super.key});
+
+  /// The exercise to play by itself, or null for a day.
+  final Exercise? single;
 
   @override
   ConsumerState<ClassicScreen> createState() => _ClassicScreenState();
 }
 
 class _ClassicScreenState extends ConsumerState<ClassicScreen> {
+  static const _allExercises = '/classic/exercises';
+
+  late final NotifierProvider<ClassicGame, ClassicState> _game =
+      classicGameProvider(widget.single);
   bool _isAsking = false;
 
-  /// Whether stopping now loses something.
-  bool _isUnderWay(ClassicState state) => switch (state.stage) {
-    ClassicStage.start || ClassicStage.brain => false,
-    ClassicStage.intro => state.finished.isNotEmpty,
-    ClassicStage.round || ClassicStage.score => true,
-  };
+  void _leave() => context.go(widget.single == null ? '/' : _allExercises);
 
+  /// Only a round that is running can be lost.
   Future<void> _askToQuit() async {
     if (_isAsking) return;
-    if (!_isUnderWay(ref.read(classicGameProvider))) return context.go('/');
+    if (ref.read(_game).stage != ClassicStage.round) return _leave();
     setState(() => _isAsking = true);
     final wantsToStop = await askToStop(
       context,
-      'You will start again from the first round.',
+      widget.single == null && ref.read(_game).finished.isNotEmpty
+          ? 'You will lose this round. The rounds before it are saved.'
+          : 'You will lose this round.',
     );
     if (!mounted) return;
-    if (wantsToStop) return context.go('/');
+    if (wantsToStop) return _leave();
     setState(() => _isAsking = false);
   }
 
   @override
   Widget build(BuildContext context) {
-    final state = ref.watch(classicGameProvider);
-    final game = ref.watch(classicGameProvider.notifier);
+    final state = ref.watch(_game);
+    final game = ref.watch(_game.notifier);
+    final isSingle = widget.single != null;
     void quit() => unawaited(_askToQuit());
+    void showExercises() => context.go(_allExercises);
     return PopScope(
-      canPop: !_isUnderWay(state),
+      canPop: state.stage != ClassicStage.round,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) quit();
       },
@@ -65,29 +76,34 @@ class _ClassicScreenState extends ConsumerState<ClassicScreen> {
           key: ValueKey((state.stage, state.finished.length)),
           child: switch (state.stage) {
             ClassicStage.start => ClassicStart(
+              state: state,
               onStart: game.start,
+              onExercises: showExercises,
               onQuit: quit,
             ),
             ClassicStage.intro => ExerciseIntro(
               exercise: state.exercise,
-              place: state.place,
+              place: isSingle ? null : state.place,
               onGo: game.go,
               onQuit: quit,
             ),
             ClassicStage.round => RoundView(
               exercise: state.exercise,
+              level: ref.read(progressProvider).classic.levelOf(state.exercise),
               isPaused: _isAsking,
               onFinished: game.finish,
               onAway: quit,
               onQuit: quit,
             ),
             ClassicStage.score => ScorePage(
-              rounds: state.finished,
+              state: state,
+              isSingle: isSingle,
               onNext: game.next,
+              onQuit: quit,
             ),
             ClassicStage.brain => BrainPage(
               brain: ClassicBrain(state.finished),
-              onPlayAgain: game.start,
+              onExercises: showExercises,
               onQuit: quit,
             ),
           },
@@ -117,18 +133,31 @@ class _CloseButton extends StatelessWidget {
   );
 }
 
-/// The four exercises of the day.
-class ClassicStart extends StatelessWidget {
-  const new({required this.onStart, required this.onQuit, super.key});
+/// The four exercises of the day, with the points of those that are done.
+class ClassicStart extends ConsumerWidget {
+  const new({
+    required this.state,
+    required this.onStart,
+    required this.onExercises,
+    required this.onQuit,
+    super.key,
+  });
 
+  final ClassicState state;
   final VoidCallback onStart;
+  final VoidCallback onExercises;
   final VoidCallback onQuit;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final text = Theme.of(context).textTheme;
+    final classic = ref.watch(progressProvider.select((one) => one.classic));
+    final finished = state.finished;
     return PageBody(
-      footer: BigButton(label: 'Start', onPressed: onStart),
+      footer: BigButton(
+        label: finished.isEmpty ? 'Start' : 'Go on',
+        onPressed: onStart,
+      ),
       children: [
         _CloseButton(onQuit),
         const SizedBox(height: 6),
@@ -136,77 +165,51 @@ class ClassicStart extends StatelessWidget {
         const SizedBox(height: 8),
         Text(
           'Four rounds of 45 seconds, one for each part of your brain. '
-          'Answer as many as you can.',
+          'Finish all four to keep your streak.',
           style: text.bodyLarge!.copyWith(color: Palette.quietText),
         ),
         const PageGap(),
-        for (final (place, exercise) in Exercise.values.indexed) ...[
+        for (final (place, exercise) in state.exercises.indexed) ...[
           if (place > 0) const SizedBox(height: 10),
-          _ExerciseCard(exercise),
+          ExerciseCard(
+            exercise,
+            detail:
+                '${exercise.area.title}, '
+                '${classic.levelOf(exercise).title}',
+            trailing: place < finished.length
+                ? _Done(finished[place].score)
+                : null,
+          ),
         ],
         const PageGap(),
-        Text(
-          'This is a first try-out. It doesn’t count for your streak or your '
-          'brain yet.',
-          textAlign: TextAlign.center,
-          style: text.bodySmall!.copyWith(color: Palette.quietText),
-        ),
-        const SizedBox(height: 4),
+        BigButton.quiet(label: 'All exercises', onPressed: onExercises),
       ],
     );
   }
 }
 
-class _ExerciseCard extends StatelessWidget {
-  const new(this.exercise);
+/// The points of a round that is over.
+class _Done extends StatelessWidget {
+  const new(this.score);
 
-  final Exercise exercise;
+  final int score;
 
   @override
-  Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    final area = exercise.area;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: Palette.card,
-        borderRadius: BorderRadius.circular(22),
+  Widget build(BuildContext context) => Row(
+    spacing: 8,
+    children: [
+      Text(
+        '$score',
+        semanticsLabel: 'Done, $score points',
+        style: Theme.of(context).textTheme.titleMedium,
       ),
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Row(
-          spacing: 14,
-          children: [
-            Container(
-              width: 52,
-              height: 52,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: area.colour,
-                borderRadius: BorderRadius.circular(16),
-              ),
-              child: AreaIcon(area, colour: Palette.ink, size: 28),
-            ),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(exercise.title, style: text.titleMedium),
-                  Text(
-                    area.title,
-                    style: text.bodyMedium!.copyWith(color: area.colour),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+      const Icon(Icons.check_circle_rounded, color: Palette.text, size: 26),
+    ],
+  );
 }
 
 /// The rule of an exercise, with an example that plays itself.
-class ExerciseIntro extends StatelessWidget {
+class ExerciseIntro extends ConsumerWidget {
   const new({
     required this.exercise,
     required this.place,
@@ -217,28 +220,27 @@ class ExerciseIntro extends StatelessWidget {
 
   final Exercise exercise;
 
-  /// Counted from 0.
-  final int place;
+  /// Which round of the day it is, counted from 0. Null for an exercise by
+  /// itself.
+  final int? place;
   final VoidCallback onGo;
   final VoidCallback onQuit;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final text = Theme.of(context).textTheme;
     final area = exercise.area;
+    final level = ref.watch(
+      progressProvider.select((one) => one.classic.levelOf(exercise)),
+    );
     return PageBody(
       footer: BigButton(label: 'Go', colour: area.colour, onPressed: onGo),
       children: [
         _CloseButton(onQuit),
         const PageGap(),
         SizedBox(
-          height: exampleHeight(context, most: 300),
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 300),
-              child: ClassicExample(exercise),
-            ),
-          ),
+          height: exampleHeight(context, most: ClassicExample.size.height),
+          child: ClassicExample(exercise),
         ),
         const PageGap(),
         Row(
@@ -248,7 +250,11 @@ class ExerciseIntro extends StatelessWidget {
             AreaIcon(area, colour: area.colour),
             Flexible(
               child: Text(
-                area.title,
+                [
+                  area.title,
+                  if (place case final place?)
+                    'round ${place + 1} of ${ClassicProgress.roundsPerDay}',
+                ].join(', '),
                 style: text.titleMedium!.copyWith(color: area.colour),
               ),
             ),
@@ -260,19 +266,15 @@ class ExerciseIntro extends StatelessWidget {
           style: text.headlineLarge,
           alignment: Alignment.center,
         ),
-        const SizedBox(height: 12),
-        Text(
-          exercise.rule,
-          textAlign: TextAlign.center,
-          style: text.titleLarge!.copyWith(fontWeight: FontWeight.w500),
-        ),
         const SizedBox(height: 10),
         Text(
-          'Round ${place + 1} of ${Exercise.values.length}, 45 seconds',
+          exercise.ruleAt(level),
           textAlign: TextAlign.center,
-          style: text.bodyMedium!.copyWith(color: Palette.quietText),
+          style: text.titleMedium!.copyWith(fontWeight: FontWeight.w500),
         ),
-        const PageGap(flex: 2),
+        const PageGap(),
+        LevelPicker(exercise),
+        const SizedBox(height: 8),
       ],
     );
   }

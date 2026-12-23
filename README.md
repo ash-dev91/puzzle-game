@@ -41,20 +41,27 @@ between its two puzzles.
 
 ## Classic
 
-"Play Classic" on the home page is a first try-out of another way to play: four
-rounds of 45 seconds, each against the clock. It ends with a brain in four parts
-that fill up with your points. Nothing is saved yet.
+"Play Classic" on the home page is another way to play: four rounds of 45
+seconds, one for each area, each against the clock. It ends with a brain in four
+parts that fill up with your points. A finished Classic day keeps the streak,
+just as a daily test does, and the two never change each other's results.
 
-| Round | Area | What to do |
+| Area | Exercises | |
 | --- | --- | --- |
-| Highest ball | Visual | Tap the ball that goes highest. |
-| Lit windows | Memory | Tap the windows that were lit. |
-| Quick sums | Calculation | Type the answers. |
-| Spider web | Logic | Tap where the spider comes out. |
+| Visual | Highest ball | Star count |
+| Memory | Lit windows | Shape order |
+| Calculation | Quick sums | Clock gap |
+| Logic | Spider web | Picture slider |
 
-The rules are in `packages/brain_engine/lib/src/classic`. A right answer makes
-the next question a step harder, and a wrong one makes it two steps easier. The
-points for a full round are first guesses.
+The two exercises of an area take turns in the daily rounds, and "All exercises"
+plays any of them by itself. Each has the levels Junior, Master and Genius, with
+600, 800 and 1,000 points at most. Bronze, silver and gold take 50, 70 and 85% of
+that, and gold opens the next level.
+
+The rules are in `packages/brain_engine/lib/src/classic`. A level has four
+difficulty steps. A right answer makes the next question a step harder, and a
+wrong one makes it two steps easier. How many right answers fill a round, in
+`exercise.dart`, is a first guess.
 
 ## Run it
 

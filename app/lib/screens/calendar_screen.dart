@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:brain_crown/data/providers.dart';
+import 'package:brain_crown/screens/classic/exercise_words.dart';
 import 'package:brain_crown/screens/dates.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:brain_crown/widgets/buttons.dart';
@@ -8,7 +11,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The days with a finished test, a month at a time.
+/// The days with a finished test or a finished Classic day, a month at a time.
 class CalendarScreen extends ConsumerStatefulWidget {
   const new({super.key});
 
@@ -25,10 +28,46 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
   void _turn(int months) =>
       setState(() => _month = Day(_month.year, _month.month + months, 1));
 
+  /// Shows what the player did on [day]. They choose when there are two
+  /// results.
+  Future<void> _open(Day day) async {
+    final progress = ref.read(progressProvider);
+    final test = progress.results[day];
+    final rounds = progress.classic.isFinished(day)
+        ? progress.classic.roundsOn(day)
+        : null;
+    final testPath = '/result/$day';
+    final classicPath = '/calendar/classic/$day';
+    final path = test == null || rounds == null
+        ? (test == null ? classicPath : testPath)
+        : await showModalBottomSheet<String>(
+            context: context,
+            backgroundColor: Palette.background,
+            isScrollControlled: true,
+            barrierLabel: 'Close',
+            builder: (context) => _DaySheet(
+              title: day.inFull,
+              choices: [
+                (
+                  label: 'Daily test',
+                  detail: '${test.overall.round()}% overall',
+                  path: testPath,
+                ),
+                (
+                  label: 'Classic',
+                  detail: '${withComma(ClassicBrain(rounds).total)} points',
+                  path: classicPath,
+                ),
+              ],
+            ),
+          );
+    if (path != null && mounted) context.go(path);
+  }
+
   @override
   Widget build(BuildContext context) {
     final progress = ref.watch(progressProvider);
-    final played = progress.results.keys.toSet();
+    final played = progress.playedDays;
     final first = played.fold(_today, (a, b) => b < a ? b : a);
     return SimplePage(
       title: 'Your streak',
@@ -39,7 +78,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
           children: [
             _Count(progress.streak.shownOn(_today), 'Now'),
             _Count(progress.streak.best, 'Best'),
-            _Count(played.length, 'Tests'),
+            _Count(played.length, 'Days'),
           ],
         ),
         InfoCard(
@@ -58,6 +97,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                 today: _today,
                 played: played,
                 rests: Streak.restDays(played),
+                onOpen: (day) => unawaited(_open(day)),
               ),
             ],
           ),
@@ -152,12 +192,16 @@ class _MonthGrid extends StatelessWidget {
     required this.today,
     required this.played,
     required this.rests,
+    required this.onOpen,
   });
 
   final Day month;
   final Day today;
   final Set<Day> played;
   final Set<Day> rests;
+
+  /// Opens a day that was played.
+  final ValueChanged<Day> onOpen;
 
   @override
   Widget build(BuildContext context) {
@@ -196,6 +240,7 @@ class _MonthGrid extends StatelessWidget {
                           isToday: day == today,
                           isPlayed: played.contains(day),
                           isRest: rests.contains(day),
+                          onOpen: onOpen,
                         ),
                 ),
             ],
@@ -211,12 +256,14 @@ class _DayCell extends StatelessWidget {
     required this.isToday,
     required this.isPlayed,
     required this.isRest,
+    required this.onOpen,
   });
 
   final Day day;
   final bool isToday;
   final bool isPlayed;
   final bool isRest;
+  final ValueChanged<Day> onOpen;
 
   @override
   Widget build(BuildContext context) {
@@ -251,7 +298,7 @@ class _DayCell extends StatelessWidget {
       excludeSemantics: true,
       child: Center(
         child: isPlayed
-            ? InkResponse(onTap: () => context.go('/result/$day'), child: cell)
+            ? InkResponse(onTap: () => onOpen(day), child: cell)
             : cell,
       ),
     );
@@ -270,6 +317,35 @@ class _DayCell extends StatelessWidget {
   );
 }
 
+/// Asks which of two results of a day to show.
+class _DaySheet extends StatelessWidget {
+  const new({required this.title, required this.choices});
+
+  final String title;
+  final List<({String label, String detail, String path})> choices;
+
+  @override
+  Widget build(BuildContext context) => SafeArea(
+    child: SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 10,
+        children: [
+          Text(title, style: Theme.of(context).textTheme.headlineSmall),
+          for (final (:label, :detail, :path) in choices)
+            BigButton.quiet(
+              label: label,
+              detail: detail,
+              onPressed: () => Navigator.pop(context, path),
+            ),
+        ],
+      ),
+    ),
+  );
+}
+
 class _Legend extends StatelessWidget {
   const new();
 
@@ -279,7 +355,7 @@ class _Legend extends StatelessWidget {
     spacing: 22,
     runSpacing: 6,
     children: [
-      _LegendItem(Palette.text, 'Test finished'),
+      _LegendItem(Palette.text, 'Played'),
       _LegendItem(Palette.unlit, 'Rest day'),
     ],
   );

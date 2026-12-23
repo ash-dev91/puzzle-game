@@ -1,5 +1,9 @@
 import 'package:brain_engine/src/classic/balls.dart';
+import 'package:brain_engine/src/classic/clocks.dart';
 import 'package:brain_engine/src/classic/exercise.dart';
+import 'package:brain_engine/src/classic/shapes.dart';
+import 'package:brain_engine/src/classic/slider.dart';
+import 'package:brain_engine/src/classic/stars.dart';
 import 'package:brain_engine/src/classic/sums.dart';
 import 'package:brain_engine/src/classic/web.dart';
 import 'package:brain_engine/src/classic/windows.dart';
@@ -19,9 +23,13 @@ abstract class ClassicTask {
   factory generate(Exercise exercise, int step, SeededRandom random) =>
       switch (exercise) {
         Exercise.balls => BallsTask.generate(step, random),
+        Exercise.stars => StarsTask.generate(step, random),
         Exercise.windows => WindowsTask.generate(step, random),
+        Exercise.shapes => ShapesTask.generate(step, random),
         Exercise.sums => SumTask.generate(step, random),
+        Exercise.clocks => ClocksTask.generate(step, random),
         Exercise.web => WebTask.generate(step, random),
+        Exercise.slider => SliderTask.generate(step, random),
       };
 
   /// The exercise this question belongs to.

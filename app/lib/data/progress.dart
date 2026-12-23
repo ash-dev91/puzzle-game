@@ -73,6 +73,7 @@ class Progress {
     this.streak = const Streak(),
     this.quickRun = 0,
     this.run,
+    this.classic = const ClassicProgress(),
   });
 
   /// A new player.
@@ -104,6 +105,16 @@ class Progress {
 
   /// The latest daily test that was started and not finished.
   final TestRun? run;
+
+  /// The rounds, medals and levels of the Classic mode.
+  final ClassicProgress classic;
+
+  /// The days that count for the streak: those with a finished daily test or a
+  /// finished Classic day.
+  Set<Day> get playedDays => {...results.keys, ...classic.finishedDays};
+
+  bool isPlayedOn(Day day) =>
+      results.containsKey(day) || classic.isFinished(day);
 
   /// How much of the whole brain is lit, from 0 to 100.
   double get growth {
@@ -142,6 +153,7 @@ class Progress {
     Streak? streak,
     int? quickRun,
     TestRun? Function()? run,
+    ClassicProgress? classic,
   }) => Progress(
     areas: areas ?? this.areas,
     bestPractice: bestPractice ?? this.bestPractice,
@@ -152,5 +164,6 @@ class Progress {
     streak: streak ?? this.streak,
     quickRun: quickRun ?? this.quickRun,
     run: run == null ? this.run : run(),
+    classic: classic ?? this.classic,
   );
 }

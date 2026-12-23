@@ -49,8 +49,7 @@ enum Badge {
     required Iterable<AreaProgress> progress,
   }) => {
     firstLight,
-    if (streak >= 7) fullWeek,
-    if (streak >= 30) fullMonth,
+    ...forStreak(streak),
     if (today.scores.values.every((score) => score >= 60) && today.spread <= 5)
       allRounder,
     if (yesterday != null &&
@@ -60,6 +59,12 @@ enum Badge {
       comeback,
     if (crownsWon.length == Area.values.length) fourCrowns,
     if (isFullColour(progress)) fullColour,
+  };
+
+  /// The badges for a [streak] of days, including any won before.
+  static Set<Badge> forStreak(int streak) => {
+    if (streak >= 7) fullWeek,
+    if (streak >= 30) fullMonth,
   };
 
   /// Whether every area is filled to 100%.

@@ -17,7 +17,9 @@ The parts of the game:
 - Challenge a friend: two players answer the same questions and compare them
   with a code.
 - Classic: four rounds of 45 seconds, one for each area, then a brain in four
-  parts. It says that nothing is saved yet, and that is right.
+  parts. There is one such day for each date. "All exercises" plays any of the
+  eight exercises by itself, as often as you like. Every exercise has three
+  levels, and a gold medal opens the next one.
 - Settings.
 
 Other testers cover the parts that your goal doesn't name. Stay with your goal.

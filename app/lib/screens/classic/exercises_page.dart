@@ -1,0 +1,108 @@
+import 'package:brain_crown/data/providers.dart';
+import 'package:brain_crown/drawing/area_icon.dart';
+import 'package:brain_crown/screens/classic/exercise_card.dart';
+import 'package:brain_crown/theme.dart';
+import 'package:brain_crown/widgets/simple_page.dart';
+import 'package:brain_engine/brain_engine.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// Every exercise of the Classic mode, to play one by itself.
+class ExercisesPage extends ConsumerWidget {
+  const new({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final text = Theme.of(context).textTheme;
+    final classic = ref.watch(progressProvider.select((one) => one.classic));
+    return SimplePage(
+      title: 'All exercises',
+      spacing: 10,
+      children: [
+        Text(
+          'Play one round as often as you like. Gold opens the next level.',
+          style: text.bodyMedium!.copyWith(color: Palette.quietText),
+        ),
+        for (final area in Exercise.areasInOrder) ...[
+          Padding(
+            padding: const EdgeInsets.only(top: 12),
+            child: Row(
+              spacing: 8,
+              children: [
+                AreaIcon(area, colour: area.colour),
+                Flexible(
+                  child: Text(
+                    area.title,
+                    style: text.titleMedium!.copyWith(color: area.colour),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          for (final exercise in Exercise.of(area))
+            ExerciseCard(
+              exercise,
+              detail: _detail(classic, exercise),
+              trailing: _Medals(classic, exercise),
+              onTap: () => context.go('/classic/exercises/${exercise.key}'),
+            ),
+        ],
+      ],
+    );
+  }
+
+  static String _detail(ClassicProgress classic, Exercise exercise) {
+    final level = classic.levelOf(exercise);
+    final best = classic.bestOf(exercise, level);
+    return best == 0 ? level.title : '${level.title}, best $best';
+  }
+}
+
+/// A spot for the medal of each level.
+class _Medals extends StatelessWidget {
+  const new(this.classic, this.exercise);
+
+  final ClassicProgress classic;
+  final Exercise exercise;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    label: [
+      for (final level in Level.values)
+        if (classic.medalOf(exercise, level) case final medal?)
+          '${medal.name} in ${level.title}'
+        else if (!classic.isOpen(exercise, level))
+          '${level.title} locked',
+    ].join(', '),
+    excludeSemantics: true,
+    child: Row(
+      spacing: 4,
+      children: [
+        for (final level in Level.values)
+          _spot(
+            classic.medalOf(exercise, level),
+            isOpen: classic.isOpen(exercise, level),
+          ),
+      ],
+    ),
+  );
+
+  Widget _spot(Medal? medal, {required bool isOpen}) => Container(
+    width: 26,
+    height: 26,
+    alignment: Alignment.center,
+    decoration: BoxDecoration(
+      shape: BoxShape.circle,
+      color: medal?.colour,
+      border: medal == null && isOpen
+          ? Border.all(color: Palette.unlit, width: 3)
+          : null,
+    ),
+    child: medal != null
+        ? const Icon(Icons.star_rounded, size: 18, color: Palette.ink)
+        : isOpen
+        ? null
+        : const Icon(Icons.lock_rounded, size: 16, color: Palette.quietText),
+  );
+}

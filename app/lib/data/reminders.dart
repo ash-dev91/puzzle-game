@@ -11,8 +11,8 @@ import 'package:timezone/timezone.dart';
 /// away that long, and start again when the game is opened.
 const int reminderDays = 14;
 
-/// The times to remind the player, in the phone's time zone. A day with a
-/// finished test gets none.
+/// The times to remind the player, in the phone's time zone. A day that counts
+/// for the streak already gets none.
 ///
 /// The app sets the reminders again whenever this list changes. Refresh it
 /// when the app comes back, because the days have moved on.
@@ -22,7 +22,7 @@ final reminderTimesProvider = Provider<List<DateTime>>((ref) {
   final now = ref.watch(clockProvider)();
   final today = Day.of(now);
   final isPlayed = ref.watch(
-    progressProvider.select((one) => one.results.containsKey(today)),
+    progressProvider.select((one) => one.isPlayedOn(today)),
   );
   return [
     for (var i = isPlayed ? 1 : 0; i < reminderDays; i++)

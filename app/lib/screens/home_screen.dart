@@ -4,6 +4,7 @@ import 'package:brain_crown/data/reminders.dart';
 import 'package:brain_crown/drawing/area_icon.dart';
 import 'package:brain_crown/drawing/brain_view.dart';
 import 'package:brain_crown/name.dart';
+import 'package:brain_crown/screens/classic/exercise_words.dart';
 import 'package:brain_crown/screens/dates.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:brain_crown/widgets/buttons.dart';
@@ -105,11 +106,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         const SizedBox(height: 18),
         _LastSevenDays(progress: progress, today: today),
         const SizedBox(height: 18),
-        BigButton.quiet(
-          label: 'Play Classic',
-          detail: 'New: four quick rounds, 4 minutes',
-          onPressed: () => context.go('/classic'),
-        ),
+        _ClassicButton(classic: progress.classic, today: today),
         const PageGap(),
         Text('Practise one area', style: text.titleMedium),
         const SizedBox(height: 12),
@@ -152,7 +149,37 @@ class _TestButton extends StatelessWidget {
   }
 }
 
-/// A dot for each of the last seven days, filled when the test was finished.
+class _ClassicButton extends StatelessWidget {
+  const new({required this.classic, required this.today});
+
+  final ClassicProgress classic;
+  final Day today;
+
+  @override
+  Widget build(BuildContext context) {
+    final rounds = classic.roundsOn(today);
+    final (label, detail) = switch (rounds.length) {
+      0 => ('Play Classic', 'Four quick rounds, 4 minutes'),
+      _ when classic.isFinished(today) => (
+        'See your Classic brain',
+        '${withComma(ClassicBrain(rounds).total)} points today. '
+            'New rounds tomorrow',
+      ),
+      final done => (
+        'Go on with Classic',
+        '$done of ${ClassicProgress.roundsPerDay} rounds done',
+      ),
+    };
+    return BigButton.quiet(
+      label: label,
+      detail: detail,
+      onPressed: () => context.go('/classic'),
+    );
+  }
+}
+
+/// A dot for each of the last seven days, filled when the player finished the
+/// test or the Classic rounds.
 class _LastSevenDays extends StatelessWidget {
   const new({required this.progress, required this.today});
 
@@ -169,7 +196,7 @@ class _LastSevenDays extends StatelessWidget {
             child: Semantics(
               label: [
                 weekdayNames[day.weekday - 1],
-                if (!progress.results.containsKey(day)) 'not',
+                if (!progress.isPlayedOn(day)) 'not',
                 'played',
               ].join(' '),
               excludeSemantics: true,
@@ -177,7 +204,7 @@ class _LastSevenDays extends StatelessWidget {
                 spacing: 5,
                 children: [
                   _DayDot(
-                    isPlayed: progress.results.containsKey(day),
+                    isPlayed: progress.isPlayedOn(day),
                     isToday: day == today,
                   ),
                   FittedBox(

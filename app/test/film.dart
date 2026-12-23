@@ -152,11 +152,9 @@ void main() {
     await camera.roll(5200);
   });
 
-  for (final (place, exercise) in Exercise.values.indexed) {
+  for (final exercise in Exercise.values) {
     scene('classic_${exercise.key}', (tester, camera) async {
-      _playRounds(camera.app, place);
-      camera.app.read(classicGameProvider.notifier).next();
-      camera.app.read(routerProvider).go('/classic');
+      camera.app.read(routerProvider).go('/classic/exercises/${exercise.key}');
       await play(tester, const Duration(milliseconds: 900));
       await camera.roll(700);
       await tester.tap(find.text('Go'));
@@ -174,8 +172,14 @@ void main() {
   }
 
   scene('classic_end', (tester, camera) async {
-    _playRounds(camera.app, 3);
-    camera.app.read(classicGameProvider.notifier)
+    final provider = classicGameProvider(null);
+    final game = camera.app.listen(provider.notifier, (_, _) {}).read()
+      ..start();
+    final exercises = camera.app.read(provider).exercises;
+    for (final (place, right) in const [17, 14, 8].indexed) {
+      game.finish(classicRound(exercises[place], right));
+    }
+    game
       ..next()
       ..go();
     camera.app.read(routerProvider).go('/classic');
@@ -244,19 +248,6 @@ void main() {
     await tester.tap(find.text('Back to home'));
     await camera.roll(3000);
   });
-}
-
-/// Gives the Classic game [count] finished rounds with different points.
-void _playRounds(ProviderContainer app, int count) {
-  final game = app.listen(classicGameProvider.notifier, (_, _) {}).read()
-    ..start();
-  for (final (place, right) in const [11, 14, 8, 5].take(count).indexed) {
-    var round = ClassicRound.start(Exercise.values[place]);
-    for (var i = 0; i < right; i++) {
-      round = round.after(right: i != 6);
-    }
-    game.finish(round);
-  }
 }
 
 /// A player whose Logic is ready for the Master trial.

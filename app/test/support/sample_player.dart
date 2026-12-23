@@ -2,8 +2,10 @@ import 'dart:convert';
 
 import 'package:brain_crown/data/database.dart';
 import 'package:brain_crown/data/progress.dart';
+import 'package:brain_crown/data/providers.dart';
 import 'package:brain_engine/brain_engine.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Loads the game's own fonts, which tests leave out.
 Future<void> loadFonts() async {
@@ -87,5 +89,36 @@ Progress weekOfProgress({Day? lastDay}) {
 Future<void> saveProgress(AppDatabase database, Progress progress) async {
   for (final MapEntry(key: day, value: result) in progress.results.entries) {
     await database.saveResult(day, result, progress);
+  }
+}
+
+/// A Classic round with [right] right answers and one wrong one.
+RoundResult classicRound(
+  Exercise exercise,
+  int right, [
+  Level level = Level.junior,
+]) {
+  var round = ClassicRound.start(exercise, level);
+  for (var i = 0; i < right; i++) {
+    if (i == 6) round = round.after(right: false);
+    round = round.after(right: true);
+  }
+  return round.result;
+}
+
+/// Gives the player some medals in the Classic mode.
+void playSomeClassic(ProviderContainer app) {
+  final keeper = app.read(progressProvider.notifier);
+  for (final round in [
+    classicRound(Exercise.balls, 30),
+    classicRound(Exercise.balls, 12, Level.master),
+    classicRound(Exercise.stars, 9),
+    classicRound(Exercise.windows, 9),
+    classicRound(Exercise.sums, 30),
+    classicRound(Exercise.sums, 30, Level.master),
+    classicRound(Exercise.sums, 7, Level.genius),
+    classicRound(Exercise.web, 5),
+  ]) {
+    keeper.finishRound(round, day: null);
   }
 }

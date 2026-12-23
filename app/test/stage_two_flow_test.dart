@@ -335,11 +335,18 @@ void main() {
     expect(progress.bestPractice[Puzzle.sky], closeTo(311, 1));
     expect(progress.challenges, isEmpty);
 
-    // The new table works too.
+    // The newer tables work too.
     const seed = TestSeed.random(7);
     await database.saveChallenge(seed, progress.results.values.first);
     final again = await database.loadProgress();
     expect(again.challenges.keys, [seed]);
+    expect(progress.classic.days, isEmpty);
+    final round = ClassicRound.start(Exercise.web).after(right: true).result;
+    app
+        .read(progressProvider.notifier)
+        .finishRound(round, day: Day(2026, 12, 23));
+    final saved = await database.loadProgress();
+    expect(saved.classic.bestOf(Exercise.web, Level.junior), round.score);
   });
 
   testWidgets('a test player can send every answer', (tester) async {

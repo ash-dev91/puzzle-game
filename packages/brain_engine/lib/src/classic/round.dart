@@ -1,15 +1,18 @@
 import 'dart:math';
 
 import 'package:brain_engine/src/classic/exercise.dart';
+import 'package:brain_engine/src/classic/level.dart';
 import 'package:brain_engine/src/puzzles/area.dart';
+import 'package:brain_engine/src/scoring/growth.dart';
+import 'package:brain_engine/src/scoring/practice.dart';
 import 'package:meta/meta.dart';
 
 /// One round of a Classic exercise: as many questions as fit in the time.
 @immutable
 class ClassicRound {
-  /// Starts a round at the easiest step.
-  const new start(this.exercise)
-    : step = firstStep,
+  /// Starts a round at the easiest step of [level].
+  new start(this.exercise, [this.level = Level.junior])
+    : step = level.firstTaskStep,
       rightCount = 0,
       wrongCount = 0,
       rightInARow = 0,
@@ -17,6 +20,7 @@ class ClassicRound {
 
   const new _({
     required this.exercise,
+    required this.level,
     required this.step,
     required this.rightCount,
     required this.wrongCount,
@@ -28,11 +32,11 @@ class ClassicRound {
   /// sees whether an answer was right.
   static const int lengthMs = 45000;
 
-  /// The most points in one round.
-  static const int fullScore = 1000;
-
   /// The exercise that is played.
   final Exercise exercise;
+
+  /// How hard it is played.
+  final Level level;
 
   /// The step of the next question.
   final int step;
@@ -50,30 +54,78 @@ class ClassicRound {
   final double _worth;
 
   /// Points so far.
-  int get score =>
-      min(fullScore, fullScore * _worth / exercise.fullRound).round();
+  int get score {
+    final most = level.mostPoints;
+    return min(most, most * _worth / exercise.fullRound(level)).round();
+  }
+
+  /// What is saved when the time is up.
+  RoundResult get result => RoundResult(
+    exercise: exercise,
+    level: level,
+    score: score,
+    rightCount: rightCount,
+    wrongCount: wrongCount,
+  );
 
   /// The round after one more answer. A right answer makes the next question
-  /// one step harder, and a wrong one makes it two steps easier. The hardest
-  /// question is worth about twice as much as the easiest.
+  /// one step harder, and a wrong one makes it two steps easier, both within
+  /// the level. Each step is worth a tenth more than the one below.
   ClassicRound after({required bool right}) => ClassicRound._(
     exercise: exercise,
-    step: right ? min(lastStep, step + 1) : max(firstStep, step - 2),
+    level: level,
+    step: right
+        ? min(level.lastTaskStep, step + 1)
+        : max(level.firstTaskStep, step - 2),
     rightCount: rightCount + (right ? 1 : 0),
     wrongCount: wrongCount + (right ? 0 : 1),
     rightInARow: right ? rightInARow + 1 : 0,
-    worth: _worth + (right ? 1 + 0.1 * (step - firstStep) : 0),
+    worth: _worth + (right ? 1 + 0.1 * (step - level.firstTaskStep) : 0),
   );
+}
+
+/// How a round ended.
+@immutable
+class RoundResult {
+  /// Creates a result.
+  const new({
+    required this.exercise,
+    required this.level,
+    required this.score,
+    required this.rightCount,
+    required this.wrongCount,
+  });
+
+  /// The exercise that was played.
+  final Exercise exercise;
+
+  /// How hard it was played.
+  final Level level;
+
+  /// The points, up to the most of the [level].
+  final int score;
+
+  /// How many answers were right.
+  final int rightCount;
+
+  /// How many answers were wrong.
+  final int wrongCount;
+
+  /// The medal for this round, or null below bronze.
+  Medal? get medal => level.medalFor(score);
 }
 
 /// The brain at the end of a day in the Classic mode.
 @immutable
 class ClassicBrain {
   /// Creates the brain that belongs to the finished [rounds] of a day.
-  new(Iterable<ClassicRound> rounds)
+  new(Iterable<RoundResult> rounds)
     : scores = {for (final round in rounds) round.exercise.area: round.score};
 
-  /// Points in each area, from 0 to 1000.
+  /// The points that fill one part of the brain.
+  static const int fullPart = 1000;
+
+  /// Points in each area, from 0 to [fullPart].
   final Map<Area, int> scores;
 
   /// All points together.
