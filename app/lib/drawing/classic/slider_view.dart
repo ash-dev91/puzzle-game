@@ -211,7 +211,7 @@ class _Number extends StatelessWidget {
       child: Text(
         '$number',
         style: Theme.of(context).textTheme.labelLarge!
-            .copyWith(fontSize: size * 0.56, height: 1),
+            .copyWith(fontSize: size * 0.56, height: 1, color: Palette.text),
       ),
     ),
   );

@@ -123,35 +123,42 @@ class LessonPage extends StatelessWidget {
           ],
         ),
       ),
-      Padding(
-        padding: EdgeInsets.only(right: coachWidth * 0.6),
-        child: Transform.translate(
-          offset: const Offset(0, -1),
-          child: const CustomPaint(size: Size(46, 30), painter: SpeechTail()),
+      if (!CoachSpot.isTight(context))
+        Padding(
+          padding: EdgeInsets.only(right: coachWidth * 0.6),
+          child: Transform.translate(
+            offset: const Offset(0, -1),
+            child: const CustomPaint(size: Size(46, 30), painter: SpeechTail()),
+          ),
         ),
-      ),
     ],
   );
 
-  Widget _coach(BuildContext context, TextTheme text) => Padding(
-    padding: const EdgeInsets.only(left: 22, right: 10),
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.end,
-      children: [
-        Expanded(
-          child: Padding(
-            padding: const EdgeInsets.only(bottom: 40),
-            child: Text(note, style: text.titleMedium),
+  /// The note and the professor. Without room for all of him, only the note
+  /// stays.
+  Widget _coach(BuildContext context, TextTheme text) {
+    if (CoachSpot.isTight(context)) {
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(22, 12, 22, 16),
+        child: Text(note, textAlign: TextAlign.center, style: text.titleMedium),
+      );
+    }
+    return Padding(
+      padding: const EdgeInsets.only(left: 22, right: 10),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: 40),
+              child: Text(note, style: text.titleMedium),
+            ),
           ),
-        ),
-        SizedBox(
-          // Large words beside it need room.
-          width: CoachSpot.isTight(context) ? 130 : coachWidth,
-          child: const Coach(),
-        ),
-      ],
-    ),
-  );
+          SizedBox(width: coachWidth, child: const Coach()),
+        ],
+      ),
+    );
+  }
 }
 
 /// How high an example may be, so that the rule below it fits on a small phone

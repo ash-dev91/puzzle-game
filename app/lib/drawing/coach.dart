@@ -40,9 +40,11 @@ class CoachSpot extends StatelessWidget {
   final Mood mood;
 
   /// Whether the words need all the room.
-  static bool isTight(BuildContext context) =>
-      MediaQuery.textScalerOf(context).scale(10) > 13 ||
-      MediaQuery.sizeOf(context).height < 600;
+  static bool isTight(BuildContext context) {
+    final bars = MediaQuery.viewPaddingOf(context).vertical;
+    return MediaQuery.textScalerOf(context).scale(10) > 13 ||
+        MediaQuery.heightOf(context) - bars < 640;
+  }
 
   @override
   Widget build(BuildContext context) {

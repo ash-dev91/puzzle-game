@@ -15,7 +15,8 @@ class Ground extends StatelessWidget {
   @override
   Widget build(BuildContext context) => CustomPaint(
     painter: context.isOnWall ? const _WallPainter() : const _BoardPainter(),
-    child: SizedBox.expand(child: child),
+    // What moves in front doesn't paint the wall again.
+    child: RepaintBoundary(child: SizedBox.expand(child: child)),
   );
 }
 
@@ -36,8 +37,15 @@ class _BoardPainter extends CustomPainter {
     );
     // Where the sponge went over the chalk.
     final dust = Paint()
-      ..color = Palette.text.withValues(alpha: 0.05)
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 18);
+      ..shader = ui.Gradient.radial(
+        Offset.zero,
+        1,
+        [
+          for (final alpha in const [0.055, 0.045, 0.018, 0.0])
+            Palette.text.withValues(alpha: alpha),
+        ],
+        const [0, 0.45, 0.78, 1],
+      );
     for (final (x, y, turn) in const [
       (0.28, 0.3, -0.24),
       (0.74, 0.56, -0.35),
@@ -47,14 +55,8 @@ class _BoardPainter extends CustomPainter {
         ..save()
         ..translate(x * size.width, y * size.height)
         ..rotate(turn)
-        ..drawOval(
-          Rect.fromCenter(
-            center: Offset.zero,
-            width: 0.66 * size.width,
-            height: 60,
-          ),
-          dust,
-        )
+        ..scale(0.33 * size.width + 30, 62)
+        ..drawCircle(Offset.zero, 1, dust)
         ..restore();
     }
   }

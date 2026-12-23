@@ -2,8 +2,13 @@
 ## This app: Brain Crown, a brain-training game
 
 It is in English only, works offline, and has no account, no ads and nothing to
-pay. It has one dark look for everyone, so the light theme changes nothing. The
-spelling is British (colour, practise, licence).
+pay. It has one look for everyone, a classroom with a chalkboard and a moving
+professor, so the light and dark themes change nothing. The spelling is British
+(colour, practise, licence).
+
+This look is new. Say so when words are hard to read on the board, on the wall or
+on a coloured button, when something looks like a button and isn't one, or when
+the professor or a metal bar covers something.
 
 The parts of the game:
 
