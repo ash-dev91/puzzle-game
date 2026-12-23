@@ -25,8 +25,9 @@ class MedalsScreen extends ConsumerWidget {
           'Each puzzle has its own medal, for your best practice.',
           style: text.bodyMedium!.copyWith(color: Palette.quietText),
         ),
-        for (final puzzle in Puzzle.values)
-          _MedalRow(puzzle: puzzle, best: progress.bestPractice[puzzle] ?? 0),
+        for (final area in Area.values)
+          for (final puzzle in Puzzle.of(area))
+            _MedalRow(puzzle: puzzle, best: progress.bestPractice[puzzle] ?? 0),
         const SizedBox(height: 8),
         Text(
           'Badges, ${progress.badges.length} of ${Badge.values.length}',

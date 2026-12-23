@@ -72,7 +72,7 @@ class TestSeed {
   /// Each area takes turns, and every test has two older and two newer
   /// puzzles.
   Puzzle puzzleFor(Area area) {
-    final both = Puzzle.of(area);
+    final both = Puzzle.testedIn(area);
     final isNew = rules != Rules.v1 && (number + area.index).isOdd;
     return isNew ? both.last : both.first;
   }

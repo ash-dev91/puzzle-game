@@ -350,6 +350,14 @@ void main() {
         'number': (Puzzle.number, 10),
         'spotlight': (Puzzle.spotlight, 3),
         'spotlight_hard': (Puzzle.spotlight, 9),
+        'flood': (Puzzle.flood, 2),
+        'flood_hard': (Puzzle.flood, 12),
+        'candy': (Puzzle.candy, 3),
+        'candy_hard': (Puzzle.candy, 12),
+        'untangle': (Puzzle.untangle, 3),
+        'untangle_hard': (Puzzle.untangle, 12),
+        'lamps': (Puzzle.lamps, 3),
+        'lamps_hard': (Puzzle.lamps, 12),
       };
       for (final MapEntry(key: screen, value: (puzzle, step))
           in questions.entries) {

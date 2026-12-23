@@ -41,7 +41,7 @@ class TrialGame extends RandomGame {
 
   @override
   (Puzzle, int) get nextKind {
-    final [older, newer] = Puzzle.of(area);
+    final [older, newer] = Puzzle.testedIn(area);
     return (_rights.length < _olderCount ? older : newer, trial.step);
   }
 

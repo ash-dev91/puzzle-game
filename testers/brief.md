@@ -10,7 +10,7 @@ The parts of the game:
 - Welcome pages for new players, which they can skip.
 - Today's test: 20 questions in four areas (Logic, Calculation, Memory, Visual).
   It ends with a brain and a crown on the strongest area.
-- Practice: eight puzzles, two for each area, 8 questions at a time.
+- Practice: twelve puzzles, four each for Logic and Visual and two each for Calculation and Memory, 8 questions at a time.
 - Growth: each area fills up with light. At 30% and 70% a trial opens, and
   passing it gives the next level. There are medals, badges, a streak, a
   calendar and a weekly report.
