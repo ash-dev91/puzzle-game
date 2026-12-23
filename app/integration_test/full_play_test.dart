@@ -13,7 +13,8 @@ import 'package:integration_test/integration_test.dart';
 import '../test/support/game_tester.dart';
 
 /// Plays the real game on a phone, with its own save file, sounds and light.
-/// It needs a fresh install, and takes about eleven minutes.
+/// It needs a fresh install, and takes about six minutes.
+/// Classic has a test of its own.
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
@@ -80,14 +81,10 @@ void main() {
     }
     await play(tester, const Duration(seconds: 5));
 
-    app.read(routerProvider).go('/');
-    await play(tester, const Duration(seconds: 1));
-    await playClassicDay(tester, app);
-
     // Everything also reached the save file.
     final saved = await app.read(databaseProvider).loadProgress();
     expect(saved.results, hasLength(1));
     expect(saved.bestPractice[Puzzle.sky], greaterThan(200));
     expect(saved.challenges[seed]!.overall, greaterThan(70));
-  }, timeout: const Timeout(Duration(minutes: 20)));
+  }, timeout: const Timeout(Duration(minutes: 12)));
 }

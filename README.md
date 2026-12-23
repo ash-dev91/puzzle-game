@@ -73,9 +73,10 @@ dart analyze
 (cd app && flutter test integration_test/full_play_test.dart --device-id <phone>)
 ```
 
-The last command plays every puzzle on a phone, in about eleven minutes. It
-needs a phone without the game on it. GitHub can do the same with the "Virtual
-phone" workflow, which you start by hand.
+The last command plays every puzzle on a phone, in about six minutes.
+`classic_play_test.dart` does the same for Classic, in about five. Both need a
+phone without the game on it. GitHub can do the same with the "Virtual phone"
+workflow, which you start by hand, once for each test.
 
 After you change how a screen looks, draw the saved pictures again on Linux:
 
