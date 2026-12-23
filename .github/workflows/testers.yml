@@ -161,7 +161,8 @@ jobs:
           disk-size: 4096M
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
-          script: bash scripts/android/run_agent.sh
+          pre-emulator-launch-script: ../.github/scripts/log_emulator.sh "$GITHUB_WORKSPACE/tool/emulator.log"
+          script: ../.github/scripts/watch_phone.sh > phone.tsv 2>&1 & bash scripts/android/run_agent.sh
 
       - name: Keep the report
         if: always()
@@ -169,6 +170,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
+          mv emulator.log phone.tsv results/ || true
+          sudo dmesg | tail -100 > results/computer.log
+          # If the virtual phone itself crashed, these files say where.
+          cp -r /tmp/android-*/emu-crash-*.db results/ || true
           zip -qr "testers-$TESTER.zip" results
           gh release upload test-build "testers-$TESTER.zip" --clobber
         working-directory: tool
