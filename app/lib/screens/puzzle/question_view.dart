@@ -3,6 +3,9 @@ import 'package:brain_crown/drawing/burst.dart';
 import 'package:brain_crown/flow/game.dart';
 import 'package:brain_crown/flow/question_clock.dart';
 import 'package:brain_crown/screens/puzzle/calculation_board.dart';
+import 'package:brain_crown/screens/puzzle/candy_board.dart';
+import 'package:brain_crown/screens/puzzle/flood_board.dart';
+import 'package:brain_crown/screens/puzzle/lamps_board.dart';
 import 'package:brain_crown/screens/puzzle/logic_board.dart';
 import 'package:brain_crown/screens/puzzle/memory_board.dart';
 import 'package:brain_crown/screens/puzzle/number_board.dart';
@@ -10,6 +13,7 @@ import 'package:brain_crown/screens/puzzle/path_board.dart';
 import 'package:brain_crown/screens/puzzle/picture_board.dart';
 import 'package:brain_crown/screens/puzzle/puzzle_header.dart';
 import 'package:brain_crown/screens/puzzle/spotlight_board.dart';
+import 'package:brain_crown/screens/puzzle/untangle_board.dart';
 import 'package:brain_crown/screens/puzzle/visual_board.dart';
 import 'package:brain_crown/screens/wording.dart';
 import 'package:brain_crown/theme.dart';
@@ -300,6 +304,30 @@ class _QuestionViewState extends ConsumerState<QuestionView>
         lessMotion: lessMotionOf(context),
         onAnswer: answer,
         ask: ask,
+      ),
+      final FloodQuestion question => FloodBoard(
+        ask: ask,
+        question: question,
+        phase: _clock.phase,
+        onAnswer: answer,
+      ),
+      final CandyQuestion question => CandyBoard(
+        ask: ask,
+        question: question,
+        phase: _clock.phase,
+        onAnswer: answer,
+      ),
+      final UntangleQuestion question => UntangleBoard(
+        ask: ask,
+        question: question,
+        phase: _clock.phase,
+        onAnswer: answer,
+      ),
+      final LampsQuestion question => LampsBoard(
+        ask: ask,
+        question: question,
+        phase: _clock.phase,
+        onAnswer: answer,
       ),
       _ => throw StateError('No board for $_question'),
     };

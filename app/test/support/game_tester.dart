@@ -9,6 +9,7 @@ import 'package:brain_crown/data/sharing.dart';
 import 'package:brain_crown/drawing/number_grid.dart';
 import 'package:brain_crown/drawing/picture_pieces.dart';
 import 'package:brain_crown/drawing/spotlight_view.dart';
+import 'package:brain_crown/drawing/untangle_view.dart';
 import 'package:brain_crown/flow/classic_game.dart';
 import 'package:brain_crown/flow/daily_game.dart';
 import 'package:brain_crown/flow/game.dart';
@@ -18,6 +19,7 @@ import 'package:brain_crown/screens/classic/classic_board.dart';
 import 'package:brain_crown/screens/classic/exercise_words.dart';
 import 'package:brain_crown/screens/classic/round_view.dart';
 import 'package:brain_crown/screens/wording.dart';
+import 'package:brain_crown/theme.dart';
 import 'package:brain_crown/widgets/buttons.dart';
 import 'package:brain_crown/widgets/tap_spot.dart';
 import 'package:brain_engine/brain_engine.dart';
@@ -232,6 +234,69 @@ Future<void> giveAnswer(
     case SpotlightQuestion(:final object, :final options):
       final other = options.firstWhere((one) => one != object);
       await tap((right ? object : other).title);
+    case FloodQuestion():
+      // Two colours in turn never fill a board of three or more.
+      final [one, other, ...] = question.tints
+          .where((tint) => tint != question.start.first)
+          .toList();
+      final picks = right
+          ? question.answer
+          : List.generate(question.moves, (i) => i.isEven ? one : other);
+      for (final tint in picks) {
+        await tapSpot(tester, tint.title);
+      }
+    // These three can only be right, or run out of time.
+    case CandyQuestion() || UntangleQuestion() || LampsQuestion() when !right:
+      await pause(question.limitMs);
+    case CandyQuestion(:final answer):
+      for (final (from, to) in answer) {
+        for (final jar in [from, to]) {
+          await tapSpot(tester, 'Jar ${jar + 1},');
+        }
+      }
+    case UntangleQuestion():
+      await untangle(tester, question);
+    case LampsQuestion(:final start, :final answer, :final columns):
+      for (var place = 0; place < start.length; place++) {
+        var piece = start[place];
+        while (piece != answer[place]) {
+          final (row, column) = (place ~/ columns + 1, place % columns + 1);
+          await tapSpot(tester, 'Row $row, column $column,');
+          piece = LampsQuestion.turned(piece, 1);
+        }
+      }
+  }
+}
+
+/// Taps the spot whose label starts with [label].
+Future<void> tapSpot(WidgetTester tester, String label) async {
+  final spot = find.byWidgetPredicate(
+    (widget) => widget is TapSpot && widget.label.startsWith(label),
+  );
+  await tester.tap(spot.last);
+  await tester.pump(const Duration(milliseconds: 16));
+}
+
+/// Drags the stars to the answer one by one, until no lines cross.
+Future<void> untangle(WidgetTester tester, UntangleQuestion question) async {
+  final spots = [...question.start];
+  final box = tester.getRect(find.byType(UntangleView).last);
+  Offset at(Spot spot) =>
+      box.topLeft +
+      UntangleView.toScreen(
+        Offset(spot.$1.toDouble(), spot.$2.toDouble()),
+        box.width,
+      );
+  // A star that still has to move can be in the way of a finger that takes
+  // another one, so each goes to its place at once.
+  for (var star = 0; star < spots.length; star++) {
+    if (question.isSolved(spots)) return;
+    await tester.dragFrom(
+      at(spots[star]),
+      at(question.answer[star]) - at(spots[star]),
+    );
+    await tester.pump(const Duration(milliseconds: 16));
+    spots[star] = question.answer[star];
   }
 }
 

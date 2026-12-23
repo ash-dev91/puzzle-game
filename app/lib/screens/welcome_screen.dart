@@ -32,10 +32,10 @@ typedef _Page = ({
 class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
   static final List<_Page> _pages = [
     (
-      title: 'Eight brain puzzles',
+      title: 'Twelve brain puzzles',
       words:
-          'Two each for logic, calculation, memory and visual. A new test '
-          'every day, in about 3 minutes.',
+          'For logic, calculation, memory and visual. A new test every day, '
+          'in about 3 minutes.',
       light: {for (final area in Area.values) area: 0.75},
       percents: null,
       crown: null,

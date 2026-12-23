@@ -39,6 +39,20 @@ Each has 12 difficulty steps, in a table at the top of its file in
 `packages/brain_engine/lib/src/puzzles`. In the daily test, each area alternates
 between its two puzzles.
 
+Four more puzzles are only for practice. They never come up in the daily test,
+in challenges or in trials:
+
+| Area | Puzzle | What to do |
+| --- | --- | --- |
+| Logic | Colour flood | Fill the board with one colour in a few moves. |
+| Logic | Candy jars | Sort the candies, so that each jar holds one colour. |
+| Visual | Untangle the stars | Drag the stars until no lines cross. |
+| Visual | Light the lamps | Turn the wires until the battery lights every lamp. |
+
+Such puzzles are old ideas that many games share. The code, levels, words and
+drawings here are our own. The time limits are first guesses. To take one into
+the daily test, remove its `isOnlyPractice` and add new `Rules`.
+
 ## Classic
 
 "Play Classic" on the home page is another way to play: four rounds of 45
@@ -81,7 +95,8 @@ dart analyze
 (cd app && flutter test integration_test/full_play_test.dart --device-id <phone>)
 ```
 
-The last command plays every puzzle on a phone, in about six minutes.
+The last command plays every puzzle of the daily test on a phone, in about six
+minutes.
 `classic_play_test.dart` does the same for Classic, in about five. Both need a
 phone without the game on it. GitHub can do the same with the "Virtual phone"
 workflow, which you start by hand, once for each test.

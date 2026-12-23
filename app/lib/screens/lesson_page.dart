@@ -75,7 +75,7 @@ class LessonPage extends StatelessWidget {
                               child: _bubble(context, text),
                             ),
                           ),
-                          _owl(text),
+                          _owl(context, text),
                         ],
                       ),
                     ),
@@ -133,7 +133,7 @@ class LessonPage extends StatelessWidget {
     ],
   );
 
-  Widget _owl(TextTheme text) => Padding(
+  Widget _owl(BuildContext context, TextTheme text) => Padding(
     padding: const EdgeInsets.only(left: 22, right: 10),
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.end,
@@ -144,7 +144,11 @@ class LessonPage extends StatelessWidget {
             child: Text(note, style: text.titleMedium),
           ),
         ),
-        SizedBox(width: owlWidth, child: const Coach()),
+        SizedBox(
+          // Large words beside it need room.
+          width: CoachSpot.isTight(context) ? 130 : owlWidth,
+          child: const Coach(),
+        ),
       ],
     ),
   );

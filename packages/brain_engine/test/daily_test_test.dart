@@ -29,7 +29,7 @@ void main() {
       }
       final newer = [
         for (final area in Area.values)
-          if (today.puzzleFor(area) == Puzzle.of(area).last) area,
+          if (today.puzzleFor(area) == Puzzle.testedIn(area).last) area,
       ];
       expect(newer, hasLength(2));
     }

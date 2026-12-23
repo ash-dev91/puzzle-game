@@ -40,6 +40,17 @@ abstract final class Palette {
   static const calculation = Color(0xFFF46C89);
   static const memory = Color(0xFF62B2EE);
   static const visual = Color(0xFFF6BD4B);
+
+  /// The colours of Colour flood and Candy jars.
+  static const tintRed = Color(0xFFFF6B6B);
+  static const tintOrange = Color(0xFFFF9F45);
+  static const tintYellow = Color(0xFFFFDD57);
+  static const tintGreen = Color(0xFF4CD08A);
+  static const tintBlue = Color(0xFF5AA9FF);
+  static const tintPurple = Color(0xFFB98CFF);
+
+  /// Stars and lamps that shine.
+  static const glow = Color(0xFFFFE08A);
 }
 
 /// How each area looks and what it is called.
@@ -59,6 +70,36 @@ extension AreaLook on Area {
     Area.calculation => 'Calculation',
     Area.memory => 'Memory',
     Area.visual => 'Visual',
+  };
+}
+
+/// How each colour looks, and the mark that tells it apart without colour.
+extension TintLook on Tint {
+  Color get colour => switch (this) {
+    Tint.red => Palette.tintRed,
+    Tint.orange => Palette.tintOrange,
+    Tint.yellow => Palette.tintYellow,
+    Tint.green => Palette.tintGreen,
+    Tint.blue => Palette.tintBlue,
+    Tint.purple => Palette.tintPurple,
+  };
+
+  Shape get mark => switch (this) {
+    Tint.red => Shape.heart,
+    Tint.orange => Shape.circle,
+    Tint.yellow => Shape.star,
+    Tint.green => Shape.triangle,
+    Tint.blue => Shape.square,
+    Tint.purple => Shape.moon,
+  };
+
+  String get title => switch (this) {
+    Tint.red => 'Red',
+    Tint.orange => 'Orange',
+    Tint.yellow => 'Yellow',
+    Tint.green => 'Green',
+    Tint.blue => 'Blue',
+    Tint.purple => 'Purple',
   };
 }
 

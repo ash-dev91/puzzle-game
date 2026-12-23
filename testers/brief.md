@@ -10,7 +10,9 @@ The parts of the game:
 - Welcome pages for new players, which they can skip.
 - Today's test: 20 questions in four areas (Logic, Calculation, Memory, Visual).
   It ends with a brain and a crown on the strongest area.
-- Practice: eight puzzles, two for each area, 8 questions at a time.
+- Practice: twelve puzzles, 8 questions at a time. Logic and Visual have four
+  each, Calculation and Memory two each. Colour flood, Candy jars, Untangle the
+  stars and Light the lamps are for practice only and never come in today's test.
 - The home page is a chalkboard. Its menu leads to Classic, Practise, Challenge,
   Calendar and Medals. Practice of one area starts under Practise.
 - Growth: each area fills up with light. At 30% and 70% a trial opens, and
@@ -71,10 +73,6 @@ actions, so that nothing is lost, and write them again at the end.
   weren't warned about?
 - Is any text cut, too small, or on top of something else?
 - Does anything look unfinished, or behave differently from what it says?
-
-Already known, so don't report these again: the clock runs on while "Stop for
-now?" is open, "150 more for bronze" doesn't say that it means points, and nothing
-explains why the overall level can be lower than the level of an area.
 
 Only report what you saw on a screenshot, and name it. Say in your report what
 you played, how many questions you answered, and which part of your goal you

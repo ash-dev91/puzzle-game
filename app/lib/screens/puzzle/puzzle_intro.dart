@@ -1,9 +1,13 @@
+import 'package:brain_crown/drawing/candy_view.dart';
+import 'package:brain_crown/drawing/flood_view.dart';
+import 'package:brain_crown/drawing/lamps_view.dart';
 import 'package:brain_crown/drawing/number_grid.dart';
 import 'package:brain_crown/drawing/picture_pieces.dart';
 import 'package:brain_crown/drawing/scales_view.dart';
 import 'package:brain_crown/drawing/shapes.dart';
 import 'package:brain_crown/drawing/sky_view.dart';
 import 'package:brain_crown/drawing/spotlight_view.dart';
+import 'package:brain_crown/drawing/untangle_view.dart';
 import 'package:brain_crown/screens/lesson_page.dart';
 import 'package:brain_crown/screens/puzzle/calculation_board.dart';
 import 'package:brain_crown/screens/puzzle/number_board.dart';
@@ -129,8 +133,87 @@ class _PuzzleExampleState extends ConsumerState<PuzzleExample>
               count: 6,
             ),
     ),
+    Puzzle.flood => _flooding(t),
+    Puzzle.candy => _sorting(t),
+    Puzzle.untangle => _untangling(t),
+    Puzzle.lamps => _lighting(t),
     Puzzle.sky || Puzzle.spotlight => const SizedBox.shrink(),
   };
+
+  /// The patch in the corner takes three new colours.
+  Widget _flooding(double t) {
+    const y = Tint.yellow;
+    const b = Tint.blue;
+    const r = Tint.red;
+    var tiles = const [y, b, r, y, b, y, b, r, r];
+    for (final tint in const [b, r, y].take((t * 5).floor())) {
+      tiles = FloodQuestion.filled(tiles, 3, tint);
+    }
+    return FloodView(side: 3, tiles: tiles);
+  }
+
+  /// Three moves sort two colours.
+  Widget _sorting(double t) => CandyView(
+    height: 3,
+    tints: const [
+      Tint.red,
+      Tint.blue,
+      Tint.blue,
+      Tint.blue,
+      Tint.red,
+      Tint.red,
+    ],
+    jars: switch ((t * 5).floor()) {
+      0 => const [
+        [0, 1, 2],
+        [3, 4, 5],
+        [],
+      ],
+      1 => const [
+        [0, 1, 2],
+        [3],
+        [4, 5],
+      ],
+      2 => const [
+        [0],
+        [3, 1, 2],
+        [4, 5],
+      ],
+      _ => const [
+        [],
+        [3, 1, 2],
+        [4, 5, 0],
+      ],
+    },
+  );
+
+  /// One star moves out of the way.
+  Widget _untangling(double t) {
+    const lines = [(0, 1), (1, 2), (2, 3), (3, 0), (1, 3)];
+    final moved = Curves.easeInOut.transform(partOf(t, 0.25, 0.6));
+    final spots = [
+      Offset.lerp(const Offset(850, 850), const Offset(120, 480), moved)!,
+      const Offset(480, 120),
+      const Offset(860, 420),
+      const Offset(420, 860),
+    ];
+    return UntangleView(
+      lines: lines,
+      spots: spots,
+      crossed: UntangleQuestion.crossed([
+        for (final spot in spots) (spot.dx.round(), spot.dy.round()),
+      ], lines),
+      held: moved > 0 && moved < 1 ? 0 : null,
+    );
+  }
+
+  /// Two pieces turn, and then both lamps light up.
+  Widget _lighting(double t) => LampsView(
+    columns: 3,
+    battery: 1,
+    pieces: const [2, 14, 8, 2, 11, 8],
+    turns: [0, 0, if (t < 0.25) 3 else 4, 0, if (t < 0.5) 3 else 4, 0],
+  );
 
   /// The path grows to the corner, and then the sum shows.
   Widget _crossing(double t) {

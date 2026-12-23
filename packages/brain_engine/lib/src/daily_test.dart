@@ -1,6 +1,9 @@
 import 'package:brain_engine/src/day.dart';
 import 'package:brain_engine/src/puzzles/area.dart';
 import 'package:brain_engine/src/puzzles/calculation.dart';
+import 'package:brain_engine/src/puzzles/candy.dart';
+import 'package:brain_engine/src/puzzles/flood.dart';
+import 'package:brain_engine/src/puzzles/lamps.dart';
 import 'package:brain_engine/src/puzzles/logic.dart';
 import 'package:brain_engine/src/puzzles/memory.dart';
 import 'package:brain_engine/src/puzzles/number.dart';
@@ -9,6 +12,7 @@ import 'package:brain_engine/src/puzzles/picture.dart';
 import 'package:brain_engine/src/puzzles/puzzle.dart';
 import 'package:brain_engine/src/puzzles/question.dart';
 import 'package:brain_engine/src/puzzles/spotlight.dart';
+import 'package:brain_engine/src/puzzles/untangle.dart';
 import 'package:brain_engine/src/puzzles/visual.dart';
 import 'package:brain_engine/src/seeded_random.dart';
 import 'package:brain_engine/src/test_seed.dart';
@@ -27,6 +31,10 @@ Question makeQuestion(Puzzle puzzle, int step, String key) {
     Puzzle.number => NumberQuestion.generate(step, random),
     Puzzle.sky => VisualQuestion.generate(step, random),
     Puzzle.spotlight => SpotlightQuestion.generate(step, random),
+    Puzzle.flood => FloodQuestion.generate(step, random),
+    Puzzle.candy => CandyQuestion.generate(step, random),
+    Puzzle.untangle => UntangleQuestion.generate(step, random),
+    Puzzle.lamps => LampsQuestion.generate(step, random),
   };
 }
 
