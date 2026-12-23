@@ -1,5 +1,10 @@
+import 'dart:async';
+
 import 'package:brain_crown/data/providers.dart';
+import 'package:brain_crown/data/sharing.dart';
 import 'package:brain_crown/drawing/brain_view.dart';
+import 'package:brain_crown/drawing/share_card.dart';
+import 'package:brain_crown/screens/dates.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:brain_crown/widgets/bar.dart';
 import 'package:brain_crown/widgets/buttons.dart';
@@ -10,11 +15,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The brain of one day: four scores and the crown.
+/// The brain of one test: four scores and the crown.
 class ResultScreen extends ConsumerStatefulWidget {
-  const new({required this.day, this.reveal = false, super.key});
+  const new({required this.seed, this.friend, this.reveal = false, super.key});
 
-  final Day day;
+  /// The finished daily test or challenge.
+  final TestSeed seed;
+
+  /// The code of a friend to compare with, or null.
+  final ChallengeCode? friend;
 
   /// Whether the areas light up one by one before the crown drops.
   final bool reveal;
@@ -31,7 +40,7 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
 
   late final TestResult _result = ref
       .read(progressProvider)
-      .results[widget.day]!;
+      .resultOf(widget.seed)!;
 
   /// The weakest area lights up first, so the strongest comes last.
   late final List<Area> _order = [...Area.values]
@@ -104,9 +113,8 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
     final text = Theme.of(context).textTheme;
     final crown = _result.crown;
     final level = ref.watch(progressProvider.select((one) => one.level));
-    final percents = {
-      for (final area in Area.values) area: _result.scores[area]!.round(),
-    };
+    final percents = _result.rounded;
+    final light = lightOf(_result.scores, crown);
     final shown = {
       for (final (place, area) in _order.indexed) area: _lightAt(place),
     };
@@ -140,10 +148,7 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
         const SizedBox(height: 26),
         BrainView(
           light: {
-            for (final area in Area.values)
-              area:
-                  shown[area]! *
-                  (area == crown ? 1 : 0.3 + 0.6 * _result.scores[area]! / 100),
+            for (final area in Area.values) area: shown[area]! * light[area]!,
           },
           percents: {
             for (final area in Area.values)
@@ -169,7 +174,106 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
             ),
           ),
         const PageGap(),
-        BigButton(label: 'Back to home', onPressed: () => context.go('/')),
+        _Actions(
+          seed: widget.seed,
+          result: _result,
+          friend: widget.friend,
+          isNew: widget.reveal,
+        ),
+      ],
+    );
+  }
+}
+
+/// What to do after looking at the result.
+class _Actions extends ConsumerWidget {
+  const new({
+    required this.seed,
+    required this.result,
+    required this.friend,
+    required this.isNew,
+  });
+
+  final TestSeed seed;
+  final TestResult result;
+  final ChallengeCode? friend;
+
+  /// Whether the test was finished just now.
+  final bool isNew;
+
+  Future<void> _sharePicture(WidgetRef ref) async {
+    final today = ref.read(progressProvider.notifier).today;
+    final png = await drawShareCard(
+      result: result,
+      level: ref.read(progressProvider).level,
+      date: (seed.day ?? today).inFull,
+    );
+    await ref
+        .read(sharerProvider)
+        .sharePicture(png, text: 'My brain in Brain Crown');
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final friend = this.friend;
+    final trialArea = isNew && seed.day != null
+        ? ref.watch(
+            progressProvider.select(
+              (progress) => progress.areas.values
+                  .where((area) => area.openTrial != null)
+                  .firstOrNull,
+            ),
+          )
+        : null;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 10,
+      children: [
+        if (friend != null)
+          BigButton(
+            label: 'Compare with your friend',
+            onPressed: () => context.go('/duel/$friend'),
+          )
+        else if (trialArea != null)
+          BigButton(
+            label: '${trialArea.area.title} trial is open',
+            detail: 'Pass it to become a ${trialArea.openTrial!.target.title}',
+            colour: trialArea.area.colour,
+            onPressed: () => context.go('/area/${trialArea.area.key}'),
+          ),
+        IntrinsicHeight(
+          child: Row(
+            spacing: 10,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                child: BigButton.quiet(
+                  label: 'Share',
+                  onPressed: () => unawaited(_sharePicture(ref)),
+                ),
+              ),
+              Expanded(
+                child: BigButton.quiet(
+                  label: 'Challenge',
+                  onPressed: () => unawaited(
+                    ref
+                        .read(sharerProvider)
+                        .shareText(
+                          challengeText(ChallengeCode.of(seed, result)),
+                        ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        if (friend != null || trialArea != null)
+          BigButton.quiet(
+            label: 'Back to home',
+            onPressed: () => context.go('/'),
+          )
+        else
+          BigButton(label: 'Back to home', onPressed: () => context.go('/')),
       ],
     );
   }

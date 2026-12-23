@@ -93,6 +93,11 @@ class TestResult {
   double get overall =>
       scores.values.reduce((a, b) => a + b) / Area.values.length;
 
+  /// Whole percents per area, as the player sees them.
+  Map<Area, int> get rounded => {
+    for (final area in Area.values) area: scores[area]!.round(),
+  };
+
   /// The strongest area, or null when every answer was wrong.
   Area? get crown {
     Area? best;

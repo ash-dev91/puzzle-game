@@ -105,7 +105,8 @@ class AreaProgress {
   /// The level held.
   final Level level;
 
-  /// Whether a failed trial is waiting for one more test or practice.
+  /// Whether a trial that was started and not passed is waiting for one more
+  /// test or practice.
   final bool trialResting;
 
   /// The trial that is open now, or null.
@@ -145,14 +146,15 @@ class AreaProgress {
     trialResting: false,
   );
 
-  /// The change after a finished trial.
-  AreaProgress afterTrial({required int rightCount}) {
-    final trial = openTrial;
-    if (trial == null) return this;
-    return rightCount >= Trial.rightNeeded
-        ? _copy(level: trial.target)
-        : _copy(trialResting: true);
-  }
+  /// The change when the open trial starts. It counts as failed until it is
+  /// passed, so closing the game can't undo a wrong answer.
+  AreaProgress afterTrialStart() =>
+      openTrial == null ? this : _copy(trialResting: true);
+
+  /// The change after passing [trial].
+  AreaProgress afterTrialPassed(Trial trial) => trial.target == level.next
+      ? _copy(level: trial.target, trialResting: false)
+      : this;
 
   double _grown(double gain) => min(level.ceiling, growth + gain);
 

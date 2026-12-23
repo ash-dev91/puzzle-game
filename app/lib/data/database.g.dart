@@ -581,6 +581,319 @@ class DailyScoresCompanion extends UpdateCompanion<DailyScore> {
   }
 }
 
+class $ChallengeScoresTable extends ChallengeScores
+    with TableInfo<$ChallengeScoresTable, ChallengeScore> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ChallengeScoresTable(this.attachedDatabase, [this._alias]);
+  @override
+  late final GeneratedColumnWithTypeConverter<TestSeed, String> seed =
+      GeneratedColumn<String>(
+        'seed',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<TestSeed>($ChallengeScoresTable.$converterseed);
+  @override
+  late final GeneratedColumnWithTypeConverter<Area, String> area =
+      GeneratedColumn<String>(
+        'area',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<Area>($ChallengeScoresTable.$converterarea);
+  static const VerificationMeta _scoreMeta = const VerificationMeta('score');
+  @override
+  late final GeneratedColumn<double> score = GeneratedColumn<double>(
+    'score',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _usedMsMeta = const VerificationMeta('usedMs');
+  @override
+  late final GeneratedColumn<int> usedMs = GeneratedColumn<int>(
+    'used_ms',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [seed, area, score, usedMs];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'challenge_scores';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ChallengeScore> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('score')) {
+      context.handle(
+        _scoreMeta,
+        score.isAcceptableOrUnknown(data['score']!, _scoreMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_scoreMeta);
+    }
+    if (data.containsKey('used_ms')) {
+      context.handle(
+        _usedMsMeta,
+        usedMs.isAcceptableOrUnknown(data['used_ms']!, _usedMsMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_usedMsMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {seed, area};
+  @override
+  ChallengeScore map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ChallengeScore(
+      seed: $ChallengeScoresTable.$converterseed.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}seed'],
+        )!,
+      ),
+      area: $ChallengeScoresTable.$converterarea.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}area'],
+        )!,
+      ),
+      score: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}score'],
+      )!,
+      usedMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}used_ms'],
+      )!,
+    );
+  }
+
+  @override
+  $ChallengeScoresTable createAlias(String alias) {
+    return $ChallengeScoresTable(attachedDatabase, alias);
+  }
+
+  static TypeConverter<TestSeed, String> $converterseed =
+      const _SeedConverter();
+  static TypeConverter<Area, String> $converterarea = const _AreaConverter();
+}
+
+class ChallengeScore extends DataClass implements Insertable<ChallengeScore> {
+  /// The question seed, such as `challenge-12345`, or the date of a daily test
+  /// that was played later for a friend.
+  final TestSeed seed;
+  final Area area;
+  final double score;
+  final int usedMs;
+  const ChallengeScore({
+    required this.seed,
+    required this.area,
+    required this.score,
+    required this.usedMs,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    {
+      map['seed'] = Variable<String>(
+        $ChallengeScoresTable.$converterseed.toSql(seed),
+      );
+    }
+    {
+      map['area'] = Variable<String>(
+        $ChallengeScoresTable.$converterarea.toSql(area),
+      );
+    }
+    map['score'] = Variable<double>(score);
+    map['used_ms'] = Variable<int>(usedMs);
+    return map;
+  }
+
+  ChallengeScoresCompanion toCompanion(bool nullToAbsent) {
+    return ChallengeScoresCompanion(
+      seed: Value(seed),
+      area: Value(area),
+      score: Value(score),
+      usedMs: Value(usedMs),
+    );
+  }
+
+  factory ChallengeScore.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ChallengeScore(
+      seed: serializer.fromJson<TestSeed>(json['seed']),
+      area: serializer.fromJson<Area>(json['area']),
+      score: serializer.fromJson<double>(json['score']),
+      usedMs: serializer.fromJson<int>(json['usedMs']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'seed': serializer.toJson<TestSeed>(seed),
+      'area': serializer.toJson<Area>(area),
+      'score': serializer.toJson<double>(score),
+      'usedMs': serializer.toJson<int>(usedMs),
+    };
+  }
+
+  ChallengeScore copyWith({
+    TestSeed? seed,
+    Area? area,
+    double? score,
+    int? usedMs,
+  }) => ChallengeScore(
+    seed: seed ?? this.seed,
+    area: area ?? this.area,
+    score: score ?? this.score,
+    usedMs: usedMs ?? this.usedMs,
+  );
+  ChallengeScore copyWithCompanion(ChallengeScoresCompanion data) {
+    return ChallengeScore(
+      seed: data.seed.present ? data.seed.value : this.seed,
+      area: data.area.present ? data.area.value : this.area,
+      score: data.score.present ? data.score.value : this.score,
+      usedMs: data.usedMs.present ? data.usedMs.value : this.usedMs,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ChallengeScore(')
+          ..write('seed: $seed, ')
+          ..write('area: $area, ')
+          ..write('score: $score, ')
+          ..write('usedMs: $usedMs')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(seed, area, score, usedMs);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ChallengeScore &&
+          other.seed == this.seed &&
+          other.area == this.area &&
+          other.score == this.score &&
+          other.usedMs == this.usedMs);
+}
+
+class ChallengeScoresCompanion extends UpdateCompanion<ChallengeScore> {
+  final Value<TestSeed> seed;
+  final Value<Area> area;
+  final Value<double> score;
+  final Value<int> usedMs;
+  final Value<int> rowid;
+  const ChallengeScoresCompanion({
+    this.seed = const Value.absent(),
+    this.area = const Value.absent(),
+    this.score = const Value.absent(),
+    this.usedMs = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ChallengeScoresCompanion.insert({
+    required TestSeed seed,
+    required Area area,
+    required double score,
+    required int usedMs,
+    this.rowid = const Value.absent(),
+  }) : seed = Value(seed),
+       area = Value(area),
+       score = Value(score),
+       usedMs = Value(usedMs);
+  static Insertable<ChallengeScore> custom({
+    Expression<String>? seed,
+    Expression<String>? area,
+    Expression<double>? score,
+    Expression<int>? usedMs,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (seed != null) 'seed': seed,
+      if (area != null) 'area': area,
+      if (score != null) 'score': score,
+      if (usedMs != null) 'used_ms': usedMs,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ChallengeScoresCompanion copyWith({
+    Value<TestSeed>? seed,
+    Value<Area>? area,
+    Value<double>? score,
+    Value<int>? usedMs,
+    Value<int>? rowid,
+  }) {
+    return ChallengeScoresCompanion(
+      seed: seed ?? this.seed,
+      area: area ?? this.area,
+      score: score ?? this.score,
+      usedMs: usedMs ?? this.usedMs,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (seed.present) {
+      map['seed'] = Variable<String>(
+        $ChallengeScoresTable.$converterseed.toSql(seed.value),
+      );
+    }
+    if (area.present) {
+      map['area'] = Variable<String>(
+        $ChallengeScoresTable.$converterarea.toSql(area.value),
+      );
+    }
+    if (score.present) {
+      map['score'] = Variable<double>(score.value);
+    }
+    if (usedMs.present) {
+      map['used_ms'] = Variable<int>(usedMs.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ChallengeScoresCompanion(')
+          ..write('seed: $seed, ')
+          ..write('area: $area, ')
+          ..write('score: $score, ')
+          ..write('usedMs: $usedMs, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $AnswersTable extends Answers with TableInfo<$AnswersTable, Answer> {
   @override
   final GeneratedDatabase attachedDatabase;
@@ -2576,6 +2889,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
   late final $DailyRunRowsTable dailyRunRows = $DailyRunRowsTable(this);
   late final $DailyScoresTable dailyScores = $DailyScoresTable(this);
+  late final $ChallengeScoresTable challengeScores = $ChallengeScoresTable(
+    this,
+  );
   late final $AnswersTable answers = $AnswersTable(this);
   late final $AreaRowsTable areaRows = $AreaRowsTable(this);
   late final $PuzzleRowsTable puzzleRows = $PuzzleRowsTable(this);
@@ -2589,6 +2905,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   List<DatabaseSchemaEntity> get allSchemaEntities => [
     dailyRunRows,
     dailyScores,
+    challengeScores,
     answers,
     areaRows,
     puzzleRows,
@@ -2962,6 +3279,204 @@ typedef $$DailyScoresTableProcessedTableManager =
         BaseReferences<_$AppDatabase, $DailyScoresTable, DailyScore>,
       ),
       DailyScore,
+      PrefetchHooks Function()
+    >;
+typedef $$ChallengeScoresTableCreateCompanionBuilder =
+    ChallengeScoresCompanion Function({
+      required TestSeed seed,
+      required Area area,
+      required double score,
+      required int usedMs,
+      Value<int> rowid,
+    });
+typedef $$ChallengeScoresTableUpdateCompanionBuilder =
+    ChallengeScoresCompanion Function({
+      Value<TestSeed> seed,
+      Value<Area> area,
+      Value<double> score,
+      Value<int> usedMs,
+      Value<int> rowid,
+    });
+
+class $$ChallengeScoresTableFilterComposer
+    extends Composer<_$AppDatabase, $ChallengeScoresTable> {
+  $$ChallengeScoresTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnWithTypeConverterFilters<TestSeed, TestSeed, String> get seed =>
+      $composableBuilder(
+        column: $table.seed,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnWithTypeConverterFilters<Area, Area, String> get area =>
+      $composableBuilder(
+        column: $table.area,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<double> get score => $composableBuilder(
+    column: $table.score,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get usedMs => $composableBuilder(
+    column: $table.usedMs,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$ChallengeScoresTableOrderingComposer
+    extends Composer<_$AppDatabase, $ChallengeScoresTable> {
+  $$ChallengeScoresTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get seed => $composableBuilder(
+    column: $table.seed,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get area => $composableBuilder(
+    column: $table.area,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get score => $composableBuilder(
+    column: $table.score,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get usedMs => $composableBuilder(
+    column: $table.usedMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$ChallengeScoresTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ChallengeScoresTable> {
+  $$ChallengeScoresTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumnWithTypeConverter<TestSeed, String> get seed =>
+      $composableBuilder(column: $table.seed, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<Area, String> get area =>
+      $composableBuilder(column: $table.area, builder: (column) => column);
+
+  GeneratedColumn<double> get score =>
+      $composableBuilder(column: $table.score, builder: (column) => column);
+
+  GeneratedColumn<int> get usedMs =>
+      $composableBuilder(column: $table.usedMs, builder: (column) => column);
+}
+
+class $$ChallengeScoresTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ChallengeScoresTable,
+          ChallengeScore,
+          $$ChallengeScoresTableFilterComposer,
+          $$ChallengeScoresTableOrderingComposer,
+          $$ChallengeScoresTableAnnotationComposer,
+          $$ChallengeScoresTableCreateCompanionBuilder,
+          $$ChallengeScoresTableUpdateCompanionBuilder,
+          (
+            ChallengeScore,
+            BaseReferences<
+              _$AppDatabase,
+              $ChallengeScoresTable,
+              ChallengeScore
+            >,
+          ),
+          ChallengeScore,
+          PrefetchHooks Function()
+        > {
+  $$ChallengeScoresTableTableManager(
+    _$AppDatabase db,
+    $ChallengeScoresTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ChallengeScoresTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ChallengeScoresTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ChallengeScoresTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<TestSeed> seed = const Value.absent(),
+                Value<Area> area = const Value.absent(),
+                Value<double> score = const Value.absent(),
+                Value<int> usedMs = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ChallengeScoresCompanion(
+                seed: seed,
+                area: area,
+                score: score,
+                usedMs: usedMs,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required TestSeed seed,
+                required Area area,
+                required double score,
+                required int usedMs,
+                Value<int> rowid = const Value.absent(),
+              }) => ChallengeScoresCompanion.insert(
+                seed: seed,
+                area: area,
+                score: score,
+                usedMs: usedMs,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ChallengeScoresTable, ChallengeScore>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $ChallengeScoresTable,
+                    ChallengeScore
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$ChallengeScoresTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ChallengeScoresTable,
+      ChallengeScore,
+      $$ChallengeScoresTableFilterComposer,
+      $$ChallengeScoresTableOrderingComposer,
+      $$ChallengeScoresTableAnnotationComposer,
+      $$ChallengeScoresTableCreateCompanionBuilder,
+      $$ChallengeScoresTableUpdateCompanionBuilder,
+      (
+        ChallengeScore,
+        BaseReferences<_$AppDatabase, $ChallengeScoresTable, ChallengeScore>,
+      ),
+      ChallengeScore,
       PrefetchHooks Function()
     >;
 typedef $$AnswersTableCreateCompanionBuilder = AnswersCompanion Function({
@@ -4124,6 +4639,8 @@ class $AppDatabaseManager {
       $$DailyRunRowsTableTableManager(_db, _db.dailyRunRows);
   $$DailyScoresTableTableManager get dailyScores =>
       $$DailyScoresTableTableManager(_db, _db.dailyScores);
+  $$ChallengeScoresTableTableManager get challengeScores =>
+      $$ChallengeScoresTableTableManager(_db, _db.challengeScores);
   $$AnswersTableTableManager get answers =>
       $$AnswersTableTableManager(_db, _db.answers);
   $$AreaRowsTableTableManager get areaRows =>

@@ -1,0 +1,220 @@
+import 'package:brain_crown/data/providers.dart';
+import 'package:brain_crown/drawing/brain_view.dart';
+import 'package:brain_crown/flow/game.dart';
+import 'package:brain_crown/flow/welcome_game.dart';
+import 'package:brain_crown/screens/game_screen.dart';
+import 'package:brain_crown/theme.dart';
+import 'package:brain_crown/widgets/buttons.dart';
+import 'package:brain_crown/widgets/motion.dart';
+import 'package:brain_crown/widgets/page_body.dart';
+import 'package:brain_engine/brain_engine.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// Three short pages for a new player.
+class WelcomeScreen extends ConsumerStatefulWidget {
+  const new({super.key});
+
+  @override
+  ConsumerState<WelcomeScreen> createState() => _WelcomeScreenState();
+}
+
+/// One page. The brain on it shows what the words say.
+typedef _Page = ({
+  String title,
+  String words,
+  Map<Area, double> light,
+  Map<Area, int>? percents,
+  Area? crown,
+});
+
+class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
+  static final List<_Page> _pages = [
+    (
+      title: 'Four areas, four puzzles',
+      words:
+          'Logic, calculation, memory and visual. A new test every day, in '
+          'about 3 minutes.',
+      light: {for (final area in Area.values) area: 0.75},
+      percents: null,
+      crown: null,
+    ),
+    (
+      title: 'Find your strongest area',
+      words:
+          'After each test you see your brain, and the crown lands on your '
+          'best area.',
+      light: lightOf(_example, Area.memory),
+      percents: _example,
+      crown: Area.memory,
+    ),
+    (
+      title: 'Light up your brain',
+      words:
+          'It starts dark. Every test and practice adds colour, from '
+          'Junior to Master to Genius.',
+      light: const {
+        Area.logic: 0.6,
+        Area.calculation: 0.35,
+        Area.memory: 0.15,
+        Area.visual: 0.45,
+      },
+      percents: null,
+      crown: null,
+    ),
+  ];
+
+  static const Map<Area, int> _example = {
+    Area.logic: 74,
+    Area.calculation: 68,
+    Area.memory: 91,
+    Area.visual: 80,
+  };
+
+  int _place = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final page = _pages[_place];
+    final isLast = _place == _pages.length - 1;
+    return PopScope(
+      canPop: _place == 0,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) setState(() => _place--);
+      },
+      child: PageBody(
+        children: [
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton(
+              onPressed: () => _finishWelcome(context, ref),
+              child: Text(
+                'Skip',
+                style: text.bodyLarge!.copyWith(color: Palette.quietText),
+              ),
+            ),
+          ),
+          const PageGap(),
+          BrainView(
+            light: page.light,
+            percents: page.percents,
+            leader: page.crown,
+            crownDrop: page.crown == null ? null : 1,
+            lessMotion: lessMotionOf(context, ref),
+            label: 'A brain with four coloured areas',
+          ),
+          const PageGap(),
+          Semantics(
+            liveRegion: true,
+            child: Column(
+              children: [
+                Text(
+                  page.title,
+                  textAlign: TextAlign.center,
+                  style: text.headlineMedium,
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  page.words,
+                  textAlign: TextAlign.center,
+                  style: text.bodyLarge!.copyWith(color: Palette.quietText),
+                ),
+              ],
+            ),
+          ),
+          const PageGap(),
+          ExcludeSemantics(
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              spacing: 8,
+              children: [
+                for (var i = 0; i < _pages.length; i++)
+                  Container(
+                    width: 10,
+                    height: 10,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: i == _place ? Palette.text : Palette.unlit,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 20),
+          BigButton(
+            label: isLast ? 'Try one of each' : 'Next',
+            onPressed: () =>
+                isLast ? context.go('/welcome/try') : setState(() => _place++),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+void _finishWelcome(BuildContext context, WidgetRef ref) {
+  final settings = ref.read(settingsProvider);
+  ref
+      .read(settingsProvider.notifier)
+      .change(settings.copyWith(isWelcomed: true));
+  context.go('/');
+}
+
+/// One easy question from each puzzle.
+class WelcomeTryScreen extends ConsumerWidget {
+  const new({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final state = ref.watch(welcomeGameProvider);
+    return GameScreen(
+      state: state,
+      game: ref.watch(welcomeGameProvider.notifier),
+      introDetail: 'One easy question to try',
+      quitWarning: 'You can try every puzzle later from the home screen.',
+      usesUpQuestion: false,
+      exit: '/welcome',
+      finished: state.stage == GameStage.finished
+          ? const _Ready()
+          : const SizedBox.shrink(),
+    );
+  }
+}
+
+class _Ready extends ConsumerWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final text = Theme.of(context).textTheme;
+    return PageBody(
+      children: [
+        const PageGap(),
+        BrainView(
+          light: {for (final area in Area.values) area: 0.15},
+          lessMotion: lessMotionOf(context, ref),
+          label: 'Your brain, still dark',
+        ),
+        const PageGap(),
+        Text(
+          'That’s all you need',
+          textAlign: TextAlign.center,
+          style: text.headlineMedium,
+        ),
+        const SizedBox(height: 12),
+        Text(
+          'Your first daily test is waiting. It starts easy and gets harder.',
+          textAlign: TextAlign.center,
+          style: text.bodyLarge!.copyWith(color: Palette.quietText),
+        ),
+        const PageGap(),
+        BigButton(
+          label: 'Go to my brain',
+          onPressed: () => _finishWelcome(context, ref),
+        ),
+      ],
+    );
+  }
+}

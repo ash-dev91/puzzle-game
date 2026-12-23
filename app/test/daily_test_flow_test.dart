@@ -46,6 +46,7 @@ void main() {
     expect(progress.streak.current, 1);
     expect(progress.badges.keys, contains(Badge.firstLight));
 
+    await tester.ensureVisible(find.text('Back to home'));
     await tester.tap(find.text('Back to home'));
     await play(tester, const Duration(milliseconds: 500));
     expect(find.text('See today’s brain'), findsOneWidget);
@@ -150,6 +151,7 @@ void main() {
     await answerDaily(tester, app, until: DailyTest.length);
     await play(tester, const Duration(seconds: 4));
     expect(app.read(progressProvider).results.keys, [_day]);
+    await tester.ensureVisible(find.text('Back to home'));
     await tester.tap(find.text('Back to home'));
     await play(tester, const Duration(milliseconds: 500));
     expect(find.text('Start today’s test'), findsOneWidget);

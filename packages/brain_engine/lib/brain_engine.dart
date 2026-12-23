@@ -1,6 +1,7 @@
 /// The rules of the game, with no knowledge of screens or phones.
 library;
 
+export 'src/challenge.dart';
 export 'src/daily_test.dart';
 export 'src/day.dart';
 export 'src/puzzles/area.dart';
@@ -15,4 +16,5 @@ export 'src/scoring/growth.dart';
 export 'src/scoring/practice.dart';
 export 'src/scoring/score.dart';
 export 'src/scoring/streak.dart';
+export 'src/scoring/weekly_report.dart';
 export 'src/seeded_random.dart';

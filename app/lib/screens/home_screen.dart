@@ -1,10 +1,13 @@
 import 'package:brain_crown/data/progress.dart';
 import 'package:brain_crown/data/providers.dart';
+import 'package:brain_crown/data/reminders.dart';
 import 'package:brain_crown/drawing/area_icon.dart';
 import 'package:brain_crown/drawing/brain_view.dart';
+import 'package:brain_crown/screens/dates.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:brain_crown/widgets/buttons.dart';
 import 'package:brain_crown/widgets/motion.dart';
+import 'package:brain_crown/widgets/one_line.dart';
 import 'package:brain_crown/widgets/page_body.dart';
 import 'package:brain_engine/brain_engine.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -25,7 +28,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   void initState() {
     super.initState();
     // The date may have changed while the app was away.
-    _lifecycle = AppLifecycleListener(onShow: () => setState(() {}));
+    _lifecycle = AppLifecycleListener(
+      onShow: () => setState(() => ref.invalidate(reminderTimesProvider)),
+    );
   }
 
   @override
@@ -46,31 +51,29 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       children: [
         Row(
           children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('Brain Crown', style: text.headlineSmall),
-                  Text(
-                    [
-                      '${progress.level.title} level',
-                      if (streak > 0) '$streak-day streak',
-                    ].join(', '),
-                    style: quiet,
-                  ),
-                ],
+            Expanded(child: OneLine('Brain Crown', style: text.headlineSmall)),
+            for (final (icon, name, route) in const [
+              (Icons.calendar_month_rounded, 'Streak calendar', '/calendar'),
+              (Icons.workspace_premium_rounded, 'Medals and badges', '/medals'),
+              (Icons.settings_rounded, 'Settings', '/settings'),
+            ])
+              IconButton(
+                onPressed: () => context.go(route),
+                tooltip: name,
+                iconSize: 28,
+                color: Palette.quietText,
+                icon: Icon(icon),
               ),
-            ),
-            IconButton(
-              onPressed: () => context.go('/settings'),
-              tooltip: 'Settings',
-              iconSize: 28,
-              color: Palette.quietText,
-              icon: const Icon(Icons.settings_rounded),
-            ),
           ],
         ),
-        const SizedBox(height: 14),
+        Text(
+          [
+            '${progress.level.title} level',
+            if (streak > 0) '$streak-day streak',
+          ].join(', '),
+          style: quiet,
+        ),
+        const SizedBox(height: 10),
         BrainView(
           light: {
             for (final area in progress.areas.values)
@@ -89,15 +92,18 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           ),
         ),
         const PageGap(),
-        const SizedBox(height: 18),
         _TestButton(progress: progress, today: today),
         const SizedBox(height: 18),
         _LastSevenDays(progress: progress, today: today),
         const PageGap(),
-        const SizedBox(height: 22),
         Text('Practise one area', style: text.titleMedium),
         const SizedBox(height: 12),
-        const _PracticeGrid(),
+        _PracticeGrid(progress),
+        const SizedBox(height: 10),
+        BigButton.quiet(
+          label: 'Challenge a friend',
+          onPressed: () => context.go('/challenge'),
+        ),
       ],
     );
   }
@@ -138,8 +144,6 @@ class _LastSevenDays extends StatelessWidget {
   final Progress progress;
   final Day today;
 
-  static const _names = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-
   @override
   Widget build(BuildContext context) {
     final style = Theme.of(context).textTheme.bodySmall!;
@@ -149,7 +153,7 @@ class _LastSevenDays extends StatelessWidget {
           Expanded(
             child: Semantics(
               label: [
-                _names[day.weekday - 1],
+                weekdayNames[day.weekday - 1],
                 if (!progress.results.containsKey(day)) 'not',
                 'played',
               ].join(' '),
@@ -164,7 +168,7 @@ class _LastSevenDays extends StatelessWidget {
                   FittedBox(
                     fit: BoxFit.scaleDown,
                     child: Text(
-                      _names[day.weekday - 1],
+                      weekdayNames[day.weekday - 1],
                       style: style.copyWith(
                         color: day == today ? Palette.text : Palette.quietText,
                       ),
@@ -205,7 +209,9 @@ class _DayDot extends StatelessWidget {
 }
 
 class _PracticeGrid extends StatelessWidget {
-  const new();
+  const new(this.progress);
+
+  final Progress progress;
 
   @override
   Widget build(BuildContext context) => Column(
@@ -220,7 +226,13 @@ class _PracticeGrid extends StatelessWidget {
             spacing: 10,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              for (final area in pair) Expanded(child: _PracticeCard(area)),
+              for (final area in pair)
+                Expanded(
+                  child: _PracticeCard(
+                    area,
+                    hasTrial: progress.areas[area]!.openTrial != null,
+                  ),
+                ),
             ],
           ),
         ),
@@ -229,46 +241,62 @@ class _PracticeGrid extends StatelessWidget {
 }
 
 class _PracticeCard extends ConsumerWidget {
-  const new(this.area);
+  const new(this.area, {required this.hasTrial});
 
   final Area area;
 
+  /// Whether a trial is open in this area.
+  final bool hasTrial;
+
   @override
-  Widget build(BuildContext context, WidgetRef ref) => Semantics(
-    button: true,
-    child: Material(
-      color: area.colour,
-      borderRadius: BorderRadius.circular(18),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: () {
-          ref.read(feedbackProvider).tap();
-          context.go('/practice/${area.key}');
-        },
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 72),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-            child: Row(
-              spacing: 9,
-              children: [
-                AreaIcon(area, colour: Palette.ink),
-                Expanded(
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: Alignment.centerLeft,
-                    child: Text(
-                      area.title,
-                      style: Theme.of(context).textTheme.labelLarge!
-                          .copyWith(color: Palette.ink),
+  Widget build(BuildContext context, WidgetRef ref) {
+    final style = Theme.of(context).textTheme.labelLarge!
+        .copyWith(color: Palette.ink);
+    return Semantics(
+      button: true,
+      child: Material(
+        color: area.colour,
+        borderRadius: BorderRadius.circular(18),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () {
+            ref.read(feedbackProvider).tap();
+            context.go('/area/${area.key}');
+          },
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 72),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              child: Row(
+                spacing: 9,
+                children: [
+                  AreaIcon(area, colour: Palette.ink),
+                  Expanded(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(area.title, style: style),
+                          if (hasTrial)
+                            Text(
+                              'Trial open',
+                              style: style.copyWith(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                        ],
+                      ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }

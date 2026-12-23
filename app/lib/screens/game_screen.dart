@@ -9,7 +9,7 @@ import 'package:brain_crown/widgets/page_body.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Shows the right screen for each stage of a daily test or a practice.
+/// Shows the right screen for each stage of any kind of game.
 class GameScreen extends StatefulWidget {
   const new({
     required this.state,
@@ -18,6 +18,7 @@ class GameScreen extends StatefulWidget {
     required this.finished,
     required this.quitWarning,
     this.usesUpQuestion = true,
+    this.exit = '/',
     super.key,
   });
 
@@ -36,12 +37,15 @@ class GameScreen extends StatefulWidget {
   /// Whether stopping uses up the question on screen.
   final bool usesUpQuestion;
 
+  /// The route to go to when the player stops.
+  final String exit;
+
   @override
   State<GameScreen> createState() => _GameScreenState();
 }
 
 class _GameScreenState extends State<GameScreen> {
-  void _leave() => context.go('/');
+  void _leave() => context.go(widget.exit);
 
   Future<void> _askToQuit() async {
     if (widget.state.stage != GameStage.playing) return _leave();
@@ -75,6 +79,7 @@ class _GameScreenState extends State<GameScreen> {
         ),
         GameStage.waiting => _WaitingView(
           state: state,
+          stopLabel: widget.exit == '/' ? 'Back to home' : 'Stop here',
           onContinue: game.begin,
           onQuit: _leave,
         ),
@@ -134,11 +139,13 @@ class _QuitSheet extends StatelessWidget {
 class _WaitingView extends StatelessWidget {
   const new({
     required this.state,
+    required this.stopLabel,
     required this.onContinue,
     required this.onQuit,
   });
 
   final GameState state;
+  final String stopLabel;
   final VoidCallback onContinue;
   final VoidCallback onQuit;
 
@@ -181,7 +188,7 @@ class _WaitingView extends StatelessWidget {
           onPressed: onContinue,
         ),
         const SizedBox(height: 10),
-        BigButton.quiet(label: 'Back to home', onPressed: onQuit),
+        BigButton.quiet(label: stopLabel, onPressed: onQuit),
       ],
     );
   }

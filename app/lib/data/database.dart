@@ -27,6 +27,16 @@ class _AreaConverter extends TypeConverter<Area, String> {
   String toSql(Area value) => value.key;
 }
 
+class _SeedConverter extends TypeConverter<TestSeed, String> {
+  const new();
+
+  @override
+  TestSeed fromSql(String fromDb) => TestSeed.parse(fromDb);
+
+  @override
+  String toSql(TestSeed value) => '$value';
+}
+
 /// Where an answer was given.
 enum AnswerMode { daily, practice, trial, challenge }
 
@@ -49,6 +59,19 @@ class DailyScores extends Table {
 
   @override
   Set<Column<Object>> get primaryKey => {day, area};
+}
+
+/// One area of a finished challenge test.
+class ChallengeScores extends Table {
+  /// The question seed, such as `challenge-12345`, or the date of a daily test
+  /// that was played later for a friend.
+  TextColumn get seed => text().map(const _SeedConverter())();
+  TextColumn get area => text().map(const _AreaConverter())();
+  RealColumn get score => real()();
+  IntColumn get usedMs => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {seed, area};
 }
 
 /// Every answer ever given.
@@ -123,6 +146,7 @@ class SavedValues extends Table {
   tables: [
     DailyRunRows,
     DailyScores,
+    ChallengeScores,
     Answers,
     AreaRows,
     PuzzleRows,
@@ -147,9 +171,18 @@ class AppDatabase extends _$AppDatabase {
   static const _sound = 'sound';
   static const _vibration = 'vibration';
   static const _lessMotion = 'less_motion';
+  static const _reminder = 'reminder';
+  static const _isWelcomed = 'welcomed';
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+    onUpgrade: (migrator, from, to) async {
+      if (from < 2) await migrator.createTable(challengeScores);
+    },
+  );
 
   Future<Progress> loadProgress() async {
     final savedAreas = {
@@ -162,6 +195,10 @@ class AppDatabase extends _$AppDatabase {
     final scores = <Day, List<DailyScore>>{};
     for (final row in await select(dailyScores).get()) {
       (scores[row.day] ??= []).add(row);
+    }
+    final challenges = <TestSeed, List<ChallengeScore>>{};
+    for (final row in await select(challengeScores).get()) {
+      (challenges[row.seed] ??= []).add(row);
     }
     final savedBadges = await select(badgeRows).get();
     final savedStreak = await select(streakRows).getSingleOrNull();
@@ -194,6 +231,13 @@ class AppDatabase extends _$AppDatabase {
             usedMs: {for (final row in rows) row.area: row.usedMs},
           ),
       },
+      challenges: {
+        for (final MapEntry(key: seed, value: rows) in challenges.entries)
+          seed: TestResult(
+            scores: {for (final row in rows) row.area: row.score},
+            usedMs: {for (final row in rows) row.area: row.usedMs},
+          ),
+      },
       badges: {
         for (final row in savedBadges) ?Badge.fromKey(row.badge): row.day,
       },
@@ -211,7 +255,7 @@ class AppDatabase extends _$AppDatabase {
   }
 
   /// The latest started test, unless it is already finished.
-  Future<DailyRun?> _loadRun({required Set<Day> finished}) async {
+  Future<TestRun?> _loadRun({required Set<Day> finished}) async {
     final latest =
         await (select(dailyRunRows)
               ..orderBy([(row) => OrderingTerm.desc(row.day)])
@@ -227,8 +271,8 @@ class AppDatabase extends _$AppDatabase {
               )
               ..orderBy([(row) => OrderingTerm.asc(row.id)]))
             .get();
-    return DailyRun(
-      day: latest.day,
+    return TestRun(
+      seed: TestSeed.day(latest.day),
       openIndex: latest.openIndex,
       replacedIndex: latest.replacedIndex,
       outcomes: [
@@ -244,7 +288,7 @@ class AppDatabase extends _$AppDatabase {
     );
   }
 
-  Future<void> saveRun(DailyRun run) =>
+  Future<void> saveRun(TestRun run) =>
       into(dailyRunRows).insertOnConflictUpdate(
         DailyRunRowsCompanion.insert(
           day: run.day,
@@ -295,6 +339,28 @@ class AppDatabase extends _$AppDatabase {
         await saveProgress(progress);
       });
 
+  /// Saves the scores of a finished challenge test.
+  Future<void> saveChallenge(TestSeed seed, TestResult result) =>
+      transaction(() async {
+        for (final area in Area.values) {
+          await into(challengeScores).insertOnConflictUpdate(
+            ChallengeScoresCompanion.insert(
+              seed: seed,
+              area: area,
+              score: result.scores[area]!,
+              usedMs: result.usedMs[area]!,
+            ),
+          );
+        }
+      });
+
+  /// Empties the save file.
+  Future<void> eraseAll() => transaction(() async {
+    for (final table in allTables) {
+      await delete(table).go();
+    }
+  });
+
   /// Saves areas, best points, streak and badges.
   Future<void> saveProgress(Progress progress) => transaction(() async {
     for (final area in progress.areas.values) {
@@ -336,10 +402,15 @@ class AppDatabase extends _$AppDatabase {
       final saved => saved == 'on',
     };
     const usual = Settings();
+    final reminder = values[_reminder];
+    // Saves from before the welcome pages have no such value.
+    final hasPlayed = await (select(answers)..limit(1)).getSingleOrNull();
     return Settings(
       sound: read(_sound, byDefault: usual.sound),
       vibration: read(_vibration, byDefault: usual.vibration),
       lessMotion: read(_lessMotion, byDefault: usual.lessMotion),
+      reminder: reminder == null ? null : int.tryParse(reminder),
+      isWelcomed: read(_isWelcomed, byDefault: hasPlayed != null),
     );
   }
 
@@ -348,6 +419,8 @@ class AppDatabase extends _$AppDatabase {
     await _saveValue(_sound, write(on: settings.sound));
     await _saveValue(_vibration, write(on: settings.vibration));
     await _saveValue(_lessMotion, write(on: settings.lessMotion));
+    await _saveValue(_reminder, '${settings.reminder ?? 'off'}');
+    await _saveValue(_isWelcomed, write(on: settings.isWelcomed));
   });
 
   Future<Map<String, String>> _loadValues() async => {

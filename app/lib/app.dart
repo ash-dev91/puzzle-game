@@ -1,43 +1,138 @@
 import 'package:brain_crown/data/providers.dart';
+import 'package:brain_crown/data/reminders.dart';
+import 'package:brain_crown/screens/area_screen.dart';
+import 'package:brain_crown/screens/calendar_screen.dart';
+import 'package:brain_crown/screens/challenge_screen.dart';
 import 'package:brain_crown/screens/daily_test_screen.dart';
+import 'package:brain_crown/screens/duel_screen.dart';
 import 'package:brain_crown/screens/home_screen.dart';
+import 'package:brain_crown/screens/medals_screen.dart';
 import 'package:brain_crown/screens/practice_screen.dart';
+import 'package:brain_crown/screens/report_screen.dart';
 import 'package:brain_crown/screens/result_screen.dart';
 import 'package:brain_crown/screens/settings_screen.dart';
+import 'package:brain_crown/screens/trial_screen.dart';
+import 'package:brain_crown/screens/welcome_screen.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:brain_engine/brain_engine.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+Area _areaOf(GoRouterState state) =>
+    Area.fromKey(state.pathParameters['area']!);
+
+Day _dayOf(GoRouterState state) => Day.parse(state.pathParameters['day']!);
+
+ChallengeCode? _friendOf(GoRouterState state) =>
+    ChallengeCode.tryParse(state.uri.queryParameters['friend'] ?? '');
+
 final routerProvider = Provider<GoRouter>((ref) {
   final router = GoRouter(
+    redirect: (context, state) {
+      final isWelcomed = ref.read(settingsProvider).isWelcomed;
+      final isWelcome = state.uri.path.startsWith('/welcome');
+      return isWelcomed || isWelcome ? null : '/welcome';
+    },
     routes: [
+      GoRoute(
+        path: '/welcome',
+        builder: (context, state) => const WelcomeScreen(),
+        routes: [
+          GoRoute(
+            path: 'try',
+            builder: (context, state) => const WelcomeTryScreen(),
+          ),
+        ],
+      ),
       GoRoute(
         path: '/',
         builder: (context, state) => const HomeScreen(),
         routes: [
           GoRoute(
             path: 'test',
-            builder: (context, state) => const DailyTestScreen(),
+            builder: (context, state) =>
+                DailyTestScreen(friend: _friendOf(state)),
           ),
           GoRoute(
             path: 'result/:day',
-            redirect: (context, state) {
-              final day = Day.parse(state.pathParameters['day']!);
-              final isKnown = ref
-                  .read(progressProvider)
-                  .results
-                  .containsKey(day);
-              return isKnown ? null : '/';
-            },
+            redirect: (context, state) =>
+                ref.read(progressProvider).results.containsKey(_dayOf(state))
+                ? null
+                : '/',
             builder: (context, state) =>
-                ResultScreen(day: Day.parse(state.pathParameters['day']!)),
+                ResultScreen(seed: TestSeed.day(_dayOf(state))),
           ),
           GoRoute(
-            path: 'practice/:area',
-            builder: (context, state) =>
-                PracticeScreen(Area.fromKey(state.pathParameters['area']!)),
+            path: 'area/:area',
+            builder: (context, state) => AreaScreen(_areaOf(state)),
+            routes: [
+              GoRoute(
+                path: 'practice',
+                builder: (context, state) => PracticeScreen(_areaOf(state)),
+              ),
+              GoRoute(
+                path: 'trial',
+                redirect: (context, state) {
+                  final area = _areaOf(state);
+                  final progress = ref.read(progressProvider);
+                  return progress.areas[area]!.openTrial == null
+                      ? '/area/${area.key}'
+                      : null;
+                },
+                builder: (context, state) => TrialScreen(_areaOf(state)),
+              ),
+            ],
+          ),
+          GoRoute(
+            path: 'calendar',
+            builder: (context, state) => const CalendarScreen(),
+            routes: [
+              GoRoute(
+                path: 'report/:day',
+                redirect: (context, state) =>
+                    WeeklyReport.of(
+                          ref.read(progressProvider).results,
+                          _dayOf(state),
+                        ) ==
+                        null
+                    ? '/calendar'
+                    : null,
+                builder: (context, state) => ReportScreen(_dayOf(state)),
+              ),
+            ],
+          ),
+          GoRoute(
+            path: 'medals',
+            builder: (context, state) => const MedalsScreen(),
+          ),
+          GoRoute(
+            path: 'challenge',
+            builder: (context, state) => const ChallengeScreen(),
+            routes: [
+              GoRoute(
+                path: 'play/:seed',
+                builder: (context, state) => ChallengePlayScreen(
+                  seed: TestSeed.parse(state.pathParameters['seed']!),
+                  friend: _friendOf(state),
+                ),
+              ),
+            ],
+          ),
+          GoRoute(
+            path: 'duel/:code',
+            redirect: (context, state) {
+              final code = ChallengeCode.tryParse(
+                state.pathParameters['code']!,
+              );
+              final hasPlayed =
+                  code != null &&
+                  ref.read(progressProvider).resultOf(code.seed) != null;
+              return hasPlayed ? null : '/challenge';
+            },
+            builder: (context, state) => DuelScreen(
+              ChallengeCode.tryParse(state.pathParameters['code']!)!,
+            ),
           ),
           GoRoute(
             path: 'settings',
@@ -55,10 +150,17 @@ class BrainCrownApp extends ConsumerWidget {
   const new({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => MaterialApp.router(
-    title: 'Brain Crown',
-    debugShowCheckedModeBanner: false,
-    theme: buildTheme(),
-    routerConfig: ref.watch(routerProvider),
-  );
+  Widget build(BuildContext context, WidgetRef ref) {
+    // Keeps the phone's reminders the same as the player's choice.
+    ref.listen(
+      reminderTimesProvider,
+      (_, times) => ref.read(remindersProvider)?.set(times),
+    );
+    return MaterialApp.router(
+      title: 'Brain Crown',
+      debugShowCheckedModeBanner: false,
+      theme: buildTheme(),
+      routerConfig: ref.watch(routerProvider),
+    );
+  }
 }

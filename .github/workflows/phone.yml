@@ -1,12 +1,13 @@
 name: Virtual phone
 
 # Plays the whole game on an Android 11 phone. It takes long, so start it by
-# hand before a build goes to players.
+# hand before a build goes to players. Its pictures and logs go to the Releases
+# page, in virtual-phone.zip.
 on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   play:
@@ -14,6 +15,8 @@ jobs:
     timeout-minutes: 60
     env:
       IMAGE: system-images;android-30;default;x86_64
+      ANDROID_AVD_HOME: ${{ github.workspace }}/.avd
+      OUT: ${{ github.workspace }}/virtual-phone
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/flutter
@@ -23,29 +26,37 @@ jobs:
           java-version: 21
           cache: gradle
 
-      - name: Build the release version for the virtual phone
-        run: flutter build apk --release --target-platform android-x64
-        working-directory: app
-
+      # It starts up while the next step builds the game.
       - name: Start the virtual phone
         run: |
+          mkdir -p "$OUT" "$ANDROID_AVD_HOME"
+          exec > >(tee "$OUT/start.log") 2>&1
+          set -x
+          df -h "$GITHUB_WORKSPACE"
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
             | sudo tee /etc/udev/rules.d/99-kvm.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
           tools="$ANDROID_HOME/cmdline-tools/latest/bin"
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
-          (yes || true) | "$tools/sdkmanager" --install emulator platform-tools "$IMAGE" > /dev/null
+          yes 2> /dev/null | "$tools/sdkmanager" --install emulator platform-tools "$IMAGE" \
+            | grep -v '%' || test "${PIPESTATUS[1]}" = 0
           echo no | "$tools/avdmanager" create avd --name phone --package "$IMAGE" --device pixel_5
           nohup "$ANDROID_HOME/emulator/emulator" -avd phone -no-window -no-audio \
             -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 3072 \
-            > emulator.log 2>&1 &
+            > "$OUT/emulator.log" 2>&1 &
+
+      - name: Build the release version for the virtual phone
+        run: flutter build apk --release --target-platform android-x64
+        working-directory: app
+
+      - name: Wait for the virtual phone
+        run: |
           for _ in $(seq 120); do
-            booted=$("$ANDROID_HOME/platform-tools/adb" shell getprop sys.boot_completed 2> /dev/null || true)
+            booted=$(timeout 20 adb shell getprop sys.boot_completed 2> /dev/null || true)
             if [ "$booted" = 1 ]; then exit 0; fi
             sleep 5
           done
-          tail -40 emulator.log
           exit 1
 
       - name: Open the release version
@@ -53,24 +64,21 @@ jobs:
           adb install app/build/app/outputs/flutter-apk/app-release.apk
           adb shell am start -W -n com.braincrown.brain_crown/.MainActivity
           sleep 15
-          adb exec-out screencap -p > home.png
+          adb exec-out screencap -p > "$OUT/home.png"
           adb shell pidof com.braincrown.brain_crown
           adb uninstall com.braincrown.brain_crown
 
       - name: Play the whole game
-        run: flutter test integration_test --device-id emulator-5554
+        run: |
+          set -o pipefail
+          flutter test integration_test --device-id emulator-5554 2>&1 | tee "$OUT/play.log"
         working-directory: app
 
-      - name: Keep the log
+      - name: Keep the pictures and logs
         if: always()
-        run: timeout 30 adb logcat -d > phone.log || true
-      - uses: actions/upload-artifact@v7
-        if: always()
-        with:
-          name: virtual-phone
-          path: |
-            home.png
-            phone.log
-            emulator.log
-          if-no-files-found: ignore
-          retention-days: 7
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          timeout 30 adb logcat -d > "$OUT/phone.log" || true
+          zip -r virtual-phone.zip virtual-phone
+          gh release upload test-build virtual-phone.zip --clobber

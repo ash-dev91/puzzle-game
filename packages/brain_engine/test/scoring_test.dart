@@ -105,18 +105,26 @@ void main() {
       expect(full.growth, 30);
       expect(full.openTrial, Trial.master);
 
-      final failed = full.afterTrial(rightCount: 3);
-      expect(failed.level, Level.junior);
-      expect(failed.openTrial, isNull);
+      // A trial that was started and never passed.
+      final started = full.afterTrialStart();
+      expect(started.level, Level.junior);
+      expect(started.openTrial, isNull);
       expect(
-        failed.afterTest(score: 0, outcomes: const []).openTrial,
+        started.afterTest(score: 0, outcomes: const []).openTrial,
         Trial.master,
       );
 
-      final passed = full.afterTrial(rightCount: 4);
+      final passed = started.afterTrialPassed(Trial.master);
       expect(passed.level, Level.master);
       expect(passed.growth, 30);
+      expect(passed.trialResting, isFalse);
       expect(passed.afterTest(score: 100, outcomes: const []).growth, 32);
+    });
+
+    test('a trial never skips a level or starts too early', () {
+      const early = AreaProgress(area: Area.logic, growth: 20);
+      expect(early.afterTrialStart().trialResting, isFalse);
+      expect(early.afterTrialPassed(Trial.genius).level, Level.junior);
     });
 
     test('keeps the trial shut below the step it needs', () {

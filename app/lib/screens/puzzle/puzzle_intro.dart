@@ -40,7 +40,7 @@ class PuzzleIntro extends StatelessWidget {
             offset: const Offset(-12, 0),
             child: IconButton(
               onPressed: onQuit,
-              tooltip: 'Back to home',
+              tooltip: 'Back',
               iconSize: 30,
               icon: const Icon(Icons.close_rounded),
             ),

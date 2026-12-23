@@ -88,6 +88,19 @@ class _QuestionViewState extends ConsumerState<QuestionView>
     );
   }
 
+  /// The dots of a trial, with this answer as soon as it is given.
+  List<bool?>? get _marks {
+    final marks = widget.state.marks;
+    if (marks == null) return null;
+    final isOver = _clock.phase == QuestionPhase.feedback;
+    return [
+      ...marks,
+      if (isOver) _clock.wasRight,
+      for (var i = marks.length + (isOver ? 1 : 0); i < widget.state.count; i++)
+        null,
+    ];
+  }
+
   String get _title => switch (_clock.phase) {
     QuestionPhase.show => askFor(_question, answering: false),
     QuestionPhase.answer => askFor(_question, answering: true),
@@ -110,6 +123,7 @@ class _QuestionViewState extends ConsumerState<QuestionView>
             PuzzleHeader(
               area: _question.area,
               place: '${widget.state.number}/${widget.state.count}',
+              marks: _marks,
               title: _title,
               timeLeft: _clock.timeLeft,
               onQuit: widget.onQuit,

@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:brain_crown/flow/practice_game.dart';
 import 'package:brain_crown/screens/game_screen.dart';
+import 'package:brain_crown/screens/wording.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:brain_crown/widgets/bar.dart';
 import 'package:brain_crown/widgets/buttons.dart';
@@ -27,6 +28,7 @@ class PracticeScreen extends ConsumerWidget {
       introDetail: '${state.count} questions that follow your level',
       quitWarning: 'The points from this practice won’t be saved.',
       usesUpQuestion: false,
+      exit: '/area/${area.key}',
       finished: summary == null
           ? const SizedBox.shrink()
           : PracticeResult(
@@ -127,11 +129,18 @@ class PracticeResult extends StatelessWidget {
           ),
         ],
         const PageGap(),
-        BigButton(
-          label: 'Play again',
-          colour: area.colour,
-          onPressed: onPlayAgain,
-        ),
+        if (summary.after.openTrial case final trial?)
+          BigButton(
+            label: '${trial.target.title} trial is open',
+            detail: trialRule(trial),
+            onPressed: () => context.go('/area/${area.key}'),
+          )
+        else
+          BigButton(
+            label: 'Play again',
+            colour: area.colour,
+            onPressed: onPlayAgain,
+          ),
         const SizedBox(height: 10),
         BigButton.quiet(
           label: 'Back to home',

@@ -31,6 +31,8 @@ void main() {
 
     await tester.tap(find.text('Calculation'));
     await play(tester, const Duration(milliseconds: 500));
+    await tester.tap(find.text('Practise'));
+    await play(tester, const Duration(milliseconds: 500));
     await tester.tap(find.text('Go'));
     await tester.pump();
     await playEight(right: true);
@@ -69,13 +71,15 @@ void main() {
     final app = await openApp(tester, database, clock: clock.call);
     await tester.tap(find.text('Memory'));
     await play(tester, const Duration(milliseconds: 500));
+    await tester.tap(find.text('Practise'));
+    await play(tester, const Duration(milliseconds: 500));
     await tester.tap(find.text('Go'));
     await tester.pump();
     await tester.tap(find.byTooltip('Stop'));
     await play(tester, const Duration(milliseconds: 500));
     await tester.tap(find.text('Stop'));
     await play(tester, const Duration(milliseconds: 500));
-    expect(find.text('Start today’s test'), findsOneWidget);
+    expect(find.text('Practise'), findsOneWidget);
     expect(app.read(progressProvider).lastPractice, isEmpty);
   });
 }

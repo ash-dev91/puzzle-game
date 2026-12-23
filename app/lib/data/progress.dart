@@ -1,18 +1,21 @@
 import 'package:brain_engine/brain_engine.dart';
 import 'package:flutter/foundation.dart';
 
-/// Today's test while it is being played.
+/// A daily test or a challenge while it is being played.
 @immutable
-class DailyRun {
+class TestRun {
   const new({
-    required this.day,
+    required this.seed,
     this.outcomes = const [],
     this.openIndex,
     this.replacedIndex,
   });
 
-  /// The date the test belongs to, even if it is finished after midnight.
-  final Day day;
+  /// A new daily test of [day].
+  factory daily(Day day) => TestRun(seed: TestSeed.day(day));
+
+  /// What the questions grow from.
+  final TestSeed seed;
 
   /// The answers so far, in order.
   final List<Outcome> outcomes;
@@ -23,31 +26,34 @@ class DailyRun {
   /// The question that used up the one replacement, if any.
   final int? replacedIndex;
 
+  /// The date a daily test belongs to, even if it is finished after midnight.
+  Day get day => seed.day!;
+
   /// The question to play next.
   int get nextIndex => outcomes.length;
 
   bool get isComplete => outcomes.length >= DailyTest.length;
 
   /// The question at [nextIndex], or its replacement.
-  Question get nextQuestion => DailyTest.questionAt(
-    day,
+  Question get nextQuestion => DailyTest.questionFor(
+    '$seed',
     nextIndex,
     replacement: replacedIndex == nextIndex ? 1 : 0,
   );
 
-  DailyRun opened() => _with(openIndex: nextIndex);
+  TestRun opened() => _with(openIndex: nextIndex);
 
-  DailyRun replaced() => _with(replacedIndex: nextIndex);
+  TestRun replaced() => _with(replacedIndex: nextIndex);
 
-  DailyRun answered(Outcome outcome) => _with(outcomes: [...outcomes, outcome]);
+  TestRun answered(Outcome outcome) => _with(outcomes: [...outcomes, outcome]);
 
   /// Copies the run with no question open unless [openIndex] is given.
-  DailyRun _with({
+  TestRun _with({
     List<Outcome>? outcomes,
     int? openIndex,
     int? replacedIndex,
-  }) => DailyRun(
-    day: day,
+  }) => TestRun(
+    seed: seed,
     outcomes: outcomes ?? this.outcomes,
     openIndex: openIndex,
     replacedIndex: replacedIndex ?? this.replacedIndex,
@@ -62,6 +68,7 @@ class Progress {
     this.bestPractice = const {},
     this.lastPractice = const {},
     this.results = const {},
+    this.challenges = const {},
     this.badges = const {},
     this.streak = const Streak(),
     this.quickRun = 0,
@@ -84,6 +91,9 @@ class Progress {
   /// Every finished daily test.
   final Map<Day, TestResult> results;
 
+  /// Every finished challenge test.
+  final Map<TestSeed, TestResult> challenges;
+
   /// Badges won, with the day each was won.
   final Map<Badge, Day> badges;
 
@@ -93,7 +103,7 @@ class Progress {
   final int quickRun;
 
   /// The latest daily test that was started and not finished.
-  final DailyRun? run;
+  final TestRun? run;
 
   /// How much of the whole brain is lit, from 0 to 100.
   double get growth {
@@ -114,23 +124,30 @@ class Progress {
     return first.growth > second.growth ? first.area : null;
   }
 
+  /// The player's result in the test of [seed], or null before it is finished.
+  TestResult? resultOf(TestSeed seed) => seed.day == null
+      ? challenges[seed]
+      : results[seed.day] ?? challenges[seed];
+
   /// The unfinished test of [day], if one was started.
-  DailyRun? runOn(Day day) => run?.day == day ? run : null;
+  TestRun? runOn(Day day) => run?.day == day ? run : null;
 
   Progress copyWith({
     Map<Area, AreaProgress>? areas,
     Map<Area, double>? bestPractice,
     Map<Area, Day>? lastPractice,
     Map<Day, TestResult>? results,
+    Map<TestSeed, TestResult>? challenges,
     Map<Badge, Day>? badges,
     Streak? streak,
     int? quickRun,
-    DailyRun? Function()? run,
+    TestRun? Function()? run,
   }) => Progress(
     areas: areas ?? this.areas,
     bestPractice: bestPractice ?? this.bestPractice,
     lastPractice: lastPractice ?? this.lastPractice,
     results: results ?? this.results,
+    challenges: challenges ?? this.challenges,
     badges: badges ?? this.badges,
     streak: streak ?? this.streak,
     quickRun: quickRun ?? this.quickRun,

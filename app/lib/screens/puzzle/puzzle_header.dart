@@ -12,10 +12,15 @@ class PuzzleHeader extends StatelessWidget {
     required this.title,
     required this.timeLeft,
     required this.onQuit,
+    this.marks,
     super.key,
   });
 
   final Area area;
+
+  /// Right and wrong answers to show as dots in place of the area's name, with
+  /// null for a question still to come.
+  final List<bool?>? marks;
 
   /// Such as `3/5`.
   final String place;
@@ -63,7 +68,10 @@ class PuzzleHeader extends StatelessWidget {
                           spacing: 8,
                           children: [
                             AreaIcon(area, colour: Palette.ink),
-                            Text(area.title, style: name),
+                            if (marks case final marks?)
+                              AnswerDots(marks, colour: Palette.ink)
+                            else
+                              Text(area.title, style: name),
                           ],
                         ),
                       ),
@@ -120,6 +128,39 @@ class PuzzleHeader extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A dot for each question of a trial: a tick, a cross, or an empty ring.
+class AnswerDots extends StatelessWidget {
+  const new(this.marks, {required this.colour, this.size = 22, super.key});
+
+  final List<bool?> marks;
+  final Color colour;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    label:
+        '${marks.where((mark) => mark ?? false).length} right, '
+        '${marks.where((mark) => mark == false).length} wrong',
+    excludeSemantics: true,
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: size / 5,
+      children: [
+        for (final mark in marks)
+          Icon(
+            switch (mark) {
+              true => Icons.check_circle_rounded,
+              false => Icons.cancel_outlined,
+              null => Icons.circle_outlined,
+            },
+            size: size,
+            color: mark == null ? colour.withValues(alpha: 0.4) : colour,
+          ),
+      ],
+    ),
+  );
 }
 
 /// Repaints with the clock without rebuilding the screen.

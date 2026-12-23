@@ -1,16 +1,68 @@
 import 'package:brain_crown/data/providers.dart';
+import 'package:brain_crown/data/reminders.dart';
+import 'package:brain_crown/data/settings.dart';
+import 'package:brain_crown/screens/dates.dart';
 import 'package:brain_crown/theme.dart';
+import 'package:brain_crown/widgets/buttons.dart';
+import 'package:brain_crown/widgets/one_line.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const new({super.key});
+
+  static const _name = 'Brain Crown';
+
+  /// Turns the reminder on only if the phone allows notifications.
+  Future<void> _turnReminder(
+    BuildContext context,
+    WidgetRef ref, {
+    required bool on,
+  }) async {
+    final keeper = ref.read(settingsProvider.notifier);
+    if (!on) return keeper.turnReminder(null);
+    final allowed = await ref.read(remindersProvider)?.askPermission() ?? true;
+    if (allowed) return keeper.turnReminder(Settings.suggestedReminder);
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text(
+          'Your phone blocks notifications from this game. You can allow them '
+          'in the phone’s settings.',
+        ),
+      ),
+    );
+  }
+
+  Future<void> _pickTime(BuildContext context, WidgetRef ref, int now) async {
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay(hour: now ~/ 60, minute: now % 60),
+      helpText: 'Remind me at',
+    );
+    if (picked == null) return;
+    ref
+        .read(settingsProvider.notifier)
+        .turnReminder(picked.hour * 60 + picked.minute);
+  }
+
+  Future<void> _erase(BuildContext context, WidgetRef ref) async {
+    final isSure = await showDialog<bool>(
+      context: context,
+      builder: (context) => const _EraseDialog(),
+    );
+    if (!(isSure ?? false)) return;
+    await ref.read(progressProvider.notifier).eraseAll();
+    if (context.mounted) context.go('/welcome');
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final text = Theme.of(context).textTheme;
     final settings = ref.watch(settingsProvider);
     final keeper = ref.read(settingsProvider.notifier);
+    final reminder = settings.reminder;
     return Scaffold(
       appBar: AppBar(
         title: Text('Settings', style: text.titleLarge),
@@ -43,11 +95,35 @@ class SettingsScreen extends ConsumerWidget {
                 onChanged: (on) =>
                     keeper.change(settings.copyWith(lessMotion: on)),
               ),
+              _Choice(
+                title: 'Daily reminder',
+                detail: 'Only on days when you haven’t finished the test.',
+                value: reminder != null,
+                onChanged: (on) => _turnReminder(context, ref, on: on),
+              ),
+              if (reminder != null)
+                ListTile(
+                  title: Text('Reminder time', style: text.bodyLarge),
+                  trailing: Text(clockTime(reminder), style: text.titleMedium),
+                  onTap: () => _pickTime(context, ref, reminder),
+                ),
+              const Divider(color: Palette.card, height: 32),
               ListTile(
                 title: Text('Licences', style: text.bodyLarge),
                 trailing: const Icon(Icons.chevron_right_rounded),
                 onTap: () =>
                     showLicensePage(context: context, applicationName: _name),
+              ),
+              ListTile(
+                title: Text(
+                  'Erase my data',
+                  style: text.bodyLarge!.copyWith(color: Palette.wrong),
+                ),
+                subtitle: Text(
+                  'Everything is saved only on this phone.',
+                  style: text.bodySmall!.copyWith(color: Palette.quietText),
+                ),
+                onTap: () => _erase(context, ref),
               ),
             ],
           ),
@@ -55,8 +131,44 @@ class SettingsScreen extends ConsumerWidget {
       ),
     );
   }
+}
 
-  static const _name = 'Brain Crown';
+class _EraseDialog extends StatelessWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return Dialog(
+      backgroundColor: Palette.background,
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            OneLine('Erase everything?', style: text.titleLarge),
+            const SizedBox(height: 10),
+            Text(
+              'Your brain, streak, medals, badges and settings will be gone. '
+              'This can’t be undone.',
+              style: text.bodyMedium!.copyWith(color: Palette.quietText),
+            ),
+            const SizedBox(height: 20),
+            BigButton(
+              label: 'Keep my data',
+              onPressed: () => Navigator.pop(context, false),
+            ),
+            const SizedBox(height: 10),
+            BigButton.quiet(
+              label: 'Erase',
+              onPressed: () => Navigator.pop(context, true),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 class _Choice extends StatelessWidget {

@@ -29,7 +29,7 @@ enum Interruption {
   missed,
 }
 
-/// One moment of a daily test, a practice or a trial.
+/// One moment of any kind of game.
 @immutable
 class GameState {
   const new({
@@ -39,6 +39,7 @@ class GameState {
     required this.count,
     this.attempt = 0,
     this.interruption = Interruption.replaced,
+    this.marks,
   });
 
   final GameStage stage;
@@ -55,6 +56,9 @@ class GameState {
 
   final Interruption interruption;
 
+  /// Whether each answer so far was right, in a game that shows it.
+  final List<bool>? marks;
+
   Area get area => question.area;
 
   /// The same moment with nothing left to play.
@@ -64,6 +68,7 @@ class GameState {
     number: number,
     count: count,
     attempt: attempt,
+    marks: marks,
   );
 }
 

@@ -39,6 +39,10 @@ class SettingsKeeper extends Notifier<Settings> {
     state = settings;
     unawaited(ref.read(databaseProvider).saveSettings(settings));
   }
+
+  /// Reminds the player each day, [minutes] after midnight, or never.
+  void turnReminder(int? minutes) =>
+      change(state.copyWith(reminder: () => minutes));
 }
 
 final progressProvider = NotifierProvider<ProgressKeeper, Progress>(
@@ -55,11 +59,11 @@ class ProgressKeeper extends Notifier<Progress> {
   Day get today => Day.of(ref.read(clockProvider)());
 
   /// Notes that the next question of the daily test is on screen.
-  DailyRun openDailyQuestion(DailyRun run) => _setRun(run.opened());
+  TestRun openDailyQuestion(TestRun run) => _setRun(run.opened());
 
   /// Closes the question on screen without an answer. The first time in a
   /// test it is swapped for a new one, and after that it counts as wrong.
-  DailyRun closeDailyQuestion(DailyRun run) => run.replacedIndex == null
+  TestRun closeDailyQuestion(TestRun run) => run.replacedIndex == null
       ? _setRun(run.replaced())
       : answerDaily(run, missedOutcome(run.nextQuestion));
 
@@ -74,14 +78,14 @@ class ProgressKeeper extends Notifier<Progress> {
     }
   }
 
-  DailyRun _setRun(DailyRun run) {
+  TestRun _setRun(TestRun run) {
     state = state.copyWith(run: () => run);
     unawaited(_database.saveRun(run));
     return run;
   }
 
   /// Saves an answer of the daily test, and the result with the last one.
-  DailyRun answerDaily(DailyRun run, Outcome outcome) {
+  TestRun answerDaily(TestRun run, Outcome outcome) {
     final next = run.answered(outcome);
     _saveAnswer(
       outcome,
@@ -98,6 +102,11 @@ class ProgressKeeper extends Notifier<Progress> {
     mode: AnswerMode.practice,
     day: today,
     progress: state,
+  );
+
+  /// Saves an answer that changes nothing else, from a trial or a challenge.
+  void keepAnswer(Outcome outcome, AnswerMode mode) => unawaited(
+    _database.saveAnswer(outcome, mode: mode, day: today, progress: state),
   );
 
   void _saveAnswer(
@@ -119,7 +128,7 @@ class ProgressKeeper extends Notifier<Progress> {
   }
 
   /// Works out everything a finished daily test changes.
-  void finishDaily(DailyRun run) {
+  void finishDaily(TestRun run) {
     final day = run.day;
     if (state.results.containsKey(day)) return;
     final result = TestResult.of(run.outcomes);
@@ -172,6 +181,32 @@ class ProgressKeeper extends Notifier<Progress> {
       }, day),
     );
     unawaited(_database.saveProgress(state));
+  }
+
+  /// Marks the open trial of [area] as started. From now on it counts as
+  /// failed until it is passed.
+  void startTrial(Area area) => _setArea(state.areas[area]!.afterTrialStart());
+
+  void passTrial(Area area, Trial trial) =>
+      _setArea(state.areas[area]!.afterTrialPassed(trial));
+
+  void _setArea(AreaProgress area) {
+    state = state.copyWith(areas: {...state.areas, area.area: area});
+    unawaited(_database.saveProgress(state));
+  }
+
+  /// Saves a finished challenge test. It adds no growth and no streak day.
+  void finishChallenge(TestRun run) {
+    final result = TestResult.of(run.outcomes);
+    state = state.copyWith(challenges: {...state.challenges, run.seed: result});
+    unawaited(_database.saveChallenge(run.seed, result));
+  }
+
+  /// Erases everything on this phone and starts as a new player.
+  Future<void> eraseAll() async {
+    await _database.eraseAll();
+    state = Progress.fresh();
+    ref.read(settingsProvider.notifier).change(const Settings());
   }
 
   /// Adds new badges, keeping the day the old ones were won.

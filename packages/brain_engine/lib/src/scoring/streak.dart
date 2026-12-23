@@ -22,6 +22,17 @@ class Streak {
   /// The last missed day that was forgiven.
   final Day? rest;
 
+  /// The missed days that were forgiven for a player with tests on [played].
+  static Set<Day> restDays(Iterable<Day> played) {
+    var streak = const Streak();
+    final rests = <Day>{};
+    for (final day in [...played]..sort()) {
+      streak = streak.afterTest(day);
+      if (streak.rest case final rest?) rests.add(rest);
+    }
+    return rests;
+  }
+
   /// The streak after finishing the daily test of [day].
   Streak afterTest(Day day) {
     final last = this.last;

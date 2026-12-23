@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The brain and its crown in one colour, which Android needs for a
+     notification. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <group android:translateX="0.55" android:translateY="6.4" android:scaleX="0.0555" android:scaleY="0.0555">
+        <path android:fillColor="#FFFFFF" android:pathData="M70 200C30 190 25 140 60 125C50 80 95 50 130 62C150 25 215 20 235 45C275 25 330 50 335 90C380 105 388 165 354 190C356 230 312 250 282 235L248 273h-42L195 240C165 262 120 255 112 228C90 232 72 220 70 200Z" />
+    </group>
+    <group android:translateX="7.68" android:translateY="1.2" android:scaleX="0.12" android:scaleY="0.12">
+        <path android:fillColor="#FFFFFF" android:pathData="M6 50L0 10l19 16L36 0l17 26 19 -16 -6 40z" />
+    </group>
+</vector>

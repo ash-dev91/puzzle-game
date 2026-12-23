@@ -70,6 +70,40 @@ const Map<Area, Offset> _labelSpots = {
   Area.visual: Offset(332, 150),
 };
 
+/// How bright each area is for the [scores] of one test. The crowned area gets
+/// its full colour.
+Map<Area, double> lightOf(Map<Area, num> scores, Area? crown) => {
+  for (final area in Area.values)
+    area: area == crown ? 1 : 0.3 + 0.6 * scores[area]! / 100,
+};
+
+/// Draws a still brain with its crown onto a picture.
+void paintBrain(
+  Canvas canvas,
+  double width, {
+  required Map<Area, double> light,
+  required Map<Area, int> percents,
+  required Area? crown,
+}) {
+  final size = Size(width, width * _view.height / _view.width);
+  for (final painter in <CustomPainter>[
+    _GlowPainter(light),
+    _BrainPainter(
+      light: light,
+      leader: crown,
+      shaders: null,
+      seconds: const AlwaysStoppedAnimation(0),
+      moving: false,
+    ),
+    _LabelPainter(light: light, percents: percents, leader: crown),
+    if (crown != null) _CrownPainter(crown, 1),
+  ]) {
+    canvas.save();
+    painter.paint(canvas, size);
+    canvas.restore();
+  }
+}
+
 /// The brain, lit area by area.
 class BrainView extends ConsumerStatefulWidget {
   const new({

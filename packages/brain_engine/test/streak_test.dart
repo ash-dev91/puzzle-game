@@ -16,6 +16,19 @@ void main() {
     expect(_play([0, 1, 3, 4, 5, 6, 7, 9]).current, 1);
   });
 
+  test('finds the forgiven days of the past', () {
+    List<int> rests(List<int> days) => [
+      for (final day in Streak.restDays([for (final day in days) _start + day]))
+        day - _start,
+    ];
+    expect(rests([0, 1, 3, 4]), [2]);
+    expect(rests([4, 3, 1, 0]), [2]);
+    expect(rests([0, 1, 3, 4, 5, 6, 7, 8, 10]), [2, 9]);
+    // The second miss in a week breaks the streak, so it isn't a rest day.
+    expect(rests([0, 1, 3, 4, 6, 7, 9]), [2, 8]);
+    expect(rests([0, 3]), isEmpty);
+  });
+
   test('one date never counts twice and an old date changes nothing', () {
     expect(_play([0, 1, 1, 0, 2]).current, 3);
   });

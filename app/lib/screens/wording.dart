@@ -1,3 +1,4 @@
+import 'package:brain_crown/theme.dart';
 import 'package:brain_engine/brain_engine.dart';
 
 /// The question in words. [answering] is false while shapes flash or birds
@@ -56,3 +57,52 @@ String ruleOf(Area area) => switch (area) {
   Area.memory => 'Watch the shapes light up, then tap them in order.',
   Area.visual => 'Count what you are asked for as it flies past.',
 };
+
+/// What a trial takes, such as `5 questions at step 6, 4 must be right`.
+String trialRule(Trial trial) =>
+    '${Trial.length} questions at step ${trial.step}, '
+    '${Trial.rightNeeded} must be right';
+
+/// What an area still needs before its next trial opens.
+String trialHint(AreaProgress own) {
+  final trial = Trial.from(own.level);
+  if (trial == null) return 'You hold the highest level here.';
+  final name = 'The ${trial.target.title} trial';
+  final isFull = own.growth >= own.level.ceiling;
+  final hasStep = own.highestStep >= trial.stepNeeded;
+  final growth = '${own.level.ceiling.round()}% lit';
+  final step = 'reach step ${trial.stepNeeded}';
+  return switch ((isFull, hasStep)) {
+    (true, true) => '$name opens again after one more practice or daily test.',
+    (true, false) => '$name opens when you $step in practice.',
+    (false, true) => '$name opens at $growth.',
+    (false, false) => '$name opens at $growth, once you $step.',
+  };
+}
+
+extension BadgeInWords on Badge {
+  String get title => switch (this) {
+    Badge.firstLight => 'First light',
+    Badge.fullWeek => 'Full week',
+    Badge.fullMonth => 'Full month',
+    Badge.quickThinker => 'Quick thinker',
+    Badge.allRounder => 'All-rounder',
+    Badge.comeback => 'Comeback',
+    Badge.fourCrowns => 'Four crowns',
+    Badge.fullColour => 'Full colour',
+  };
+
+  String get howToWin => switch (this) {
+    Badge.firstLight => 'Finish your first daily test',
+    Badge.fullWeek => 'Reach a 7-day streak',
+    Badge.fullMonth => 'Reach a 30-day streak',
+    Badge.quickThinker =>
+      'Give ${Badge.quickAnswersNeeded} right answers in a row with the full '
+          'speed bonus',
+    Badge.allRounder =>
+      'Score 60% or more in all four areas, within 5 points of each other',
+    Badge.comeback => 'Beat yesterday’s weakest area by 20 points',
+    Badge.fourCrowns => 'Win the crown at least once in every area',
+    Badge.fullColour => 'Fill the whole brain to 100%',
+  };
+}

@@ -1,6 +1,9 @@
+import 'dart:typed_data';
+
 import 'package:brain_crown/app.dart';
 import 'package:brain_crown/data/database.dart';
 import 'package:brain_crown/data/providers.dart';
+import 'package:brain_crown/data/sharing.dart';
 import 'package:brain_crown/flow/daily_game.dart';
 import 'package:brain_crown/flow/game.dart';
 import 'package:brain_crown/main.dart';
@@ -20,6 +23,23 @@ class TestClock {
   DateTime call() => now;
 }
 
+/// Keeps what the player shares in place of opening the phone's share sheet.
+class TestSharer implements Sharer {
+  final List<String> texts = [];
+  final List<Uint8List> pictures = [];
+
+  /// The challenge code in the last text.
+  ChallengeCode get lastCode =>
+      ChallengeCode.tryParse(texts.last.split(' ').last)!;
+
+  @override
+  Future<void> shareText(String text) async => texts.add(text);
+
+  @override
+  Future<void> sharePicture(Uint8List png, {required String text}) async =>
+      pictures.add(png);
+}
+
 /// A database that lives only as long as the test.
 AppDatabase memoryDatabase() => AppDatabase(NativeDatabase.memory());
 
@@ -30,6 +50,8 @@ Future<ProviderContainer> openApp(
   required DateTime Function() clock,
   Size size = const Size(390, 844),
   double textScale = 1,
+  bool isWelcomed = true,
+  Sharer sharer = const Sharer(),
 }) async {
   tester.view
     ..physicalSize = size
@@ -37,7 +59,15 @@ Future<ProviderContainer> openApp(
   tester.platformDispatcher.textScaleFactorTestValue = textScale;
   addTearDown(tester.view.reset);
   addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-  final container = await openGame(database, clock: clock);
+  if (isWelcomed) {
+    final settings = await database.loadSettings();
+    await database.saveSettings(settings.copyWith(isWelcomed: true));
+  }
+  final container = await openGame(
+    database,
+    clock: clock,
+    extraOverrides: [sharerProvider.overrideWithValue(sharer)],
+  );
   addTearDown(container.dispose);
   await tester.pumpWidget(
     UncontrolledProviderScope(
@@ -59,6 +89,13 @@ Future<void> play(WidgetTester tester, Duration time) async {
   for (var passed = Duration.zero; passed < time; passed += frame) {
     await tester.pump(frame);
   }
+}
+
+/// Scrolls to the button with [words] and taps it.
+Future<void> press(WidgetTester tester, String words) async {
+  await tester.ensureVisible(find.text(words));
+  await tester.tap(find.text(words));
+  await play(tester, const Duration(milliseconds: 600));
 }
 
 Finder answerKey(String label) => find.byWidgetPredicate(

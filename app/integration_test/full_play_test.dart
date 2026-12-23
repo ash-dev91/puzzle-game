@@ -1,6 +1,7 @@
 import 'package:brain_crown/app.dart';
 import 'package:brain_crown/data/providers.dart';
 import 'package:brain_crown/flow/practice_game.dart';
+import 'package:brain_crown/flow/welcome_game.dart';
 import 'package:brain_crown/main.dart' as game;
 import 'package:brain_engine/brain_engine.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -23,6 +24,22 @@ void main() {
       tester.element(find.byType(BrainCrownApp)),
     );
 
+    // A new player tries one easy question of each puzzle first.
+    await tester.tap(find.text('Next'));
+    await play(tester, const Duration(milliseconds: 300));
+    await tester.tap(find.text('Next'));
+    await play(tester, const Duration(milliseconds: 300));
+    await tester.tap(find.text('Try one of each'));
+    await play(tester, const Duration(milliseconds: 600));
+    for (final _ in Area.values) {
+      await tester.tap(find.text('Go'));
+      await tester.pump();
+      await giveAnswer(tester, app.read(welcomeGameProvider).question);
+      await play(tester, const Duration(milliseconds: 1700));
+    }
+    await tester.tap(find.text('Go to my brain'));
+    await play(tester, const Duration(milliseconds: 600));
+
     await tester.tap(find.text('Start today’s test'));
     await play(tester, const Duration(milliseconds: 600));
     await answerDaily(
@@ -33,12 +50,16 @@ void main() {
     );
     await play(tester, const Duration(seconds: 5));
     expect(find.text('You’re a Logic brain'), findsOneWidget);
+    await tester.ensureVisible(find.text('Back to home'));
     await tester.tap(find.text('Back to home'));
     await play(tester, const Duration(milliseconds: 600));
     expect(find.text('See today’s brain'), findsOneWidget);
 
     await tester.ensureVisible(find.text('Visual'));
     await tester.tap(find.text('Visual'));
+    await play(tester, const Duration(milliseconds: 600));
+    await tester.ensureVisible(find.text('Practise'));
+    await tester.tap(find.text('Practise'));
     await play(tester, const Duration(milliseconds: 600));
     await tester.tap(find.text('Go'));
     await tester.pump();

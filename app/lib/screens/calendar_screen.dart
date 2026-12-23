@@ -1,0 +1,332 @@
+import 'package:brain_crown/data/providers.dart';
+import 'package:brain_crown/screens/dates.dart';
+import 'package:brain_crown/theme.dart';
+import 'package:brain_crown/widgets/buttons.dart';
+import 'package:brain_crown/widgets/simple_page.dart';
+import 'package:brain_engine/brain_engine.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// The days with a finished test, a month at a time.
+class CalendarScreen extends ConsumerStatefulWidget {
+  const new({super.key});
+
+  @override
+  ConsumerState<CalendarScreen> createState() => _CalendarScreenState();
+}
+
+class _CalendarScreenState extends ConsumerState<CalendarScreen> {
+  late final Day _today = ref.read(progressProvider.notifier).today;
+
+  /// The first day of the month on screen.
+  late Day _month = Day(_today.year, _today.month, 1);
+
+  void _turn(int months) =>
+      setState(() => _month = Day(_month.year, _month.month + months, 1));
+
+  @override
+  Widget build(BuildContext context) {
+    final progress = ref.watch(progressProvider);
+    final played = progress.results.keys.toSet();
+    final first = played.fold(_today, (a, b) => b < a ? b : a);
+    return SimplePage(
+      title: 'Your streak',
+      spacing: 18,
+      children: [
+        Row(
+          spacing: 10,
+          children: [
+            _Count(progress.streak.shownOn(_today), 'Now'),
+            _Count(progress.streak.best, 'Best'),
+            _Count(played.length, 'Tests'),
+          ],
+        ),
+        InfoCard(
+          padding: const EdgeInsets.fromLTRB(8, 6, 8, 14),
+          child: Column(
+            children: [
+              _MonthTitle(
+                month: _month,
+                onBack: _month > first ? () => _turn(-1) : null,
+                onForward: _month + 31 > _today && _month.month == _today.month
+                    ? null
+                    : () => _turn(1),
+              ),
+              _MonthGrid(
+                month: _month,
+                today: _today,
+                played: played,
+                rests: Streak.restDays(played),
+              ),
+            ],
+          ),
+        ),
+        const _Legend(),
+        _ReportLink(today: _today, results: progress.results),
+      ],
+    );
+  }
+}
+
+class _Count extends StatelessWidget {
+  const new(this.count, this.name);
+
+  final int count;
+  final String name;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return Expanded(
+      child: MergeSemantics(
+        child: InfoCard(
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
+          child: Column(
+            children: [
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text('$count', style: text.headlineSmall),
+              ),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  name,
+                  style: text.bodySmall!.copyWith(color: Palette.quietText),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _MonthTitle extends StatelessWidget {
+  const new({
+    required this.month,
+    required this.onBack,
+    required this.onForward,
+  });
+
+  final Day month;
+  final VoidCallback? onBack;
+  final VoidCallback? onForward;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      IconButton(
+        onPressed: onBack,
+        tooltip: 'Month before',
+        icon: const Icon(Icons.chevron_left_rounded),
+      ),
+      Expanded(
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            '${monthNames[month.month - 1]} ${month.year}',
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+        ),
+      ),
+      IconButton(
+        onPressed: onForward,
+        tooltip: 'Next month',
+        icon: const Icon(Icons.chevron_right_rounded),
+      ),
+    ],
+  );
+}
+
+class _MonthGrid extends StatelessWidget {
+  const new({
+    required this.month,
+    required this.today,
+    required this.played,
+    required this.rests,
+  });
+
+  final Day month;
+  final Day today;
+  final Set<Day> played;
+  final Set<Day> rests;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = Theme.of(context).textTheme.bodySmall!
+        .copyWith(color: Palette.quietText);
+    final next = Day(month.year, month.month + 1, 1);
+    return Column(
+      children: [
+        ExcludeSemantics(
+          child: Row(
+            children: [
+              for (final name in weekdayNames)
+                Expanded(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(name.substring(0, 1), style: style),
+                  ),
+                ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 4),
+        for (
+          var monday = WeeklyReport.weekOf(month);
+          monday < next;
+          monday += 7
+        )
+          Row(
+            children: [
+              for (var day = monday; day < monday + 7; day += 1)
+                Expanded(
+                  child: day.month != month.month
+                      ? const SizedBox()
+                      : _DayCell(
+                          day: day,
+                          isToday: day == today,
+                          isPlayed: played.contains(day),
+                          isRest: rests.contains(day),
+                        ),
+                ),
+            ],
+          ),
+      ],
+    );
+  }
+}
+
+class _DayCell extends StatelessWidget {
+  const new({
+    required this.day,
+    required this.isToday,
+    required this.isPlayed,
+    required this.isRest,
+  });
+
+  final Day day;
+  final bool isToday;
+  final bool isPlayed;
+  final bool isRest;
+
+  @override
+  Widget build(BuildContext context) {
+    final cell = Padding(
+      padding: const EdgeInsets.symmetric(vertical: 5),
+      child: DecoratedBox(
+        decoration: _decoration,
+        child: SizedBox.square(
+          dimension: 38,
+          child: Center(
+            child: MediaQuery.withNoTextScaling(
+              child: Text(
+                '${day.dayOfMonth}',
+                style: Theme.of(context).textTheme.labelLarge!.copyWith(
+                  color: isPlayed ? Palette.ink : Palette.text,
+                  fontWeight: isPlayed ? FontWeight.w700 : FontWeight.w400,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    return Semantics(
+      label: [
+        day.inWords,
+        if (isToday) 'today',
+        if (isPlayed) 'played',
+        if (isRest) 'rest day',
+      ].join(', '),
+      button: isPlayed,
+      excludeSemantics: true,
+      child: Center(
+        child: isPlayed
+            ? InkResponse(onTap: () => context.go('/result/$day'), child: cell)
+            : cell,
+      ),
+    );
+  }
+
+  BoxDecoration get _decoration => BoxDecoration(
+    shape: BoxShape.circle,
+    color: isPlayed
+        ? Palette.text
+        : isRest
+        ? Palette.unlit
+        : null,
+    border: isToday && !isPlayed
+        ? Border.all(color: Palette.text, width: 2.5)
+        : null,
+  );
+}
+
+class _Legend extends StatelessWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context) => const Wrap(
+    alignment: WrapAlignment.center,
+    spacing: 22,
+    runSpacing: 6,
+    children: [
+      _LegendItem(Palette.text, 'Test finished'),
+      _LegendItem(Palette.unlit, 'Rest day'),
+    ],
+  );
+}
+
+class _LegendItem extends StatelessWidget {
+  const new(this.colour, this.name);
+
+  final Color colour;
+  final String name;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    mainAxisSize: MainAxisSize.min,
+    spacing: 8,
+    children: [
+      Container(
+        width: 16,
+        height: 16,
+        decoration: BoxDecoration(shape: BoxShape.circle, color: colour),
+      ),
+      Text(
+        name,
+        style: Theme.of(context).textTheme.bodySmall!
+            .copyWith(color: Palette.quietText),
+      ),
+    ],
+  );
+}
+
+/// Opens the newest weekly report, or says when there will be one.
+class _ReportLink extends StatelessWidget {
+  const new({required this.today, required this.results});
+
+  final Day today;
+  final Map<Day, TestResult> results;
+
+  @override
+  Widget build(BuildContext context) {
+    final monday = WeeklyReport.lastWeek(today);
+    if (WeeklyReport.of(results, monday) == null) {
+      return Text(
+        'You get a brain report on Monday after a week with at least '
+        '${WeeklyReport.testsNeeded} daily tests.',
+        textAlign: TextAlign.center,
+        style: Theme.of(context).textTheme.bodyMedium!
+            .copyWith(color: Palette.quietText),
+      );
+    }
+    return BigButton(
+      label: 'Weekly brain report',
+      detail: weekInWords(monday),
+      onPressed: () => context.go('/calendar/report/$monday'),
+    );
+  }
+}

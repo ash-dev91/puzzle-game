@@ -44,6 +44,21 @@ extension LevelName on Level {
   };
 }
 
+/// How each medal looks and what it is called.
+extension MedalLook on Medal {
+  Color get colour => switch (this) {
+    Medal.bronze => const Color(0xFFE0995E),
+    Medal.silver => const Color(0xFFD5DAE6),
+    Medal.gold => const Color(0xFFFFD24A),
+  };
+
+  String get title => switch (this) {
+    Medal.bronze => 'Bronze',
+    Medal.silver => 'Silver',
+    Medal.gold => 'Gold',
+  };
+}
+
 /// Screens never grow wider than this, so tablets keep a phone layout.
 const double maxContentWidth = 520;
 
