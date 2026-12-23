@@ -160,9 +160,10 @@ jobs:
           ram-size: 3072M
           disk-size: 4096M
           disable-animations: true
-          # With "-gpu swiftshader_indirect" the emulator's own graphics program
-          # crashed at the end of a Classic round (signal 11 in its RenderThread).
-          emulator-options: -no-window -gpu swangle_indirect -no-snapshot -noaudio -no-boot-anim
+          # The emulator's own graphics program can crash after minutes of drawing
+          # without a break (signal 11 in its RenderThread), so the testers' copy
+          # draws few frames. "-gpu swangle_indirect" crashed even earlier.
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           pre-emulator-launch-script: ../.github/scripts/log_emulator.sh "$GITHUB_WORKSPACE/tool/emulator.log"
           script: ../.github/scripts/watch_phone.sh > phone.tsv 2>&1 & bash scripts/android/run_agent.sh
 
