@@ -74,9 +74,30 @@ jobs:
           adb install app/build/app/outputs/flutter-apk/app-release.apk
           adb shell am start -W -n com.braincrown.brain_crown/.MainActivity
           sleep 15
-          adb exec-out screencap -p > "$OUT/home.png"
+          adb exec-out screencap -p > "$OUT/welcome.png"
           adb shell pidof com.braincrown.brain_crown
-          adb uninstall com.braincrown.brain_crown
+
+      # As when a player moves to a new phone. The welcome pages are skipped
+      # before the backup, so they must not come back after it.
+      - name: Bring the save file back from a backup
+        run: |
+          exec > >(tee "$OUT/backup.log") 2>&1
+          app=com.braincrown.brain_crown
+          adb shell input tap 925 268
+          sleep 5
+          adb exec-out screencap -p > "$OUT/before-backup.png"
+          adb shell input keyevent HOME
+          adb shell bmgr enable true
+          adb shell bmgr transport com.android.localtransport/.LocalTransport
+          adb shell bmgr backupnow "$app" | tee "$RUNNER_TEMP/backup"
+          grep -q "result: Success" "$RUNNER_TEMP/backup"
+          adb uninstall "$app"
+          adb install app/build/app/outputs/flutter-apk/app-release.apk
+          adb shell bmgr restore 1 "$app"
+          adb shell am start -W -n "$app/.MainActivity"
+          sleep 10
+          adb exec-out screencap -p > "$OUT/after-backup.png"
+          adb uninstall "$app"
 
       # This phone has no graphics chip. With a quarter of the dots, it draws
       # the same screens fast enough to play.
