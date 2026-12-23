@@ -29,7 +29,8 @@ Future<void> main() async {
 /// Leaves an existing save alone, so that a tester can erase the sample.
 Future<void> _saveSampleOnce() async {
   final folder = await getApplicationSupportDirectory();
-  if (File('${folder.path}/brain_crown.sqlite').existsSync()) return;
+  final isDone = File('${folder.path}/sample_saved');
+  if (isDone.existsSync()) return;
   final database = AppDatabase();
   // Today's test is still open.
   final yesterday = Day.of(DateTime.now()) + -1;
@@ -49,4 +50,5 @@ Future<void> _saveSampleOnce() async {
   );
   await database.saveSettings(const Settings(isWelcomed: true));
   await database.close();
+  isDone.createSync();
 }
