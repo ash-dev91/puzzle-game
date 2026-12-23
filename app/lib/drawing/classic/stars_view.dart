@@ -1,6 +1,7 @@
 import 'dart:math';
 import 'dart:ui' as ui;
 
+import 'package:brain_crown/drawing/blend.dart';
 import 'package:brain_crown/drawing/label.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:brain_crown/widgets/motion.dart';
@@ -152,7 +153,7 @@ class _StarsPainter extends CustomPainter {
         Offset.zero,
         own * 1.9,
         Paint()
-          ..shader = ui.Gradient.radial(Offset.zero, own * 1.9, [
+          ..shader = Blend.radial(Offset.zero, own * 1.9, [
             _yellow.withValues(alpha: (0.34 + 0.12 * beat) * fade),
             _yellow.withValues(alpha: 0),
           ]),

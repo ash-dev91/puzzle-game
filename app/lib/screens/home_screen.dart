@@ -1,6 +1,7 @@
 import 'package:brain_crown/data/progress.dart';
 import 'package:brain_crown/data/providers.dart';
 import 'package:brain_crown/data/reminders.dart';
+import 'package:brain_crown/drawing/blend.dart';
 import 'package:brain_crown/drawing/brain_view.dart';
 import 'package:brain_crown/drawing/coach.dart';
 import 'package:brain_crown/name.dart';
@@ -336,11 +337,10 @@ class _TrayPainter extends CustomPainter {
       ..drawRect(
         metal,
         Paint()
-          ..shader = const LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [Palette.lightMetal, Color(0xFF9C9CB5)],
-          ).createShader(Offset.zero & size),
+          ..shader = Blend.linear(Offset.zero, Offset(0, size.height), const [
+            Palette.lightMetal,
+            Color(0xFF9C9CB5),
+          ]),
       )
       ..drawRect(
         Rect.fromLTRB(metal.left, 0, metal.right, 3),

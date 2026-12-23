@@ -1,6 +1,6 @@
 import 'dart:math';
-import 'dart:ui' as ui;
 
+import 'package:brain_crown/drawing/blend.dart';
 import 'package:brain_crown/drawing/label.dart';
 import 'package:brain_crown/drawing/shapes.dart';
 import 'package:brain_crown/theme.dart';
@@ -113,7 +113,7 @@ class _CardsPainter extends CustomPainter {
     canvas.drawRRect(
       RRect.fromRectAndRadius(table, const Radius.circular(MetalRim.radius)),
       Paint()
-        ..shader = ui.Gradient.radial(table.center, size.longestSide * 0.7, [
+        ..shader = Blend.radial(table.center, size.longestSide * 0.7, [
           const Color(0xFF4A2A50),
           const Color(0xFF2B1A35),
         ]),
@@ -199,7 +199,7 @@ class _CardsPainter extends CustomPainter {
       ..drawRRect(
         body,
         Paint()
-          ..shader = ui.Gradient.linear(card.topLeft, card.bottomRight, const [
+          ..shader = Blend.linear(card.topLeft, card.bottomRight, const [
             Color(0xFFD9548A),
             Color(0xFF8E3A78),
           ]),

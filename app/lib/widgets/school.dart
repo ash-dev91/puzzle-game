@@ -1,5 +1,4 @@
-import 'dart:ui' as ui;
-
+import 'package:brain_crown/drawing/blend.dart';
 import 'package:brain_crown/drawing/outline.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:brain_crown/widgets/one_line.dart';
@@ -28,7 +27,7 @@ class _BoardPainter extends CustomPainter {
     canvas.drawRect(
       Offset.zero & size,
       Paint()
-        ..shader = ui.Gradient.linear(
+        ..shader = Blend.linear(
           Offset.zero,
           size.bottomRight(Offset.zero),
           const [Color(0xFF295247), Color(0xFF326255), Color(0xFF264D42)],
@@ -37,7 +36,7 @@ class _BoardPainter extends CustomPainter {
     );
     // Where the sponge went over the chalk.
     final dust = Paint()
-      ..shader = ui.Gradient.radial(
+      ..shader = Blend.radial(
         Offset.zero,
         1,
         [

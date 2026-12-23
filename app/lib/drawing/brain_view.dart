@@ -1,6 +1,7 @@
 import 'dart:math';
 import 'dart:ui' as ui;
 
+import 'package:brain_crown/drawing/blend.dart';
 import 'package:brain_crown/drawing/brain_lines.dart';
 import 'package:brain_crown/drawing/frame_watch.dart';
 import 'package:brain_crown/drawing/outline.dart';
@@ -430,7 +431,7 @@ class _GlowPainter extends CustomPainter {
         spot,
         radius,
         Paint()
-          ..shader = ui.Gradient.radial(
+          ..shader = Blend.radial(
             spot,
             radius,
             [
@@ -474,7 +475,7 @@ class _BrainPainter extends CustomPainter {
   /// Light along the top left edge and shade along the bottom right one.
   static final Paint _edge = Paint()
     ..style = PaintingStyle.stroke
-    ..shader = ui.Gradient.linear(
+    ..shader = Blend.linear(
       const Offset(110, 40),
       const Offset(320, 250),
       const [Color(0x14FFFFFF), Color(0x04FFFFFF), Color(0x12000000)],
@@ -566,10 +567,7 @@ class _BrainPainter extends CustomPainter {
         tip.position,
         13,
         Paint()
-          ..shader = ui.Gradient.radial(tip.position, 13, [
-            shine(0.5),
-            shine(0),
-          ]),
+          ..shader = Blend.radial(tip.position, 13, [shine(0.5), shine(0)]),
       )
       ..drawCircle(tip.position, 2.6, Paint()..color = shine(1));
   }

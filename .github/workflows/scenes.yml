@@ -7,7 +7,7 @@ on:
     inputs:
       scenes:
         description: Scenes of app/tool/scenes.dart
-        default: '["coach", "board", "linear", "radial", "blend", "paths", "clips", "words"]'
+        default: '["old_game-1", "old_game-2", "old_game-3", "old_board", "game-1", "game-2", "game-3", "board"]'
       from:
         description: The number of an earlier run, to use its build again
         default: ''
@@ -86,15 +86,16 @@ jobs:
             if [ "$booted" = 1 ]; then break; fi
             sleep 5
           done
-          adb shell wm size 540x1170
-          adb shell wm density 220
           adb install app-release.apk
       - name: Show the scene for four minutes
         run: |
           adb shell setprop debug.scene "$SCENE"
           adb shell am start -W -n com.braincrown.brain_crown/.MainActivity
           start=$(date +%s)
-          sleep 8
+          sleep 15
+          # The word Skip on the welcome page.
+          adb shell input tap 924 268 || true
+          sleep 10
           timeout 20 adb exec-out screencap -p > out/scene.png || true
           result="still drawing after 240 seconds"
           while [ $(($(date +%s) - start)) -lt 240 ]; do

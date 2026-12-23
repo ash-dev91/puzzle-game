@@ -1,5 +1,4 @@
-import 'dart:ui' as ui;
-
+import 'package:brain_crown/drawing/blend.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:brain_engine/brain_engine.dart';
 import 'package:flutter/foundation.dart';
@@ -138,7 +137,7 @@ class _SpotlightPainter extends CustomPainter {
         beam.center,
         beam.width * 0.8,
         Paint()
-          ..shader = ui.Gradient.radial(
+          ..shader = Blend.radial(
             beam.center,
             beam.width * 0.8,
             [

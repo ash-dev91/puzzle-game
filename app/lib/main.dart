@@ -6,6 +6,7 @@ import 'package:brain_crown/data/database.dart';
 import 'package:brain_crown/data/providers.dart';
 import 'package:brain_crown/data/reminders.dart';
 import 'package:brain_crown/data/sounds.dart';
+import 'package:brain_crown/drawing/blend.dart';
 import 'package:brain_crown/drawing/brain_view.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -18,6 +19,7 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   LicenseRegistry.addLicense(_fontLicence);
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+  await Blend.load();
   final sounds = SoundPlayer(SoLoud.instance);
   final game = await openGame(
     AppDatabase(),

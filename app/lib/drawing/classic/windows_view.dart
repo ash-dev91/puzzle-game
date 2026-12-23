@@ -1,6 +1,7 @@
 import 'dart:math';
 import 'dart:ui' as ui;
 
+import 'package:brain_crown/drawing/blend.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:brain_crown/widgets/motion.dart';
 import 'package:brain_crown/widgets/school.dart';
@@ -217,11 +218,10 @@ class _WindowsPainter extends CustomPainter {
           topRight: const Radius.circular(6),
         ),
         Paint()
-          ..shader = ui.Gradient.linear(
-            walls.topLeft,
-            walls.bottomRight,
-            const [Color(0xFFC9668D), Color(0xFF9A4A76)],
-          ),
+          ..shader = Blend.linear(walls.topLeft, walls.bottomRight, const [
+            Color(0xFFC9668D),
+            Color(0xFF9A4A76),
+          ]),
       )
       ..drawRRect(
         RRect.fromRectAndCorners(
@@ -259,7 +259,7 @@ class _WindowsPainter extends CustomPainter {
         window.center,
         reach,
         Paint()
-          ..shader = ui.Gradient.radial(window.center, reach, [
+          ..shader = Blend.radial(window.center, reach, [
             _light.withValues(alpha: 0.5 * lamp),
             _light.withValues(alpha: 0),
           ]),

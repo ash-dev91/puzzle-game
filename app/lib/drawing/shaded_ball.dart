@@ -1,5 +1,4 @@
-import 'dart:ui' as ui;
-
+import 'package:brain_crown/drawing/blend.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -16,7 +15,7 @@ void paintBall(
 }) {
   final light = middle + Offset(-radius * 0.35, -radius * 0.45);
   Paint fade(double reach, Color from, Color to) =>
-      Paint()..shader = ui.Gradient.radial(light, reach, [from, to]);
+      Paint()..shader = Blend.radial(light, reach, [from, to]);
   canvas
     ..drawCircle(
       middle,

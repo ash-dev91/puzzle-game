@@ -1,6 +1,6 @@
 import 'dart:math';
-import 'dart:ui' as ui;
 
+import 'package:brain_crown/drawing/blend.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:brain_crown/widgets/motion.dart';
 import 'package:brain_engine/brain_engine.dart';
@@ -134,7 +134,7 @@ class _PiecePainter extends CustomPainter {
         middle,
         reach,
         Paint()
-          ..shader = ui.Gradient.radial(middle, reach, [
+          ..shader = Blend.radial(middle, reach, [
             Palette.glow.withValues(alpha: 0.7 * power),
             Palette.glow.withValues(alpha: 0),
           ]),

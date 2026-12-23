@@ -1,5 +1,4 @@
-import 'dart:ui' as ui;
-
+import 'package:brain_crown/drawing/blend.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:brain_crown/widgets/school.dart';
 import 'package:brain_engine/brain_engine.dart';
@@ -94,7 +93,7 @@ class _StarsPainter extends CustomPainter {
         place,
         reach,
         Paint()
-          ..shader = ui.Gradient.radial(place, reach, [
+          ..shader = Blend.radial(place, reach, [
             Palette.glow.withValues(alpha: 0.6),
             Palette.glow.withValues(alpha: 0),
           ]),

@@ -1,6 +1,7 @@
 import 'dart:math';
 import 'dart:ui' as ui;
 
+import 'package:brain_crown/drawing/blend.dart';
 import 'package:brain_crown/drawing/outline.dart' as parse;
 import 'package:brain_crown/theme.dart';
 import 'package:brain_engine/brain_engine.dart';
@@ -235,11 +236,10 @@ class _Pen {
   void sky(Color top, Color bottom) => _canvas.drawRect(
     const Rect.fromLTWH(0, 0, 100, 100),
     Paint()
-      ..shader = LinearGradient(
-        begin: const Alignment(-0.3, -1),
-        end: const Alignment(0.3, 1),
-        colors: [top, bottom],
-      ).createShader(const Rect.fromLTWH(0, 0, 100, 100)),
+      ..shader = Blend.linear(const Offset(35, 0), const Offset(65, 100), [
+        top,
+        bottom,
+      ]),
   );
 
   void dot(double x, double y, double radius, Color colour) =>

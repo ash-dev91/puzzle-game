@@ -1,6 +1,6 @@
 import 'dart:math';
-import 'dart:ui' as ui;
 
+import 'package:brain_crown/drawing/blend.dart';
 import 'package:brain_crown/drawing/brain_lines.dart';
 import 'package:brain_crown/drawing/label.dart';
 import 'package:brain_crown/drawing/outline.dart';
@@ -234,7 +234,7 @@ class _FourPartPainter extends CustomPainter {
         ..drawPath(
           part,
           Paint()
-            ..shader = ui.Gradient.radial(
+            ..shader = Blend.radial(
               Offset.zero,
               170,
               [Color.lerp(tint, Colors.white, 0.35)!, tint],

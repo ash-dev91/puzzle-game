@@ -1,4 +1,5 @@
 import 'package:brain_crown/data/providers.dart';
+import 'package:brain_crown/drawing/blend.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:brain_crown/widgets/motion.dart';
 import 'package:brain_crown/widgets/school.dart';
@@ -268,7 +269,7 @@ class AnswerKey extends StatelessWidget {
         shape: shape,
         color: isSlate ? null : colour,
         gradient: isSlate
-            ? RadialGradient(
+            ? RadialBlend(
                 center: const Alignment(-0.2, -0.6),
                 radius: 1.1,
                 colors: [Color.lerp(colour, Colors.white, 0.32)!, colour],

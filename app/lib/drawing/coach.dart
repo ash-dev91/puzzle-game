@@ -1,6 +1,6 @@
 import 'dart:math';
-import 'dart:ui' as ui;
 
+import 'package:brain_crown/drawing/blend.dart';
 import 'package:brain_crown/drawing/outline.dart';
 import 'package:brain_crown/widgets/motion.dart';
 import 'package:flutter/scheduler.dart';
@@ -203,12 +203,11 @@ class _CoachPainter extends CustomPainter {
       ..drawPath(
         path,
         Paint()
-          ..shader = ui.Gradient.linear(
-            box.topLeft,
-            box.bottomRight,
-            colours,
-            const [0, 0.55, 1],
-          ),
+          ..shader = Blend.linear(box.topLeft, box.bottomRight, colours, const [
+            0,
+            0.55,
+            1,
+          ]),
       )
       ..drawPath(path, _line(edge, width));
   }
