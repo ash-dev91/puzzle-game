@@ -1,0 +1,30 @@
+# Versions
+
+The first number stays 0 until the game is in the stores. The second goes up
+with every stage or large change.
+
+## 0.3.0
+
+Build 8, December 23, 2026.
+
+- Four new puzzles: Scrambled picture, Number path, Phone number and Spotlight.
+- Each area alternates between its two puzzles in the daily test from December 24, 2026.
+- Two practices, two medals and a mixed trial in every area.
+- "Send my results" in Settings, for test players.
+- The daily reminder no longer runs out after two weeks without a finished test.
+
+## 0.2.0
+
+Build 4, December 23, 2026.
+
+- Levels and trials, streak calendar, medals and badges.
+- Challenge a friend with a short code, and compare two brains.
+- Weekly brain report and a picture to share.
+- Daily reminder, welcome pages, settings and "Erase my data".
+
+## 0.1.0
+
+Builds 1 to 3, December 23, 2026.
+
+- The daily test and practice with four puzzles.
+- The living brain, sounds, vibration and saved progress.

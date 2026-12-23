@@ -1,0 +1,33 @@
+name: Releases
+
+# Runs after a build that passed all checks, and by hand.
+on:
+  workflow_run:
+    workflows: [Checks]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: releases
+
+jobs:
+  versions:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_branch == github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - name: Publish the versions that have no release yet
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: .github/scripts/publish_versions.sh
