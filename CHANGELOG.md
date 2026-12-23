@@ -3,6 +3,24 @@
 The first number stays 0 until the game is in the stores. The second goes up
 with every stage or large change.
 
+## 0.5.1
+
+December 23, 2026.
+
+Eight AI testers and a robot played the whole game. These are the things they found.
+
+- The clock stops while "Stop for now?" is open, and the question is hidden until you go on. Before, the game went on behind it.
+- Go and Start stay in sight on small phones and with large text.
+- A friend can paste your whole message to use your code, and you see your own code after a challenge.
+- The daily reminder remembers your time when you turn it off and on.
+- If the game was closed in the middle of a question, it tells you when that question counted as wrong.
+- The points after a practice match the points on the medals page. They could be one too high.
+- After a practice, the game tells you when you won a medal.
+- After a wrong number, you see what you typed below the right answer.
+- Short lines explain steps, scores, medals, rest days, the weekly report and your overall level.
+- Switches that are off are easier to see.
+- Classic: a few points already light up the brain, every round says how many points it can give, and nothing is cut off any more.
+
 ## 0.5.0
 
 December 23, 2026.
