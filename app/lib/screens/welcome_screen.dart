@@ -32,7 +32,7 @@ typedef _Page = ({
 class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
   static final List<_Page> _pages = [
     (
-      title: 'Four areas, four puzzles',
+      title: 'Four areas, eight puzzles',
       words:
           'Logic, calculation, memory and visual. A new test every day, in '
           'about 3 minutes.',
@@ -162,7 +162,7 @@ void _finishWelcome(BuildContext context, WidgetRef ref) {
   context.go('/');
 }
 
-/// One easy question from each puzzle.
+/// One easy question from each area.
 class WelcomeTryScreen extends ConsumerWidget {
   const new({super.key});
 
