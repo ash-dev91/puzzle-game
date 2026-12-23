@@ -1,0 +1,143 @@
+import 'dart:math';
+
+import 'package:brain_crown/flow/practice_game.dart';
+import 'package:brain_crown/screens/game_screen.dart';
+import 'package:brain_crown/theme.dart';
+import 'package:brain_crown/widgets/bar.dart';
+import 'package:brain_crown/widgets/buttons.dart';
+import 'package:brain_crown/widgets/page_body.dart';
+import 'package:brain_engine/brain_engine.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+class PracticeScreen extends ConsumerWidget {
+  const new(this.area, {super.key});
+
+  final Area area;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final state = ref.watch(practiceGameProvider(area));
+    final game = ref.watch(practiceGameProvider(area).notifier);
+    final summary = game.summary;
+    return GameScreen(
+      state: state,
+      game: game,
+      introDetail: '${state.count} questions that follow your level',
+      quitWarning: 'The points from this practice won’t be saved.',
+      usesUpQuestion: false,
+      finished: summary == null
+          ? const SizedBox.shrink()
+          : PracticeResult(
+              area: area,
+              summary: summary,
+              onPlayAgain: game.playAgain,
+            ),
+    );
+  }
+}
+
+/// Points, the next medal and what grew.
+class PracticeResult extends StatelessWidget {
+  const new({
+    required this.area,
+    required this.summary,
+    required this.onPlayAgain,
+    super.key,
+  });
+
+  final Area area;
+  final PracticeSummary summary;
+  final VoidCallback onPlayAgain;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final quiet = text.bodyLarge!.copyWith(color: Palette.quietText);
+    final run = summary.run;
+    final points = run.score.round();
+    final best = max(run.score, summary.bestBefore);
+    final medal = Medal.of(best);
+    final next = Medal.nextAfter(best);
+    final stepChange = summary.after.step - summary.before.step;
+    final grew = summary.after.growth.floor() > summary.before.growth.floor();
+    return PageBody(
+      children: [
+        const SizedBox(height: 8),
+        Text(
+          '${area.title} practice',
+          textAlign: TextAlign.center,
+          style: text.titleMedium!.copyWith(color: area.colour),
+        ),
+        const PageGap(),
+        Text(
+          '$points',
+          textAlign: TextAlign.center,
+          style: text.headlineLarge!.copyWith(fontSize: 88, height: 1),
+        ),
+        Text(
+          summary.isNewBest ? 'points, your best yet' : 'points',
+          textAlign: TextAlign.center,
+          style: text.titleLarge,
+        ),
+        const SizedBox(height: 8),
+        Text(
+          '${run.rightCount} of ${PracticeRun.length} right',
+          textAlign: TextAlign.center,
+          style: quiet,
+        ),
+        const PageGap(),
+        if (next != null) ...[
+          Bar(
+            value: best / next.points,
+            colour: area.colour,
+            label:
+                'Best ${best.round()} of ${next.points} points for '
+                '${next.name}',
+          ),
+          const SizedBox(height: 10),
+        ],
+        Text(
+          switch ((medal, next)) {
+            (_, final next?) =>
+              '${next.points - best.floor()} more points for ${next.name}',
+            (final medal?, _) => 'You have the ${medal.name} medal',
+            _ => '',
+          },
+          textAlign: TextAlign.center,
+          style: quiet,
+        ),
+        const SizedBox(height: 28),
+        Text(
+          switch (stepChange) {
+            > 0 => 'Next time starts harder, at step ${summary.after.step}',
+            < 0 => 'Next time starts easier, at step ${summary.after.step}',
+            _ => 'You stay at step ${summary.after.step} of $lastStep',
+          },
+          textAlign: TextAlign.center,
+          style: text.bodyLarge,
+        ),
+        if (grew) ...[
+          const SizedBox(height: 6),
+          Text(
+            '${area.title} is now ${summary.after.growth.floor()}% lit',
+            textAlign: TextAlign.center,
+            style: text.bodyLarge,
+          ),
+        ],
+        const PageGap(),
+        BigButton(
+          label: 'Play again',
+          colour: area.colour,
+          onPressed: onPlayAgain,
+        ),
+        const SizedBox(height: 10),
+        BigButton.quiet(
+          label: 'Back to home',
+          onPressed: () => context.go('/'),
+        ),
+      ],
+    );
+  }
+}

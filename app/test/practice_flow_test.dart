@@ -1,0 +1,81 @@
+import 'package:brain_crown/data/providers.dart';
+import 'package:brain_crown/flow/practice_game.dart';
+import 'package:brain_engine/brain_engine.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'support/game_tester.dart';
+
+void main() {
+  testWidgets('eight right answers climb four steps and fill the area once', (
+    tester,
+  ) async {
+    final database = memoryDatabase();
+    addTearDown(database.close);
+    final clock = TestClock(DateTime(2027, 1, 5, 20));
+    final app = await openApp(tester, database, clock: clock.call);
+
+    Future<void> playEight({required bool right}) async {
+      final questions = <String>{};
+      for (var i = 0; i < PracticeRun.length; i++) {
+        final question = app
+            .read(practiceGameProvider(Area.calculation))
+            .question;
+        questions.add(question.describe());
+        await giveAnswer(tester, question, right: right);
+        await play(tester, const Duration(milliseconds: 1700));
+      }
+      expect(questions, hasLength(PracticeRun.length));
+    }
+
+    AreaProgress area() => app.read(progressProvider).areas[Area.calculation]!;
+
+    await tester.tap(find.text('Calculation'));
+    await play(tester, const Duration(milliseconds: 500));
+    await tester.tap(find.text('Go'));
+    await tester.pump();
+    await playEight(right: true);
+    expect(find.text('280'), findsOneWidget);
+    expect(find.text('120 more points for silver'), findsOneWidget);
+    expect(area().step, 6);
+    expect(area().growth, 1.5);
+
+    await tester.tap(find.text('Play again'));
+    await tester.pump();
+    await playEight(right: false);
+    expect(find.text('0 of 8 right'), findsOneWidget);
+    expect(area().step, 1);
+    expect(area().highestStep, 6);
+    expect(area().growth, 1.5);
+    expect(
+      app.read(progressProvider).bestPractice[Area.calculation],
+      closeTo(280, 1),
+    );
+
+    await closeApp(tester);
+    final saved = (await openApp(
+      tester,
+      database,
+      clock: clock.call,
+    )).read(progressProvider);
+    expect(saved.areas[Area.calculation]!.step, 1);
+    expect(saved.areas[Area.calculation]!.highestStep, 6);
+    expect(saved.lastPractice[Area.calculation], Day(2027, 1, 5));
+  });
+
+  testWidgets('stopping a practice changes nothing', (tester) async {
+    final database = memoryDatabase();
+    addTearDown(database.close);
+    final clock = TestClock(DateTime(2027, 1, 5, 20));
+    final app = await openApp(tester, database, clock: clock.call);
+    await tester.tap(find.text('Memory'));
+    await play(tester, const Duration(milliseconds: 500));
+    await tester.tap(find.text('Go'));
+    await tester.pump();
+    await tester.tap(find.byTooltip('Stop'));
+    await play(tester, const Duration(milliseconds: 500));
+    await tester.tap(find.text('Stop'));
+    await play(tester, const Duration(milliseconds: 500));
+    expect(find.text('Start today’s test'), findsOneWidget);
+    expect(app.read(progressProvider).lastPractice, isEmpty);
+  });
+}

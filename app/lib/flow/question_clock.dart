@@ -1,0 +1,103 @@
+import 'package:brain_engine/brain_engine.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/scheduler.dart';
+
+enum QuestionPhase {
+  /// Shapes flash or birds fly.
+  show,
+
+  /// The clock runs and the player can answer.
+  answer,
+
+  /// The right answer is on screen.
+  feedback,
+}
+
+/// Runs one question from show to feedback.
+///
+/// Time is counted from the frames drawn, so it stands still while the app is
+/// away. Painters listen to [shownMs] and [timeLeft] directly, and widgets
+/// only rebuild when the phase changes.
+class QuestionClock extends ChangeNotifier {
+  new({
+    required TickerProvider vsync,
+    required this.question,
+    required this.onTimeOut,
+    required this.onDone,
+  }) {
+    _phase = question.showMs == 0 ? QuestionPhase.answer : QuestionPhase.show;
+    _ticker = vsync.createTicker(_tick)..start();
+  }
+
+  static const _rightMs = 900;
+  static const _wrongMs = 1600;
+
+  /// A frame never counts for more than this, however late it is.
+  static const _longestFrame = Duration(milliseconds: 250);
+
+  final Question question;
+  final VoidCallback onTimeOut;
+  final VoidCallback onDone;
+
+  late final Ticker _ticker;
+  late QuestionPhase _phase;
+  Duration _lastTick = Duration.zero;
+  Duration _inPhase = Duration.zero;
+  int _usedMs = 0;
+  bool _wasRight = false;
+
+  /// Milliseconds since the show began.
+  final ValueNotifier<int> shownMs = ValueNotifier(0);
+
+  /// The part of the answering time that is left, from 1 to 0.
+  final ValueNotifier<double> timeLeft = ValueNotifier(1);
+
+  QuestionPhase get phase => _phase;
+
+  /// How long the answer took.
+  int get usedMs => _usedMs;
+
+  bool get wasRight => _wasRight;
+
+  void _tick(Duration elapsed) {
+    final frame = elapsed - _lastTick;
+    _lastTick = elapsed;
+    _inPhase += frame > _longestFrame ? _longestFrame : frame;
+    final ms = _inPhase.inMilliseconds;
+    switch (_phase) {
+      case QuestionPhase.show:
+        shownMs.value = ms;
+        if (ms >= question.showMs) _enter(QuestionPhase.answer);
+      case QuestionPhase.answer:
+        timeLeft.value = (1 - ms / question.limitMs).clamp(0, 1);
+        if (ms >= question.limitMs) onTimeOut();
+      case QuestionPhase.feedback:
+        if (ms >= (_wasRight ? _rightMs : _wrongMs)) {
+          _ticker.stop();
+          onDone();
+        }
+    }
+  }
+
+  void _enter(QuestionPhase phase) {
+    _phase = phase;
+    _inPhase = Duration.zero;
+    notifyListeners();
+  }
+
+  /// Stops the answering time and shows the feedback.
+  void finish({required bool right}) {
+    assert(_phase == QuestionPhase.answer, 'The question is not open');
+    _usedMs = _inPhase.inMilliseconds.clamp(0, question.limitMs);
+    _wasRight = right;
+    _enter(QuestionPhase.feedback);
+  }
+
+  @override
+  void dispose() {
+    _ticker.dispose();
+    shownMs.dispose();
+    timeLeft.dispose();
+    super.dispose();
+  }
+}

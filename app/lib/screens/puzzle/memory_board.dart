@@ -1,0 +1,162 @@
+import 'package:brain_crown/data/providers.dart';
+import 'package:brain_crown/data/sounds.dart';
+import 'package:brain_crown/drawing/shapes.dart';
+import 'package:brain_crown/flow/question_clock.dart';
+import 'package:brain_crown/theme.dart';
+import 'package:brain_crown/widgets/buttons.dart';
+import 'package:brain_engine/brain_engine.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// Six shapes that light up in turn and are then tapped in order.
+class MemoryBoard extends ConsumerStatefulWidget {
+  const new({
+    required this.question,
+    required this.phase,
+    required this.shownMs,
+    required this.onAnswer,
+    super.key,
+  });
+
+  final MemoryQuestion question;
+  final QuestionPhase phase;
+  final ValueListenable<int> shownMs;
+  final ValueChanged<bool> onAnswer;
+
+  @override
+  ConsumerState<MemoryBoard> createState() => _MemoryBoardState();
+}
+
+class _MemoryBoardState extends ConsumerState<MemoryBoard> {
+  int? _litIndex;
+  int _tapped = 0;
+  Shape? _mistake;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.shownMs.addListener(_follow);
+  }
+
+  @override
+  void dispose() {
+    widget.shownMs.removeListener(_follow);
+    super.dispose();
+  }
+
+  void _follow() {
+    final index = widget.question.litAt(widget.shownMs.value);
+    if (index == _litIndex) return;
+    if (index != null) {
+      ref
+          .read(feedbackProvider)
+          .play(Sound.ofShape(widget.question.sequence[index]));
+    }
+    setState(() => _litIndex = index);
+  }
+
+  void _tap(Shape shape) {
+    final answer = widget.question.answer;
+    final right = shape == answer[_tapped];
+    if (right) ref.read(feedbackProvider).shapeTap(shape);
+    setState(() => right ? _tapped++ : _mistake = shape);
+    if (!right) {
+      widget.onAnswer(false);
+    } else if (_tapped == answer.length) {
+      widget.onAnswer(true);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final question = widget.question;
+    final isOver = widget.phase == QuestionPhase.feedback;
+    final lit = widget.phase == QuestionPhase.show && _litIndex != null
+        ? question.sequence[_litIndex!]
+        : null;
+    return Column(
+      spacing: 18,
+      children: [
+        SizedBox(
+          height: 40,
+          child: isOver
+              ? FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Row(
+                    spacing: 8,
+                    children: [
+                      for (final (i, shape) in question.answer.indexed)
+                        ShapeIcon(
+                          shape,
+                          size: 36,
+                          colour: i < _tapped ? Palette.memory : Palette.text,
+                        ),
+                    ],
+                  ),
+                )
+              : _Dots(done: _tapped, count: question.sequence.length),
+        ),
+        Expanded(
+          child: Column(
+            spacing: 12,
+            children: [
+              for (var row = 0; row < 3; row++)
+                Expanded(
+                  child: Row(
+                    spacing: 12,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (final shape in Shape.values.skip(row * 2).take(2))
+                        Expanded(
+                          child: AnswerKey(
+                            label: shape.name,
+                            area: Area.memory,
+                            radius: 28,
+                            lit: shape == lit,
+                            mark: isOver && shape == _mistake
+                                ? KeyMark.wrong
+                                : KeyMark.none,
+                            onTap: widget.phase == QuestionPhase.answer
+                                ? () => _tap(shape)
+                                : null,
+                            child: (ink) =>
+                                ShapeIcon(shape, size: 74, colour: ink),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _Dots extends StatelessWidget {
+  const new({required this.done, required this.count});
+
+  final int done;
+  final int count;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    label: '$done of $count done',
+    child: Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      spacing: 12,
+      children: [
+        for (var i = 0; i < count; i++)
+          DecoratedBox(
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: i < done ? Palette.memory : Palette.unlit,
+            ),
+            child: const SizedBox.square(dimension: 20),
+          ),
+      ],
+    ),
+  );
+}

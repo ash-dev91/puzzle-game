@@ -1,0 +1,369 @@
+import 'package:brain_crown/data/progress.dart';
+import 'package:brain_crown/data/settings.dart';
+import 'package:brain_engine/brain_engine.dart';
+import 'package:drift/drift.dart';
+import 'package:drift_flutter/drift_flutter.dart';
+import 'package:path_provider/path_provider.dart';
+
+part 'database.g.dart';
+
+class _DayConverter extends TypeConverter<Day, String> {
+  const new();
+
+  @override
+  Day fromSql(String fromDb) => Day.parse(fromDb);
+
+  @override
+  String toSql(Day value) => '$value';
+}
+
+class _AreaConverter extends TypeConverter<Area, String> {
+  const new();
+
+  @override
+  Area fromSql(String fromDb) => Area.fromKey(fromDb);
+
+  @override
+  String toSql(Area value) => value.key;
+}
+
+/// Where an answer was given.
+enum AnswerMode { daily, practice, trial, challenge }
+
+/// Daily tests that were started.
+class DailyRunRows extends Table {
+  TextColumn get day => text().map(const _DayConverter())();
+  IntColumn get openIndex => integer().nullable()();
+  IntColumn get replacedIndex => integer().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {day};
+}
+
+/// One area of a finished daily test. The crown is worked out from these.
+class DailyScores extends Table {
+  TextColumn get day => text().map(const _DayConverter())();
+  TextColumn get area => text().map(const _AreaConverter())();
+  RealColumn get score => real()();
+  IntColumn get usedMs => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {day, area};
+}
+
+/// Every answer ever given.
+class Answers extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get mode => textEnum<AnswerMode>()();
+  TextColumn get day => text().map(const _DayConverter())();
+
+  /// The question's key name, such as `logic`. An area can have more than one
+  /// puzzle later, so this is stored apart from [area].
+  TextColumn get puzzle => text()();
+  TextColumn get area => text().map(const _AreaConverter())();
+  IntColumn get step => integer()();
+  BoolColumn get right => boolean()();
+  IntColumn get usedMs => integer()();
+  IntColumn get limitMs => integer()();
+}
+
+/// Long-term progress in each area.
+class AreaRows extends Table {
+  TextColumn get area => text().map(const _AreaConverter())();
+  RealColumn get growth => real()();
+  IntColumn get step => integer()();
+  IntColumn get highestStep => integer()();
+  TextColumn get level => textEnum<Level>()();
+  BoolColumn get trialResting => boolean()();
+  TextColumn get lastPractice => text().map(const _DayConverter()).nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {area};
+}
+
+/// The best practice in each puzzle.
+class PuzzleRows extends Table {
+  TextColumn get puzzle => text()();
+  RealColumn get bestScore => real()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {puzzle};
+}
+
+/// The streak, in a single row.
+class StreakRows extends Table {
+  IntColumn get id => integer().withDefault(const Constant(1))();
+  IntColumn get current => integer()();
+  IntColumn get best => integer()();
+  TextColumn get last => text().map(const _DayConverter()).nullable()();
+  TextColumn get rest => text().map(const _DayConverter()).nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+class BadgeRows extends Table {
+  TextColumn get badge => text()();
+  TextColumn get day => text().map(const _DayConverter())();
+
+  @override
+  Set<Column<Object>> get primaryKey => {badge};
+}
+
+/// Settings and small counters.
+class SavedValues extends Table {
+  TextColumn get name => text()();
+  TextColumn get value => text()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {name};
+}
+
+@DriftDatabase(
+  tables: [
+    DailyRunRows,
+    DailyScores,
+    Answers,
+    AreaRows,
+    PuzzleRows,
+    StreakRows,
+    BadgeRows,
+    SavedValues,
+  ],
+)
+class AppDatabase extends _$AppDatabase {
+  new([QueryExecutor? executor]) : super(executor ?? _openFile());
+
+  /// The save file lives in the app's private folder, which phone backups
+  /// include.
+  static QueryExecutor _openFile() => driftDatabase(
+    name: 'brain_crown',
+    native: const DriftNativeOptions(
+      databaseDirectory: getApplicationSupportDirectory,
+    ),
+  );
+
+  static const _quickRun = 'quick_run';
+  static const _sound = 'sound';
+  static const _vibration = 'vibration';
+  static const _lessMotion = 'less_motion';
+
+  @override
+  int get schemaVersion => 1;
+
+  Future<Progress> loadProgress() async {
+    final savedAreas = {
+      for (final row in await select(areaRows).get()) row.area: row,
+    };
+    final bestScores = {
+      for (final row in await select(puzzleRows).get())
+        row.puzzle: row.bestScore,
+    };
+    final scores = <Day, List<DailyScore>>{};
+    for (final row in await select(dailyScores).get()) {
+      (scores[row.day] ??= []).add(row);
+    }
+    final savedBadges = await select(badgeRows).get();
+    final savedStreak = await select(streakRows).getSingleOrNull();
+    final values = await _loadValues();
+    return Progress(
+      areas: {
+        for (final area in Area.values)
+          area: switch (savedAreas[area]) {
+            null => AreaProgress(area: area),
+            final row => AreaProgress(
+              area: area,
+              growth: row.growth,
+              step: row.step,
+              highestStep: row.highestStep,
+              level: row.level,
+              trialResting: row.trialResting,
+            ),
+          },
+      },
+      bestPractice: {
+        for (final area in Area.values) area: ?bestScores[area.key],
+      },
+      lastPractice: {
+        for (final area in Area.values) area: ?savedAreas[area]?.lastPractice,
+      },
+      results: {
+        for (final MapEntry(key: day, value: rows) in scores.entries)
+          day: TestResult(
+            scores: {for (final row in rows) row.area: row.score},
+            usedMs: {for (final row in rows) row.area: row.usedMs},
+          ),
+      },
+      badges: {
+        for (final row in savedBadges) ?Badge.fromKey(row.badge): row.day,
+      },
+      streak: savedStreak == null
+          ? const Streak()
+          : Streak(
+              current: savedStreak.current,
+              best: savedStreak.best,
+              last: savedStreak.last,
+              rest: savedStreak.rest,
+            ),
+      quickRun: int.parse(values[_quickRun] ?? '0'),
+      run: await _loadRun(finished: scores.keys.toSet()),
+    );
+  }
+
+  /// The latest started test, unless it is already finished.
+  Future<DailyRun?> _loadRun({required Set<Day> finished}) async {
+    final latest =
+        await (select(dailyRunRows)
+              ..orderBy([(row) => OrderingTerm.desc(row.day)])
+              ..limit(1))
+            .getSingleOrNull();
+    if (latest == null || finished.contains(latest.day)) return null;
+    final rows =
+        await (select(answers)
+              ..where(
+                (row) =>
+                    row.mode.equalsValue(AnswerMode.daily) &
+                    row.day.equalsValue(latest.day),
+              )
+              ..orderBy([(row) => OrderingTerm.asc(row.id)]))
+            .get();
+    return DailyRun(
+      day: latest.day,
+      openIndex: latest.openIndex,
+      replacedIndex: latest.replacedIndex,
+      outcomes: [
+        for (final row in rows)
+          Outcome(
+            area: row.area,
+            step: row.step,
+            right: row.right,
+            usedMs: row.usedMs,
+            limitMs: row.limitMs,
+          ),
+      ],
+    );
+  }
+
+  Future<void> saveRun(DailyRun run) =>
+      into(dailyRunRows).insertOnConflictUpdate(
+        DailyRunRowsCompanion.insert(
+          day: run.day,
+          openIndex: Value(run.openIndex),
+          replacedIndex: Value(run.replacedIndex),
+        ),
+      );
+
+  /// Saves one answer, together with everything it changed.
+  Future<void> saveAnswer(
+    Outcome outcome, {
+    required AnswerMode mode,
+    required Day day,
+    required Progress progress,
+  }) => transaction(() async {
+    await into(answers).insert(
+      AnswersCompanion.insert(
+        mode: mode,
+        day: day,
+        puzzle: outcome.area.key,
+        area: outcome.area,
+        step: outcome.step,
+        right: outcome.right,
+        usedMs: outcome.usedMs,
+        limitMs: outcome.limitMs,
+      ),
+    );
+    if (progress.run case final run? when mode == AnswerMode.daily) {
+      await saveRun(run);
+    }
+    await _saveValue(_quickRun, '${progress.quickRun}');
+    await _saveBadges(progress);
+  });
+
+  /// Saves the scores of a finished daily test and all progress.
+  Future<void> saveResult(Day day, TestResult result, Progress progress) =>
+      transaction(() async {
+        for (final area in Area.values) {
+          await into(dailyScores).insertOnConflictUpdate(
+            DailyScoresCompanion.insert(
+              day: day,
+              area: area,
+              score: result.scores[area]!,
+              usedMs: result.usedMs[area]!,
+            ),
+          );
+        }
+        await saveProgress(progress);
+      });
+
+  /// Saves areas, best points, streak and badges.
+  Future<void> saveProgress(Progress progress) => transaction(() async {
+    for (final area in progress.areas.values) {
+      await into(areaRows).insertOnConflictUpdate(
+        AreaRowsCompanion.insert(
+          area: area.area,
+          growth: area.growth,
+          step: area.step,
+          highestStep: area.highestStep,
+          level: area.level,
+          trialResting: area.trialResting,
+          lastPractice: Value(progress.lastPractice[area.area]),
+        ),
+      );
+    }
+    for (final MapEntry(key: area, value: score)
+        in progress.bestPractice.entries) {
+      await into(puzzleRows).insertOnConflictUpdate(
+        PuzzleRowsCompanion.insert(puzzle: area.key, bestScore: score),
+      );
+    }
+    final streak = progress.streak;
+    await into(streakRows).insertOnConflictUpdate(
+      StreakRowsCompanion.insert(
+        id: const Value(1),
+        current: streak.current,
+        best: streak.best,
+        last: Value(streak.last),
+        rest: Value(streak.rest),
+      ),
+    );
+    await _saveBadges(progress);
+  });
+
+  Future<Settings> loadSettings() async {
+    final values = await _loadValues();
+    bool read(String name, {required bool byDefault}) => switch (values[name]) {
+      null => byDefault,
+      final saved => saved == 'on',
+    };
+    const usual = Settings();
+    return Settings(
+      sound: read(_sound, byDefault: usual.sound),
+      vibration: read(_vibration, byDefault: usual.vibration),
+      lessMotion: read(_lessMotion, byDefault: usual.lessMotion),
+    );
+  }
+
+  Future<void> saveSettings(Settings settings) => transaction(() async {
+    String write({required bool on}) => on ? 'on' : 'off';
+    await _saveValue(_sound, write(on: settings.sound));
+    await _saveValue(_vibration, write(on: settings.vibration));
+    await _saveValue(_lessMotion, write(on: settings.lessMotion));
+  });
+
+  Future<Map<String, String>> _loadValues() async => {
+    for (final row in await select(savedValues).get()) row.name: row.value,
+  };
+
+  Future<void> _saveValue(String name, String value) => into(savedValues)
+      .insertOnConflictUpdate(
+        SavedValuesCompanion.insert(name: name, value: value),
+      );
+
+  Future<void> _saveBadges(Progress progress) async {
+    for (final MapEntry(key: badge, value: day) in progress.badges.entries) {
+      await into(badgeRows).insertOnConflictUpdate(
+        BadgeRowsCompanion.insert(badge: badge.key, day: day),
+      );
+    }
+  }
+}

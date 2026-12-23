@@ -1,0 +1,14 @@
+include: package:very_good_analysis/analysis_options.yaml
+
+analyzer:
+  exclude:
+    - build/**
+    - "**/*.g.dart"
+    - android/**
+    - ios/**
+    - linux/**
+
+linter:
+  rules:
+    # The app is not a library, so its members don't need published docs.
+    public_member_api_docs: false

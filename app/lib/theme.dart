@@ -1,0 +1,91 @@
+import 'package:brain_engine/brain_engine.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// Every colour in the game.
+abstract final class Palette {
+  static const background = Color(0xFF17131F);
+  static const card = Color(0xFF262032);
+  static const unlit = Color(0xFF3A3249);
+  static const text = Color(0xFFF6F2FB);
+  static const quietText = Color(0xFFB9B0C9);
+  static const wrong = Color(0xFFFF7B7B);
+
+  /// Text on white buttons and on the four bright area colours.
+  static const Color ink = background;
+
+  static const logic = Color(0xFF35D08F);
+  static const calculation = Color(0xFFFFB330);
+  static const memory = Color(0xFFFF6A9B);
+  static const visual = Color(0xFF58B0FF);
+}
+
+/// How each area looks and what it is called.
+extension AreaLook on Area {
+  Color get colour => switch (this) {
+    Area.logic => Palette.logic,
+    Area.calculation => Palette.calculation,
+    Area.memory => Palette.memory,
+    Area.visual => Palette.visual,
+  };
+
+  String get title => switch (this) {
+    Area.logic => 'Logic',
+    Area.calculation => 'Calculation',
+    Area.memory => 'Memory',
+    Area.visual => 'Visual',
+  };
+}
+
+extension LevelName on Level {
+  String get title => switch (this) {
+    Level.junior => 'Junior',
+    Level.master => 'Master',
+    Level.genius => 'Genius',
+  };
+}
+
+/// Screens never grow wider than this, so tablets keep a phone layout.
+const double maxContentWidth = 520;
+
+ThemeData buildTheme() {
+  const colours = ColorScheme.dark(
+    primary: Palette.text,
+    onPrimary: Palette.ink,
+    secondary: Palette.logic,
+    onSecondary: Palette.ink,
+    surface: Palette.background,
+    onSurface: Palette.text,
+    onSurfaceVariant: Palette.quietText,
+    surfaceContainerHighest: Palette.card,
+    outline: Palette.unlit,
+    error: Palette.wrong,
+    onError: Palette.ink,
+  );
+  const base = TextStyle(
+    fontFamily: 'Lexend',
+    color: Palette.text,
+    height: 1.35,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
+  const bold = FontWeight.w700;
+  return ThemeData(
+    colorScheme: colours,
+    scaffoldBackgroundColor: Palette.background,
+    fontFamily: 'Lexend',
+    textTheme: TextTheme(
+      headlineLarge: base.copyWith(fontSize: 32, fontWeight: bold, height: 1.1),
+      headlineMedium: base.copyWith(
+        fontSize: 28,
+        fontWeight: bold,
+        height: 1.15,
+      ),
+      headlineSmall: base.copyWith(fontSize: 27, fontWeight: bold),
+      titleLarge: base.copyWith(fontSize: 22, fontWeight: bold),
+      titleMedium: base.copyWith(fontSize: 18, fontWeight: bold),
+      bodyLarge: base.copyWith(fontSize: 18),
+      bodyMedium: base.copyWith(fontSize: 16),
+      bodySmall: base.copyWith(fontSize: 14),
+      labelLarge: base.copyWith(fontSize: 16, fontWeight: bold),
+    ),
+  );
+}

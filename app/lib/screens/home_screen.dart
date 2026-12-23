@@ -1,0 +1,274 @@
+import 'package:brain_crown/data/progress.dart';
+import 'package:brain_crown/data/providers.dart';
+import 'package:brain_crown/drawing/area_icon.dart';
+import 'package:brain_crown/drawing/brain_view.dart';
+import 'package:brain_crown/theme.dart';
+import 'package:brain_crown/widgets/buttons.dart';
+import 'package:brain_crown/widgets/motion.dart';
+import 'package:brain_crown/widgets/page_body.dart';
+import 'package:brain_engine/brain_engine.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+class HomeScreen extends ConsumerStatefulWidget {
+  const new({super.key});
+
+  @override
+  ConsumerState<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends ConsumerState<HomeScreen> {
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    // The date may have changed while the app was away.
+    _lifecycle = AppLifecycleListener(onShow: () => setState(() {}));
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final progress = ref.watch(progressProvider);
+    final today = ref.read(progressProvider.notifier).today;
+    final streak = progress.streak.shownOn(today);
+    final lit = progress.growth.floor();
+    final quiet = text.bodyMedium!.copyWith(color: Palette.quietText);
+    return PageBody(
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Brain Crown', style: text.headlineSmall),
+                  Text(
+                    [
+                      '${progress.level.title} level',
+                      if (streak > 0) '$streak-day streak',
+                    ].join(', '),
+                    style: quiet,
+                  ),
+                ],
+              ),
+            ),
+            IconButton(
+              onPressed: () => context.go('/settings'),
+              tooltip: 'Settings',
+              iconSize: 28,
+              color: Palette.quietText,
+              icon: const Icon(Icons.settings_rounded),
+            ),
+          ],
+        ),
+        const SizedBox(height: 14),
+        BrainView(
+          light: {
+            for (final area in progress.areas.values)
+              area.area: 0.15 + 0.85 * area.growth / 100,
+          },
+          leader: progress.strongest,
+          lessMotion: lessMotionOf(context, ref),
+          label: 'Your brain, $lit percent lit',
+        ),
+        const SizedBox(height: 6),
+        ExcludeSemantics(
+          child: Text(
+            'Your brain is $lit% lit',
+            textAlign: TextAlign.center,
+            style: quiet,
+          ),
+        ),
+        const PageGap(),
+        const SizedBox(height: 18),
+        _TestButton(progress: progress, today: today),
+        const SizedBox(height: 18),
+        _LastSevenDays(progress: progress, today: today),
+        const PageGap(),
+        const SizedBox(height: 22),
+        Text('Practise one area', style: text.titleMedium),
+        const SizedBox(height: 12),
+        const _PracticeGrid(),
+      ],
+    );
+  }
+}
+
+class _TestButton extends StatelessWidget {
+  const new({required this.progress, required this.today});
+
+  final Progress progress;
+  final Day today;
+
+  @override
+  Widget build(BuildContext context) {
+    if (progress.results[today] case final result?) {
+      return BigButton(
+        label: 'See today’s brain',
+        detail: '${result.overall.round()}% overall. New test tomorrow',
+        minHeight: 80,
+        onPressed: () => context.go('/result/$today'),
+      );
+    }
+    final answered = progress.runOn(today)?.outcomes.length ?? 0;
+    return BigButton(
+      label: answered == 0 ? 'Start today’s test' : 'Continue today’s test',
+      detail: answered == 0
+          ? '4 puzzles, about 3 minutes'
+          : '$answered of ${DailyTest.length} questions done',
+      minHeight: 80,
+      onPressed: () => context.go('/test'),
+    );
+  }
+}
+
+/// A dot for each of the last seven days, filled when the test was finished.
+class _LastSevenDays extends StatelessWidget {
+  const new({required this.progress, required this.today});
+
+  final Progress progress;
+  final Day today;
+
+  static const _names = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+
+  @override
+  Widget build(BuildContext context) {
+    final style = Theme.of(context).textTheme.bodySmall!;
+    return Row(
+      children: [
+        for (var day = today + -6; !(day > today); day += 1)
+          Expanded(
+            child: Semantics(
+              label: [
+                _names[day.weekday - 1],
+                if (!progress.results.containsKey(day)) 'not',
+                'played',
+              ].join(' '),
+              excludeSemantics: true,
+              child: Column(
+                spacing: 5,
+                children: [
+                  _DayDot(
+                    isPlayed: progress.results.containsKey(day),
+                    isToday: day == today,
+                  ),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      _names[day.weekday - 1],
+                      style: style.copyWith(
+                        color: day == today ? Palette.text : Palette.quietText,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _DayDot extends StatelessWidget {
+  const new({required this.isPlayed, required this.isToday});
+
+  final bool isPlayed;
+  final bool isToday;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 30,
+    height: 30,
+    decoration: BoxDecoration(
+      shape: BoxShape.circle,
+      color: isPlayed
+          ? Palette.text
+          : isToday
+          ? null
+          : Palette.unlit,
+      border: isToday ? Border.all(color: Colors.white, width: 3) : null,
+    ),
+    child: isPlayed
+        ? const Icon(Icons.check_rounded, size: 20, color: Palette.ink)
+        : null,
+  );
+}
+
+class _PracticeGrid extends StatelessWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context) => Column(
+    spacing: 10,
+    children: [
+      for (final pair in const [
+        [Area.logic, Area.calculation],
+        [Area.memory, Area.visual],
+      ])
+        IntrinsicHeight(
+          child: Row(
+            spacing: 10,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final area in pair) Expanded(child: _PracticeCard(area)),
+            ],
+          ),
+        ),
+    ],
+  );
+}
+
+class _PracticeCard extends ConsumerWidget {
+  const new(this.area);
+
+  final Area area;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => Semantics(
+    button: true,
+    child: Material(
+      color: area.colour,
+      borderRadius: BorderRadius.circular(18),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () {
+          ref.read(feedbackProvider).tap();
+          context.go('/practice/${area.key}');
+        },
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 72),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            child: Row(
+              spacing: 9,
+              children: [
+                AreaIcon(area, colour: Palette.ink),
+                Expanded(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      area.title,
+                      style: Theme.of(context).textTheme.labelLarge!
+                          .copyWith(color: Palette.ink),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+}

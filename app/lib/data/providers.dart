@@ -1,0 +1,243 @@
+import 'dart:async';
+
+import 'package:brain_crown/data/database.dart';
+import 'package:brain_crown/data/progress.dart';
+import 'package:brain_crown/data/settings.dart';
+import 'package:brain_crown/data/sounds.dart';
+import 'package:brain_engine/brain_engine.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+/// The saved game, opened before the first screen shows.
+final databaseProvider = Provider<AppDatabase>(
+  (ref) => throw UnimplementedError('Set in main'),
+);
+
+final savedProgressProvider = Provider<Progress>(
+  (ref) => throw UnimplementedError('Set in main'),
+);
+
+final savedSettingsProvider = Provider<Settings>(
+  (ref) => throw UnimplementedError('Set in main'),
+);
+
+/// Null where there is no sound, such as in tests.
+final soundPlayerProvider = Provider<SoundPlayer?>((ref) => null);
+
+/// The phone's clock. Tests replace it.
+final clockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
+
+final settingsProvider = NotifierProvider<SettingsKeeper, Settings>(
+  SettingsKeeper.new,
+);
+
+class SettingsKeeper extends Notifier<Settings> {
+  @override
+  Settings build() => ref.watch(savedSettingsProvider);
+
+  void change(Settings settings) {
+    state = settings;
+    unawaited(ref.read(databaseProvider).saveSettings(settings));
+  }
+}
+
+final progressProvider = NotifierProvider<ProgressKeeper, Progress>(
+  ProgressKeeper.new,
+);
+
+/// Changes the player's progress and saves every change at once.
+class ProgressKeeper extends Notifier<Progress> {
+  @override
+  Progress build() => ref.watch(savedProgressProvider);
+
+  AppDatabase get _database => ref.read(databaseProvider);
+
+  Day get today => Day.of(ref.read(clockProvider)());
+
+  /// Notes that the next question of the daily test is on screen.
+  DailyRun openDailyQuestion(DailyRun run) => _setRun(run.opened());
+
+  /// Closes the question on screen without an answer. The first time in a
+  /// test it is swapped for a new one, and after that it counts as wrong.
+  DailyRun closeDailyQuestion(DailyRun run) => run.replacedIndex == null
+      ? _setRun(run.replaced())
+      : answerDaily(run, missedOutcome(run.nextQuestion));
+
+  /// Deals with a test that was cut short when the app was last closed.
+  void settleAfterRestart() {
+    final run = state.run;
+    if (run == null) return;
+    if (run.isComplete) {
+      finishDaily(run);
+    } else if (run.openIndex != null) {
+      closeDailyQuestion(run);
+    }
+  }
+
+  DailyRun _setRun(DailyRun run) {
+    state = state.copyWith(run: () => run);
+    unawaited(_database.saveRun(run));
+    return run;
+  }
+
+  /// Saves an answer of the daily test, and the result with the last one.
+  DailyRun answerDaily(DailyRun run, Outcome outcome) {
+    final next = run.answered(outcome);
+    _saveAnswer(
+      outcome,
+      mode: AnswerMode.daily,
+      day: run.day,
+      progress: state.copyWith(run: () => next),
+    );
+    if (next.isComplete) finishDaily(next);
+    return next;
+  }
+
+  void answerPractice(Outcome outcome) => _saveAnswer(
+    outcome,
+    mode: AnswerMode.practice,
+    day: today,
+    progress: state,
+  );
+
+  void _saveAnswer(
+    Outcome outcome, {
+    required AnswerMode mode,
+    required Day day,
+    required Progress progress,
+  }) {
+    final quickRun = Badge.quickRunAfter(progress.quickRun, outcome);
+    state = progress.copyWith(
+      quickRun: quickRun,
+      badges: _withBadges(progress.badges, {
+        if (quickRun >= Badge.quickAnswersNeeded) Badge.quickThinker,
+      }, day),
+    );
+    unawaited(
+      _database.saveAnswer(outcome, mode: mode, day: day, progress: state),
+    );
+  }
+
+  /// Works out everything a finished daily test changes.
+  void finishDaily(DailyRun run) {
+    final day = run.day;
+    if (state.results.containsKey(day)) return;
+    final result = TestResult.of(run.outcomes);
+    final results = {...state.results, day: result};
+    final areas = {
+      for (final area in state.areas.values)
+        area.area: area.afterTest(
+          score: result.scores[area.area]!,
+          outcomes: run.outcomes.where((one) => one.area == area.area),
+        ),
+    };
+    final streak = state.streak.afterTest(day);
+    final earned = Badge.afterTest(
+      today: result,
+      yesterday: results[day + -1],
+      streak: streak.current,
+      crownsWon: {for (final one in results.values) ?one.crown},
+      progress: areas.values,
+    );
+    state = state.copyWith(
+      results: results,
+      areas: areas,
+      streak: streak,
+      badges: _withBadges(state.badges, earned, day),
+      run: () => null,
+    );
+    unawaited(_database.saveResult(day, result, state));
+  }
+
+  /// Works out everything a finished practice changes.
+  void finishPractice(Area area, PracticeRun run) {
+    final day = today;
+    final best = state.bestPractice[area] ?? 0;
+    final areas = {
+      ...state.areas,
+      area: state.areas[area]!.afterPractice(
+        run,
+        grows: state.lastPractice[area] != day,
+      ),
+    };
+    state = state.copyWith(
+      areas: areas,
+      lastPractice: {...state.lastPractice, area: day},
+      bestPractice: {
+        ...state.bestPractice,
+        area: run.score > best ? run.score : best,
+      },
+      badges: _withBadges(state.badges, {
+        if (Badge.isFullColour(areas.values)) Badge.fullColour,
+      }, day),
+    );
+    unawaited(_database.saveProgress(state));
+  }
+
+  /// Adds new badges, keeping the day the old ones were won.
+  static Map<Badge, Day> _withBadges(
+    Map<Badge, Day> won,
+    Set<Badge> earned,
+    Day day,
+  ) => {for (final badge in earned) badge: day, ...won};
+}
+
+/// The outcome of a question the player never answered.
+Outcome missedOutcome(Question question) => Outcome(
+  area: question.area,
+  step: question.step,
+  right: false,
+  usedMs: question.limitMs,
+  limitMs: question.limitMs,
+);
+
+final feedbackProvider = Provider<Feedback>(Feedback.new);
+
+/// Sound and vibration, each only if the player wants it.
+class Feedback {
+  new(this._ref);
+
+  final Ref _ref;
+
+  Settings get _settings => _ref.read(settingsProvider);
+
+  void play(Sound sound) {
+    if (_settings.sound) _ref.read(soundPlayerProvider)?.play(sound);
+  }
+
+  void _vibrate(Future<void> Function() pattern) {
+    if (_settings.vibration) unawaited(pattern());
+  }
+
+  void tap() {
+    play(Sound.tap);
+    _vibrate(HapticFeedback.selectionClick);
+  }
+
+  /// A tap on a shape, which plays the note of that shape.
+  void shapeTap(Shape shape) {
+    play(Sound.ofShape(shape));
+    _vibrate(HapticFeedback.selectionClick);
+  }
+
+  void right() {
+    play(Sound.right);
+    _vibrate(HapticFeedback.successNotification);
+  }
+
+  void wrong() {
+    play(Sound.wrong);
+    _vibrate(HapticFeedback.errorNotification);
+  }
+
+  /// One area of the brain lighting up. [place] counts from 0.
+  void lightUp(int place) {
+    play(Sound.values[place]);
+    _vibrate(HapticFeedback.lightImpact);
+  }
+
+  void crown() {
+    play(Sound.crown);
+    _vibrate(HapticFeedback.heavyImpact);
+  }
+}
