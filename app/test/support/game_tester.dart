@@ -31,6 +31,7 @@ class TestClock {
 class TestSharer implements Sharer {
   final List<String> texts = [];
   final List<Uint8List> pictures = [];
+  final List<PlayerLog> logs = [];
 
   /// The challenge code in the last text.
   ChallengeCode get lastCode =>
@@ -42,6 +43,9 @@ class TestSharer implements Sharer {
   @override
   Future<void> sharePicture(Uint8List png, {required String text}) async =>
       pictures.add(png);
+
+  @override
+  Future<void> shareAnswers(PlayerLog log) async => logs.add(log);
 }
 
 /// A database that lives only as long as the test.
@@ -56,6 +60,7 @@ Future<ProviderContainer> openApp(
   double textScale = 1,
   bool isWelcomed = true,
   Sharer sharer = const Sharer(),
+  bool isTestBuild = false,
 }) async {
   tester.view
     ..physicalSize = size
@@ -70,7 +75,10 @@ Future<ProviderContainer> openApp(
   final container = await openGame(
     database,
     clock: clock,
-    extraOverrides: [sharerProvider.overrideWithValue(sharer)],
+    extraOverrides: [
+      sharerProvider.overrideWithValue(sharer),
+      testBuildProvider.overrideWithValue(isTestBuild),
+    ],
   );
   addTearDown(container.dispose);
   await tester.pumpWidget(

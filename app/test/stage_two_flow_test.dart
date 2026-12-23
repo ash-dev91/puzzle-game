@@ -316,6 +316,36 @@ void main() {
     expect(again.challenges.keys, [seed]);
   });
 
+  testWidgets('a test player can send every answer', (tester) async {
+    final sharer = TestSharer();
+    final app = await openApp(
+      tester,
+      newDatabase(),
+      clock: clock.call,
+      sharer: sharer,
+      isTestBuild: true,
+    );
+    app.read(routerProvider).go('/test');
+    await play(tester, const Duration(milliseconds: 300));
+    await answerDaily(tester, app, until: DailyTest.length);
+    app.read(routerProvider).go('/settings');
+    await play(tester, const Duration(milliseconds: 600));
+    await press(tester, 'Send my results');
+
+    final log = PlayerLog.parse('${sharer.logs.single}');
+    expect(log.answers, hasLength(DailyTest.length));
+    final saved = app.read(progressProvider).results[_day]!;
+    expect(log.results[_day]!.scores, saved.scores);
+  });
+
+  testWidgets('players of the finished game don’t see it', (tester) async {
+    final app = await openApp(tester, newDatabase(), clock: clock.call);
+    app.read(routerProvider).go('/settings');
+    await play(tester, const Duration(milliseconds: 600));
+    expect(find.text('Licences'), findsOneWidget);
+    expect(find.text('Send my results'), findsNothing);
+  });
+
   testWidgets('sharing the picture gives a PNG', (tester) async {
     final database = newDatabase();
     final sharer = TestSharer();

@@ -54,6 +54,7 @@ jobs:
         run: >-
           flutter build apk --release
           --target-platform android-arm,android-arm64
+          --dart-define TEST_BUILD=true
           --build-number ${{ github.run_number }}
         working-directory: app
       - name: Check its size

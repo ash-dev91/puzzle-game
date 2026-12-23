@@ -4,6 +4,7 @@ library;
 export 'src/challenge.dart';
 export 'src/daily_test.dart';
 export 'src/day.dart';
+export 'src/player_log.dart';
 export 'src/puzzles/area.dart';
 export 'src/puzzles/calculation.dart';
 export 'src/puzzles/logic.dart';

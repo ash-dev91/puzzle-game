@@ -110,6 +110,7 @@ void main() {
         Progress? progress,
         String? path,
         bool isWelcomed = true,
+        bool isTestBuild = false,
       }) async {
         final database = memoryDatabase();
         addTearDown(database.close);
@@ -121,6 +122,7 @@ void main() {
           size: size,
           textScale: textScale,
           isWelcomed: isWelcomed,
+          isTestBuild: isTestBuild,
         );
         if (path != null) {
           app.read(routerProvider).go(path);
@@ -191,6 +193,14 @@ void main() {
           path: '/result/2027-01-05',
         );
         await expectPicture('result');
+      });
+
+      testWidgets('settings for test players', (tester) async {
+        await open(tester, path: '/settings', isTestBuild: true);
+        await play(tester, const Duration(milliseconds: 500));
+        await tester.scrollUntilVisible(find.text('Erase my data'), 200);
+        await play(tester, const Duration(milliseconds: 500));
+        await expectPicture('settings_test_build');
       });
 
       testWidgets('settings', (tester) async {

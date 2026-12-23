@@ -1,6 +1,7 @@
 import 'package:brain_crown/data/providers.dart';
 import 'package:brain_crown/data/reminders.dart';
 import 'package:brain_crown/data/settings.dart';
+import 'package:brain_crown/data/sharing.dart';
 import 'package:brain_crown/screens/dates.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:brain_crown/widgets/buttons.dart';
@@ -45,6 +46,11 @@ class SettingsScreen extends ConsumerWidget {
     ref
         .read(settingsProvider.notifier)
         .turnReminder(picked.hour * 60 + picked.minute);
+  }
+
+  Future<void> _sendAnswers(WidgetRef ref) async {
+    final log = await ref.read(databaseProvider).loadLog();
+    await ref.read(sharerProvider).shareAnswers(log);
   }
 
   Future<void> _erase(BuildContext context, WidgetRef ref) async {
@@ -108,6 +114,17 @@ class SettingsScreen extends ConsumerWidget {
                   onTap: () => _pickTime(context, ref, reminder),
                 ),
               const Divider(color: Palette.card, height: 32),
+              if (ref.watch(testBuildProvider))
+                ListTile(
+                  title: Text('Send my results', style: text.bodyLarge),
+                  subtitle: Text(
+                    'For test players. The file holds your answers and times, '
+                    'and nothing about you.',
+                    style: text.bodySmall!.copyWith(color: Palette.quietText),
+                  ),
+                  trailing: const Icon(Icons.ios_share_rounded),
+                  onTap: () => _sendAnswers(ref),
+                ),
               ListTile(
                 title: Text('Licences', style: text.bodyLarge),
                 trailing: const Icon(Icons.chevron_right_rounded),

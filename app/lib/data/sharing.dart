@@ -1,8 +1,15 @@
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:brain_engine/brain_engine.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:share_plus/share_plus.dart';
+
+/// Whether this build is for test players. They can send their answers, which
+/// shows whether the four areas are equally hard.
+final testBuildProvider = Provider<bool>(
+  (ref) => const bool.fromEnvironment('TEST_BUILD'),
+);
 
 final sharerProvider = Provider<Sharer>((ref) => const Sharer());
 
@@ -14,15 +21,26 @@ class Sharer {
       SharePlus.instance.share(ShareParams(text: text));
 
   Future<void> sharePicture(Uint8List png, {required String text}) =>
-      SharePlus.instance.share(
-        ShareParams(
-          text: text,
-          files: [
-            XFile.fromData(png, mimeType: 'image/png', name: 'brain.png'),
-          ],
-          fileNameOverrides: const ['brain.png'],
-        ),
-      );
+      _shareFile(png, name: 'brain.png', type: 'image/png', text: text);
+
+  Future<void> shareAnswers(PlayerLog log) => _shareFile(
+    utf8.encode('$log'),
+    name: 'brain-answers.txt',
+    type: 'text/plain',
+  );
+
+  Future<void> _shareFile(
+    Uint8List bytes, {
+    required String name,
+    required String type,
+    String? text,
+  }) => SharePlus.instance.share(
+    ShareParams(
+      text: text,
+      files: [XFile.fromData(bytes, mimeType: type, name: name)],
+      fileNameOverrides: [name],
+    ),
+  );
 }
 
 /// The message that carries a challenge code.

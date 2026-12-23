@@ -274,17 +274,31 @@ class AppDatabase extends _$AppDatabase {
       seed: TestSeed.day(latest.day),
       openIndex: latest.openIndex,
       replacedIndex: latest.replacedIndex,
-      outcomes: [
-        for (final row in rows)
-          Outcome(
-            puzzle: Puzzle.fromKey(row.puzzle),
-            step: row.step,
-            right: row.right,
-            usedMs: row.usedMs,
-            limitMs: row.limitMs,
-          ),
-      ],
+      outcomes: [...rows.map(_outcomeOf)],
     );
+  }
+
+  static Outcome _outcomeOf(Answer row) => Outcome(
+    puzzle: Puzzle.fromKey(row.puzzle),
+    step: row.step,
+    right: row.right,
+    usedMs: row.usedMs,
+    limitMs: row.limitMs,
+  );
+
+  /// Every answer ever given, from the oldest to the newest.
+  Future<PlayerLog> loadLog() async {
+    final rows = await (select(
+      answers,
+    )..orderBy([(row) => OrderingTerm.asc(row.id)])).get();
+    return PlayerLog([
+      for (final row in rows)
+        LoggedAnswer(
+          day: row.day,
+          mode: row.mode.name,
+          outcome: _outcomeOf(row),
+        ),
+    ]);
   }
 
   Future<void> saveRun(TestRun run) =>

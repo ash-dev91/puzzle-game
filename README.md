@@ -54,8 +54,9 @@ dart analyze
 (cd app && flutter test integration_test --device-id <phone>)
 ```
 
-The last command plays every puzzle on a phone, in about six minutes. It needs a phone without the game on it. GitHub can do the same with
-the "Virtual phone" workflow, which you start by hand.
+The last command plays every puzzle on a phone, in about six minutes. It needs a
+phone without the game on it. GitHub can do the same with the "Virtual phone"
+workflow, which you start by hand.
 
 After you change how a screen looks, draw the saved pictures again on Linux:
 
@@ -71,6 +72,21 @@ Every change builds an install file. Open the Releases page and download
 Test builds share the key in `app/android/app/testing.keystore`, so a new one
 installs over the last one and keeps your progress. This key is public to anyone
 with the code. Google Play needs a separate, private key.
+
+## Find out if the areas are equally hard
+
+The four area averages of real players should be within 5 points of each other.
+In a test build, Settings has "Send my results", which shares a small file with
+the player's answers and times. Put the files in one folder and compare them:
+
+```sh
+cd packages/brain_engine && dart run tool/compare_players.dart <folder>
+```
+
+Ask at least 12 people to play for 14 days. With 10 people and 7 days, luck
+alone gives a gap above 5 in about one of three tries.
+
+Builds without `--dart-define TEST_BUILD=true` don't have that button.
 
 ## Generated files
 
