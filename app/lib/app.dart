@@ -1,5 +1,4 @@
 import 'package:brain_crown/data/providers.dart';
-import 'package:brain_crown/data/reminders.dart';
 import 'package:brain_crown/screens/area_screen.dart';
 import 'package:brain_crown/screens/calendar_screen.dart';
 import 'package:brain_crown/screens/challenge_screen.dart';
@@ -68,8 +67,10 @@ final routerProvider = Provider<GoRouter>((ref) {
             builder: (context, state) => AreaScreen(_areaOf(state)),
             routes: [
               GoRoute(
-                path: 'practice',
-                builder: (context, state) => PracticeScreen(_areaOf(state)),
+                path: 'practice/:puzzle',
+                builder: (context, state) => PracticeScreen(
+                  Puzzle.fromKey(state.pathParameters['puzzle']!),
+                ),
               ),
               GoRoute(
                 path: 'trial',
@@ -151,11 +152,6 @@ class BrainCrownApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // Keeps the phone's reminders the same as the player's choice.
-    ref.listen(
-      reminderTimesProvider,
-      (_, times) => ref.read(remindersProvider)?.set(times),
-    );
     return MaterialApp.router(
       title: 'Brain Crown',
       debugShowCheckedModeBanner: false,

@@ -71,8 +71,8 @@ class _GameScreenState extends State<GameScreen> {
       },
       child: switch (state.stage) {
         GameStage.intro => PuzzleIntro(
-          key: ValueKey(state.area),
-          area: state.area,
+          key: ValueKey(state.question.puzzle),
+          puzzle: state.question.puzzle,
           detail: widget.introDetail,
           onGo: game.begin,
           onQuit: _leave,

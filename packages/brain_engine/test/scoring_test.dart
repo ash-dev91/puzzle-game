@@ -8,7 +8,7 @@ Outcome _outcome({
   int usedMs = 0,
   int limitMs = 10000,
 }) => Outcome(
-  area: area,
+  puzzle: Puzzle.of(area).first,
   step: step,
   right: right,
   usedMs: usedMs,

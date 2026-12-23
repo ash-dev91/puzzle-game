@@ -36,7 +36,7 @@ class TestRun {
 
   /// The question at [nextIndex], or its replacement.
   Question get nextQuestion => DailyTest.questionFor(
-    '$seed',
+    seed,
     nextIndex,
     replacement: replacedIndex == nextIndex ? 1 : 0,
   );
@@ -82,8 +82,8 @@ class Progress {
 
   final Map<Area, AreaProgress> areas;
 
-  /// Best practice points in each area's puzzle.
-  final Map<Area, double> bestPractice;
+  /// Best practice points in each puzzle.
+  final Map<Puzzle, double> bestPractice;
 
   /// The last day a practice was finished in each area.
   final Map<Area, Day> lastPractice;
@@ -134,7 +134,7 @@ class Progress {
 
   Progress copyWith({
     Map<Area, AreaProgress>? areas,
-    Map<Area, double>? bestPractice,
+    Map<Puzzle, double>? bestPractice,
     Map<Area, Day>? lastPractice,
     Map<Day, TestResult>? results,
     Map<TestSeed, TestResult>? challenges,

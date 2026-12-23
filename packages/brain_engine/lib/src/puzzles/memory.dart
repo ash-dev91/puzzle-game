@@ -1,4 +1,4 @@
-import 'package:brain_engine/src/puzzles/area.dart';
+import 'package:brain_engine/src/puzzles/puzzle.dart';
 import 'package:brain_engine/src/puzzles/question.dart';
 import 'package:brain_engine/src/puzzles/shape.dart';
 import 'package:brain_engine/src/seeded_random.dart';
@@ -64,7 +64,7 @@ class MemoryQuestion extends Question {
   List<Shape> get answer => backwards ? [...sequence.reversed] : sequence;
 
   @override
-  Area get area => Area.memory;
+  Puzzle get puzzle => Puzzle.shapes;
 
   @override
   int get showMs => leadInMs + sequence.length * (flashMs + gapMs);

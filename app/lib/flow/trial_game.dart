@@ -17,6 +17,10 @@ class TrialGame extends RandomGame {
 
   final Area area;
 
+  /// How many questions come from the area's older puzzle, before the rest
+  /// from the newer one.
+  static const _olderCount = 3;
+
   late final Trial trial;
 
   /// The player's overall level before the trial.
@@ -36,7 +40,10 @@ class TrialGame extends RandomGame {
   int get answered => _rights.length;
 
   @override
-  (Area, int) get nextKind => (area, trial.step);
+  (Puzzle, int) get nextKind {
+    final [older, newer] = Puzzle.of(area);
+    return (_rights.length < _olderCount ? older : newer, trial.step);
+  }
 
   @override
   List<bool> get marks => [..._rights];

@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:brain_engine/src/daily_test.dart';
 import 'package:brain_engine/src/puzzles/area.dart';
+import 'package:brain_engine/src/puzzles/puzzle.dart';
 import 'package:meta/meta.dart';
 
 /// How fast an answer was, from 0 to 1.
@@ -27,15 +28,18 @@ double questionScore({
 class Outcome {
   /// Creates an outcome.
   const new({
-    required this.area,
+    required this.puzzle,
     required this.step,
     required this.right,
     required this.usedMs,
     required this.limitMs,
   });
 
+  /// The puzzle of the question.
+  final Puzzle puzzle;
+
   /// The area of the question.
-  final Area area;
+  Area get area => puzzle.area;
 
   /// The difficulty step of the question.
   final int step;

@@ -1,0 +1,190 @@
+import 'package:brain_crown/theme.dart';
+import 'package:brain_engine/brain_engine.dart';
+import 'package:flutter/foundation.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// How each hidden object looks and what it is called.
+extension HiddenObjectLook on HiddenObject {
+  IconData get icon => switch (this) {
+    HiddenObject.car => Icons.directions_car_rounded,
+    HiddenObject.bus => Icons.directions_bus_rounded,
+    HiddenObject.truck => Icons.local_shipping_rounded,
+    HiddenObject.train => Icons.train_rounded,
+    HiddenObject.motorbike => Icons.two_wheeler_rounded,
+    HiddenObject.tractor => Icons.agriculture_rounded,
+    HiddenObject.flower => Icons.local_florist_rounded,
+    HiddenObject.tree => Icons.park_rounded,
+    HiddenObject.leaf => Icons.eco_rounded,
+    HiddenObject.cloud => Icons.cloud_rounded,
+    HiddenObject.sun => Icons.wb_sunny_rounded,
+    HiddenObject.paw => Icons.pets_rounded,
+    HiddenObject.chair => Icons.chair_rounded,
+    HiddenObject.sofa => Icons.weekend_rounded,
+    HiddenObject.bed => Icons.bed_rounded,
+    HiddenObject.cup => Icons.coffee_rounded,
+    HiddenObject.house => Icons.house_rounded,
+    HiddenObject.bulb => Icons.lightbulb_rounded,
+    HiddenObject.key => Icons.key_rounded,
+    HiddenObject.hammer => Icons.hardware_rounded,
+    HiddenObject.spanner => Icons.build_rounded,
+    HiddenObject.brush => Icons.brush_rounded,
+    HiddenObject.pencil => Icons.edit_rounded,
+    HiddenObject.scissors => Icons.content_cut_rounded,
+    HiddenObject.cake => Icons.cake_rounded,
+    HiddenObject.iceCream => Icons.icecream_rounded,
+    HiddenObject.pizza => Icons.local_pizza_rounded,
+    HiddenObject.burger => Icons.lunch_dining_rounded,
+    HiddenObject.egg => Icons.egg_rounded,
+    HiddenObject.glass => Icons.wine_bar_rounded,
+    HiddenObject.plane => Icons.flight_rounded,
+    HiddenObject.rocket => Icons.rocket_rounded,
+    HiddenObject.umbrella => Icons.umbrella_rounded,
+    HiddenObject.anchor => Icons.anchor_rounded,
+    HiddenObject.headphones => Icons.headphones_rounded,
+    HiddenObject.bell => Icons.notifications_rounded,
+  };
+
+  String get title => switch (this) {
+    HiddenObject.chair => 'Armchair',
+    HiddenObject.iceCream => 'Ice cream',
+    HiddenObject.bulb => 'Light bulb',
+    HiddenObject.paw => 'Paw print',
+    _ => '${name[0].toUpperCase()}${name.substring(1)}',
+  };
+}
+
+/// A dark square with an object in it. Only a small round light shows it.
+class SpotlightView extends StatelessWidget {
+  const new({
+    required this.question,
+    required this.shownMs,
+    required this.lessMotion,
+    required this.isLit,
+    super.key,
+  });
+
+  final SpotlightQuestion question;
+
+  /// How long the light has been on.
+  final ValueListenable<int> shownMs;
+
+  /// Whether the light fades from stop to stop instead of moving.
+  final bool lessMotion;
+
+  /// Whether the whole object shows.
+  final bool isLit;
+
+  @override
+  Widget build(BuildContext context) => AspectRatio(
+    aspectRatio: 1,
+    child: ClipRRect(
+      borderRadius: BorderRadius.circular(28),
+      child: Semantics(
+        image: true,
+        label: isLit
+            ? 'The object was ${question.object.title}'
+            : 'A dark picture with a small light moving over it',
+        child: CustomPaint(
+          painter: _SpotlightPainter(
+            question,
+            shownMs,
+            lessMotion: lessMotion,
+            isLit: isLit,
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+class _SpotlightPainter extends CustomPainter {
+  const new(
+    this.question,
+    this.shownMs, {
+    required this.lessMotion,
+    required this.isLit,
+  }) : super(repaint: shownMs);
+
+  final SpotlightQuestion question;
+  final ValueListenable<int> shownMs;
+  final bool lessMotion;
+  final bool isLit;
+
+  static const _dark = Color(0xFF0B0910);
+  static const _light = Color(0xFFFFF0C2);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final unit = size.width / 100;
+    canvas.drawRect(Offset.zero & size, Paint()..color = _dark);
+    if (isLit) {
+      canvas.drawRect(Offset.zero & size, Paint()..color = Palette.visual);
+      _paintObject(canvas, unit, 1);
+      return;
+    }
+    final (Offset middle, double strength) = _lightAt(shownMs.value);
+    final beam = Rect.fromCircle(
+      center: middle * unit,
+      radius: question.radius * unit,
+    );
+    canvas
+      ..drawCircle(
+        beam.center,
+        beam.width * 0.62,
+        Paint()
+          ..color = _light.withValues(alpha: 0.12 * strength)
+          ..maskFilter = MaskFilter.blur(BlurStyle.normal, beam.width * 0.1),
+      )
+      ..save()
+      ..clipPath(Path()..addOval(beam))
+      ..drawRect(beam, Paint()..color = _light.withValues(alpha: strength));
+    _paintObject(canvas, unit, strength);
+    canvas.restore();
+  }
+
+  (Offset, double) _lightAt(int ms) {
+    if (!lessMotion) {
+      final (x, y) = question.lightAt(ms);
+      return (Offset(x, y), 1);
+    }
+    final way = ms / question.paceMs;
+    final (x, y) = question.stops[way.floor() % question.stops.length];
+    // Dark at both ends of a stop, and bright in between.
+    final part = way - way.floor();
+    final strength = (4 * (part < 0.5 ? part : 1 - part)).clamp(0, 1);
+    return (Offset(x.toDouble(), y.toDouble()), strength.toDouble());
+  }
+
+  void _paintObject(Canvas canvas, double unit, double strength) {
+    final icon = question.object.icon;
+    // The drawing of an icon fills about 5/6 of its box.
+    final drawing = TextPainter(
+      text: TextSpan(
+        text: String.fromCharCode(icon.codePoint),
+        style: TextStyle(
+          fontFamily: icon.fontFamily,
+          package: icon.fontPackage,
+          fontSize: 84 * unit,
+          height: 1,
+          color: Palette.ink.withValues(alpha: strength),
+        ),
+      ),
+      textDirection: TextDirection.ltr,
+    )..layout();
+    canvas
+      ..save()
+      ..translate(50 * unit, 50 * unit)
+      ..rotate(question.turn * 3.14159265 / 180);
+    drawing
+      ..paint(canvas, Offset(-drawing.width / 2, -drawing.height / 2))
+      ..dispose();
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_SpotlightPainter old) =>
+      old.question != question ||
+      old.lessMotion != lessMotion ||
+      old.isLit != isLit ||
+      old.shownMs != shownMs;
+}

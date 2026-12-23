@@ -1,26 +1,38 @@
+import 'package:brain_crown/drawing/spotlight_view.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:brain_engine/brain_engine.dart';
 
 /// The question in words. [answering] is false while shapes flash or birds
 /// fly.
-String askFor(Question question, {required bool answering}) =>
-    switch (question) {
-      OrderQuestion(:final lightestFirst) =>
-        lightestFirst ? 'Tap from light to heavy' : 'Tap from heavy to light',
-      WeighQuestion(:final asked) =>
-        'How many squares balance the ${asked.name}?',
-      CalculationQuestion() => 'What number is missing?',
-      MemoryQuestion(:final backwards) => switch ((answering, backwards)) {
-        (false, false) => 'Watch the shapes',
-        (false, true) => 'Watch, then repeat backwards',
-        (true, false) => 'Tap them in the same order',
-        (true, true) => 'Now tap them backwards',
-      },
-      VisualQuestion() when answering => 'How many ${countedThings(question)}?',
-      VisualQuestion(askedAfter: true) => 'Watch everything that flies past',
-      VisualQuestion() => 'Count the ${countedThings(question)}',
-      _ => throw ArgumentError.value(question, 'question'),
-    };
+String askFor(
+  Question question, {
+  required bool answering,
+}) => switch (question) {
+  OrderQuestion(:final lightestFirst) =>
+    lightestFirst ? 'Tap from light to heavy' : 'Tap from heavy to light',
+  WeighQuestion(:final asked) => 'How many squares balance the ${asked.name}?',
+  CalculationQuestion() => 'What number is missing?',
+  MemoryQuestion(:final backwards) => switch ((answering, backwards)) {
+    (false, false) => 'Watch the shapes',
+    (false, true) => 'Watch, then repeat backwards',
+    (true, false) => 'Tap them in the same order',
+    (true, true) => 'Now tap them backwards',
+  },
+  VisualQuestion() when answering => 'How many ${countedThings(question)}?',
+  VisualQuestion(askedAfter: true) => 'Watch everything that flies past',
+  VisualQuestion() => 'Count the ${countedThings(question)}',
+  PictureQuestion(neighboursOnly: true) => 'Swap neighbours to fix the picture',
+  PictureQuestion() => 'Swap pieces to fix the picture',
+  PathQuestion(:final target) => 'Find a path that adds up to $target',
+  NumberQuestion(:final backwards) => switch ((answering, backwards)) {
+    (false, false) => 'Remember this number',
+    (false, true) => 'Remember it, then type it backwards',
+    (true, false) => 'Type the number',
+    (true, true) => 'Now type it backwards',
+  },
+  SpotlightQuestion() => 'What is hiding in the dark?',
+  _ => throw ArgumentError.value(question, 'question'),
+};
 
 /// What a Visual question counts, for example `blue birds`.
 String countedThings(VisualQuestion question) {
@@ -47,15 +59,52 @@ String correction(Question question) => switch (question) {
   CalculationQuestion(:final answer) => 'The answer is $answer',
   MemoryQuestion() => 'This was the order',
   VisualQuestion(:final answer) => 'There were $answer',
+  PictureQuestion() => 'This is the picture',
+  PathQuestion(:final target) => 'This path adds up to $target',
+  NumberQuestion(backwards: true) => 'This was it, backwards',
+  NumberQuestion() => 'This was the number',
+  SpotlightQuestion(:final object) =>
+    'It was the ${object.title.toLowerCase()}',
   _ => throw ArgumentError.value(question, 'question'),
 };
 
 /// The rule of each puzzle in one sentence.
-String ruleOf(Area area) => switch (area) {
-  Area.logic => 'Use the scales to work out how heavy each shape is.',
-  Area.calculation => 'Type the number that makes the sum right.',
-  Area.memory => 'Watch the shapes light up, then tap them in order.',
-  Area.visual => 'Count what you are asked for as it flies past.',
+String ruleOf(Puzzle puzzle) => switch (puzzle) {
+  Puzzle.scales => 'Use the scales to work out how heavy each shape is.',
+  Puzzle.picture => 'Swap pieces until the picture is whole again.',
+  Puzzle.missing => 'Type the number that makes the sum right.',
+  Puzzle.path =>
+    'Go from corner to corner, so that the numbers add up to the target.',
+  Puzzle.shapes => 'Watch the shapes light up, then tap them in order.',
+  Puzzle.number => 'Read the number, then type it from memory.',
+  Puzzle.sky => 'Count what you are asked for as it flies past.',
+  Puzzle.spotlight => 'Name what is hiding while a small light moves over it.',
+};
+
+extension PuzzleName on Puzzle {
+  String get title => switch (this) {
+    Puzzle.scales => 'Balance the scales',
+    Puzzle.picture => 'Scrambled picture',
+    Puzzle.missing => 'Missing number',
+    Puzzle.path => 'Number path',
+    Puzzle.shapes => 'Repeat the shapes',
+    Puzzle.number => 'Phone number',
+    Puzzle.sky => 'Count what flies past',
+    Puzzle.spotlight => 'Spotlight',
+  };
+}
+
+/// Where a puzzle is practised.
+String practiceRoute(Puzzle puzzle) =>
+    '/area/${puzzle.area.key}/practice/${puzzle.key}';
+
+/// The best points in a puzzle, and the medal they win.
+String bestPractice(double? points) => switch (points) {
+  null || 0 => 'Not practised yet',
+  final points => [
+    'Best ${points.floor()} points',
+    ?Medal.of(points)?.name,
+  ].join(', '),
 };
 
 /// What a trial takes, such as `5 questions at step 6, 4 must be right`.

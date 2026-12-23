@@ -49,7 +49,8 @@ void main() {
         }
         if (number % 3 != 2) {
           for (final area in Area.values) {
-            plan.practice(day, area, player.playPractice(app, area));
+            final puzzle = Puzzle.of(area)[number % 2];
+            plan.practice(day, puzzle, player.playPractice(app, puzzle));
           }
         }
         for (final area in Area.values) {
@@ -111,7 +112,7 @@ class _Player {
   Outcome answer(Question question) {
     final chance = 1 / (1 + exp((question.step - skill) * 0.6));
     return Outcome(
-      area: question.area,
+      puzzle: question.puzzle,
       step: question.step,
       right: random.nextDouble() < chance,
       usedMs: (question.limitMs * (0.05 + 0.9 * random.nextDouble())).round(),
@@ -145,9 +146,9 @@ class _Player {
     return given;
   }
 
-  List<Outcome> playPractice(ProviderContainer app, Area area) => _play(
-    app.listen(practiceGameProvider(area), (_, _) {}),
-    app.read(practiceGameProvider(area).notifier),
+  List<Outcome> playPractice(ProviderContainer app, Puzzle puzzle) => _play(
+    app.listen(practiceGameProvider(puzzle), (_, _) {}),
+    app.read(practiceGameProvider(puzzle).notifier),
     [],
   );
 
@@ -170,7 +171,7 @@ class _Reckoning {
   final Map<Area, int> highest = {for (final area in Area.values) area: 2};
   final Map<Area, int> levels = {for (final area in Area.values) area: 0};
   final Map<Area, bool> resting = {for (final area in Area.values) area: false};
-  final best = <Area, double>{};
+  final best = <Puzzle, double>{};
   final practised = <Area, Day>{};
   final scores = <Day, Map<Area, double>>{};
   final crowns = <Area>{};
@@ -267,7 +268,9 @@ class _Reckoning {
     }
   }
 
-  void practice(Day day, Area area, List<Outcome> answers) {
+  void practice(Day day, Puzzle puzzle, List<Outcome> answers) {
+    final area = puzzle.area;
+    expect({for (final one in answers) one.puzzle}, {puzzle});
     expect(answers, hasLength(8));
     _countQuick(answers);
     var points = 0.0;
@@ -291,7 +294,7 @@ class _Reckoning {
       _grow(area, _practiceGains[levels[area]!] * rights / 8);
     }
     practised[area] = day;
-    best[area] = max(best[area] ?? 0, points);
+    best[puzzle] = max(best[puzzle] ?? 0, points);
     resting[area] = false;
     _checkFull();
   }
@@ -322,12 +325,14 @@ class _Reckoning {
       expect(own.highestStep, highest[area], reason: '$day $area');
       expect(own.level.index, levels[area], reason: '$day $area');
       expect(own.trialResting, resting[area], reason: '$day $area');
+    }
+    for (final puzzle in Puzzle.values) {
+      final points = best[puzzle] ?? 0;
       expect(
-        saved.bestPractice[area] ?? 0,
-        closeTo(best[area] ?? 0, 1e-6),
-        reason: '$day $area',
+        saved.bestPractice[puzzle] ?? 0,
+        closeTo(points, 1e-6),
+        reason: '$day $puzzle',
       );
-      final points = best[area] ?? 0;
       expect(Medal.of(points)?.name, switch (points) {
         >= 600 => 'gold',
         >= 400 => 'silver',

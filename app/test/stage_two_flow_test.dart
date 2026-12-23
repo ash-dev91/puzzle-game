@@ -51,8 +51,9 @@ void main() {
     ProviderContainer app, {
     required int rightCount,
   }) async {
-    await press(tester, 'Go');
     for (var i = 0; i < Trial.length; i++) {
+      // Three questions from one puzzle of the area, and two from the other.
+      if (i == 0 || i == 3) await press(tester, 'Go');
       final question = app.read(trialGameProvider(Area.logic)).question;
       expect(question.step, 6);
       await giveAnswer(tester, question, right: i < rightCount);
@@ -99,7 +100,7 @@ void main() {
 
     app
         .read(progressProvider.notifier)
-        .finishPractice(Area.logic, const PracticeRun.start(5));
+        .finishPractice(Puzzle.scales, const PracticeRun.start(5));
     await play(tester, const Duration(milliseconds: 100));
     expect(find.text('Take the Master trial'), findsOneWidget);
   });
@@ -128,7 +129,7 @@ void main() {
       if (state().stage == GameStage.intro) await press(tester, 'Go');
       expect(
         state().question.describe(),
-        DailyTest.questionFor('$seed', i).describe(),
+        DailyTest.questionFor(seed, i).describe(),
       );
       await giveAnswer(tester, state().question, right: right(i));
       await play(tester, const Duration(milliseconds: 1700));
@@ -305,7 +306,7 @@ void main() {
     expect(find.text('See today’s brain'), findsOneWidget);
     expect(progress.streak.current, 1);
     expect(logic(app).growth, 4);
-    expect(progress.bestPractice[Area.visual], closeTo(311, 1));
+    expect(progress.bestPractice[Puzzle.sky], closeTo(311, 1));
     expect(progress.challenges, isEmpty);
 
     // The new table works too.

@@ -56,7 +56,18 @@ Future<ProviderContainer> openGame(
     ],
   );
   container.read(progressProvider.notifier).settleAfterRestart();
+  if (reminders != null) _keepReminders(container, reminders);
   return container;
+}
+
+/// Sets the phone's reminders now and whenever they change. Without this at
+/// every start, they would run out for a player who opens the game but
+/// doesn't finish the test.
+void _keepReminders(ProviderContainer container, Reminders reminders) {
+  container.listen(reminderTimesProvider, (before, times) {
+    if (before == null && times.isEmpty) return;
+    unawaited(reminders.set(times));
+  }, fireImmediately: true);
 }
 
 Stream<LicenseEntry> _fontLicence() async* {

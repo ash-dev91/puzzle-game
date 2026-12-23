@@ -13,14 +13,14 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 class PracticeScreen extends ConsumerWidget {
-  const new(this.area, {super.key});
+  const new(this.puzzle, {super.key});
 
-  final Area area;
+  final Puzzle puzzle;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final state = ref.watch(practiceGameProvider(area));
-    final game = ref.watch(practiceGameProvider(area).notifier);
+    final state = ref.watch(practiceGameProvider(puzzle));
+    final game = ref.watch(practiceGameProvider(puzzle).notifier);
     final summary = game.summary;
     return GameScreen(
       state: state,
@@ -28,11 +28,11 @@ class PracticeScreen extends ConsumerWidget {
       introDetail: '${state.count} questions that follow your level',
       quitWarning: 'The points from this practice won’t be saved.',
       usesUpQuestion: false,
-      exit: '/area/${area.key}',
+      exit: '/area/${puzzle.area.key}',
       finished: summary == null
           ? const SizedBox.shrink()
           : PracticeResult(
-              area: area,
+              puzzle: puzzle,
               summary: summary,
               onPlayAgain: game.playAgain,
             ),
@@ -43,13 +43,13 @@ class PracticeScreen extends ConsumerWidget {
 /// Points, the next medal and what grew.
 class PracticeResult extends StatelessWidget {
   const new({
-    required this.area,
+    required this.puzzle,
     required this.summary,
     required this.onPlayAgain,
     super.key,
   });
 
-  final Area area;
+  final Puzzle puzzle;
   final PracticeSummary summary;
   final VoidCallback onPlayAgain;
 
@@ -57,6 +57,7 @@ class PracticeResult extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final quiet = text.bodyLarge!.copyWith(color: Palette.quietText);
+    final area = puzzle.area;
     final run = summary.run;
     final points = run.score.round();
     final best = max(run.score, summary.bestBefore);
@@ -68,7 +69,7 @@ class PracticeResult extends StatelessWidget {
       children: [
         const SizedBox(height: 8),
         Text(
-          '${area.title} practice',
+          puzzle.title,
           textAlign: TextAlign.center,
           style: text.titleMedium!.copyWith(color: area.colour),
         ),

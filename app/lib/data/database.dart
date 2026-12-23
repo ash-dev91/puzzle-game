@@ -80,8 +80,7 @@ class Answers extends Table {
   TextColumn get mode => textEnum<AnswerMode>()();
   TextColumn get day => text().map(const _DayConverter())();
 
-  /// The question's key name, such as `logic`. An area can have more than one
-  /// puzzle later, so this is stored apart from [area].
+  /// The [Puzzle.key], such as `logic`.
   TextColumn get puzzle => text()();
   TextColumn get area => text().map(const _AreaConverter())();
   IntColumn get step => integer()();
@@ -219,7 +218,7 @@ class AppDatabase extends _$AppDatabase {
           },
       },
       bestPractice: {
-        for (final area in Area.values) area: ?bestScores[area.key],
+        for (final puzzle in Puzzle.values) puzzle: ?bestScores[puzzle.key],
       },
       lastPractice: {
         for (final area in Area.values) area: ?savedAreas[area]?.lastPractice,
@@ -278,7 +277,7 @@ class AppDatabase extends _$AppDatabase {
       outcomes: [
         for (final row in rows)
           Outcome(
-            area: row.area,
+            puzzle: Puzzle.fromKey(row.puzzle),
             step: row.step,
             right: row.right,
             usedMs: row.usedMs,
@@ -308,7 +307,7 @@ class AppDatabase extends _$AppDatabase {
       AnswersCompanion.insert(
         mode: mode,
         day: day,
-        puzzle: outcome.area.key,
+        puzzle: outcome.puzzle.key,
         area: outcome.area,
         step: outcome.step,
         right: outcome.right,
@@ -376,10 +375,10 @@ class AppDatabase extends _$AppDatabase {
         ),
       );
     }
-    for (final MapEntry(key: area, value: score)
+    for (final MapEntry(key: puzzle, value: score)
         in progress.bestPractice.entries) {
       await into(puzzleRows).insertOnConflictUpdate(
-        PuzzleRowsCompanion.insert(puzzle: area.key, bestScore: score),
+        PuzzleRowsCompanion.insert(puzzle: puzzle.key, bestScore: score),
       );
     }
     final streak = progress.streak;

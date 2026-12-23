@@ -1,5 +1,12 @@
 import 'package:brain_engine/src/daily_test.dart';
 import 'package:brain_engine/src/day.dart';
+import 'package:brain_engine/src/test_seed.dart';
+
+/// The first of the 30 saved dates for each version of the rules.
+final Map<Rules, Day> savedDays = {
+  Rules.v1: Day(2026, 11, 24),
+  Rules.v2: Day(2027, 1, 1),
+};
 
 /// Every question of [days] daily tests from [first], as text.
 ///

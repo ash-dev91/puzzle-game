@@ -159,9 +159,10 @@ class ProgressKeeper extends Notifier<Progress> {
   }
 
   /// Works out everything a finished practice changes.
-  void finishPractice(Area area, PracticeRun run) {
+  void finishPractice(Puzzle puzzle, PracticeRun run) {
     final day = today;
-    final best = state.bestPractice[area] ?? 0;
+    final area = puzzle.area;
+    final best = state.bestPractice[puzzle] ?? 0;
     final areas = {
       ...state.areas,
       area: state.areas[area]!.afterPractice(
@@ -174,7 +175,7 @@ class ProgressKeeper extends Notifier<Progress> {
       lastPractice: {...state.lastPractice, area: day},
       bestPractice: {
         ...state.bestPractice,
-        area: run.score > best ? run.score : best,
+        puzzle: run.score > best ? run.score : best,
       },
       badges: _withBadges(state.badges, {
         if (Badge.isFullColour(areas.values)) Badge.fullColour,
@@ -219,7 +220,7 @@ class ProgressKeeper extends Notifier<Progress> {
 
 /// The outcome of a question the player never answered.
 Outcome missedOutcome(Question question) => Outcome(
-  area: question.area,
+  puzzle: question.puzzle,
   step: question.step,
   right: false,
   usedMs: question.limitMs,

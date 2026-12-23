@@ -1,4 +1,4 @@
-import 'package:brain_engine/src/puzzles/area.dart';
+import 'package:brain_engine/src/puzzles/puzzle.dart';
 import 'package:brain_engine/src/puzzles/question.dart';
 import 'package:brain_engine/src/puzzles/shape.dart';
 import 'package:brain_engine/src/seeded_random.dart';
@@ -106,7 +106,7 @@ sealed class LogicQuestion extends Question {
   final List<Scales> scales;
 
   @override
-  Area get area => Area.logic;
+  Puzzle get puzzle => Puzzle.scales;
 }
 
 /// Put the shapes in order of weight.

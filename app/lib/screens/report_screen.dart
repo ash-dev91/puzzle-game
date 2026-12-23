@@ -50,7 +50,7 @@ class ReportScreen extends ConsumerWidget {
         BigButton(
           label: 'Practise ${weakest.title}',
           colour: weakest.colour,
-          onPressed: () => context.go('/area/${weakest.key}/practice'),
+          onPressed: () => context.go('/area/${weakest.key}'),
         ),
       ],
     );

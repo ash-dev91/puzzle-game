@@ -49,6 +49,9 @@ class QuestionClock extends ChangeNotifier {
   /// Milliseconds since the show began.
   final ValueNotifier<int> shownMs = ValueNotifier(0);
 
+  /// Milliseconds since the player could answer.
+  final ValueNotifier<int> answeringMs = ValueNotifier(0);
+
   /// The part of the answering time that is left, from 1 to 0.
   final ValueNotifier<double> timeLeft = ValueNotifier(1);
 
@@ -69,6 +72,7 @@ class QuestionClock extends ChangeNotifier {
         shownMs.value = ms;
         if (ms >= question.showMs) _enter(QuestionPhase.answer);
       case QuestionPhase.answer:
+        answeringMs.value = ms;
         timeLeft.value = (1 - ms / question.limitMs).clamp(0, 1);
         if (ms >= question.limitMs) onTimeOut();
       case QuestionPhase.feedback:
@@ -97,6 +101,7 @@ class QuestionClock extends ChangeNotifier {
   void dispose() {
     _ticker.dispose();
     shownMs.dispose();
+    answeringMs.dispose();
     timeLeft.dispose();
     super.dispose();
   }

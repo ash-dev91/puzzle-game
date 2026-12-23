@@ -15,8 +15,26 @@ with your brain and a crown on your strongest area.
 | `.github/workflows` | Tests and an Android install file for every change. |
 
 The daily test comes from the date alone, so every phone gets the same questions
-without a server. `packages/brain_engine/test/saved/daily_v1.txt` holds 30 days
-of questions. If a change alters them, the tests fail.
+without a server. A challenge between friends grows from a random number in the
+same way, and its code holds that number and the four scores.
+
+`packages/brain_engine/test/saved` holds 30 days of questions for each version
+of the rules. If a change alters them, the tests fail. New rules must start on a
+future date, in `Rules` in `test_seed.dart`, so that phones with an older game
+keep getting the same test until then.
+
+## Puzzles
+
+| Area | First puzzle | Second puzzle |
+| --- | --- | --- |
+| Logic | Balance the scales | Scrambled picture |
+| Calculation | Missing number | Number path |
+| Memory | Repeat the shapes | Phone number |
+| Visual | Count what flies past | Spotlight |
+
+Each has 12 difficulty steps, in a table at the top of its file in
+`packages/brain_engine/lib/src/puzzles`. In the daily test, each area alternates
+between its two puzzles.
 
 ## Run it
 
@@ -36,8 +54,7 @@ dart analyze
 (cd app && flutter test integration_test --device-id <phone>)
 ```
 
-The last command plays a whole test and a practice on a phone, in about four
-minutes. It needs a phone without the game on it. GitHub can do the same with
+The last command plays every puzzle on a phone, in about six minutes. It needs a phone without the game on it. GitHub can do the same with
 the "Virtual phone" workflow, which you start by hand.
 
 After you change how a screen looks, draw the saved pictures again on Linux:
@@ -59,5 +76,5 @@ with the code. Google Play needs a separate, private key.
 
 - `app/lib/data/database.g.dart`: `cd app && dart run build_runner build`
 - `app/assets/sounds`: `cd app && dart run tool/make_sounds.dart`
-- `daily_v1.txt`: `cd packages/brain_engine && dart run tool/save_daily_questions.dart`.
-  Only for a new rules version.
+- `daily_v2.txt`: `cd packages/brain_engine && dart run tool/save_daily_questions.dart`.
+  Only for new rules.

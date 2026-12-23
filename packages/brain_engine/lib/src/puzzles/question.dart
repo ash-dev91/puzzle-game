@@ -1,4 +1,5 @@
 import 'package:brain_engine/src/puzzles/area.dart';
+import 'package:brain_engine/src/puzzles/puzzle.dart';
 import 'package:meta/meta.dart';
 
 /// One question of any puzzle.
@@ -8,8 +9,11 @@ abstract class Question {
   const new({required this.step, required this.limitMs})
     : assert(step >= firstStep && step <= lastStep, 'No such step: $step');
 
+  /// The puzzle this question belongs to.
+  Puzzle get puzzle;
+
   /// The brain area this question trains.
-  Area get area;
+  Area get area => puzzle.area;
 
   /// The difficulty step, from 1 to 12.
   final int step;
@@ -17,8 +21,8 @@ abstract class Question {
   /// Time allowed for the answer, in milliseconds.
   final int limitMs;
 
-  /// How long the shapes flash or the birds fly before the clock starts.
-  /// Zero for puzzles that have nothing to show first.
+  /// How long something is shown before the clock starts, such as birds that
+  /// fly past. Zero for puzzles that have nothing to show first.
   int get showMs => 0;
 
   /// The whole question and its answer as text.

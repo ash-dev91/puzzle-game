@@ -21,7 +21,7 @@ void main() {
     for (var i = 0; i < 20000; i++) {
       final code = ChallengeCode(
         seed: random.nextBool()
-            ? TestSeed.day(Day(2026, 12, 23) + random.nextInt(20000))
+            ? TestSeed.day(Day(2026, 12, 1) + random.nextInt(20000))
             : TestSeed.random(random.nextInt(TestSeed.numberCount)),
         scores: _scores([for (var j = 0; j < 4; j++) random.nextInt(101)]),
       );
@@ -30,7 +30,7 @@ void main() {
       expect('${read.seed}', '${code.seed}');
       expect(TestSeed.parse('${read.seed}'), code.seed);
       expect(read.scores, code.scores);
-      expect(read.rules, rulesVersion);
+      expect(read.version, code.seed.rules.version);
       expect(read.isPlayable, isTrue);
     }
   });
@@ -38,7 +38,7 @@ void main() {
   test('a code is short, and stays the same in every version', () {
     expect('$example', hasLength(14));
     expect('$example', matches(RegExp(r'^\w{4}-\w{4}-\w{4}$')));
-    expect('$example', '200M-0DS7-827D');
+    expect('$example', '400M-0DS7-827Z');
   });
 
   test('reads what players really type', () {
@@ -76,7 +76,7 @@ void main() {
 
   test('knows a code from a later version of the rules', () {
     final later = ChallengeCode(
-      rules: 'v2',
+      version: 3,
       seed: example.seed,
       scores: example.scores,
     );
@@ -87,14 +87,14 @@ void main() {
     const seed = TestSeed.random(12345);
     final questions = [
       for (var i = 0; i < DailyTest.length; i++)
-        DailyTest.questionFor('$seed', i).describe(),
+        DailyTest.questionFor(seed, i).describe(),
     ];
     final friend = ChallengeCode.tryParse(
       '${ChallengeCode(seed: seed, scores: example.scores)}',
     )!.seed;
     for (var i = 0; i < DailyTest.length; i++) {
-      expect(DailyTest.questionFor('$friend', i).describe(), questions[i]);
-      expect(DailyTest.questionFor('$friend', i).step, DailyTest.steps[i % 5]);
+      expect(DailyTest.questionFor(friend, i).describe(), questions[i]);
+      expect(DailyTest.questionFor(friend, i).step, DailyTest.steps[i % 5]);
     }
   });
 

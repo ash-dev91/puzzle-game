@@ -1,0 +1,1230 @@
+# 2027-01-01
+picture|1|fish|2×2|3 1 0 2|any|2 of 4
+picture|1|boat|2×2|3 2 1 0|any|2 of 4
+picture|3|balloon|2×3|3 1 0 4 2 5|any|3 of 5
+picture|3|fish|2×3|3 0 4 1 2 5|any|3 of 5
+picture|5|fish|3×3|7 6 1 5 4 3 2 0 8|any|4 of 6
+picture|5|fish|3×3|6 3 1 2 4 7 0 5 8|any|4 of 6
+picture|7|rocket|2×3|3 2 0 1 4 5|neighbours|3 of 5
+picture|7|balloon|2×3|0 1 3 4 5 2|neighbours|3 of 5
+picture|9|house|3×3|0 2 8 3 1 4 6 7 5|neighbours|4 of 6
+picture|9|house|3×3|3 1 4 0 7 2 6 5 8|neighbours|4 of 6
+calc|1|14 + ? = 19|5
+calc|1|10 + ? = 12|2
+calc|3|? + 19 = 38|19
+calc|3|? + 21 = 49|28
+calc|5|7 × ? = 49|7
+calc|5|4 × ? = 20|5
+calc|7|5 × ? + 12 = 57|9
+calc|7|8 × ? + 5 = 53|6
+calc|9|( 10 + ? ) × 7 = 105|5
+calc|9|( 4 + ? ) × 6 = 54|5
+number|1|1385|forwards|2400
+number|1|3182|forwards|2400
+number|3|85231|forwards|2200
+number|3|26473|forwards|2200
+number|5|378060|forwards|2400
+number|5|786903|forwards|2400
+number|7|84391275|forwards|3400
+number|7|52875306|forwards|3400
+number|9|28190|backwards|3000
+number|9|57279|backwards|3000
+visual|1|plane|any|both|before|4000|plane.plain.right.5.923 balloon.plain.right.1.1768 plane.plain.right.2.1852 plane.plain.right.6.2048 plane.plain.right.3.3047|4
+visual|1|plane|any|both|before|4000|plane.plain.left.6.90 plane.plain.left.2.839 plane.plain.left.4.1974 bird.plain.left.5.2506|3
+visual|3|balloon|any|both|before|3600|bird.plain.right.5.2 balloon.plain.right.6.87 plane.plain.right.3.739 balloon.plain.right.1.775 balloon.plain.right.5.871 balloon.plain.right.0.1887 bird.plain.right.1.2008 plane.plain.right.4.2117 balloon.plain.right.2.2378|5
+visual|3|bird|any|both|before|3600|balloon.plain.right.5.28 bird.plain.right.0.159 bird.plain.right.6.235 balloon.plain.right.2.322 bird.plain.right.0.1408 bird.plain.right.5.1473 bird.plain.right.4.1499 plane.plain.right.3.1586 plane.plain.right.4.2455 bird.plain.right.1.2461|6
+visual|5|balloon|blue|both|before|3400|balloon.blue.right.4.427 balloon.blue.right.2.780 balloon.red.right.6.944 balloon.blue.right.5.1284 balloon.blue.right.2.1654 balloon.blue.right.0.1839 balloon.blue.right.1.1881 balloon.green.right.3.2075 balloon.red.right.0.2706 balloon.red.right.1.2747 plane.blue.right.3.2885 plane.red.right.4.3007|6
+visual|5|plane|green|both|before|3400|plane.red.right.6.8 plane.red.right.2.589 bird.red.right.3.683 plane.green.right.5.908 balloon.green.right.6.1189 plane.blue.right.1.1256 plane.blue.right.4.2259 plane.green.right.1.2436 plane.green.right.0.2443 plane.green.right.4.3109|4
+visual|7|plane|green|both|before|3000|bird.blue.left.4.227 plane.red.left.0.334 plane.green.left.5.349 balloon.green.left.1.612 plane.green.left.2.686 plane.red.left.4.1084 plane.red.left.6.1350 plane.green.left.1.1389 plane.blue.left.3.2043 bird.blue.left.2.2269 plane.blue.left.0.2461 plane.blue.left.3.2862 plane.green.left.5.2984 plane.green.left.6.3190|5
+visual|7|plane|green|both|before|3000|bird.blue.right.5.214 plane.blue.right.0.276 bird.blue.right.6.667 plane.red.right.0.928 plane.blue.right.4.969 plane.green.right.2.1182 plane.green.right.5.1376 plane.green.right.3.1440 plane.blue.right.4.1653 plane.blue.right.1.2127 plane.green.right.2.2293 bird.blue.right.6.2530 plane.green.right.3.3038 plane.green.right.2.3080 plane.blue.right.1.3105|6
+visual|9|balloon+bird|any|both|before|3000|plane.plain.left.1.38 plane.plain.left.6.217 plane.plain.left.2.360 balloon.plain.left.0.804 bird.plain.left.4.821 balloon.plain.left.1.1046 bird.plain.left.5.1119 plane.plain.left.2.1289 balloon.plain.left.3.1676 plane.plain.left.4.1908 balloon.plain.left.5.2079 plane.plain.left.0.2169 balloon.plain.left.6.2374 plane.plain.left.3.2953 plane.plain.left.1.3135|7
+visual|9|bird+balloon|any|both|before|3000|bird.plain.right.4.0 balloon.plain.right.1.126 plane.plain.right.2.132 balloon.plain.right.0.145 balloon.plain.right.5.481 plane.plain.right.0.833 bird.plain.right.4.1246 plane.plain.right.0.1640 bird.plain.right.1.1810 plane.plain.right.3.1840 bird.plain.right.5.1898 plane.plain.right.4.2002 plane.plain.right.6.2070 plane.plain.right.2.2115 plane.plain.right.3.2598 balloon.plain.right.1.2772 bird.plain.right.2.2958 bird.plain.right.6.3029|10
+# 2027-01-02
+logic|1|triangle<moon circle<triangle|circle triangle moon|moon triangle circle
+logic|1|triangle>circle circle>moon|moon circle triangle|triangle circle moon
+logic|3|moon>triangle star<triangle star>circle|circle star moon triangle|moon triangle star circle
+logic|3|star>triangle triangle>heart moon<heart|triangle star heart moon|star triangle heart moon
+logic|5|moon=circle+1 circle=6|moon|7
+logic|5|circle=2 heart=circle+1|heart|3
+logic|7|heart=3 circle=heart+moon heart+4=moon|circle|10
+logic|7|heart=circle+star circle=5 circle+2=star|heart|12
+logic|9|5=triangle+moon triangle=moon+1|triangle|3
+logic|9|14=heart+triangle triangle+6=heart|heart|10
+path|1|3×3|2 3 4 2 2 1 2 2 2|right and down|9|0 3 4 5 8
+path|1|3×3|1 4 3 1 1 1 1 4 4|right and down|14|0 1 4 7 8
+path|3|3×3|1 4 1 1 7 3 8 8 3|right and down|12|0 1 2 5 8
+path|3|3×3|2 2 9 5 4 5 6 7 6|right and down|22|0 3 4 5 8
+path|5|3×3|3 7 6 14 7 14 15 8 5|right and down|45|0 3 6 7 8
+path|5|3×3|11 10 3 11 3 13 5 3 12|right and down|40|0 3 4 7 8
+path|7|3×3|5 2 4 7 2 8 3 2 1|any|12|0 1 4 7 8
+path|7|3×3|5 9 5 6 3 4 5 8 9|any|27|0 3 4 5 8
+path|9|3×4|8 6 4 2 6 1 7 1 3 8 8 7|any|44|0 3 6 9 10 7 8 11
+path|9|3×4|1 2 8 6 9 8 7 7 9 1 8 6|any|40|0 1 4 3 6 9 10 11
+memory|1|circle square moon|forwards|700
+memory|1|moon star triangle|forwards|700
+memory|3|circle moon heart circle|forwards|600
+memory|3|triangle moon star square|forwards|600
+memory|5|moon square heart circle moon|forwards|500
+memory|5|moon star circle triangle star|forwards|500
+memory|7|moon circle moon circle heart triangle square|forwards|420
+memory|7|circle square triangle star heart square triangle|forwards|420
+memory|9|heart star square heart moon|backwards|500
+memory|9|heart circle moon triangle moon|backwards|500
+spotlight|1|train|glass house flower spanner burger train bulb brush iceCream|0°|24|28,48 76,45 54,73 47,52 33,31 77,23 74,75 54,26 32,74|800
+spotlight|1|train|train cake sofa leaf bulb scissors umbrella key paw|0°|24|31,55 25,75 77,55 54,47 51,68 75,26 50,27 33,33 74,74|800
+spotlight|3|cake|cup cloud flower chair bell scissors bed cake hammer|0°|20|72,21 28,71 79,75 44,27 70,55 25,53 45,69 31,30 45,55|720
+spotlight|3|cup|burger sun motorbike rocket brush umbrella headphones leaf cup|0°|20|78,71 76,52 79,21 25,50 29,32 46,25 22,67 49,48 45,68|720
+spotlight|5|anchor|chair motorbike sun umbrella bell rocket plane anchor headphones|0°|17|48,46 28,26 69,27 32,56 70,70 70,45 49,29 48,68 21,72|660
+spotlight|5|tree|cloud flower paw tractor tree bell sun bulb leaf|0°|17|74,32 32,46 27,78 75,74 52,79 46,49 22,32 73,47 51,24|660
+spotlight|7|scissors|brush cup paw key scissors pencil spanner cake hammer|38°|15|75,76 55,31 26,47 67,50 22,21 79,31 47,75 48,51 28,77|620
+spotlight|7|sun|pencil bus flower tree leaf paw cloud sun egg|44°|15|47,24 21,76 74,50 70,75 24,22 46,73 71,29 21,46 45,49|620
+spotlight|9|bed|chair scissors bed bus cup bulb house tree sofa|43°|13|51,78 51,51 71,71 24,55 69,22 54,21 27,25 75,44 26,77|560
+spotlight|9|train|tractor car bulb bus motorbike cup cloud truck train|-56°|13|77,44 48,51 22,56 55,23 26,25 44,78 21,71 68,71 71,25|560
+# 2027-01-03
+picture|1|boat|2×2|3 0 2 1|any|2 of 4
+picture|1|balloon|2×2|1 2 0 3|any|2 of 4
+picture|3|house|2×3|5 1 4 2 3 0|any|3 of 5
+picture|3|boat|2×3|5 1 2 0 3 4|any|3 of 5
+picture|5|desert|3×3|7 2 8 3 0 5 6 4 1|any|4 of 6
+picture|5|rocket|3×3|3 1 2 7 5 4 0 6 8|any|4 of 6
+picture|7|house|2×3|2 1 4 0 3 5|neighbours|3 of 5
+picture|7|fish|2×3|0 3 4 2 1 5|neighbours|3 of 5
+picture|9|fish|3×3|0 2 5 4 7 1 6 3 8|neighbours|4 of 6
+picture|9|house|3×3|0 2 1 3 8 4 6 5 7|neighbours|4 of 6
+calc|1|4 + ? = 8|4
+calc|1|2 + ? = 5|3
+calc|3|? + 33 = 58|25
+calc|3|? + 18 = 50|32
+calc|5|2 × ? = 4|2
+calc|5|6 × ? = 18|3
+calc|7|7 × ? + 16 = 72|8
+calc|7|4 × ? + 16 = 48|8
+calc|9|( 6 + ? ) × 7 = 126|12
+calc|9|( 7 + ? ) × 4 = 76|12
+number|1|1878|forwards|2400
+number|1|8172|forwards|2400
+number|3|63947|forwards|2200
+number|3|14140|forwards|2200
+number|5|727416|forwards|2400
+number|5|176134|forwards|2400
+number|7|89204284|forwards|3400
+number|7|90431613|forwards|3400
+number|9|76713|backwards|3000
+number|9|67571|backwards|3000
+visual|1|balloon|any|both|before|4000|balloon.plain.left.4.838 balloon.plain.left.5.1851 bird.plain.left.0.2522 balloon.plain.left.6.2654|3
+visual|1|balloon|any|both|before|4000|plane.plain.right.0.1184 balloon.plain.right.5.1418 balloon.plain.right.3.1452 balloon.plain.right.4.3103|3
+visual|3|plane|any|both|before|3600|balloon.plain.right.2.365 balloon.plain.right.4.452 balloon.plain.right.6.656 plane.plain.right.0.831 plane.plain.right.2.1183 plane.plain.right.3.1749 plane.plain.right.5.2728 plane.plain.right.1.2828 balloon.plain.right.3.2829|5
+visual|3|plane|any|both|before|3600|plane.plain.left.4.225 plane.plain.left.3.280 balloon.plain.left.2.429 plane.plain.left.6.814 balloon.plain.left.1.1388 plane.plain.left.6.1801 balloon.plain.left.0.2089 balloon.plain.left.1.2387 plane.plain.left.5.2391|5
+visual|5|balloon|blue|both|before|3400|balloon.blue.left.4.175 balloon.red.left.5.304 balloon.blue.left.6.401 balloon.green.left.0.694 balloon.blue.left.1.737 bird.red.left.3.1296 balloon.green.left.2.1425 balloon.blue.left.6.2142 balloon.red.left.2.2357 balloon.blue.left.3.2780 plane.red.left.0.2961|5
+visual|5|plane|red|both|before|3400|plane.red.left.6.111 bird.blue.left.1.274 plane.red.left.4.407 plane.red.left.5.555 plane.red.left.3.1047 plane.red.left.2.1682 plane.red.left.5.1870 plane.blue.left.4.1882 plane.green.left.3.2280 plane.green.left.2.2522 plane.green.left.6.2583 bird.green.left.0.2957 plane.red.left.1.3009|7
+visual|7|bird|red|both|before|3000|bird.green.right.5.42 bird.red.right.2.127 bird.red.right.3.558 bird.blue.right.0.646 plane.blue.right.5.664 plane.green.right.6.907 bird.red.right.2.1141 balloon.red.right.3.1506 bird.blue.right.1.2117 bird.red.right.0.2302 bird.red.right.4.2363 bird.blue.right.5.2606 bird.green.right.1.3059 bird.red.right.4.3089 bird.green.right.6.3104|6
+visual|7|plane|blue|both|before|3000|plane.blue.left.6.46 bird.red.left.5.366 plane.green.left.0.523 plane.green.left.1.628 balloon.blue.left.2.747 plane.blue.left.5.970 plane.red.left.4.1101 plane.blue.left.1.1266 balloon.green.left.2.1640 plane.blue.left.3.1698 plane.green.left.6.1797 plane.green.left.4.2246 plane.blue.left.3.2593 plane.green.left.0.2744|5
+visual|9|bird+plane|any|both|before|3000|balloon.plain.left.2.86 plane.plain.left.0.244 plane.plain.left.3.607 balloon.plain.left.1.653 balloon.plain.left.4.677 balloon.plain.left.6.739 plane.plain.left.5.1241 bird.plain.left.0.1387 balloon.plain.left.2.1598 balloon.plain.left.3.1615 balloon.plain.left.6.1861 bird.plain.left.5.1924 plane.plain.left.4.2595 plane.plain.left.1.2628 balloon.plain.left.6.3187|7
+visual|9|plane+bird|any|both|before|3000|bird.plain.left.0.95 balloon.plain.left.6.136 bird.plain.left.5.560 bird.plain.left.3.598 bird.plain.left.4.662 plane.plain.left.6.1271 balloon.plain.left.0.1286 balloon.plain.left.4.1332 plane.plain.left.1.1448 plane.plain.left.5.1510 plane.plain.left.2.1648 balloon.plain.left.3.1672 balloon.plain.left.0.1895 plane.plain.left.6.2000 plane.plain.left.5.2198 balloon.plain.left.1.2216 balloon.plain.left.2.2725 balloon.plain.left.4.2911|10
+# 2027-01-04
+logic|1|circle>triangle triangle>moon|moon circle triangle|circle triangle moon
+logic|1|circle<moon heart<circle|moon circle heart|moon circle heart
+logic|3|triangle>moon circle<moon heart<circle|circle moon triangle heart|triangle moon circle heart
+logic|3|heart>triangle star<triangle circle<star|circle triangle heart star|heart triangle star circle
+logic|5|triangle=4 heart=triangle+2|heart|6
+logic|5|circle+5=triangle circle=6|triangle|11
+logic|7|triangle=circle+star star=circle+5 1=circle|triangle|7
+logic|7|heart=star+1 star+heart=circle 5=star|circle|11
+logic|9|triangle=star+5 triangle+star=17|triangle|11
+logic|9|moon+triangle=12 triangle+2=moon|moon|7
+path|1|3×3|1 3 1 2 2 4 4 1 4|right and down|12|0 3 6 7 8
+path|1|3×3|2 1 2 3 4 3 3 2 3|right and down|11|0 1 2 5 8
+path|3|3×3|4 3 3 4 6 8 2 7 9|right and down|27|0 1 2 5 8
+path|3|3×3|1 8 1 7 1 5 5 6 4|right and down|18|0 3 4 5 8
+path|5|3×3|15 4 15 12 10 2 9 8 10|right and down|47|0 1 4 7 8
+path|5|3×3|13 3 15 14 10 3 8 14 11|right and down|62|0 3 4 7 8
+path|7|3×3|6 1 2 3 1 5 2 5 7|any|29|0 3 6 7 4 5 8
+path|7|3×3|3 9 6 5 8 1 3 3 7|any|28|0 1 4 5 8
+path|9|3×4|7 9 5 5 3 7 9 1 5 5 3 6|any|25|0 3 4 7 10 11
+path|9|3×4|4 1 7 8 4 5 1 6 4 7 8 7|any|46|0 3 4 5 8 7 10 11
+memory|1|triangle square moon|forwards|700
+memory|1|star circle square|forwards|700
+memory|3|heart star triangle moon|forwards|600
+memory|3|star square triangle heart|forwards|600
+memory|5|square heart square moon star|forwards|500
+memory|5|triangle circle star triangle square|forwards|500
+memory|7|moon triangle circle square moon star triangle|forwards|420
+memory|7|triangle circle square circle square heart star|forwards|420
+memory|9|heart triangle circle heart triangle|backwards|500
+memory|9|moon star heart triangle circle|backwards|500
+spotlight|1|bell|paw hammer tractor truck bell motorbike car iceCream key|0°|24|45,46 29,28 30,49 46,26 75,45 78,78 31,74 48,74 78,21|800
+spotlight|1|burger|pencil motorbike tractor cup bed key spanner burger brush|0°|24|22,55 68,71 73,28 54,31 33,33 68,44 29,69 56,77 49,53|800
+spotlight|3|bulb|flower headphones iceCream bell anchor brush bulb motorbike scissors|0°|20|51,52 75,76 30,74 30,56 52,75 75,26 69,47 47,30 28,25|720
+spotlight|3|spanner|sun truck burger plane headphones cake tractor bulb spanner|0°|20|70,30 74,55 29,75 77,72 52,74 54,50 33,30 29,47 54,23|720
+spotlight|5|motorbike|train car anchor plane bus motorbike tractor truck headphones|0°|17|56,48 67,22 25,33 47,31 25,51 72,77 54,71 73,45 21,70|660
+spotlight|5|burger|glass burger pizza egg iceCream paw headphones cake brush|0°|17|70,54 48,69 69,31 29,50 72,78 55,45 27,73 26,27 54,22|660
+spotlight|7|flower|leaf flower brush burger sun cloud tree rocket paw|-53°|15|74,28 77,69 23,50 55,44 47,25 31,26 25,70 45,67 74,52|620
+spotlight|7|truck|paw motorbike bus car glass brush train tractor truck|48°|15|21,53 73,44 44,56 51,21 78,70 51,75 22,73 76,29 22,31|620
+spotlight|9|cup|bulb bed tree house sofa cup chair leaf cake|-36°|13|74,32 30,56 47,27 26,31 29,73 78,50 78,78 52,70 48,49|560
+spotlight|9|house|bulb sofa rocket bed cup glass chair spanner house|55°|13|30,78 69,76 25,53 45,75 45,22 70,50 21,24 75,24 51,46|560
+# 2027-01-05
+picture|1|boat|2×2|3 0 2 1|any|2 of 4
+picture|1|rocket|2×2|2 1 3 0|any|2 of 4
+picture|3|fish|2×3|5 4 3 2 1 0|any|3 of 5
+picture|3|desert|2×3|3 1 4 2 0 5|any|3 of 5
+picture|5|balloon|3×3|0 7 6 3 5 8 2 1 4|any|4 of 6
+picture|5|fish|3×3|0 2 1 5 6 4 3 7 8|any|4 of 6
+picture|7|balloon|2×3|2 0 1 3 5 4|neighbours|3 of 5
+picture|7|rocket|2×3|2 5 0 1 4 3|neighbours|3 of 5
+picture|9|fish|3×3|1 0 2 3 4 8 7 5 6|neighbours|4 of 6
+picture|9|balloon|3×3|0 1 7 3 8 2 6 4 5|neighbours|4 of 6
+calc|1|2 + ? = 8|6
+calc|1|13 + ? = 17|4
+calc|3|? + 24 = 57|33
+calc|3|? + 40 = 51|11
+calc|5|6 × ? = 42|7
+calc|5|8 × ? = 48|6
+calc|7|5 × ? + 9 = 49|8
+calc|7|6 × ? + 5 = 41|6
+calc|9|( 11 + ? ) × 4 = 56|3
+calc|9|( 5 + ? ) × 4 = 28|2
+number|1|6407|forwards|2400
+number|1|3734|forwards|2400
+number|3|60410|forwards|2200
+number|3|47198|forwards|2200
+number|5|895689|forwards|2400
+number|5|251749|forwards|2400
+number|7|41873763|forwards|3400
+number|7|35414169|forwards|3400
+number|9|14838|backwards|3000
+number|9|31804|backwards|3000
+visual|1|plane|any|both|before|4000|plane.plain.right.0.948 plane.plain.right.1.1080 plane.plain.right.2.1567 plane.plain.right.3.1856 bird.plain.right.5.1864|4
+visual|1|plane|any|both|before|4000|balloon.plain.left.0.343 plane.plain.left.1.489 plane.plain.left.5.1149 plane.plain.left.6.1521 plane.plain.left.3.2549|4
+visual|3|plane|any|both|before|3600|plane.plain.right.3.661 balloon.plain.right.6.1174 plane.plain.right.5.1256 plane.plain.right.2.1375 balloon.plain.right.0.1585 plane.plain.right.4.2140 bird.plain.right.5.2511 plane.plain.right.6.2546 plane.plain.right.3.3007 bird.plain.right.2.3077 plane.plain.right.1.3134|7
+visual|3|plane|any|both|before|3600|plane.plain.left.2.389 plane.plain.left.3.499 plane.plain.left.4.925 balloon.plain.left.5.1329 plane.plain.left.1.1350 bird.plain.left.0.1870 balloon.plain.left.6.2551 bird.plain.left.1.2994 plane.plain.left.0.3122|5
+visual|5|balloon|green|both|before|3400|plane.blue.right.1.136 balloon.green.right.2.406 balloon.green.right.0.504 balloon.red.right.6.799 balloon.blue.right.4.1912 balloon.green.right.3.2420 balloon.red.right.0.2465 bird.red.right.1.2771 balloon.green.right.4.2818 balloon.blue.right.2.2845 balloon.green.right.5.3037|5
+visual|5|plane|green|both|before|3400|bird.red.right.0.29 plane.blue.right.1.39 plane.green.right.6.726 plane.green.right.5.919 plane.blue.right.2.1026 bird.red.right.4.1059 plane.green.right.3.1375 plane.green.right.3.3100 plane.green.right.4.3121 plane.red.right.0.3137 plane.blue.right.2.3177|5
+visual|7|balloon|blue|both|before|3000|balloon.red.right.1.49 bird.green.right.0.267 balloon.blue.right.5.697 plane.green.right.2.892 bird.blue.right.4.934 balloon.blue.right.6.1066 balloon.green.right.2.1685 balloon.blue.right.3.1712 balloon.blue.right.4.1837 balloon.blue.right.1.2017 balloon.red.right.5.2402 balloon.blue.right.0.2407 balloon.red.right.4.2441 balloon.green.right.6.2474 balloon.blue.right.3.2889 balloon.red.right.6.3090|7
+visual|7|balloon|red|both|before|3000|plane.green.left.6.15 balloon.green.left.4.19 balloon.red.left.1.178 balloon.blue.left.2.380 balloon.red.left.5.504 balloon.red.left.0.643 balloon.blue.left.4.655 bird.red.left.3.769 balloon.red.left.6.1247 balloon.red.left.3.1769 balloon.blue.left.5.1800 bird.red.left.2.1980 balloon.red.left.1.2292 balloon.blue.left.0.2357 balloon.green.left.3.2769|6
+visual|9|balloon+plane|any|both|before|3000|bird.plain.right.1.57 bird.plain.right.3.603 bird.plain.right.6.874 balloon.plain.right.0.947 balloon.plain.right.1.1271 plane.plain.right.4.1436 balloon.plain.right.2.1723 bird.plain.right.5.1859 balloon.plain.right.3.2127 bird.plain.right.4.2311 plane.plain.right.6.2689 bird.plain.right.3.2823 balloon.plain.right.0.2879 bird.plain.right.5.3031 bird.plain.right.2.3146|7
+visual|9|balloon+bird|any|both|before|3000|plane.plain.right.5.7 plane.plain.right.6.32 plane.plain.right.2.158 bird.plain.right.0.543 bird.plain.right.1.696 balloon.plain.right.4.1279 plane.plain.right.6.1811 bird.plain.right.5.1917 plane.plain.right.2.2152 bird.plain.right.4.2232 plane.plain.right.1.2331 balloon.plain.right.3.2331 plane.plain.right.0.2439 bird.plain.right.3.3155 plane.plain.right.5.3164|7
+# 2027-01-06
+logic|1|circle<triangle moon<circle|triangle moon circle|triangle circle moon
+logic|1|moon>star star>circle|circle moon star|moon star circle
+logic|3|moon>heart star<heart circle<star|circle star heart moon|moon heart star circle
+logic|3|heart<circle triangle<heart triangle>star|triangle heart circle star|circle heart triangle star
+logic|5|moon=3 moon+2=circle|circle|5
+logic|5|moon=triangle+2 6=triangle|moon|8
+logic|7|star=circle+6 moon=circle+star circle=2|moon|10
+logic|7|triangle=circle+6 circle+triangle=heart circle=1|heart|8
+logic|9|heart+triangle=13 heart=triangle+1|heart|7
+logic|9|triangle+circle=7 circle+1=triangle|triangle|4
+path|1|3×3|4 3 2 2 1 1 4 3 2|right and down|13|0 1 4 7 8
+path|1|3×3|1 4 2 3 3 2 1 4 3|right and down|13|0 1 4 5 8
+path|3|3×3|5 4 1 5 6 7 1 3 7|right and down|30|0 3 4 5 8
+path|3|3×3|5 6 5 7 7 3 7 5 3|right and down|24|0 1 4 5 8
+path|5|3×3|7 10 5 2 9 6 14 4 6|right and down|28|0 3 4 7 8
+path|5|3×3|4 7 8 2 14 6 11 14 7|right and down|41|0 3 4 7 8
+path|7|3×3|2 2 5 4 7 2 6 3 1|any|23|0 3 4 1 2 5 8
+path|7|3×3|9 2 3 6 4 7 2 3 8|any|28|0 3 6 7 8
+path|9|3×4|7 5 3 9 4 2 2 1 9 4 1 9|any|33|0 1 4 7 6 9 10 11
+path|9|3×4|8 2 8 5 1 3 1 7 6 4 5 6|any|35|0 1 4 3 6 7 10 11
+memory|1|heart circle triangle|forwards|700
+memory|1|triangle heart moon|forwards|700
+memory|3|moon heart triangle moon|forwards|600
+memory|3|square star square triangle|forwards|600
+memory|5|heart triangle circle star square|forwards|500
+memory|5|heart circle moon star heart|forwards|500
+memory|7|circle moon square triangle square star moon|forwards|420
+memory|7|circle star moon heart triangle moon circle|forwards|420
+memory|9|triangle circle square moon square|backwards|500
+memory|9|heart star square circle heart|backwards|500
+spotlight|1|truck|cake cloud house truck iceCream spanner hammer rocket cup|0°|24|48,72 55,32 33,49 49,49 73,71 21,77 76,44 25,22 77,32|800
+spotlight|1|bell|chair bell paw scissors burger leaf train cup tree|0°|24|28,72 75,72 71,50 50,21 78,30 29,33 30,48 54,67 55,49|800
+spotlight|3|egg|pencil house rocket chair spanner plane egg bed flower|0°|20|70,48 21,79 26,22 56,48 26,51 50,68 78,24 44,27 74,70|720
+spotlight|3|glass|train bed bulb umbrella truck rocket sofa car glass|0°|20|48,69 33,29 25,50 54,44 30,70 76,45 75,26 77,75 51,33|720
+spotlight|5|paw|tree flower anchor cloud paw sun leaf motorbike egg|0°|17|50,28 69,79 25,77 45,67 26,24 76,22 68,55 55,48 26,46|660
+spotlight|5|pizza|tractor pizza key cake glass burger iceCream tree egg|0°|17|56,79 51,28 29,23 56,53 26,68 76,32 68,77 24,47 67,44|660
+spotlight|7|cake|cake egg pizza chair anchor iceCream burger glass scissors|46°|15|76,69 28,29 30,73 75,21 69,46 47,25 44,73 49,47 29,44|620
+spotlight|7|brush|cake spanner hammer key scissors flower brush pencil paw|-21°|15|69,28 47,23 71,68 75,56 29,78 48,44 33,53 52,73 25,32|620
+spotlight|9|flower|leaf train iceCream paw pizza cloud sun flower tree|33°|13|23,74 49,44 55,22 56,75 76,74 79,51 23,31 22,46 77,32|560
+spotlight|9|glass|hammer tree glass iceCream pizza cake motorbike egg burger|-26°|13|79,52 21,69 77,24 53,53 25,21 54,69 67,77 56,24 26,48|560
+# 2027-01-07
+picture|1|balloon|2×2|0 2 3 1|any|2 of 4
+picture|1|rocket|2×2|1 3 2 0|any|2 of 4
+picture|3|fish|2×3|0 2 5 1 4 3|any|3 of 5
+picture|3|house|2×3|1 5 2 0 4 3|any|3 of 5
+picture|5|rocket|3×3|1 3 2 8 7 5 6 4 0|any|4 of 6
+picture|5|fish|3×3|3 1 6 2 4 0 5 7 8|any|4 of 6
+picture|7|boat|2×3|0 5 1 2 4 3|neighbours|3 of 5
+picture|7|rocket|2×3|0 1 5 3 4 2|neighbours|3 of 5
+picture|9|fish|3×3|0 2 4 6 5 1 3 7 8|neighbours|4 of 6
+picture|9|desert|3×3|2 0 1 4 3 5 6 8 7|neighbours|4 of 6
+calc|1|2 + ? = 10|8
+calc|1|5 + ? = 9|4
+calc|3|? + 18 = 44|26
+calc|3|? + 19 = 30|11
+calc|5|4 × ? = 36|9
+calc|5|8 × ? = 24|3
+calc|7|7 × ? + 11 = 60|7
+calc|7|5 × ? + 13 = 43|6
+calc|9|( 5 + ? ) × 8 = 104|8
+calc|9|( 5 + ? ) × 6 = 48|3
+number|1|7453|forwards|2400
+number|1|4927|forwards|2400
+number|3|61894|forwards|2200
+number|3|20908|forwards|2200
+number|5|372862|forwards|2400
+number|5|639270|forwards|2400
+number|7|30458608|forwards|3400
+number|7|15489675|forwards|3400
+number|9|91368|backwards|3000
+number|9|60576|backwards|3000
+visual|1|balloon|any|both|before|4000|bird.plain.right.4.1011 balloon.plain.right.5.1609 balloon.plain.right.3.2108 balloon.plain.right.6.2965|3
+visual|1|balloon|any|both|before|4000|balloon.plain.left.2.1018 balloon.plain.left.0.1916 plane.plain.left.5.1925 balloon.plain.left.3.2838|3
+visual|3|balloon|any|both|before|3600|balloon.plain.left.3.43 balloon.plain.left.0.640 plane.plain.left.6.691 balloon.plain.left.5.1041 plane.plain.left.2.1797 bird.plain.left.0.1830 balloon.plain.left.1.1935 plane.plain.left.4.2269|4
+visual|3|balloon|any|both|before|3600|balloon.plain.right.6.84 bird.plain.right.1.684 balloon.plain.right.6.835 plane.plain.right.5.1621 balloon.plain.right.3.1645 balloon.plain.right.4.1890 bird.plain.right.5.2849 bird.plain.right.0.3066 balloon.plain.right.2.3106|5
+visual|5|plane|blue|both|before|3400|plane.blue.right.4.46 bird.red.right.0.68 plane.blue.right.5.290 plane.blue.right.2.328 plane.blue.right.6.909 plane.blue.right.3.1469 plane.red.right.4.2115 plane.red.right.1.2240 plane.red.right.2.2494 balloon.red.right.6.3102 plane.red.right.0.3196|5
+visual|5|plane|red|both|before|3400|plane.red.left.2.13 plane.red.left.6.477 plane.blue.left.3.608 plane.red.left.1.1078 plane.blue.left.6.1260 plane.red.left.4.1504 plane.blue.left.5.1571 plane.red.left.0.1899 plane.red.left.3.1946 bird.green.left.1.2064 plane.green.left.2.2107 plane.red.left.0.2930 balloon.red.left.4.3071|7
+visual|7|bird|blue|both|before|3000|bird.red.left.2.161 balloon.red.left.3.180 bird.red.left.4.407 bird.red.left.6.532 bird.blue.left.1.655 bird.blue.left.2.1064 balloon.red.left.4.1231 bird.red.left.6.1336 bird.red.left.0.1458 bird.blue.left.3.1863 bird.red.left.5.1922 bird.blue.left.0.2495 bird.blue.left.5.2591 balloon.red.left.1.2787|5
+visual|7|balloon|green|both|before|3000|balloon.red.right.0.238 balloon.green.right.6.380 balloon.green.right.1.388 balloon.blue.right.5.431 balloon.green.right.4.728 plane.blue.right.3.809 balloon.green.right.2.885 plane.red.right.1.1624 balloon.red.right.3.1734 balloon.green.right.6.1824 balloon.green.right.0.2072 plane.green.right.5.2155 balloon.red.right.1.2472 balloon.green.right.4.2665 balloon.red.right.5.3011 balloon.blue.right.2.3066|7
+visual|9|plane+balloon|any|both|before|3000|plane.plain.right.6.68 bird.plain.right.3.167 bird.plain.right.5.559 bird.plain.right.4.897 bird.plain.right.0.953 balloon.plain.right.6.1375 balloon.plain.right.2.1578 balloon.plain.right.5.1595 bird.plain.right.4.1615 plane.plain.right.3.1643 balloon.plain.right.0.1816 balloon.plain.right.6.2334 bird.plain.right.1.2406 bird.plain.right.0.2417 balloon.plain.right.5.2771 bird.plain.right.1.3075 balloon.plain.right.2.3187|9
+visual|9|balloon+bird|any|both|before|3000|bird.plain.right.5.25 balloon.plain.right.2.35 plane.plain.right.4.38 plane.plain.right.1.180 balloon.plain.right.1.815 plane.plain.right.5.848 plane.plain.right.6.935 plane.plain.right.0.1122 balloon.plain.right.4.1607 plane.plain.right.3.2220 plane.plain.right.0.2294 balloon.plain.right.6.2395 plane.plain.right.2.2588 balloon.plain.right.1.2764 balloon.plain.right.4.2769 balloon.plain.right.3.2923 bird.plain.right.6.3018 balloon.plain.right.0.3164|10
+# 2027-01-08
+logic|1|star>circle circle>moon|star moon circle|star circle moon
+logic|1|circle<moon triangle<circle|triangle circle moon|moon circle triangle
+logic|3|triangle<star triangle>heart heart>circle|triangle heart circle star|star triangle heart circle
+logic|3|triangle>circle heart<circle heart>moon|circle heart moon triangle|triangle circle heart moon
+logic|5|heart=star+4 star=6|heart|10
+logic|5|star=triangle+1 6=triangle|star|7
+logic|7|heart=circle+triangle triangle=circle+4 circle=2|heart|8
+logic|7|circle=1 circle+moon=heart moon=circle+4|heart|6
+logic|9|moon=heart+5 moon+heart=15|moon|10
+logic|9|12=star+heart star=heart+4|star|8
+path|1|3×3|3 4 4 1 4 1 2 2 4|right and down|13|0 3 4 5 8
+path|1|3×3|2 4 4 1 2 2 3 3 1|right and down|9|0 3 4 7 8
+path|3|3×3|8 1 5 8 8 4 2 6 1|right and down|19|0 1 2 5 8
+path|3|3×3|7 9 7 5 9 9 8 3 4|right and down|38|0 1 4 5 8
+path|5|3×3|6 14 9 4 10 6 3 15 10|right and down|46|0 1 4 5 8
+path|5|3×3|11 12 2 2 12 13 9 6 4|right and down|45|0 1 4 7 8
+path|7|3×3|4 5 7 8 5 3 9 6 6|any|29|0 3 4 7 8
+path|7|3×3|4 7 7 3 5 4 2 7 6|any|40|0 1 2 5 4 7 8
+path|9|3×4|1 1 8 9 5 7 7 4 6 9 6 9|any|58|0 1 2 5 8 7 6 9 10 11
+path|9|3×4|1 4 1 3 5 6 2 4 8 9 5 6|any|50|0 1 4 5 8 7 6 9 10 11
+memory|1|heart square star|forwards|700
+memory|1|triangle square star|forwards|700
+memory|3|circle square moon triangle|forwards|600
+memory|3|circle heart triangle square|forwards|600
+memory|5|triangle square circle moon triangle|forwards|500
+memory|5|square circle star circle star|forwards|500
+memory|7|heart star moon circle moon heart square|forwards|420
+memory|7|circle heart circle triangle heart star moon|forwards|420
+memory|9|square triangle square heart circle|backwards|500
+memory|9|heart triangle square moon square|backwards|500
+spotlight|1|house|bus egg bell house rocket iceCream tractor anchor pencil|0°|24|31,78 73,56 51,26 45,46 26,27 73,27 30,47 53,70 68,77|800
+spotlight|1|motorbike|bell hammer chair house motorbike rocket pizza cloud sofa|0°|24|32,54 77,68 47,54 49,32 68,21 25,74 76,55 49,78 32,27|800
+spotlight|3|sun|sun burger bulb scissors rocket bed house spanner sofa|0°|20|79,56 32,67 75,31 52,69 68,71 24,26 50,56 48,28 32,50|720
+spotlight|3|spanner|plane cloud house spanner chair tree flower train motorbike|0°|20|78,30 22,29 47,30 47,74 44,53 28,74 33,48 68,49 73,67|720
+spotlight|5|sofa|bulb bed headphones house hammer chair cup bus sofa|0°|17|76,67 25,30 75,28 54,74 75,46 55,54 29,72 53,32 24,53|660
+spotlight|5|cup|cup bed burger chair house bulb tree sofa bus|0°|17|33,27 75,71 56,52 33,68 71,56 53,71 76,33 30,44 51,27|660
+spotlight|7|bulb|bed sun hammer cup house bulb pencil sofa chair|44°|15|79,24 33,28 21,52 56,51 45,79 78,56 76,72 30,71 51,30|620
+spotlight|7|house|rocket house chair sofa sun cup bus bed bulb|47°|15|79,48 30,47 75,22 46,44 69,78 27,75 48,29 27,28 48,74|620
+spotlight|9|bus|bus umbrella train tractor car motorbike cloud truck bulb|-24°|13|68,56 67,26 47,77 78,67 48,52 29,70 28,24 56,33 31,56|560
+spotlight|9|bed|bulb bed chair house cup sofa anchor spanner burger|28°|13|54,25 79,45 47,46 33,44 30,72 44,79 33,33 71,74 69,32|560
+# 2027-01-09
+picture|1|balloon|2×2|3 0 2 1|any|2 of 4
+picture|1|fish|2×2|0 2 3 1|any|2 of 4
+picture|3|desert|2×3|3 4 0 2 1 5|any|3 of 5
+picture|3|boat|2×3|5 2 4 3 1 0|any|3 of 5
+picture|5|house|3×3|3 1 2 6 5 7 0 4 8|any|4 of 6
+picture|5|house|3×3|0 1 8 2 4 3 5 7 6|any|4 of 6
+picture|7|balloon|2×3|4 1 0 5 2 3|neighbours|3 of 5
+picture|7|rocket|2×3|4 1 2 3 0 5|neighbours|3 of 5
+picture|9|desert|3×3|1 0 2 4 3 7 6 8 5|neighbours|4 of 6
+picture|9|desert|3×3|1 0 2 6 5 4 3 8 7|neighbours|4 of 6
+calc|1|4 + ? = 9|5
+calc|1|2 + ? = 4|2
+calc|3|? + 27 = 46|19
+calc|3|? + 18 = 52|34
+calc|5|8 × ? = 48|6
+calc|5|5 × ? = 15|3
+calc|7|7 × ? + 5 = 54|7
+calc|7|5 × ? + 20 = 35|3
+calc|9|( 5 + ? ) × 8 = 56|2
+calc|9|( 2 + ? ) × 4 = 36|7
+number|1|3162|forwards|2400
+number|1|6128|forwards|2400
+number|3|64157|forwards|2200
+number|3|21850|forwards|2200
+number|5|860291|forwards|2400
+number|5|749059|forwards|2400
+number|7|62632073|forwards|3400
+number|7|92478635|forwards|3400
+number|9|12180|backwards|3000
+number|9|50581|backwards|3000
+visual|1|plane|any|both|before|4000|bird.plain.left.5.655 plane.plain.left.3.1002 plane.plain.left.1.2191 plane.plain.left.4.2242|3
+visual|1|balloon|any|both|before|4000|balloon.plain.right.5.292 plane.plain.right.2.1660 balloon.plain.right.4.1820 balloon.plain.right.1.1841|3
+visual|3|plane|any|both|before|3600|plane.plain.right.1.313 plane.plain.right.3.466 bird.plain.right.4.746 balloon.plain.right.2.828 bird.plain.right.0.1395 balloon.plain.right.4.1545 plane.plain.right.6.1652 plane.plain.right.5.1857 plane.plain.right.2.2337 plane.plain.right.0.2857 plane.plain.right.6.2877|7
+visual|3|plane|any|both|before|3600|balloon.plain.right.6.547 plane.plain.right.2.1092 plane.plain.right.0.1718 plane.plain.right.4.1873 bird.plain.right.1.1950 plane.plain.right.5.2395 plane.plain.right.6.2756 bird.plain.right.1.2834 plane.plain.right.0.2941 plane.plain.right.4.2971 bird.plain.right.3.3192|7
+visual|5|plane|green|both|before|3400|bird.green.left.4.399 plane.blue.left.5.1024 plane.red.left.3.1027 balloon.green.left.1.1066 plane.green.left.0.1505 plane.green.left.2.1666 plane.green.left.6.2201 plane.red.left.4.2317 plane.green.left.5.2418 plane.blue.left.1.2790 plane.green.left.3.3081 plane.green.left.6.3186|6
+visual|5|plane|blue|both|before|3400|plane.blue.left.6.609 plane.red.left.5.971 plane.blue.left.1.1111 plane.red.left.3.1235 balloon.red.left.4.1528 plane.blue.left.2.1859 plane.blue.left.0.2025 plane.blue.left.3.2091 plane.blue.left.5.2441 plane.green.left.2.2548 plane.red.left.0.2848 plane.blue.left.6.2852 bird.green.left.4.3063|7
+visual|7|balloon|red|both|before|3000|balloon.red.left.6.38 plane.green.left.3.354 balloon.red.left.0.355 balloon.red.left.4.404 bird.red.left.2.715 balloon.blue.left.1.775 balloon.red.left.5.1095 balloon.green.left.3.1192 balloon.red.left.2.1328 balloon.green.left.1.2119 plane.red.left.0.2224 balloon.blue.left.6.2320 balloon.red.left.5.2457 balloon.green.left.3.2467 balloon.green.left.4.2884|6
+visual|7|balloon|green|both|before|3000|balloon.red.right.1.49 balloon.red.right.3.58 balloon.green.right.2.334 bird.green.right.4.351 plane.blue.right.0.763 balloon.red.right.3.809 balloon.green.right.1.965 balloon.green.right.6.1689 plane.blue.right.2.1696 balloon.red.right.1.1899 balloon.green.right.5.1926 balloon.green.right.2.2375 balloon.red.right.0.2575 balloon.green.right.4.2619 balloon.green.right.6.2638 balloon.blue.right.5.2827|7
+visual|9|balloon+plane|any|both|before|3000|plane.plain.left.3.275 bird.plain.left.0.344 plane.plain.left.2.355 bird.plain.left.4.704 bird.plain.left.3.1111 balloon.plain.left.5.1168 plane.plain.left.0.1213 balloon.plain.left.1.1372 plane.plain.left.0.1857 plane.plain.left.6.1897 plane.plain.left.2.2015 bird.plain.left.5.2027 bird.plain.left.1.2054 plane.plain.left.4.2410 bird.plain.left.6.2586 bird.plain.left.1.2889 plane.plain.left.2.3150 bird.plain.left.3.3159|10
+visual|9|balloon+bird|any|both|before|3000|plane.plain.right.0.275 plane.plain.right.3.515 plane.plain.right.4.619 balloon.plain.right.6.665 plane.plain.right.5.826 balloon.plain.right.2.1176 plane.plain.right.1.1195 bird.plain.right.4.1352 bird.plain.right.5.1636 plane.plain.right.1.1928 balloon.plain.right.0.2080 balloon.plain.right.3.2206 plane.plain.right.6.2292 plane.plain.right.2.2922 balloon.plain.right.1.3095|7
+# 2027-01-10
+logic|1|triangle>heart heart>circle|heart circle triangle|triangle heart circle
+logic|1|star>circle circle>heart|star heart circle|star circle heart
+logic|3|circle<heart moon<circle moon>star|star moon circle heart|heart circle moon star
+logic|3|triangle<moon circle<triangle circle>star|triangle moon circle star|moon triangle circle star
+logic|5|circle=moon+4 5=moon|circle|9
+logic|5|moon=heart+3 1=heart|moon|4
+logic|7|triangle=star+1 1=star star+triangle=circle|circle|3
+logic|7|moon+6=heart 1=moon triangle=moon+heart|triangle|8
+logic|9|star+3=heart heart+star=9|heart|6
+logic|9|triangle=heart+3 9=triangle+heart|triangle|6
+path|1|3×3|3 2 4 4 2 1 1 4 4|right and down|17|0 3 4 7 8
+path|1|3×3|4 2 4 4 1 2 3 4 1|right and down|16|0 3 6 7 8
+path|3|3×3|6 9 2 8 8 9 8 1 3|right and down|29|0 1 2 5 8
+path|3|3×3|7 3 5 1 2 5 9 2 2|right and down|14|0 3 4 7 8
+path|5|3×3|15 10 12 12 4 10 14 11 4|right and down|45|0 3 4 5 8
+path|5|3×3|9 4 7 15 13 8 13 4 4|right and down|38|0 1 4 5 8
+path|7|3×3|8 9 4 8 1 6 2 5 6|any|30|0 1 4 5 8
+path|7|3×3|4 1 7 4 5 4 6 3 6|any|20|0 1 4 5 8
+path|9|3×4|2 3 1 3 8 5 7 4 9 3 1 7|any|42|0 1 2 5 8 7 6 9 10 11
+path|9|3×4|1 9 7 3 6 7 2 1 3 4 8 2|any|44|0 1 2 5 8 7 6 9 10 11
+memory|1|square star square|forwards|700
+memory|1|heart square heart|forwards|700
+memory|3|heart moon triangle circle|forwards|600
+memory|3|circle heart moon triangle|forwards|600
+memory|5|circle square heart moon square|forwards|500
+memory|5|circle square moon square triangle|forwards|500
+memory|7|heart square moon circle moon heart triangle|forwards|420
+memory|7|star moon star square circle triangle heart|forwards|420
+memory|9|star heart star square moon|backwards|500
+memory|9|star triangle star moon triangle|backwards|500
+spotlight|1|cup|egg scissors cloud pencil car leaf cup tree headphones|0°|24|68,79 67,50 74,32 55,67 54,56 22,76 49,24 31,33 25,50|800
+spotlight|1|car|headphones flower spanner car house glass cake sofa leaf|0°|24|31,72 46,72 48,31 67,24 77,48 21,25 77,75 56,45 27,51|800
+spotlight|3|spanner|car spanner bell pizza egg cup plane paw rocket|0°|20|44,79 45,52 25,67 73,24 79,45 30,26 70,71 44,32 25,50|720
+spotlight|3|spanner|cup bulb bed sun pizza burger spanner leaf headphones|0°|20|25,74 44,49 55,32 45,68 79,75 72,24 30,50 24,28 70,45|720
+spotlight|5|plane|rocket umbrella bulb pencil bell plane truck headphones anchor|0°|17|45,48 72,73 23,30 23,67 68,47 26,51 55,30 74,31 52,74|660
+spotlight|5|scissors|spanner hammer paw bed scissors iceCream brush pencil key|0°|17|29,22 77,28 74,79 32,67 45,27 52,69 30,50 53,45 67,55|660
+spotlight|7|bus|truck bus rocket spanner tractor pizza motorbike car train|25°|15|67,79 26,53 45,31 78,56 33,29 73,33 56,78 28,71 50,54|620
+spotlight|7|glass|glass egg iceCream pencil burger cake pizza rocket anchor|26°|15|56,72 31,56 56,31 67,52 50,53 75,79 30,77 25,29 72,26|620
+spotlight|9|train|bell car truck motorbike train scissors tractor anchor bus|25°|13|46,28 49,47 26,32 71,46 69,73 21,53 76,21 45,76 23,72|560
+spotlight|9|iceCream|pizza burger glass tree egg hammer anchor cake iceCream|-43°|13|50,68 72,26 79,55 29,70 48,48 25,22 73,78 23,54 50,33|560
+# 2027-01-11
+picture|1|rocket|2×2|0 3 1 2|any|2 of 4
+picture|1|balloon|2×2|0 3 1 2|any|2 of 4
+picture|3|rocket|2×3|3 5 2 1 4 0|any|3 of 5
+picture|3|balloon|2×3|2 5 0 4 3 1|any|3 of 5
+picture|5|fish|3×3|7 1 2 3 8 0 6 4 5|any|4 of 6
+picture|5|balloon|3×3|0 8 3 2 1 4 6 7 5|any|4 of 6
+picture|7|fish|2×3|1 3 2 0 5 4|neighbours|3 of 5
+picture|7|house|2×3|3 0 1 2 4 5|neighbours|3 of 5
+picture|9|desert|3×3|1 0 2 3 5 7 6 8 4|neighbours|4 of 6
+picture|9|rocket|3×3|0 2 1 3 7 4 6 8 5|neighbours|4 of 6
+calc|1|5 + ? = 7|2
+calc|1|13 + ? = 16|3
+calc|3|? + 21 = 46|25
+calc|3|? + 25 = 36|11
+calc|5|3 × ? = 24|8
+calc|5|9 × ? = 72|8
+calc|7|5 × ? + 4 = 49|9
+calc|7|3 × ? + 14 = 38|8
+calc|9|( 9 + ? ) × 7 = 77|2
+calc|9|( 3 + ? ) × 9 = 45|2
+number|1|3063|forwards|2400
+number|1|3180|forwards|2400
+number|3|91786|forwards|2200
+number|3|35860|forwards|2200
+number|5|856246|forwards|2400
+number|5|705024|forwards|2400
+number|7|62014526|forwards|3400
+number|7|50786216|forwards|3400
+number|9|81709|backwards|3000
+number|9|17639|backwards|3000
+visual|1|balloon|any|both|before|4000|balloon.plain.left.4.859 balloon.plain.left.3.1808 plane.plain.left.0.2354 balloon.plain.left.2.2907 balloon.plain.left.6.3020|4
+visual|1|bird|any|both|before|4000|plane.plain.left.6.1360 bird.plain.left.1.1774 bird.plain.left.2.1882 bird.plain.left.5.2072|3
+visual|3|balloon|any|both|before|3600|balloon.plain.right.6.222 balloon.plain.right.3.1407 plane.plain.right.6.1875 plane.plain.right.0.2510 balloon.plain.right.5.2544 balloon.plain.right.2.2780 plane.plain.right.1.2925 plane.plain.right.4.3194|4
+visual|3|plane|any|both|before|3600|plane.plain.left.4.139 plane.plain.left.1.667 balloon.plain.left.6.1190 plane.plain.left.2.1716 bird.plain.left.4.1931 balloon.plain.left.0.2005 plane.plain.left.5.2551 plane.plain.left.3.2723 balloon.plain.left.0.2885|5
+visual|5|bird|blue|both|before|3400|bird.blue.right.5.791 bird.green.right.6.1296 bird.blue.right.0.1352 bird.red.right.3.1360 plane.red.right.2.2064 bird.blue.right.4.2134 balloon.green.right.0.2281 bird.red.right.5.2301 bird.blue.right.1.2835 bird.blue.right.6.3063 bird.green.right.3.3069|5
+visual|5|balloon|red|both|before|3400|balloon.green.right.2.603 balloon.red.right.6.657 balloon.red.right.5.807 balloon.red.right.0.1040 bird.green.right.4.1271 balloon.red.right.2.1833 balloon.green.right.3.1851 balloon.green.right.0.2252 balloon.green.right.6.2375 bird.red.right.4.2798 balloon.red.right.1.3000|5
+visual|7|plane|green|both|before|3000|plane.green.left.1.127 plane.red.left.0.131 plane.red.left.2.526 plane.green.left.5.768 plane.green.left.6.795 plane.blue.left.3.802 balloon.green.left.4.1014 plane.green.left.1.1270 balloon.red.left.5.1380 plane.green.left.2.1885 bird.blue.left.4.1918 plane.green.left.3.1932 plane.green.left.2.2622 plane.red.left.4.2726 plane.red.left.0.2805 plane.blue.left.1.2979 plane.green.left.6.3038|8
+visual|7|balloon|green|both|before|3000|balloon.green.right.2.398 balloon.green.right.4.542 bird.red.right.6.646 plane.blue.right.3.657 balloon.green.right.5.663 balloon.red.right.0.714 balloon.blue.right.1.927 plane.green.right.6.1290 balloon.red.right.2.1395 balloon.blue.right.3.1826 balloon.blue.right.0.2282 balloon.green.right.1.2760 balloon.blue.right.5.2775 balloon.green.right.4.3046 balloon.green.right.2.3122|6
+visual|9|plane+balloon|any|both|before|3000|plane.plain.left.4.31 plane.plain.left.1.55 plane.plain.left.2.338 bird.plain.left.5.618 bird.plain.left.6.664 bird.plain.left.3.946 balloon.plain.left.1.1548 plane.plain.left.0.1563 bird.plain.left.5.2027 bird.plain.left.3.2130 bird.plain.left.0.2287 balloon.plain.left.4.2294 plane.plain.left.6.2366 plane.plain.left.2.2441 bird.plain.left.1.2856 bird.plain.left.3.2898 plane.plain.left.6.3199|9
+visual|9|plane+bird|any|both|before|3000|bird.plain.right.5.100 plane.plain.right.3.348 balloon.plain.right.2.368 balloon.plain.right.6.621 balloon.plain.right.0.690 bird.plain.right.6.1502 balloon.plain.right.3.1645 plane.plain.right.4.1657 plane.plain.right.1.1664 balloon.plain.right.5.2156 bird.plain.right.2.2331 balloon.plain.right.4.2380 plane.plain.right.0.2562 bird.plain.right.1.2847 balloon.plain.right.5.2976 balloon.plain.right.6.3131|8
+# 2027-01-12
+logic|1|heart>moon moon>triangle|heart triangle moon|heart moon triangle
+logic|1|star<moon circle<star|moon circle star|moon star circle
+logic|3|circle>star triangle<star moon<triangle|triangle circle moon star|circle star triangle moon
+logic|3|moon<triangle moon>star heart<star|star moon heart triangle|triangle moon star heart
+logic|5|circle=5 circle+3=triangle|triangle|8
+logic|5|moon+3=star moon=4|star|7
+logic|7|circle=1 circle+moon=heart circle+4=moon|heart|6
+logic|7|star+6=triangle heart=star+triangle 2=star|heart|10
+logic|9|8=circle+moon moon+4=circle|circle|6
+logic|9|triangle+4=star 14=star+triangle|star|9
+path|1|3×3|2 3 4 2 2 4 3 1 1|right and down|8|0 3 4 7 8
+path|1|3×3|3 2 2 1 4 1 3 4 3|right and down|15|0 3 4 7 8
+path|3|3×3|5 8 3 9 1 3 3 7 1|right and down|25|0 3 6 7 8
+path|3|3×3|4 1 7 8 2 9 8 3 8|right and down|29|0 1 2 5 8
+path|5|3×3|15 6 4 9 2 5 6 10 4|right and down|34|0 1 2 5 8
+path|5|3×3|3 14 9 8 2 6 12 10 2|right and down|31|0 1 4 7 8
+path|7|3×3|8 8 8 1 2 1 2 7 1|any|13|0 3 4 5 8
+path|7|3×3|4 2 7 2 9 1 4 5 6|any|20|0 1 2 5 8
+path|9|3×4|5 4 4 6 4 9 4 8 2 5 1 6|any|28|0 1 4 7 10 11
+path|9|3×4|4 4 8 1 1 7 9 7 8 8 3 3|any|43|0 3 6 9 10 7 8 11
+memory|1|square triangle circle|forwards|700
+memory|1|star circle triangle|forwards|700
+memory|3|moon triangle moon star|forwards|600
+memory|3|circle heart star heart|forwards|600
+memory|5|circle star square circle triangle|forwards|500
+memory|5|heart square circle star circle|forwards|500
+memory|7|square circle triangle star moon circle triangle|forwards|420
+memory|7|moon triangle circle square circle moon heart|forwards|420
+memory|9|star square star triangle heart|backwards|500
+memory|9|moon star triangle star square|backwards|500
+spotlight|1|train|pencil cake bulb cloud bell key train burger rocket|0°|24|55,52 46,24 33,69 69,73 22,22 23,52 72,50 68,23 52,69|800
+spotlight|1|flower|motorbike spanner bed cup tractor house flower iceCream car|0°|24|24,49 45,52 28,31 79,79 70,55 26,70 67,26 50,24 47,78|800
+spotlight|3|brush|house cloud train leaf car brush plane cup flower|0°|20|50,69 67,74 69,32 52,31 27,70 33,33 71,47 47,46 29,56|720
+spotlight|3|glass|glass paw bus anchor car pencil chair tree bell|0°|20|27,77 72,49 72,78 70,30 56,46 46,67 23,24 25,47 44,28|720
+spotlight|5|bus|truck iceCream paw motorbike bus train tractor flower car|0°|17|79,52 46,23 30,71 49,75 30,24 47,54 25,45 78,75 71,28|660
+spotlight|5|paw|leaf tree cloud paw sun flower bulb house iceCream|0°|17|71,77 48,24 67,30 51,68 21,71 79,46 55,53 29,24 21,45|660
+spotlight|7|cup|glass bulb chair iceCream sofa brush bed cup house|59°|15|48,48 32,33 28,67 47,23 74,45 45,67 71,33 21,53 79,72|620
+spotlight|7|burger|house burger pizza iceCream glass egg cloud cake spanner|-47°|15|24,23 67,70 52,72 52,26 73,28 72,55 28,44 46,45 22,77|620
+spotlight|9|bulb|sofa cup bulb bed chair tree house anchor leaf|-43°|13|52,21 52,55 74,31 25,73 73,72 24,31 49,76 30,56 71,54|560
+spotlight|9|cake|egg burger pizza hammer anchor iceCream bell glass cake|52°|13|27,77 51,52 53,28 48,68 73,79 75,48 74,26 28,30 25,47|560
+# 2027-01-13
+picture|1|balloon|2×2|2 3 0 1|any|2 of 4
+picture|1|boat|2×2|0 3 1 2|any|2 of 4
+picture|3|rocket|2×3|0 3 4 1 5 2|any|3 of 5
+picture|3|boat|2×3|0 4 2 5 3 1|any|3 of 5
+picture|5|fish|3×3|5 8 1 3 4 2 6 7 0|any|4 of 6
+picture|5|balloon|3×3|7 1 2 3 0 4 8 5 6|any|4 of 6
+picture|7|house|2×3|0 1 5 3 4 2|neighbours|3 of 5
+picture|7|balloon|2×3|2 3 0 5 4 1|neighbours|3 of 5
+picture|9|desert|3×3|1 0 2 4 6 8 3 7 5|neighbours|4 of 6
+picture|9|fish|3×3|0 2 5 3 8 1 6 4 7|neighbours|4 of 6
+calc|1|12 + ? = 19|7
+calc|1|14 + ? = 18|4
+calc|3|? + 18 = 42|24
+calc|3|? + 17 = 33|16
+calc|5|2 × ? = 12|6
+calc|5|3 × ? = 9|3
+calc|7|3 × ? + 14 = 29|5
+calc|7|7 × ? + 5 = 54|7
+calc|9|( 10 + ? ) × 6 = 78|3
+calc|9|( 3 + ? ) × 8 = 120|12
+number|1|3276|forwards|2400
+number|1|1090|forwards|2400
+number|3|29853|forwards|2200
+number|3|25728|forwards|2200
+number|5|794025|forwards|2400
+number|5|328476|forwards|2400
+number|7|42974892|forwards|3400
+number|7|58708549|forwards|3400
+number|9|17249|backwards|3000
+number|9|96862|backwards|3000
+visual|1|bird|any|both|before|4000|bird.plain.left.6.747 bird.plain.left.2.1083 bird.plain.left.3.1483 plane.plain.left.5.1820|3
+visual|1|plane|any|both|before|4000|plane.plain.right.5.465 plane.plain.right.4.513 plane.plain.right.0.760 balloon.plain.right.3.1568 plane.plain.right.6.2097|4
+visual|3|balloon|any|both|before|3600|balloon.plain.left.4.618 balloon.plain.left.3.676 plane.plain.left.1.859 plane.plain.left.5.974 balloon.plain.left.2.1025 balloon.plain.left.4.1351 plane.plain.left.3.1401 balloon.plain.left.0.1686 balloon.plain.left.6.1938 plane.plain.left.2.2500 balloon.plain.left.1.2514|7
+visual|3|bird|any|both|before|3600|balloon.plain.right.3.93 balloon.plain.right.4.419 bird.plain.right.0.611 bird.plain.right.5.726 bird.plain.right.2.1884 plane.plain.right.0.1981 bird.plain.right.1.2057 bird.plain.right.6.2375 bird.plain.right.4.2754 balloon.plain.right.3.2970|6
+visual|5|plane|red|both|before|3400|bird.green.left.0.329 plane.red.left.6.370 plane.green.left.4.391 plane.blue.left.5.523 plane.red.left.1.1390 plane.red.left.6.1483 plane.red.left.2.1548 bird.red.left.5.2296 plane.blue.left.4.2465 plane.red.left.3.2535 plane.green.left.1.3186|5
+visual|5|plane|red|both|before|3400|plane.red.left.3.602 bird.green.left.4.763 plane.red.left.5.1304 plane.green.left.6.1597 plane.red.left.4.1690 plane.blue.left.2.1821 plane.green.left.1.1884 balloon.blue.left.6.2336 plane.green.left.3.2495 plane.red.left.0.2512 plane.red.left.2.3154|5
+visual|7|bird|blue|both|before|3000|bird.green.left.5.38 bird.red.left.1.48 bird.green.left.0.190 bird.blue.left.4.385 bird.red.left.2.446 bird.blue.left.3.522 plane.blue.left.1.784 bird.red.left.6.1090 bird.blue.left.3.1409 bird.blue.left.2.1444 bird.blue.left.4.1569 plane.red.left.0.1610 bird.blue.left.6.1768 balloon.blue.left.0.2366 bird.blue.left.5.2621 bird.green.left.1.2885 bird.blue.left.6.2903|8
+visual|7|plane|blue|both|before|3000|plane.blue.left.4.128 plane.blue.left.0.607 plane.green.left.1.672 plane.red.left.3.771 plane.blue.left.5.885 bird.red.left.6.922 bird.green.left.2.1566 plane.blue.left.0.1688 plane.blue.left.6.1697 plane.blue.left.5.1873 plane.red.left.1.2059 plane.blue.left.2.2453 plane.blue.left.3.2721 plane.green.left.5.2754 plane.blue.left.0.2960 plane.red.left.4.2965 plane.red.left.6.3140 bird.red.left.2.3160|9
+visual|9|plane+balloon|any|both|before|3000|plane.plain.right.1.43 bird.plain.right.3.352 bird.plain.right.0.447 bird.plain.right.6.627 plane.plain.right.5.885 bird.plain.right.2.914 bird.plain.right.1.992 plane.plain.right.0.1550 bird.plain.right.4.1654 balloon.plain.right.1.1722 bird.plain.right.5.1789 plane.plain.right.6.1815 plane.plain.right.3.2047 plane.plain.right.0.2200 bird.plain.right.2.2688 balloon.plain.right.4.2701 balloon.plain.right.5.2831 plane.plain.right.3.3098|10
+visual|9|bird+plane|any|both|before|3000|plane.plain.right.2.50 balloon.plain.right.6.218 plane.plain.right.4.227 bird.plain.right.0.514 balloon.plain.right.5.571 balloon.plain.right.3.902 bird.plain.right.6.939 balloon.plain.right.0.1159 balloon.plain.right.2.1680 bird.plain.right.1.1818 bird.plain.right.4.2600 bird.plain.right.3.2662 balloon.plain.right.2.2737 plane.plain.right.6.2849 balloon.plain.right.1.2978 balloon.plain.right.5.3139|8
+# 2027-01-14
+logic|1|triangle<star circle<triangle|triangle circle star|star triangle circle
+logic|1|star<moon heart<star|star moon heart|moon star heart
+logic|3|star>moon moon>heart triangle<heart|star triangle moon heart|star moon heart triangle
+logic|3|triangle<circle triangle>star heart<star|circle triangle heart star|circle triangle star heart
+logic|5|9=circle circle+2=moon|moon|11
+logic|5|triangle+4=star 6=triangle|star|10
+logic|7|circle=moon+heart heart=moon+2 4=moon|circle|10
+logic|7|triangle=2 triangle+star=heart triangle+4=star|heart|8
+logic|9|heart+moon=7 heart=moon+1|heart|4
+logic|9|15=star+triangle star=triangle+3|star|9
+path|1|3×3|1 1 2 2 4 1 3 2 2|right and down|11|0 3 4 7 8
+path|1|3×3|4 4 3 2 4 3 2 1 1|right and down|16|0 1 4 5 8
+path|3|3×3|9 1 9 4 5 3 8 8 5|right and down|28|0 1 4 7 8
+path|3|3×3|8 9 7 5 8 2 9 3 9|right and down|35|0 1 2 5 8
+path|5|3×3|10 7 14 12 10 7 13 6 13|right and down|47|0 1 4 5 8
+path|5|3×3|14 7 10 11 11 12 4 6 14|right and down|49|0 3 6 7 8
+path|7|3×3|9 1 6 4 4 4 8 3 4|any|32|0 3 4 1 2 5 8
+path|7|3×3|9 1 8 1 5 9 4 4 8|any|26|0 3 6 7 8
+path|9|3×4|4 2 6 6 5 3 8 8 6 6 1 9|any|42|0 3 4 5 8 7 10 11
+path|9|3×4|9 1 8 7 8 1 2 2 3 1 9 9|any|56|0 1 2 5 4 3 6 7 10 11
+memory|1|moon square circle|forwards|700
+memory|1|square star circle|forwards|700
+memory|3|star moon star triangle|forwards|600
+memory|3|moon triangle circle star|forwards|600
+memory|5|circle triangle square circle square|forwards|500
+memory|5|circle square triangle heart square|forwards|500
+memory|7|heart triangle square star heart circle triangle|forwards|420
+memory|7|circle heart triangle heart circle moon star|forwards|420
+memory|9|heart star moon heart star|backwards|500
+memory|9|triangle circle moon star heart|backwards|500
+spotlight|1|plane|iceCream bus motorbike house scissors cloud plane tractor pizza|0°|24|21,77 50,32 46,51 75,68 46,72 21,23 72,51 21,49 76,25|800
+spotlight|1|cake|flower cloud bus scissors bell cake bed tree motorbike|0°|24|72,79 56,71 28,50 22,72 31,23 77,51 55,28 47,49 70,23|800
+spotlight|3|plane|plane sun bulb burger spanner iceCream motorbike car pencil|0°|20|25,21 30,70 76,28 75,69 52,22 74,53 44,68 29,47 46,52|720
+spotlight|3|cake|pencil scissors leaf sofa cake house paw hammer brush|0°|20|47,67 71,72 30,23 27,76 21,54 54,33 75,23 75,56 54,50|720
+spotlight|5|train|spanner car motorbike tractor house bell bus train truck|0°|17|44,71 28,49 27,27 72,23 50,22 77,46 23,72 51,48 77,73|660
+spotlight|5|scissors|bell spanner plane sofa scissors brush pencil hammer key|0°|17|23,27 71,55 29,45 55,22 50,79 22,71 71,26 55,52 73,68|660
+spotlight|7|sun|train leaf paw tree flower burger cloud sun motorbike|-31°|15|78,23 50,54 68,50 30,45 29,67 21,26 46,28 69,78 56,69|620
+spotlight|7|bus|tractor car egg house bus pizza motorbike truck train|39°|15|30,74 46,24 26,29 71,25 27,46 47,45 70,73 71,54 50,77|620
+spotlight|9|chair|sofa house tree egg bed cup key chair bulb|32°|13|23,50 53,28 46,70 55,53 72,50 75,31 25,78 68,75 33,24|560
+spotlight|9|sun|bell leaf paw tree cloud sun bulb brush flower|-39°|13|56,24 68,48 28,75 68,70 28,26 24,55 48,78 79,24 56,44|560
+# 2027-01-15
+picture|1|fish|2×2|2 1 3 0|any|2 of 4
+picture|1|house|2×2|0 3 1 2|any|2 of 4
+picture|3|house|2×3|4 2 1 5 0 3|any|3 of 5
+picture|3|house|2×3|0 4 3 1 2 5|any|3 of 5
+picture|5|fish|3×3|3 1 8 0 4 6 7 5 2|any|4 of 6
+picture|5|balloon|3×3|8 5 2 6 4 1 7 3 0|any|4 of 6
+picture|7|balloon|2×3|2 1 0 5 3 4|neighbours|3 of 5
+picture|7|fish|2×3|0 5 2 1 3 4|neighbours|3 of 5
+picture|9|fish|3×3|0 1 7 3 5 2 6 8 4|neighbours|4 of 6
+picture|9|desert|3×3|3 1 2 6 8 5 0 4 7|neighbours|4 of 6
+calc|1|9 + ? = 13|4
+calc|1|15 + ? = 20|5
+calc|3|? + 22 = 42|20
+calc|3|? + 19 = 49|30
+calc|5|4 × ? = 12|3
+calc|5|5 × ? = 30|6
+calc|7|7 × ? + 2 = 37|5
+calc|7|9 × ? + 9 = 45|4
+calc|9|( 5 + ? ) × 5 = 45|4
+calc|9|( 9 + ? ) × 3 = 33|2
+number|1|4903|forwards|2400
+number|1|7195|forwards|2400
+number|3|48652|forwards|2200
+number|3|21518|forwards|2200
+number|5|731891|forwards|2400
+number|5|187169|forwards|2400
+number|7|96482917|forwards|3400
+number|7|73846015|forwards|3400
+number|9|14250|backwards|3000
+number|9|74875|backwards|3000
+visual|1|plane|any|both|before|4000|bird.plain.right.0.541 plane.plain.right.2.774 plane.plain.right.1.2627 plane.plain.right.5.2856|3
+visual|1|bird|any|both|before|4000|plane.plain.left.6.810 bird.plain.left.5.1245 bird.plain.left.2.1983 bird.plain.left.1.2020 bird.plain.left.0.3067|4
+visual|3|plane|any|both|before|3600|balloon.plain.left.3.356 bird.plain.left.5.411 plane.plain.left.0.1400 bird.plain.left.4.1427 plane.plain.left.2.2109 plane.plain.left.5.2134 balloon.plain.left.6.2778 plane.plain.left.1.2820|4
+visual|3|plane|any|both|before|3600|balloon.plain.left.0.671 bird.plain.left.4.796 plane.plain.left.5.847 plane.plain.left.1.1071 balloon.plain.left.2.1414 plane.plain.left.6.2025 plane.plain.left.0.2399 balloon.plain.left.3.2881 plane.plain.left.6.2986 plane.plain.left.5.2999|6
+visual|5|plane|blue|both|before|3400|plane.blue.left.3.59 plane.red.left.2.381 plane.red.left.4.703 plane.green.left.5.838 plane.blue.left.0.1229 plane.blue.left.4.1509 bird.blue.left.1.1854 plane.blue.left.6.2088 bird.blue.left.0.2162 plane.red.left.5.2503 plane.blue.left.2.2700|5
+visual|5|balloon|red|both|before|3400|balloon.blue.left.0.1 balloon.blue.left.1.64 plane.green.left.5.101 balloon.red.left.4.416 balloon.red.left.6.571 balloon.red.left.0.700 balloon.red.left.3.1170 balloon.red.left.2.1403 plane.green.left.6.1922 balloon.blue.left.5.2054 balloon.green.left.3.2281 balloon.red.left.4.2440 balloon.red.left.2.2763|7
+visual|7|balloon|red|both|before|3000|balloon.red.left.5.47 plane.green.left.4.341 balloon.red.left.0.553 balloon.blue.left.2.567 balloon.green.left.6.851 bird.red.left.3.858 balloon.red.left.1.1163 balloon.blue.left.5.1452 balloon.blue.left.6.1627 balloon.green.left.2.2052 balloon.red.left.5.2150 plane.blue.left.4.2165 balloon.red.left.1.2232 balloon.red.left.3.2405 balloon.blue.left.0.2616 balloon.red.left.4.3018|7
+visual|7|plane|red|both|before|3000|plane.green.right.2.27 plane.red.right.4.87 balloon.green.right.3.207 plane.green.right.0.284 plane.red.right.0.899 plane.red.right.1.995 bird.red.right.4.1160 plane.blue.right.2.1178 bird.blue.right.5.1434 plane.red.right.6.1591 plane.red.right.1.1601 plane.red.right.2.2028 plane.red.right.3.2119 plane.blue.right.6.2206 plane.blue.right.4.2466 plane.green.right.0.2693 plane.red.right.3.2728 plane.red.right.5.2862|9
+visual|9|bird+balloon|any|both|before|3000|balloon.plain.right.3.120 bird.plain.right.6.175 bird.plain.right.0.254 plane.plain.right.5.433 bird.plain.right.2.466 plane.plain.right.4.573 bird.plain.right.1.1125 balloon.plain.right.6.1516 bird.plain.right.0.1533 plane.plain.right.3.1538 plane.plain.right.2.1926 plane.plain.right.1.1938 plane.plain.right.4.2031 bird.plain.right.5.2120 plane.plain.right.0.2424 balloon.plain.right.4.2940 bird.plain.right.5.3166 plane.plain.right.2.3169|10
+visual|9|bird+balloon|any|both|before|3000|plane.plain.left.6.154 bird.plain.left.0.330 balloon.plain.left.4.634 plane.plain.left.2.957 plane.plain.left.1.1547 plane.plain.left.2.1571 plane.plain.left.6.1618 plane.plain.left.3.1790 plane.plain.left.0.1883 bird.plain.left.4.2053 balloon.plain.left.5.2149 bird.plain.left.3.2839 bird.plain.left.5.2845 plane.plain.left.1.2880|6
+# 2027-01-16
+logic|1|moon>heart heart>circle|circle heart moon|moon heart circle
+logic|1|star>heart heart>circle|star heart circle|star heart circle
+logic|3|star<moon star>heart heart>triangle|heart moon star triangle|moon star heart triangle
+logic|3|circle<star triangle<circle triangle>heart|triangle heart circle star|star circle triangle heart
+logic|5|triangle+3=circle triangle=4|circle|7
+logic|5|moon=heart+4 3=heart|moon|7
+logic|7|triangle+6=circle 2=triangle star=triangle+circle|star|10
+logic|7|moon=3 moon+6=circle star=moon+circle|star|12
+logic|9|8=moon+heart heart+6=moon|moon|7
+logic|9|moon=triangle+5 moon+triangle=13|moon|9
+path|1|3×3|3 1 1 2 2 2 3 3 1|right and down|8|0 1 2 5 8
+path|1|3×3|2 1 1 2 2 1 3 3 3|right and down|9|0 1 4 5 8
+path|3|3×3|9 7 2 2 3 6 5 8 3|right and down|30|0 1 4 7 8
+path|3|3×3|8 3 7 7 3 7 1 4 9|right and down|27|0 1 4 7 8
+path|5|3×3|11 4 7 10 13 10 6 3 15|right and down|52|0 3 4 7 8
+path|5|3×3|8 8 7 5 13 6 10 5 8|right and down|40|0 3 4 5 8
+path|7|3×3|1 8 9 8 6 3 5 5 3|any|31|0 3 6 7 4 5 8
+path|7|3×3|4 9 5 7 7 7 8 8 7|any|33|0 3 4 7 8
+path|9|3×4|7 9 4 7 5 6 7 7 9 4 3 5|any|63|0 1 4 3 6 9 10 7 8 11
+path|9|3×4|4 3 2 1 6 6 1 3 3 9 9 1|any|41|0 1 2 5 8 7 6 9 10 11
+memory|1|moon square heart|forwards|700
+memory|1|circle square heart|forwards|700
+memory|3|circle square triangle star|forwards|600
+memory|3|moon square triangle heart|forwards|600
+memory|5|heart circle triangle square star|forwards|500
+memory|5|heart square circle triangle moon|forwards|500
+memory|7|heart star circle heart moon star moon|forwards|420
+memory|7|square star square star circle moon triangle|forwards|420
+memory|9|circle moon square moon circle|backwards|500
+memory|9|heart moon triangle star triangle|backwards|500
+spotlight|1|sun|brush egg umbrella truck sun anchor chair hammer bulb|0°|24|44,77 22,50 52,26 74,22 22,24 70,52 75,71 46,52 32,74|800
+spotlight|1|brush|cup iceCream flower umbrella bulb brush burger paw bus|0°|24|50,31 25,76 77,56 24,44 51,71 78,67 52,44 24,22 73,22|800
+spotlight|3|iceCream|flower sofa iceCream motorbike rocket bulb car bed bus|0°|20|54,24 45,54 77,53 78,23 25,73 21,25 33,50 45,74 78,75|720
+spotlight|3|motorbike|sun plane anchor sofa pizza motorbike pencil rocket iceCream|0°|20|52,72 76,56 47,48 52,27 24,54 33,76 73,26 79,76 31,21|720
+spotlight|5|hammer|hammer brush umbrella pencil rocket spanner key scissors plane|0°|17|22,50 51,74 72,55 50,25 79,25 50,48 79,72 33,74 33,25|660
+spotlight|5|chair|train cake bulb bed hammer chair cup sofa house|0°|17|22,76 50,76 74,31 30,33 79,76 45,33 24,49 49,45 77,49|660
+spotlight|7|rocket|brush plane umbrella rocket spanner bell headphones bulb anchor|28°|15|70,44 72,22 44,52 31,56 31,32 49,22 77,79 27,67 45,72|620
+spotlight|7|motorbike|car motorbike truck tractor train bus sun hammer tree|-23°|15|76,68 51,45 23,44 75,32 33,73 74,48 29,31 51,29 49,75|620
+spotlight|9|glass|cake burger iceCream pizza cup glass truck plane egg|-36°|13|24,22 45,56 33,78 54,69 26,54 77,27 44,24 68,44 72,79|560
+spotlight|9|bus|motorbike bus umbrella tractor egg cake train truck car|48°|13|72,29 77,49 32,44 46,52 24,28 56,79 49,26 22,68 70,71|560
+# 2027-01-17
+picture|1|house|2×2|0 2 3 1|any|2 of 4
+picture|1|rocket|2×2|3 1 0 2|any|2 of 4
+picture|3|fish|2×3|1 0 2 5 3 4|any|3 of 5
+picture|3|house|2×3|1 0 4 2 3 5|any|3 of 5
+picture|5|boat|3×3|1 7 2 0 3 5 6 4 8|any|4 of 6
+picture|5|rocket|3×3|3 2 8 1 4 5 6 7 0|any|4 of 6
+picture|7|house|2×3|0 1 2 4 3 5|neighbours|3 of 5
+picture|7|rocket|2×3|4 1 2 3 0 5|neighbours|3 of 5
+picture|9|rocket|3×3|0 3 1 4 2 8 6 7 5|neighbours|4 of 6
+picture|9|rocket|3×3|3 2 5 0 4 1 7 6 8|neighbours|4 of 6
+calc|1|5 + ? = 10|5
+calc|1|5 + ? = 13|8
+calc|3|? + 35 = 47|12
+calc|3|? + 28 = 54|26
+calc|5|9 × ? = 18|2
+calc|5|2 × ? = 12|6
+calc|7|8 × ? + 17 = 49|4
+calc|7|4 × ? + 9 = 29|5
+calc|9|( 8 + ? ) × 5 = 65|5
+calc|9|( 3 + ? ) × 9 = 135|12
+number|1|6102|forwards|2400
+number|1|1257|forwards|2400
+number|3|59050|forwards|2200
+number|3|18415|forwards|2200
+number|5|284213|forwards|2400
+number|5|164086|forwards|2400
+number|7|98192852|forwards|3400
+number|7|61306408|forwards|3400
+number|9|84915|backwards|3000
+number|9|94657|backwards|3000
+visual|1|plane|any|both|before|4000|plane.plain.right.1.3 plane.plain.right.3.188 plane.plain.right.2.486 plane.plain.right.6.2293 balloon.plain.right.5.2396|4
+visual|1|bird|any|both|before|4000|plane.plain.right.3.1377 bird.plain.right.6.1606 bird.plain.right.1.2461 bird.plain.right.0.3099|3
+visual|3|plane|any|both|before|3600|plane.plain.left.3.794 balloon.plain.left.5.926 balloon.plain.left.4.1759 plane.plain.left.3.1827 plane.plain.left.2.2115 balloon.plain.left.6.2675 plane.plain.left.5.2686 plane.plain.left.0.2984 plane.plain.left.1.3083 bird.plain.left.2.3170|6
+visual|3|plane|any|both|before|3600|plane.plain.left.5.614 balloon.plain.left.3.903 plane.plain.left.5.1390 plane.plain.left.1.1462 balloon.plain.left.4.1508 bird.plain.left.2.1786 plane.plain.left.0.2097 plane.plain.left.4.2667 balloon.plain.left.1.2804 plane.plain.left.2.2888 plane.plain.left.6.3089|7
+visual|5|bird|green|both|before|3400|balloon.green.right.0.116 balloon.green.right.1.310 bird.green.right.2.746 bird.blue.right.6.795 bird.red.right.4.1125 bird.blue.right.1.1364 bird.green.right.0.1708 bird.green.right.5.1793 bird.green.right.6.2365 bird.red.right.3.2815 bird.green.right.2.2967 bird.green.right.5.3125|6
+visual|5|plane|blue|both|before|3400|plane.blue.right.4.44 plane.green.right.5.202 plane.blue.right.2.241 plane.blue.right.3.303 plane.blue.right.0.972 plane.green.right.6.972 plane.blue.right.4.1074 plane.green.right.3.1366 bird.blue.right.1.1598 bird.red.right.0.2210 plane.green.right.5.2213 plane.blue.right.6.2605|6
+visual|7|plane|red|both|before|3000|plane.blue.right.2.681 plane.red.right.3.703 plane.blue.right.5.960 plane.red.right.4.989 plane.green.right.1.1086 plane.red.right.6.1123 balloon.green.right.0.1664 plane.red.right.4.1769 bird.blue.right.1.1989 balloon.green.right.6.2179 plane.blue.right.3.2952 plane.red.right.0.3036 plane.blue.right.5.3036 plane.green.right.2.3133|5
+visual|7|plane|green|both|before|3000|balloon.green.left.6.347 bird.red.left.2.584 plane.red.left.1.753 balloon.blue.left.4.814 plane.green.left.5.1164 plane.green.left.2.1358 plane.blue.left.6.1438 plane.red.left.1.1456 plane.blue.left.3.1479 plane.green.left.3.2085 plane.green.left.4.2206 plane.blue.left.0.2392 plane.green.left.0.3010 plane.blue.left.5.3117|5
+visual|9|balloon+bird|any|both|before|3000|plane.plain.left.2.73 plane.plain.left.6.177 bird.plain.left.3.382 bird.plain.left.4.403 plane.plain.left.1.1057 bird.plain.left.5.1175 plane.plain.left.4.1468 plane.plain.left.2.1726 bird.plain.left.1.1897 balloon.plain.left.0.2025 balloon.plain.left.3.2294 balloon.plain.left.6.2312 plane.plain.left.0.2761 plane.plain.left.2.2973 balloon.plain.left.4.3058 plane.plain.left.5.3095|8
+visual|9|balloon+bird|any|both|before|3000|plane.plain.left.3.279 bird.plain.left.0.402 balloon.plain.left.5.447 plane.plain.left.6.520 bird.plain.left.2.715 plane.plain.left.1.768 balloon.plain.left.4.1425 plane.plain.left.3.1463 balloon.plain.left.0.1836 bird.plain.left.6.2156 plane.plain.left.5.2649 plane.plain.left.1.2744 plane.plain.left.3.3069 bird.plain.left.4.3134 plane.plain.left.2.3140|7
+# 2027-01-18
+logic|1|moon<triangle star<moon|triangle star moon|triangle moon star
+logic|1|moon<circle heart<moon|circle heart moon|circle moon heart
+logic|3|triangle<star triangle>heart heart>moon|triangle heart moon star|star triangle heart moon
+logic|3|triangle<moon triangle>heart heart>star|heart triangle star moon|moon triangle heart star
+logic|5|1=star triangle=star+1|triangle|2
+logic|5|circle=triangle+5 5=triangle|circle|10
+logic|7|circle+moon=heart 4=circle circle+1=moon|heart|9
+logic|7|heart+moon=star 2=heart heart+5=moon|star|9
+logic|9|heart=triangle+2 heart+triangle=12|heart|7
+logic|9|heart+circle=11 circle+1=heart|heart|6
+path|1|3×3|1 2 2 1 1 4 3 2 2|right and down|8|0 1 4 7 8
+path|1|3×3|2 2 2 1 3 1 2 4 3|right and down|11|0 1 4 5 8
+path|3|3×3|5 4 5 3 5 1 3 9 4|right and down|24|0 3 6 7 8
+path|3|3×3|1 5 6 6 4 8 2 5 8|right and down|28|0 1 2 5 8
+path|5|3×3|10 9 4 12 9 12 11 14 15|right and down|58|0 3 4 5 8
+path|5|3×3|10 6 13 9 3 7 7 6 4|right and down|32|0 3 4 7 8
+path|7|3×3|9 2 7 4 5 9 5 1 8|any|34|0 1 4 3 6 7 8
+path|7|3×3|2 9 6 1 1 3 9 9 2|any|22|0 1 2 5 8
+path|9|3×4|3 1 2 7 3 9 7 5 7 8 2 6|any|42|0 3 4 5 8 7 10 11
+path|9|3×4|8 6 9 9 8 5 7 7 7 2 3 9|any|38|0 3 6 9 10 11
+memory|1|heart star circle|forwards|700
+memory|1|moon star heart|forwards|700
+memory|3|circle moon heart triangle|forwards|600
+memory|3|moon star square triangle|forwards|600
+memory|5|moon triangle circle square triangle|forwards|500
+memory|5|moon star heart square star|forwards|500
+memory|7|triangle square moon circle triangle heart circle|forwards|420
+memory|7|star triangle heart star square heart moon|forwards|420
+memory|9|square moon square star heart|backwards|500
+memory|9|circle square moon star heart|backwards|500
+spotlight|1|pizza|bus pizza flower bell truck tractor scissors bed plane|0°|24|27,71 25,54 53,77 21,22 74,79 75,46 48,48 45,33 76,31|800
+spotlight|1|sofa|umbrella rocket pizza key sofa bell spanner plane paw|0°|24|54,25 72,53 46,77 78,29 70,76 23,68 29,48 24,32 52,49|800
+spotlight|3|bed|bell leaf plane pencil train bed brush burger hammer|0°|20|29,29 71,56 30,50 28,73 56,74 55,55 79,77 76,30 51,26|720
+spotlight|3|rocket|train car scissors cake burger bus chair cup rocket|0°|20|77,55 29,27 45,22 44,56 56,73 31,73 78,22 71,68 23,47|720
+spotlight|5|truck|car train plane brush truck chair tractor motorbike bus|0°|17|77,51 50,51 22,31 75,79 52,22 30,72 47,77 72,21 31,50|660
+spotlight|5|umbrella|glass umbrella headphones chair anchor bell plane rocket egg|0°|17|73,46 29,52 77,22 47,53 25,68 55,24 24,33 69,70 54,71|660
+spotlight|7|anchor|rocket bell glass umbrella brush anchor plane pencil headphones|-43°|15|73,55 73,25 49,25 52,48 54,79 33,49 26,23 76,77 23,71|620
+spotlight|7|iceCream|bed egg glass house pizza burger umbrella cake iceCream|-29°|15|44,72 24,52 72,77 25,32 33,77 45,50 72,53 44,26 71,23|620
+spotlight|9|egg|pizza egg motorbike rocket glass burger paw iceCream cake|53°|13|28,31 48,77 48,45 33,50 69,33 48,23 33,77 70,49 74,75|560
+spotlight|9|egg|motorbike egg cake pizza flower truck glass iceCream burger|52°|13|46,46 44,74 28,49 73,50 55,33 28,28 25,79 67,33 78,67|560
+# 2027-01-19
+picture|1|house|2×2|3 0 2 1|any|2 of 4
+picture|1|fish|2×2|3 1 0 2|any|2 of 4
+picture|3|fish|2×3|0 4 3 2 5 1|any|3 of 5
+picture|3|balloon|2×3|1 3 5 0 4 2|any|3 of 5
+picture|5|house|3×3|3 1 5 2 7 0 6 4 8|any|4 of 6
+picture|5|balloon|3×3|0 5 2 8 4 7 6 3 1|any|4 of 6
+picture|7|desert|2×3|2 1 0 5 3 4|neighbours|3 of 5
+picture|7|house|2×3|0 5 2 3 4 1|neighbours|3 of 5
+picture|9|rocket|3×3|6 1 2 0 5 8 3 7 4|neighbours|4 of 6
+picture|9|boat|3×3|1 0 5 3 7 2 4 6 8|neighbours|4 of 6
+calc|1|7 + ? = 12|5
+calc|1|9 + ? = 16|7
+calc|3|? + 17 = 39|22
+calc|3|? + 32 = 44|12
+calc|5|8 × ? = 32|4
+calc|5|5 × ? = 40|8
+calc|7|8 × ? + 12 = 52|5
+calc|7|7 × ? + 7 = 70|9
+calc|9|( 4 + ? ) × 4 = 64|12
+calc|9|( 8 + ? ) × 5 = 55|3
+number|1|9179|forwards|2400
+number|1|7937|forwards|2400
+number|3|96830|forwards|2200
+number|3|64080|forwards|2200
+number|5|626570|forwards|2400
+number|5|291786|forwards|2400
+number|7|73018376|forwards|3400
+number|7|85157696|forwards|3400
+number|9|13081|backwards|3000
+number|9|45745|backwards|3000
+visual|1|plane|any|both|before|4000|plane.plain.left.1.168 plane.plain.left.4.2341 plane.plain.left.0.2554 balloon.plain.left.2.2990|3
+visual|1|bird|any|both|before|4000|bird.plain.right.1.290 bird.plain.right.4.1252 plane.plain.right.5.1510 bird.plain.right.0.2237|3
+visual|3|bird|any|both|before|3600|plane.plain.right.3.187 bird.plain.right.2.599 bird.plain.right.6.935 bird.plain.right.5.1020 balloon.plain.right.2.1605 bird.plain.right.5.2036 bird.plain.right.1.2420 balloon.plain.right.4.2528 balloon.plain.right.0.3164|5
+visual|3|plane|any|both|before|3600|bird.plain.right.0.262 balloon.plain.right.6.523 plane.plain.right.2.1066 plane.plain.right.1.1862 plane.plain.right.5.2120 bird.plain.right.2.2286 plane.plain.right.3.2305 balloon.plain.right.4.2581|4
+visual|5|balloon|red|both|before|3400|balloon.red.left.6.18 balloon.red.left.1.501 balloon.red.left.4.580 balloon.blue.left.2.1261 bird.blue.left.3.1501 balloon.green.left.4.1801 balloon.red.left.0.1959 balloon.blue.left.1.2017 balloon.red.left.5.2183 balloon.green.left.5.2966 plane.red.left.3.3092 balloon.red.left.0.3138|6
+visual|5|bird|red|both|before|3400|balloon.red.right.4.705 bird.red.right.3.799 bird.red.right.5.811 bird.red.right.1.1254 bird.green.right.0.1643 balloon.blue.right.4.1915 bird.green.right.3.2327 bird.red.right.0.2405 bird.red.right.2.3051 bird.green.right.5.3059 bird.green.right.6.3105|5
+visual|7|plane|blue|both|before|3000|plane.red.left.6.390 balloon.red.left.3.421 plane.blue.left.1.1142 balloon.green.left.6.1293 balloon.blue.left.2.1585 plane.green.left.4.1662 plane.green.left.5.1800 plane.blue.left.4.2266 plane.blue.left.0.2516 plane.red.left.5.2536 plane.red.left.2.2562 plane.blue.left.3.2665 plane.blue.left.1.2794 plane.blue.left.6.2908 plane.red.left.0.3189 plane.blue.left.2.3195|7
+visual|7|balloon|green|both|before|3000|balloon.red.left.0.119 balloon.green.left.2.342 balloon.green.left.1.422 bird.red.left.6.700 balloon.red.left.3.810 balloon.green.left.4.952 balloon.green.left.2.1023 balloon.green.left.0.1064 balloon.green.left.5.1144 plane.green.left.1.1214 balloon.blue.left.6.1336 balloon.blue.left.5.1906 bird.blue.left.6.1948 balloon.green.left.3.2060 balloon.green.left.2.2280 balloon.blue.left.4.2288 balloon.red.left.1.3049|8
+visual|9|bird+balloon|any|both|before|3000|balloon.plain.left.1.34 balloon.plain.left.3.629 plane.plain.left.4.813 plane.plain.left.5.1149 balloon.plain.left.0.1154 bird.plain.left.2.1178 plane.plain.left.1.1338 plane.plain.left.6.1590 bird.plain.left.4.2316 balloon.plain.left.0.2397 plane.plain.left.5.2663 plane.plain.left.3.2946 balloon.plain.left.2.3033 plane.plain.left.6.3047 plane.plain.left.0.3111|7
+visual|9|bird+plane|any|both|before|3000|plane.plain.right.4.34 plane.plain.right.0.135 bird.plain.right.2.534 balloon.plain.right.6.567 balloon.plain.right.5.917 plane.plain.right.2.1252 balloon.plain.right.6.1470 balloon.plain.right.5.1523 balloon.plain.right.4.1550 balloon.plain.right.1.1907 bird.plain.right.3.2198 bird.plain.right.0.2311 balloon.plain.right.3.2909 balloon.plain.right.1.2921|6
+# 2027-01-20
+logic|1|heart>star star>triangle|heart star triangle|heart star triangle
+logic|1|star<moon heart<star|moon star heart|moon star heart
+logic|3|heart>star circle<star circle>triangle|heart triangle star circle|heart star circle triangle
+logic|3|triangle<heart moon<triangle moon>star|moon triangle star heart|heart triangle moon star
+logic|5|moon=heart+1 heart=1|moon|2
+logic|5|star+5=moon star=4|moon|9
+logic|7|5=heart moon=heart+circle heart+1=circle|moon|11
+logic|7|triangle=heart+4 1=heart star=heart+triangle|star|6
+logic|9|heart+3=triangle 5=triangle+heart|triangle|4
+logic|9|moon=triangle+1 moon+triangle=3|moon|2
+path|1|3×3|1 4 2 2 3 2 3 4 2|right and down|14|0 1 4 7 8
+path|1|3×3|2 4 2 3 4 3 2 1 4|right and down|17|0 1 4 5 8
+path|3|3×3|5 2 5 4 5 1 8 6 5|right and down|25|0 3 4 7 8
+path|3|3×3|8 2 4 7 5 1 8 9 7|right and down|39|0 3 6 7 8
+path|5|3×3|13 4 11 10 12 10 9 14 15|right and down|60|0 3 4 5 8
+path|5|3×3|2 14 5 15 15 13 5 6 14|right and down|58|0 1 4 5 8
+path|7|3×3|4 3 2 2 5 4 3 8 8|any|24|0 1 4 5 8
+path|7|3×3|5 2 4 9 8 3 3 6 7|any|28|0 1 4 7 8
+path|9|3×4|6 5 3 9 7 8 2 1 6 3 6 2|any|35|0 3 6 9 10 7 8 11
+path|9|3×4|2 2 7 1 9 7 9 4 6 1 1 1|any|31|0 3 4 5 8 7 10 11
+memory|1|triangle circle star|forwards|700
+memory|1|triangle square moon|forwards|700
+memory|3|heart star square star|forwards|600
+memory|3|heart square moon star|forwards|600
+memory|5|circle triangle circle star triangle|forwards|500
+memory|5|star heart star moon circle|forwards|500
+memory|7|triangle star square star moon triangle circle|forwards|420
+memory|7|star triangle star circle square moon square|forwards|420
+memory|9|moon star square heart triangle|backwards|500
+memory|9|square heart circle moon circle|backwards|500
+spotlight|1|pizza|umbrella bed pizza spanner flower chair paw sun bell|0°|24|22,74 23,31 78,68 76,28 33,49 74,50 56,25 47,74 53,46|800
+spotlight|1|truck|cloud anchor umbrella chair truck cup bulb rocket headphones|0°|24|30,55 50,69 68,27 44,54 22,29 70,56 29,78 79,69 53,22|800
+spotlight|3|umbrella|spanner iceCream motorbike truck key umbrella bulb flower car|0°|20|30,27 67,29 72,79 21,50 79,44 25,67 47,22 56,68 55,56|720
+spotlight|3|iceCream|train leaf iceCream bulb house truck tree cloud rocket|0°|20|76,79 78,27 30,68 51,25 28,47 46,45 44,75 26,22 77,46|720
+spotlight|5|train|key motorbike anchor paw train tractor bus car truck|0°|17|27,31 56,26 45,52 33,56 75,68 79,32 47,67 22,72 73,56|660
+spotlight|5|cake|egg cake glass iceCream burger pizza key hammer chair|0°|17|73,72 72,21 23,49 74,45 44,33 49,48 47,77 26,75 25,32|660
+spotlight|7|house|chair bed bulb house bell cup sofa tree key|33°|15|73,72 30,33 52,25 26,72 71,47 56,49 75,27 47,70 26,52|620
+spotlight|7|umbrella|plane paw umbrella bell tractor truck headphones anchor rocket|-32°|15|47,21 53,73 21,23 23,72 74,53 24,52 77,74 78,29 55,52|620
+spotlight|9|bell|headphones anchor umbrella paw bed pizza bell rocket plane|56°|13|27,70 75,46 75,72 28,26 21,47 46,70 72,32 49,51 53,26|560
+spotlight|9|pizza|cake tractor chair pizza burger egg iceCream glass hammer|45°|13|32,69 71,50 79,77 71,26 52,53 52,69 56,24 28,24 33,56|560
+# 2027-01-21
+picture|1|rocket|2×2|2 0 1 3|any|2 of 4
+picture|1|house|2×2|3 2 1 0|any|2 of 4
+picture|3|fish|2×3|1 0 3 5 4 2|any|3 of 5
+picture|3|rocket|2×3|1 0 4 5 2 3|any|3 of 5
+picture|5|fish|3×3|1 8 2 3 7 5 4 6 0|any|4 of 6
+picture|5|balloon|3×3|2 1 4 0 3 5 8 7 6|any|4 of 6
+picture|7|fish|2×3|3 1 2 0 4 5|neighbours|3 of 5
+picture|7|fish|2×3|0 5 4 1 2 3|neighbours|3 of 5
+picture|9|desert|3×3|0 2 1 4 7 5 3 6 8|neighbours|4 of 6
+picture|9|rocket|3×3|1 2 3 4 0 5 6 7 8|neighbours|4 of 6
+calc|1|3 + ? = 6|3
+calc|1|9 + ? = 16|7
+calc|3|? + 20 = 44|24
+calc|3|? + 15 = 41|26
+calc|5|5 × ? = 35|7
+calc|5|4 × ? = 8|2
+calc|7|6 × ? + 6 = 60|9
+calc|7|8 × ? + 13 = 61|6
+calc|9|( 7 + ? ) × 4 = 72|11
+calc|9|( 5 + ? ) × 7 = 70|5
+number|1|5696|forwards|2400
+number|1|4132|forwards|2400
+number|3|73074|forwards|2200
+number|3|26895|forwards|2200
+number|5|583498|forwards|2400
+number|5|809278|forwards|2400
+number|7|60753064|forwards|3400
+number|7|45149837|forwards|3400
+number|9|34747|backwards|3000
+number|9|47928|backwards|3000
+visual|1|balloon|any|both|before|4000|balloon.plain.right.4.1315 balloon.plain.right.6.2310 plane.plain.right.3.2566 balloon.plain.right.2.2645 balloon.plain.right.1.2690|4
+visual|1|balloon|any|both|before|4000|balloon.plain.left.5.360 balloon.plain.left.1.494 plane.plain.left.2.597 balloon.plain.left.4.905 balloon.plain.left.3.1192|4
+visual|3|plane|any|both|before|3600|plane.plain.left.5.98 balloon.plain.left.1.358 balloon.plain.left.0.567 balloon.plain.left.6.1576 plane.plain.left.2.1635 plane.plain.left.4.1726 plane.plain.left.3.1771 plane.plain.left.0.2386 balloon.plain.left.3.2509|5
+visual|3|bird|any|both|before|3600|balloon.plain.right.2.77 bird.plain.right.3.272 balloon.plain.right.4.369 bird.plain.right.0.862 bird.plain.right.5.1189 plane.plain.right.2.1617 bird.plain.right.0.1754 bird.plain.right.6.1798 bird.plain.right.3.1851 bird.plain.right.4.2042 plane.plain.right.1.2450|7
+visual|5|bird|green|both|before|3400|bird.green.right.3.191 bird.red.right.5.713 bird.green.right.3.928 plane.blue.right.6.1295 bird.green.right.2.1422 bird.red.right.0.1814 bird.green.right.4.1868 bird.green.right.5.2109 plane.green.right.2.2544 bird.green.right.1.2650 bird.red.right.4.3059 bird.blue.right.6.3091|6
+visual|5|balloon|red|both|before|3400|balloon.green.left.0.146 balloon.green.left.1.250 bird.green.left.5.670 plane.blue.left.2.752 balloon.red.left.6.990 balloon.red.left.0.1557 balloon.red.left.1.1815 balloon.blue.left.2.1823 balloon.red.left.4.2422 balloon.green.left.3.3061|4
+visual|7|plane|red|both|before|3000|balloon.red.left.2.105 plane.red.left.0.272 plane.red.left.5.312 plane.red.left.4.332 plane.red.left.6.597 plane.green.left.3.630 plane.red.left.1.893 plane.blue.left.0.1030 plane.red.left.6.1295 plane.red.left.3.1565 plane.red.left.1.1634 plane.red.left.4.1800 plane.blue.left.5.1995 plane.blue.left.2.2419 balloon.red.left.0.2556 plane.green.left.1.2599 bird.red.left.6.2766 plane.blue.left.5.3189|9
+visual|7|balloon|red|both|before|3000|balloon.blue.right.4.158 balloon.green.right.0.166 balloon.blue.right.5.218 balloon.red.right.3.262 balloon.green.right.2.342 balloon.red.right.6.698 bird.blue.right.2.1205 balloon.red.right.0.1237 plane.red.right.1.1368 balloon.blue.right.4.1612 plane.blue.right.1.2024 balloon.red.right.3.2099 balloon.red.right.6.2144 balloon.red.right.1.2631 balloon.green.right.5.3029|6
+visual|9|bird+plane|any|both|before|3000|balloon.plain.right.3.82 bird.plain.right.1.409 balloon.plain.right.4.417 plane.plain.right.5.663 balloon.plain.right.2.1073 bird.plain.right.0.1263 plane.plain.right.6.1760 plane.plain.right.2.1825 balloon.plain.right.3.1899 balloon.plain.right.0.1937 balloon.plain.right.4.2232 bird.plain.right.6.2384 plane.plain.right.3.2610 balloon.plain.right.1.2654 plane.plain.right.5.2716 bird.plain.right.0.2849 plane.plain.right.2.2899 balloon.plain.right.6.3008|10
+visual|9|plane+bird|any|both|before|3000|plane.plain.right.1.305 plane.plain.right.3.353 plane.plain.right.6.481 balloon.plain.right.5.768 plane.plain.right.4.1066 balloon.plain.right.6.1235 balloon.plain.right.1.1377 balloon.plain.right.3.1652 balloon.plain.right.4.1801 bird.plain.right.0.2071 balloon.plain.right.2.2199 balloon.plain.right.3.2484 plane.plain.right.5.2740 balloon.plain.right.2.2920 bird.plain.right.0.3177|7
+# 2027-01-22
+logic|1|moon<triangle star<moon|star triangle moon|triangle moon star
+logic|1|triangle<heart star<triangle|heart star triangle|heart triangle star
+logic|3|circle>heart star<heart star>moon|star moon heart circle|circle heart star moon
+logic|3|heart<circle heart>star star>moon|moon heart circle star|circle heart star moon
+logic|5|9=star heart=star+3|heart|12
+logic|5|8=heart triangle=heart+4|triangle|12
+logic|7|circle+triangle=heart circle=3 triangle=circle+4|heart|10
+logic|7|triangle=heart+star star=heart+5 2=heart|triangle|9
+logic|9|circle=star+5 circle+star=13|circle|9
+logic|9|14=heart+star star+2=heart|heart|8
+path|1|3×3|3 4 1 2 4 4 2 1 1|right and down|11|0 3 4 7 8
+path|1|3×3|4 4 4 3 2 2 3 4 1|right and down|12|0 3 4 5 8
+path|3|3×3|1 9 7 7 7 1 1 2 1|right and down|12|0 3 6 7 8
+path|3|3×3|7 3 4 9 7 5 3 2 4|right and down|25|0 3 6 7 8
+path|5|3×3|2 10 10 15 5 10 13 4 14|right and down|41|0 1 4 5 8
+path|5|3×3|7 8 10 6 14 3 14 13 4|right and down|46|0 1 4 7 8
+path|7|3×3|6 1 9 6 8 3 5 8 1|any|34|0 3 4 1 2 5 8
+path|7|3×3|2 2 6 3 8 4 4 5 8|any|35|0 1 2 5 4 7 8
+path|9|3×4|6 1 3 7 1 6 7 7 5 5 7 3|any|23|0 1 4 7 8 11
+path|9|3×4|6 9 9 9 1 6 8 5 1 8 3 5|any|41|0 3 6 7 4 5 8 11
+memory|1|moon circle square|forwards|700
+memory|1|star circle triangle|forwards|700
+memory|3|triangle moon square circle|forwards|600
+memory|3|moon circle star triangle|forwards|600
+memory|5|square moon star moon square|forwards|500
+memory|5|triangle star moon triangle circle|forwards|500
+memory|7|moon star circle triangle heart square heart|forwards|420
+memory|7|heart star square triangle heart triangle square|forwards|420
+memory|9|heart triangle circle heart star|backwards|500
+memory|9|star triangle star circle moon|backwards|500
+spotlight|1|pencil|bus sun pencil chair tree umbrella cake flower pizza|0°|24|49,23 53,52 77,47 33,44 68,74 53,74 71,25 24,77 32,31|800
+spotlight|1|cup|glass cake cup sun leaf tree car spanner plane|0°|24|79,69 54,45 70,22 47,27 26,46 45,68 76,51 28,70 30,32|800
+spotlight|3|anchor|anchor hammer iceCream sun pizza chair bed train sofa|0°|20|46,68 71,23 26,21 53,47 23,54 27,74 49,22 76,56 77,68|720
+spotlight|3|plane|plane key iceCream cloud pizza paw burger pencil scissors|0°|20|70,32 45,23 69,76 30,47 25,29 69,47 48,48 56,74 26,79|720
+spotlight|5|brush|spanner cup pencil brush bulb hammer key plane scissors|0°|17|79,73 46,22 53,76 24,73 29,24 21,51 75,52 56,54 70,22|660
+spotlight|5|anchor|anchor bulb burger plane rocket bell umbrella headphones tractor|0°|17|77,32 44,52 54,68 23,56 25,76 47,28 30,32 78,70 72,49|660
+spotlight|7|motorbike|tractor burger motorbike train car truck sofa cup bus|22°|15|30,47 24,68 48,47 71,71 44,74 55,29 79,24 67,49 28,25|620
+spotlight|7|train|tractor train scissors bus motorbike rocket leaf car truck|-59°|15|45,77 77,22 72,52 68,76 29,46 47,48 46,25 24,27 28,74|620
+spotlight|9|sun|tree chair sun flower plane leaf paw egg cloud|-34°|13|67,76 22,76 56,71 68,31 48,23 46,55 76,54 22,54 31,22|560
+spotlight|9|cloud|paw iceCream flower leaf sun bell cloud tree egg|-31°|13|33,50 47,31 26,33 24,71 71,22 50,56 76,56 56,77 69,73|560
+# 2027-01-23
+picture|1|fish|2×2|0 2 3 1|any|2 of 4
+picture|1|boat|2×2|2 1 3 0|any|2 of 4
+picture|3|fish|2×3|1 0 2 4 5 3|any|3 of 5
+picture|3|boat|2×3|3 1 0 5 4 2|any|3 of 5
+picture|5|house|3×3|5 8 2 3 4 7 0 6 1|any|4 of 6
+picture|5|house|3×3|3 7 2 6 4 1 0 5 8|any|4 of 6
+picture|7|boat|2×3|0 3 4 5 2 1|neighbours|3 of 5
+picture|7|balloon|2×3|2 3 0 1 5 4|neighbours|3 of 5
+picture|9|house|3×3|3 1 2 0 8 7 6 4 5|neighbours|4 of 6
+picture|9|desert|3×3|1 0 5 3 2 4 6 8 7|neighbours|4 of 6
+calc|1|8 + ? = 13|5
+calc|1|8 + ? = 12|4
+calc|3|? + 18 = 34|16
+calc|3|? + 20 = 54|34
+calc|5|4 × ? = 16|4
+calc|5|9 × ? = 81|9
+calc|7|3 × ? + 4 = 31|9
+calc|7|8 × ? + 18 = 58|5
+calc|9|( 9 + ? ) × 3 = 36|3
+calc|9|( 4 + ? ) × 3 = 27|5
+number|1|2421|forwards|2400
+number|1|4975|forwards|2400
+number|3|69101|forwards|2200
+number|3|57097|forwards|2200
+number|5|159103|forwards|2400
+number|5|493574|forwards|2400
+number|7|83929017|forwards|3400
+number|7|30565736|forwards|3400
+number|9|73204|backwards|3000
+number|9|32485|backwards|3000
+visual|1|bird|any|both|before|4000|bird.plain.right.5.132 bird.plain.right.1.212 bird.plain.right.2.1799 balloon.plain.right.0.2133 bird.plain.right.4.2806|4
+visual|1|bird|any|both|before|4000|bird.plain.right.4.302 bird.plain.right.5.639 bird.plain.right.3.899 bird.plain.right.1.2771 plane.plain.right.0.3104|4
+visual|3|plane|any|both|before|3600|balloon.plain.left.2.64 balloon.plain.left.3.157 plane.plain.left.4.672 plane.plain.left.0.1518 plane.plain.left.3.1850 plane.plain.left.4.2113 bird.plain.left.1.2271 plane.plain.left.0.2547 plane.plain.left.5.2583 plane.plain.left.2.2659 bird.plain.left.6.3136|7
+visual|3|balloon|any|both|before|3600|plane.plain.right.2.1163 balloon.plain.right.0.1208 balloon.plain.right.5.1243 bird.plain.right.6.1362 bird.plain.right.1.1514 plane.plain.right.3.2131 balloon.plain.right.1.2324 balloon.plain.right.4.2783|4
+visual|5|balloon|blue|both|before|3400|balloon.red.right.1.52 balloon.red.right.0.349 balloon.blue.right.5.840 balloon.blue.right.4.1234 balloon.blue.right.2.1302 bird.red.right.3.1690 balloon.red.right.0.1925 plane.green.right.4.2190 balloon.blue.right.6.2332 balloon.blue.right.1.2427 balloon.blue.right.3.2588 balloon.red.right.2.2704 balloon.blue.right.5.2740|7
+visual|5|plane|blue|both|before|3400|balloon.red.right.2.22 plane.blue.right.4.162 plane.green.right.1.228 bird.blue.right.5.332 plane.blue.right.4.857 plane.blue.right.1.1084 plane.blue.right.3.1103 plane.green.right.5.1313 plane.blue.right.0.1354 plane.blue.right.2.2025 plane.green.right.3.2316 plane.blue.right.0.2926 plane.red.right.6.3062|7
+visual|7|plane|green|both|before|3000|plane.red.left.5.244 plane.blue.left.3.749 plane.green.left.4.803 plane.red.left.0.869 plane.green.left.6.935 balloon.green.left.5.1436 plane.blue.left.1.1646 plane.green.left.3.1829 plane.green.left.4.1914 balloon.blue.left.2.2080 plane.green.left.1.2371 bird.blue.left.0.2467 plane.red.left.6.2814 plane.red.left.2.2838 plane.green.left.5.2914|6
+visual|7|balloon|blue|both|before|3000|balloon.blue.left.6.63 bird.blue.left.5.97 balloon.blue.left.4.438 balloon.blue.left.3.466 plane.blue.left.0.494 balloon.blue.left.4.1042 balloon.green.left.3.1089 balloon.green.left.2.1244 balloon.green.left.1.1255 balloon.green.left.6.1397 balloon.green.left.5.1523 balloon.red.left.1.2226 balloon.blue.left.2.2662 balloon.blue.left.0.2678 plane.blue.left.3.2711 balloon.blue.left.1.3145|7
+visual|9|plane+bird|any|both|before|3000|bird.plain.left.5.9 plane.plain.left.1.26 balloon.plain.left.2.106 balloon.plain.left.6.244 balloon.plain.left.0.455 plane.plain.left.3.1045 balloon.plain.left.2.1065 plane.plain.left.4.1103 bird.plain.left.6.1393 plane.plain.left.0.1563 balloon.plain.left.6.2072 balloon.plain.left.3.2479 balloon.plain.left.5.2545 plane.plain.left.4.2887 balloon.plain.left.1.3054|7
+visual|9|bird+plane|any|both|before|3000|plane.plain.left.1.14 balloon.plain.left.3.126 balloon.plain.left.2.315 plane.plain.left.0.712 balloon.plain.left.5.732 bird.plain.left.1.973 balloon.plain.left.2.1139 plane.plain.left.4.1147 plane.plain.left.6.1282 balloon.plain.left.3.1875 bird.plain.left.4.1959 plane.plain.left.6.2068 balloon.plain.left.5.2146 plane.plain.left.0.2431 bird.plain.left.3.2712 balloon.plain.left.6.2721 bird.plain.left.4.2920 balloon.plain.left.2.2952|10
+# 2027-01-24
+logic|1|moon>star star>heart|heart moon star|moon star heart
+logic|1|star<heart moon<star|moon star heart|heart star moon
+logic|3|heart>moon triangle<moon circle<triangle|triangle heart moon circle|heart moon triangle circle
+logic|3|star<heart star>triangle triangle>moon|heart star moon triangle|heart star triangle moon
+logic|5|star=5 moon=star+3|moon|8
+logic|5|circle=8 circle+1=triangle|triangle|9
+logic|7|circle+heart=star heart=circle+6 circle=2|star|10
+logic|7|star+4=circle star+circle=moon star=1|moon|6
+logic|9|star+4=moon moon+star=10|moon|7
+logic|9|10=triangle+circle triangle=circle+4|triangle|7
+path|1|3×3|1 4 3 2 4 2 1 4 1|right and down|11|0 1 2 5 8
+path|1|3×3|2 2 4 1 2 3 3 1 3|right and down|12|0 1 4 5 8
+path|3|3×3|5 8 2 3 9 5 7 6 7|right and down|34|0 1 4 5 8
+path|3|3×3|1 7 6 9 2 7 9 2 9|right and down|23|0 3 4 7 8
+path|5|3×3|13 4 5 7 5 7 12 15 6|right and down|43|0 1 4 7 8
+path|5|3×3|7 11 15 4 13 9 2 12 14|right and down|54|0 1 4 5 8
+path|7|3×3|4 3 1 6 6 6 9 5 1|any|23|0 3 4 5 8
+path|7|3×3|2 8 8 6 9 8 6 2 4|any|20|0 3 6 7 8
+path|9|3×4|4 8 2 6 1 8 5 7 1 7 9 8|any|44|0 3 4 5 8 7 10 11
+path|9|3×4|1 1 7 3 8 7 3 5 6 4 1 2|any|14|0 3 6 9 10 11
+memory|1|star heart moon|forwards|700
+memory|1|star circle square|forwards|700
+memory|3|square heart star heart|forwards|600
+memory|3|star heart square star|forwards|600
+memory|5|moon triangle heart square circle|forwards|500
+memory|5|circle heart star triangle heart|forwards|500
+memory|7|triangle star heart star triangle heart moon|forwards|420
+memory|7|triangle moon heart star heart moon star|forwards|420
+memory|9|square moon triangle star square|backwards|500
+memory|9|square moon star circle moon|backwards|500
+spotlight|1|spanner|burger egg leaf paw sofa spanner tractor iceCream bus|0°|24|77,69 48,76 48,45 71,48 46,21 25,25 30,78 79,28 21,50|800
+spotlight|1|sofa|plane headphones hammer cloud motorbike egg umbrella sofa bus|0°|24|68,45 21,69 75,29 27,28 56,49 49,24 70,70 28,49 53,78|800
+spotlight|3|anchor|cloud flower glass chair motorbike leaf anchor burger brush|0°|20|24,45 79,31 52,67 44,49 30,78 53,22 70,68 21,29 76,44|720
+spotlight|3|flower|tractor spanner iceCream anchor rocket egg headphones house flower|0°|20|52,47 24,21 76,45 55,27 72,23 23,72 45,77 32,45 67,73|720
+spotlight|5|truck|motorbike tractor car cake brush bus pizza train truck|0°|17|77,25 48,50 49,32 30,73 69,52 69,78 33,50 25,25 49,77|660
+spotlight|5|scissors|spanner car pencil hammer brush bulb tractor scissors key|0°|17|68,31 49,69 74,46 30,69 72,73 45,31 24,46 29,23 51,50|660
+spotlight|7|chair|cup tractor bulb tree chair house sofa bed pencil|40°|15|51,30 68,26 75,50 46,49 32,46 70,75 22,30 54,78 32,74|620
+spotlight|7|pizza|pencil cloud pizza house cake egg burger glass iceCream|24°|15|26,31 47,74 72,69 67,26 25,45 49,24 27,73 44,50 77,49|620
+spotlight|9|truck|key tractor bus train car cake motorbike truck burger|23°|13|49,76 32,24 79,23 25,54 75,68 70,50 53,51 44,31 27,73|560
+spotlight|9|burger|iceCream glass pizza burger truck cake umbrella egg sun|26°|13|70,54 51,71 74,26 46,29 21,26 55,47 77,79 29,51 31,72|560
+# 2027-01-25
+picture|1|rocket|2×2|2 0 1 3|any|2 of 4
+picture|1|boat|2×2|2 0 1 3|any|2 of 4
+picture|3|rocket|2×3|3 4 5 0 1 2|any|3 of 5
+picture|3|balloon|2×3|0 5 1 3 2 4|any|3 of 5
+picture|5|fish|3×3|0 7 3 8 4 5 1 6 2|any|4 of 6
+picture|5|desert|3×3|0 7 6 5 2 3 4 1 8|any|4 of 6
+picture|7|rocket|2×3|0 3 1 4 2 5|neighbours|3 of 5
+picture|7|balloon|2×3|1 0 2 4 5 3|neighbours|3 of 5
+picture|9|fish|3×3|1 3 2 0 4 8 6 5 7|neighbours|4 of 6
+picture|9|rocket|3×3|0 7 2 6 1 5 4 3 8|neighbours|4 of 6
+calc|1|6 + ? = 11|5
+calc|1|5 + ? = 9|4
+calc|3|? + 20 = 57|37
+calc|3|? + 13 = 51|38
+calc|5|5 × ? = 45|9
+calc|5|9 × ? = 81|9
+calc|7|3 × ? + 20 = 44|8
+calc|7|6 × ? + 14 = 38|4
+calc|9|( 5 + ? ) × 8 = 136|12
+calc|9|( 10 + ? ) × 7 = 98|4
+number|1|9270|forwards|2400
+number|1|6241|forwards|2400
+number|3|95354|forwards|2200
+number|3|73943|forwards|2200
+number|5|594835|forwards|2400
+number|5|754538|forwards|2400
+number|7|41504981|forwards|3400
+number|7|41594076|forwards|3400
+number|9|47013|backwards|3000
+number|9|47490|backwards|3000
+visual|1|balloon|any|both|before|4000|bird.plain.right.4.241 balloon.plain.right.5.1607 balloon.plain.right.6.2084 balloon.plain.right.1.3138|3
+visual|1|plane|any|both|before|4000|bird.plain.right.0.299 plane.plain.right.3.1720 plane.plain.right.4.2259 plane.plain.right.1.2418|3
+visual|3|balloon|any|both|before|3600|balloon.plain.right.6.301 balloon.plain.right.1.347 plane.plain.right.3.462 balloon.plain.right.0.935 bird.plain.right.1.1159 balloon.plain.right.2.1214 plane.plain.right.3.1309 balloon.plain.right.4.1719 balloon.plain.right.5.1804 bird.plain.right.5.2558 balloon.plain.right.6.2768|7
+visual|3|balloon|any|both|before|3600|balloon.plain.left.5.312 balloon.plain.left.6.394 balloon.plain.left.0.444 plane.plain.left.5.1062 bird.plain.left.2.1081 balloon.plain.left.1.1211 bird.plain.left.4.2601 bird.plain.left.3.2873 balloon.plain.left.2.3006|5
+visual|5|plane|green|both|before|3400|plane.red.right.1.198 plane.blue.right.5.480 plane.green.right.4.542 plane.green.right.2.885 bird.red.right.0.1186 plane.red.right.3.1607 plane.green.right.2.1618 balloon.green.right.1.2557 plane.green.right.3.2639 plane.blue.right.6.3186|4
+visual|5|plane|green|both|before|3400|plane.red.left.2.47 bird.red.left.1.193 plane.green.left.3.437 plane.blue.left.4.569 plane.red.left.5.738 plane.blue.left.0.881 balloon.green.left.0.2071 plane.green.left.6.2442 plane.green.left.2.2542 plane.green.left.4.2624|4
+visual|7|bird|green|both|before|3000|bird.red.right.0.198 bird.red.right.4.1017 bird.red.right.5.1147 plane.blue.right.2.1569 balloon.red.right.3.1684 bird.green.right.1.1772 bird.green.right.0.1950 bird.green.right.6.2015 bird.green.right.4.2431 bird.red.right.3.2641 bird.blue.right.5.2649 balloon.green.right.2.2766 bird.green.right.6.2969 bird.red.right.1.3161|5
+visual|7|bird|blue|both|before|3000|bird.red.right.5.12 bird.green.right.3.105 bird.blue.right.1.157 bird.blue.right.6.441 bird.red.right.2.1042 bird.red.right.4.1365 plane.blue.right.0.1402 plane.blue.right.6.1459 balloon.blue.right.1.1662 bird.blue.right.0.2137 bird.blue.right.2.2442 bird.red.right.3.2770 bird.green.right.5.2947 bird.blue.right.4.3184|5
+visual|9|balloon+bird|any|both|before|3000|balloon.plain.right.3.657 plane.plain.right.0.712 plane.plain.right.1.1044 plane.plain.right.4.1076 bird.plain.right.6.1157 balloon.plain.right.2.1408 plane.plain.right.5.1411 plane.plain.right.0.1960 bird.plain.right.4.2060 plane.plain.right.1.2255 plane.plain.right.5.2330 bird.plain.right.2.2429 plane.plain.right.6.2654 bird.plain.right.3.3133|6
+visual|9|bird+plane|any|both|before|3000|balloon.plain.right.1.30 balloon.plain.right.4.74 bird.plain.right.5.190 bird.plain.right.0.272 plane.plain.right.6.907 bird.plain.right.3.914 plane.plain.right.6.1668 balloon.plain.right.2.1747 bird.plain.right.5.1794 balloon.plain.right.1.1802 balloon.plain.right.0.2514 balloon.plain.right.3.2753 balloon.plain.right.4.2813 balloon.plain.right.5.2840 plane.plain.right.2.3025|7
+# 2027-01-26
+logic|1|heart>star star>circle|heart star circle|heart star circle
+logic|1|circle>star star>triangle|triangle circle star|circle star triangle
+logic|3|triangle<star triangle>circle circle>moon|triangle circle star moon|star triangle circle moon
+logic|3|heart>circle moon<circle star<moon|circle heart moon star|heart circle moon star
+logic|5|moon+4=triangle 5=moon|triangle|9
+logic|5|heart+1=triangle 3=heart|triangle|4
+logic|7|4=triangle heart=triangle+moon moon=triangle+2|heart|10
+logic|7|1=moon heart=moon+circle moon+2=circle|heart|4
+logic|9|triangle+heart=13 heart+3=triangle|triangle|8
+logic|9|circle+star=7 star+5=circle|circle|6
+path|1|3×3|3 3 3 2 3 1 1 4 2|right and down|14|0 3 4 7 8
+path|1|3×3|2 2 3 4 4 3 4 1 3|right and down|13|0 1 2 5 8
+path|3|3×3|7 3 6 2 8 3 2 6 5|right and down|28|0 3 4 7 8
+path|3|3×3|6 1 7 7 1 9 6 6 9|right and down|29|0 3 4 7 8
+path|5|3×3|10 4 13 8 15 10 13 9 8|right and down|47|0 1 4 5 8
+path|5|3×3|2 15 13 8 9 3 12 15 9|right and down|50|0 1 4 7 8
+path|7|3×3|6 2 1 4 7 3 1 1 7|any|23|0 1 4 7 8
+path|7|3×3|6 9 9 5 8 5 1 3 9|any|35|0 1 4 7 8
+path|9|3×4|2 3 8 4 2 9 9 6 7 4 6 3|any|42|0 3 6 7 4 5 8 11
+path|9|3×4|1 7 6 7 3 4 2 7 4 2 3 7|any|33|0 3 6 9 10 7 8 11
+memory|1|square circle heart|forwards|700
+memory|1|square moon circle|forwards|700
+memory|3|heart moon circle heart|forwards|600
+memory|3|circle heart star heart|forwards|600
+memory|5|star square triangle heart moon|forwards|500
+memory|5|circle star triangle square triangle|forwards|500
+memory|7|heart triangle circle star moon triangle square|forwards|420
+memory|7|square heart moon triangle circle moon star|forwards|420
+memory|9|moon heart triangle star heart|backwards|500
+memory|9|triangle moon heart star heart|backwards|500
+spotlight|1|cake|cup cake hammer house scissors truck brush flower spanner|0°|24|24,76 24,51 76,67 67,46 51,29 51,78 71,24 51,56 33,21|800
+spotlight|1|brush|paw glass car tree brush headphones bed rocket bus|0°|24|53,78 21,70 68,69 46,21 72,21 51,52 23,44 75,54 21,32|800
+spotlight|3|sofa|anchor headphones bus sofa key scissors motorbike train tree|0°|20|72,54 25,70 75,67 45,78 74,30 25,30 47,54 22,45 45,26|720
+spotlight|3|chair|motorbike cloud glass plane chair pencil key tractor hammer|0°|20|25,78 32,29 32,46 48,21 72,55 56,55 76,71 73,23 54,76|720
+spotlight|5|scissors|scissors pencil hammer tree spanner sofa key bed brush|0°|17|47,55 45,78 21,53 73,28 23,70 44,33 78,77 29,25 71,48|660
+spotlight|5|hammer|brush headphones key spanner pencil tractor hammer flower scissors|0°|17|22,75 29,49 68,22 22,31 51,45 45,29 71,71 54,79 75,46|660
+spotlight|7|sofa|cake bed train chair house sofa cup bulb brush|-39°|15|45,28 22,69 48,53 48,72 67,55 70,72 73,33 25,49 32,24|620
+spotlight|7|truck|bulb motorbike bus train car house truck plane tractor|29°|15|69,46 23,50 51,30 51,47 50,72 21,33 78,67 76,27 27,76|620
+spotlight|9|anchor|bell anchor spanner headphones rocket egg umbrella plane sofa|-27°|13|74,45 53,71 68,70 56,55 30,48 28,21 22,71 55,26 73,33|560
+spotlight|9|bulb|sofa hammer bulb bed bell key chair cup house|37°|13|23,46 71,22 73,79 56,33 51,46 72,50 22,74 23,24 56,76|560
+# 2027-01-27
+picture|1|fish|2×2|2 0 1 3|any|2 of 4
+picture|1|boat|2×2|1 2 0 3|any|2 of 4
+picture|3|desert|2×3|4 0 2 3 5 1|any|3 of 5
+picture|3|fish|2×3|1 4 2 3 5 0|any|3 of 5
+picture|5|desert|3×3|7 6 2 3 1 0 4 5 8|any|4 of 6
+picture|5|rocket|3×3|3 6 2 7 4 5 8 0 1|any|4 of 6
+picture|7|boat|2×3|1 5 2 0 4 3|neighbours|3 of 5
+picture|7|rocket|2×3|1 0 3 2 5 4|neighbours|3 of 5
+picture|9|house|3×3|0 2 1 6 7 5 3 8 4|neighbours|4 of 6
+picture|9|desert|3×3|0 1 5 6 4 2 7 8 3|neighbours|4 of 6
+calc|1|2 + ? = 4|2
+calc|1|12 + ? = 18|6
+calc|3|? + 30 = 41|11
+calc|3|? + 29 = 47|18
+calc|5|3 × ? = 18|6
+calc|5|3 × ? = 6|2
+calc|7|9 × ? + 4 = 76|8
+calc|7|3 × ? + 5 = 14|3
+calc|9|( 4 + ? ) × 3 = 18|2
+calc|9|( 6 + ? ) × 7 = 126|12
+number|1|6704|forwards|2400
+number|1|5349|forwards|2400
+number|3|62745|forwards|2200
+number|3|29624|forwards|2200
+number|5|820357|forwards|2400
+number|5|179691|forwards|2400
+number|7|76343095|forwards|3400
+number|7|42132634|forwards|3400
+number|9|45760|backwards|3000
+number|9|67960|backwards|3000
+visual|1|bird|any|both|before|4000|bird.plain.right.2.808 bird.plain.right.1.1478 plane.plain.right.5.1631 bird.plain.right.6.2613|3
+visual|1|bird|any|both|before|4000|bird.plain.right.1.47 balloon.plain.right.6.951 bird.plain.right.3.1519 bird.plain.right.4.2017 bird.plain.right.5.2714|4
+visual|3|plane|any|both|before|3600|plane.plain.right.2.312 plane.plain.right.3.847 balloon.plain.right.1.937 bird.plain.right.5.1056 bird.plain.right.6.1812 plane.plain.right.3.2057 plane.plain.right.4.2090 bird.plain.right.2.2108 plane.plain.right.1.2484 plane.plain.right.0.2980|6
+visual|3|plane|any|both|before|3600|balloon.plain.left.0.20 plane.plain.left.5.432 plane.plain.left.2.846 bird.plain.left.1.929 plane.plain.left.6.1138 bird.plain.left.0.1356 plane.plain.left.6.1945 bird.plain.left.2.2597 plane.plain.left.3.2752 plane.plain.left.4.2908|6
+visual|5|balloon|green|both|before|3400|balloon.green.left.3.4 balloon.red.left.5.241 balloon.red.left.2.268 balloon.green.left.6.760 balloon.green.left.0.794 balloon.green.left.1.1130 balloon.red.left.3.1223 balloon.green.left.6.1857 balloon.green.left.4.1957 balloon.red.left.1.2538 bird.red.left.5.2597 bird.green.left.2.2629 balloon.green.left.0.2765|7
+visual|5|balloon|blue|both|before|3400|balloon.blue.left.2.195 balloon.red.left.0.343 balloon.blue.left.4.614 balloon.blue.left.5.724 balloon.blue.left.0.1574 balloon.green.left.1.1719 plane.red.left.2.2175 balloon.red.left.3.2437 balloon.blue.left.1.2713 balloon.red.left.4.2748 plane.red.left.6.2844|5
+visual|7|bird|red|both|before|3000|bird.blue.right.3.5 bird.red.right.5.66 bird.blue.right.6.157 bird.red.right.2.263 bird.blue.right.1.286 bird.red.right.0.373 bird.red.right.5.998 bird.blue.right.0.1221 bird.green.right.4.1438 plane.red.right.1.2155 bird.red.right.0.2512 bird.red.right.6.2580 bird.green.right.3.2592 bird.red.right.4.2698 balloon.blue.right.1.3062 balloon.blue.right.2.3199|7
+visual|7|balloon|red|both|before|3000|bird.green.right.5.248 balloon.blue.right.1.719 balloon.red.right.3.742 bird.green.right.6.815 balloon.blue.right.2.1093 balloon.green.right.4.1133 balloon.green.right.5.1189 bird.blue.right.0.1415 balloon.green.right.3.1640 balloon.red.right.6.1705 balloon.red.right.2.1935 balloon.red.right.3.2575 balloon.blue.right.2.2639 balloon.red.right.1.2665 balloon.red.right.5.2693 balloon.red.right.4.2943 balloon.red.right.0.3059|8
+visual|9|balloon+bird|any|both|before|3000|plane.plain.right.3.52 plane.plain.right.2.127 plane.plain.right.5.361 balloon.plain.right.1.729 plane.plain.right.0.800 bird.plain.right.6.1330 bird.plain.right.0.1455 balloon.plain.right.4.1638 bird.plain.right.6.2177 bird.plain.right.5.2181 plane.plain.right.2.2234 plane.plain.right.1.2372 bird.plain.right.3.2545 plane.plain.right.4.2861 plane.plain.right.2.3092|7
+visual|9|plane+bird|any|both|before|3000|bird.plain.left.2.327 balloon.plain.left.5.427 bird.plain.left.3.452 plane.plain.left.0.770 balloon.plain.left.4.1070 bird.plain.left.1.1113 balloon.plain.left.6.1766 balloon.plain.left.3.1945 balloon.plain.left.4.2182 plane.plain.left.1.2349 bird.plain.left.6.2514 balloon.plain.left.5.2811 balloon.plain.left.2.2889 balloon.plain.left.0.3041|6
+# 2027-01-28
+logic|1|heart>moon moon>triangle|heart moon triangle|heart moon triangle
+logic|1|moon>triangle triangle>circle|moon triangle circle|moon triangle circle
+logic|3|star>circle moon<circle triangle<moon|triangle moon circle star|star circle moon triangle
+logic|3|heart>star moon<star triangle<moon|star heart triangle moon|heart star moon triangle
+logic|5|moon=star+2 star=2|moon|4
+logic|5|8=star star+2=heart|heart|10
+logic|7|triangle+circle=heart 4=triangle triangle+2=circle|heart|10
+logic|7|star=moon+1 moon=1 moon+star=triangle|triangle|3
+logic|9|12=circle+moon circle=moon+4|circle|8
+logic|9|moon+5=star 17=star+moon|star|11
+path|1|3×3|4 4 3 1 4 4 1 1 4|right and down|20|0 1 4 5 8
+path|1|3×3|1 1 1 2 2 4 4 1 2|right and down|9|0 1 2 5 8
+path|3|3×3|2 5 3 3 3 1 8 7 7|right and down|24|0 1 4 7 8
+path|3|3×3|7 1 8 6 4 6 7 2 3|right and down|22|0 3 4 7 8
+path|5|3×3|7 6 9 13 3 10 10 7 11|right and down|48|0 3 6 7 8
+path|5|3×3|12 3 8 13 2 7 3 3 6|right and down|37|0 3 6 7 8
+path|7|3×3|4 1 8 4 2 4 7 1 9|any|28|0 1 4 3 6 7 8
+path|7|3×3|6 3 1 5 7 3 7 9 7|any|28|0 3 4 5 8
+path|9|3×4|2 1 5 4 6 3 2 2 9 4 8 6|any|28|0 3 4 7 10 11
+path|9|3×4|2 8 9 7 9 9 2 2 4 7 6 2|any|47|0 1 2 5 4 7 10 11
+memory|1|triangle square triangle|forwards|700
+memory|1|heart star circle|forwards|700
+memory|3|square circle star triangle|forwards|600
+memory|3|square heart moon square|forwards|600
+memory|5|moon triangle circle moon triangle|forwards|500
+memory|5|moon star moon circle star|forwards|500
+memory|7|star circle star moon circle square moon|forwards|420
+memory|7|moon star moon triangle square triangle square|forwards|420
+memory|9|circle heart square circle moon|backwards|500
+memory|9|square triangle circle moon star|backwards|500
+spotlight|1|motorbike|motorbike anchor egg headphones bed pizza flower hammer iceCream|0°|24|32,55 76,73 21,68 52,50 71,30 45,32 55,77 71,48 26,27|800
+spotlight|1|bell|sofa bell motorbike bed pizza glass brush leaf pencil|0°|24|50,21 22,68 67,72 28,56 28,22 45,74 73,25 73,54 47,54|800
+spotlight|3|truck|key iceCream anchor rocket cake chair truck plane hammer|0°|20|54,24 69,54 32,74 25,25 72,69 46,48 51,78 67,32 21,51|720
+spotlight|3|pizza|cloud rocket scissors pizza paw tractor bus plane house|0°|20|33,71 76,76 47,71 70,24 70,55 27,56 22,26 52,49 48,25|720
+spotlight|5|bell|pizza anchor bed burger rocket bell umbrella plane headphones|0°|17|47,30 29,53 33,70 74,73 44,46 71,25 74,53 53,75 27,22|660
+spotlight|5|scissors|scissors key bus pencil tree hammer spanner umbrella brush|0°|17|47,53 21,54 79,69 30,78 49,75 77,53 78,23 46,31 31,23|660
+spotlight|7|scissors|pencil car spanner key brush cup scissors hammer truck|34°|15|68,69 78,47 44,51 52,76 28,24 67,23 23,53 27,72 45,28|620
+spotlight|7|cloud|bus tree leaf sun paw flower bulb cloud rocket|-29°|15|67,30 50,79 70,48 47,28 53,50 26,44 73,73 29,72 26,27|620
+spotlight|9|flower|tree hammer flower leaf sun cloud pencil glass paw|-34°|13|55,75 79,78 50,28 32,22 51,48 79,21 72,53 28,69 26,46|560
+spotlight|9|truck|car scissors cloud egg train truck bus tractor motorbike|54°|13|70,69 76,47 75,22 55,23 25,26 54,44 31,47 26,75 50,68|560
+# 2027-01-29
+picture|1|house|2×2|2 1 3 0|any|2 of 4
+picture|1|house|2×2|1 0 3 2|any|2 of 4
+picture|3|fish|2×3|1 5 4 3 2 0|any|3 of 5
+picture|3|desert|2×3|4 0 2 3 5 1|any|3 of 5
+picture|5|boat|3×3|3 5 2 0 7 4 6 1 8|any|4 of 6
+picture|5|fish|3×3|0 2 1 5 4 6 8 7 3|any|4 of 6
+picture|7|desert|2×3|2 3 1 0 4 5|neighbours|3 of 5
+picture|7|house|2×3|3 1 2 0 4 5|neighbours|3 of 5
+picture|9|balloon|3×3|4 1 2 3 0 5 7 6 8|neighbours|4 of 6
+picture|9|house|3×3|1 0 2 4 5 3 7 6 8|neighbours|4 of 6
+calc|1|9 + ? = 18|9
+calc|1|15 + ? = 17|2
+calc|3|? + 28 = 51|23
+calc|3|? + 31 = 46|15
+calc|5|2 × ? = 10|5
+calc|5|2 × ? = 18|9
+calc|7|6 × ? + 6 = 24|3
+calc|7|4 × ? + 15 = 51|9
+calc|9|( 2 + ? ) × 5 = 50|8
+calc|9|( 10 + ? ) × 9 = 108|2
+number|1|6907|forwards|2400
+number|1|1926|forwards|2400
+number|3|40518|forwards|2200
+number|3|35478|forwards|2200
+number|5|787982|forwards|2400
+number|5|436145|forwards|2400
+number|7|74278518|forwards|3400
+number|7|73816907|forwards|3400
+number|9|50253|backwards|3000
+number|9|59425|backwards|3000
+visual|1|plane|any|both|before|4000|plane.plain.left.6.4 plane.plain.left.2.1012 plane.plain.left.0.1060 plane.plain.left.4.1455 bird.plain.left.3.2646|4
+visual|1|plane|any|both|before|4000|balloon.plain.right.3.1052 plane.plain.right.5.1205 plane.plain.right.0.3026 plane.plain.right.4.3186|3
+visual|3|bird|any|both|before|3600|balloon.plain.right.6.499 bird.plain.right.3.541 plane.plain.right.0.671 bird.plain.right.5.1371 bird.plain.right.0.1726 bird.plain.right.2.2055 plane.plain.right.1.2202 plane.plain.right.4.2343 bird.plain.right.6.2348|5
+visual|3|plane|any|both|before|3600|plane.plain.right.5.253 balloon.plain.right.3.405 plane.plain.right.2.1138 plane.plain.right.4.1571 plane.plain.right.0.1838 balloon.plain.right.1.2164 bird.plain.right.5.2169 plane.plain.right.3.2237 balloon.plain.right.2.2850 plane.plain.right.6.3131|6
+visual|5|bird|green|both|before|3400|bird.red.left.4.137 balloon.red.left.1.277 balloon.blue.left.3.568 bird.red.left.2.610 bird.green.left.5.873 bird.green.left.2.1311 bird.blue.left.5.1793 bird.green.left.6.2471 bird.green.left.3.2780 bird.blue.left.0.2866 bird.green.left.1.3033|5
+visual|5|plane|blue|both|before|3400|plane.blue.right.1.249 bird.red.right.0.262 plane.blue.right.6.381 plane.blue.right.5.514 plane.red.right.4.859 plane.blue.right.5.1339 plane.blue.right.2.1353 bird.red.right.1.1981 plane.blue.right.3.2041 plane.red.right.0.2243 plane.green.right.2.2580 plane.blue.right.4.2847 plane.red.right.6.2884|7
+visual|7|bird|green|both|before|3000|plane.green.right.5.63 bird.red.right.1.144 bird.green.right.0.160 bird.green.right.6.332 bird.green.right.4.546 bird.green.right.2.1026 bird.blue.right.3.1269 bird.blue.right.5.1305 bird.red.right.0.1472 bird.green.right.4.2077 bird.blue.right.2.2452 balloon.red.right.3.2746 balloon.blue.right.6.2774 bird.red.right.1.2849 bird.green.right.2.3147|6
+visual|7|bird|blue|both|before|3000|balloon.green.left.0.8 bird.blue.left.4.59 plane.green.left.5.127 bird.green.left.6.233 balloon.green.left.1.470 bird.blue.left.3.670 bird.red.left.5.819 bird.blue.left.0.1391 bird.green.left.3.1773 bird.green.left.1.1841 bird.blue.left.2.2044 bird.blue.left.6.2252 bird.red.left.4.2582 bird.blue.left.5.2759 bird.red.left.2.3016|6
+visual|9|plane+balloon|any|both|before|3000|plane.plain.right.4.6 plane.plain.right.1.90 bird.plain.right.2.235 balloon.plain.right.3.312 bird.plain.right.5.314 bird.plain.right.0.460 plane.plain.right.1.1009 bird.plain.right.3.1057 balloon.plain.right.0.1511 plane.plain.right.6.1740 bird.plain.right.2.2002 balloon.plain.right.5.2511 plane.plain.right.6.2709 bird.plain.right.4.2860 plane.plain.right.3.2959 bird.plain.right.1.3001 bird.plain.right.0.3046 plane.plain.right.5.3181|10
+visual|9|bird+balloon|any|both|before|3000|plane.plain.right.0.258 plane.plain.right.5.465 plane.plain.right.1.624 plane.plain.right.6.640 balloon.plain.right.2.837 bird.plain.right.5.1074 bird.plain.right.4.1192 balloon.plain.right.3.1471 bird.plain.right.6.1865 plane.plain.right.4.2169 plane.plain.right.1.2300 bird.plain.right.2.2344 plane.plain.right.0.2741 plane.plain.right.3.3079|6
+# 2027-01-30
+logic|1|moon<star circle<moon|circle moon star|star moon circle
+logic|1|circle>triangle triangle>moon|circle moon triangle|circle triangle moon
+logic|3|triangle<star moon<triangle moon>heart|heart moon triangle star|star triangle moon heart
+logic|3|circle>star star>triangle moon<triangle|moon star triangle circle|circle star triangle moon
+logic|5|4=star heart=star+4|heart|8
+logic|5|heart=2 moon=heart+3|moon|5
+logic|7|triangle=star+circle star+2=circle 1=star|triangle|4
+logic|7|moon=triangle+4 triangle+moon=circle triangle=3|circle|10
+logic|9|star+circle=8 star=circle+6|star|7
+logic|9|heart+moon=10 heart=moon+4|heart|7
+path|1|3×3|1 1 2 3 4 4 1 3 4|right and down|16|0 3 4 5 8
+path|1|3×3|4 1 1 4 4 2 4 4 3|right and down|17|0 3 4 5 8
+path|3|3×3|6 4 4 6 3 2 3 6 2|right and down|18|0 1 2 5 8
+path|3|3×3|9 1 3 8 9 3 8 6 1|right and down|30|0 3 4 5 8
+path|5|3×3|3 11 4 7 9 10 11 12 15|right and down|46|0 3 4 7 8
+path|5|3×3|5 10 7 13 5 12 12 5 7|right and down|35|0 3 4 7 8
+path|7|3×3|5 8 8 1 2 4 4 1 6|any|15|0 3 4 7 8
+path|7|3×3|2 8 1 8 6 4 8 7 6|any|31|0 3 6 7 8
+path|9|3×4|9 2 1 8 4 9 7 3 6 7 7 9|any|46|0 1 2 5 8 7 10 11
+path|9|3×4|1 5 2 1 7 9 3 8 4 6 8 9|any|28|0 3 6 9 10 11
+memory|1|heart moon heart|forwards|700
+memory|1|triangle moon star|forwards|700
+memory|3|heart moon heart square|forwards|600
+memory|3|star heart circle star|forwards|600
+memory|5|square heart square moon triangle|forwards|500
+memory|5|moon star moon heart star|forwards|500
+memory|7|heart circle moon heart moon triangle star|forwards|420
+memory|7|moon square star moon star triangle heart|forwards|420
+memory|9|triangle heart triangle moon star|backwards|500
+memory|9|heart triangle moon circle triangle|backwards|500
+spotlight|1|bulb|spanner sun iceCream car tree umbrella cake pizza bulb|0°|24|54,46 56,29 23,44 22,23 27,79 75,44 68,77 76,25 47,69|800
+spotlight|1|cup|egg iceCream bell sun pencil key train cup cake|0°|24|48,51 46,72 33,55 67,78 29,26 29,73 71,33 67,56 46,21|800
+spotlight|3|burger|burger flower paw train pencil sun cup bus bulb|0°|20|72,53 50,73 52,22 74,73 71,33 33,24 30,53 44,44 27,76|720
+spotlight|3|cup|pencil cloud cake burger cup iceCream brush tractor train|0°|20|75,33 31,49 73,73 21,23 54,55 72,56 54,28 23,71 44,75|720
+spotlight|5|cake|egg spanner burger paw brush cake glass iceCream pizza|0°|17|53,71 69,32 67,50 46,51 30,47 23,79 28,21 67,72 51,31|660
+spotlight|5|car|truck bus tractor headphones car train egg pencil motorbike|0°|17|54,71 79,23 49,45 31,28 54,25 67,77 24,69 73,56 21,56|660
+spotlight|7|tractor|truck car bus train tractor pizza house motorbike brush|24°|15|49,74 24,54 74,74 71,51 31,22 45,27 53,45 78,31 33,74|620
+spotlight|7|house|bell house chair bed sofa pencil bulb cup rocket|24°|15|29,54 79,74 75,50 79,21 26,29 55,33 48,77 22,73 44,49|620
+spotlight|9|chair|sofa cup brush hammer bulb house bed leaf chair|49°|13|32,53 44,27 45,67 76,77 31,79 28,30 51,51 77,30 73,46|560
+spotlight|9|umbrella|motorbike leaf iceCream rocket plane umbrella bell anchor headphones|-50°|13|53,68 68,25 27,71 71,44 49,48 33,54 56,29 77,71 24,26|560

@@ -4,7 +4,11 @@ import 'package:brain_crown/flow/question_clock.dart';
 import 'package:brain_crown/screens/puzzle/calculation_board.dart';
 import 'package:brain_crown/screens/puzzle/logic_board.dart';
 import 'package:brain_crown/screens/puzzle/memory_board.dart';
+import 'package:brain_crown/screens/puzzle/number_board.dart';
+import 'package:brain_crown/screens/puzzle/path_board.dart';
+import 'package:brain_crown/screens/puzzle/picture_board.dart';
 import 'package:brain_crown/screens/puzzle/puzzle_header.dart';
+import 'package:brain_crown/screens/puzzle/spotlight_board.dart';
 import 'package:brain_crown/screens/puzzle/visual_board.dart';
 import 'package:brain_crown/screens/wording.dart';
 import 'package:brain_crown/theme.dart';
@@ -79,7 +83,7 @@ class _QuestionViewState extends ConsumerState<QuestionView>
     right ? feedback.right() : feedback.wrong();
     widget.onAnswer(
       Outcome(
-        area: _question.area,
+        puzzle: _question.puzzle,
         step: _question.step,
         right: right,
         usedMs: _clock.usedMs,
@@ -173,6 +177,28 @@ class _QuestionViewState extends ConsumerState<QuestionView>
         question: question,
         phase: _clock.phase,
         shownMs: _clock.shownMs,
+        lessMotion: lessMotionOf(context, ref),
+        onAnswer: answer,
+      ),
+      final PictureQuestion question => PictureBoard(
+        question: question,
+        phase: _clock.phase,
+        onAnswer: answer,
+      ),
+      final PathQuestion question => PathBoard(
+        question: question,
+        phase: _clock.phase,
+        onAnswer: answer,
+      ),
+      final NumberQuestion question => NumberBoard(
+        question: question,
+        phase: _clock.phase,
+        onAnswer: answer,
+      ),
+      final SpotlightQuestion question => SpotlightBoard(
+        question: question,
+        phase: _clock.phase,
+        answeringMs: _clock.answeringMs,
         lessMotion: lessMotionOf(context, ref),
         onAnswer: answer,
       ),

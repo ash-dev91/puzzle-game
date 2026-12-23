@@ -5,9 +5,9 @@ import 'support/solvers.dart';
 
 const _perStep = 10000;
 
-Iterable<T> _questions<T extends Question>(Area area, int step) sync* {
+Iterable<T> _questions<T extends Question>(Puzzle puzzle, int step) sync* {
   for (var i = 0; i < _perStep; i++) {
-    yield makeQuestion(area, step, 'test|${area.key}|$step|$i') as T;
+    yield makeQuestion(puzzle, step, 'test|${puzzle.key}|$step|$i') as T;
   }
 }
 
@@ -17,7 +17,7 @@ void main() {
       test('Calculation has exactly one answer', () {
         final seen = <String>{};
         for (final question in _questions<CalculationQuestion>(
-          Area.calculation,
+          Puzzle.missing,
           step,
         )) {
           if (!seen.add(question.describe())) continue;
@@ -32,7 +32,7 @@ void main() {
 
       test('Logic has exactly one answer', () {
         final seen = <String>{};
-        for (final question in _questions<LogicQuestion>(Area.logic, step)) {
+        for (final question in _questions<LogicQuestion>(Puzzle.scales, step)) {
           if (!seen.add(question.describe())) continue;
           switch (question) {
             case OrderQuestion():
@@ -55,7 +55,10 @@ void main() {
 
       test('Memory follows its rules', () {
         const lengths = [3, 4, 4, 5, 5, 6, 7, 7, 5, 8, 6, 7];
-        for (final question in _questions<MemoryQuestion>(Area.memory, step)) {
+        for (final question in _questions<MemoryQuestion>(
+          Puzzle.shapes,
+          step,
+        )) {
           final shapes = question.sequence;
           expect(shapes, hasLength(lengths[step - 1]));
           for (var i = 1; i < shapes.length; i++) {
@@ -77,7 +80,7 @@ void main() {
         const fewest = [3, 4, 4, 5, 4, 5, 5, 6, 6, 7, 5, 2];
         const most = [4, 6, 7, 8, 7, 8, 9, 10, 10, 11, 9, 6];
         const others = [1, 2, 4, 5, 6, 8, 9, 10, 8, 10, 12, null];
-        for (final question in _questions<VisualQuestion>(Area.visual, step)) {
+        for (final question in _questions<VisualQuestion>(Puzzle.sky, step)) {
           final why = question.describe();
           expect(
             question.answer,
@@ -121,11 +124,11 @@ void main() {
   });
 
   test('uses the time limits from the plan', () {
-    List<double> limits(Area area) => [
+    List<double> limits(Puzzle puzzle) => [
       for (var step = firstStep; step <= lastStep; step++)
-        makeQuestion(area, step, 'limits').limitMs / 1000,
+        makeQuestion(puzzle, step, 'limits').limitMs / 1000,
     ];
-    expect(limits(Area.logic), [
+    expect(limits(Puzzle.scales), [
       12,
       12,
       15,
@@ -139,7 +142,7 @@ void main() {
       36,
       40,
     ]);
-    expect(limits(Area.calculation), [
+    expect(limits(Puzzle.missing), [
       10,
       10,
       11,
@@ -153,7 +156,7 @@ void main() {
       22,
       25,
     ]);
-    expect(limits(Area.memory), [
+    expect(limits(Puzzle.shapes), [
       6.6,
       7.8,
       7.8,
@@ -167,7 +170,7 @@ void main() {
       10.2,
       11.4,
     ]);
-    expect(limits(Area.visual), List.filled(12, 6));
+    expect(limits(Puzzle.sky), List.filled(12, 6));
   });
 }
 

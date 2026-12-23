@@ -24,17 +24,13 @@ abstract class RandomGame extends Game {
   @protected
   int get answered;
 
-  /// The area and the difficulty step of the next question.
+  /// The puzzle and the difficulty step of the next question.
   @protected
-  (Area, int) get nextKind;
+  (Puzzle, int) get nextKind;
 
   /// Whether each answer so far was right, if the player should see that.
   @protected
   List<bool>? get marks => null;
-
-  /// Whether every question starts with the rule of its puzzle.
-  @protected
-  bool get introducesEach => false;
 
   /// Whether leaving the app may swap only one question.
   @protected
@@ -61,11 +57,11 @@ abstract class RandomGame extends Game {
   /// A question that hasn't come up in this game.
   Question _newQuestion() {
     final random = ref.read(randomProvider);
-    final (area, step) = nextKind;
+    final (puzzle, step) = nextKind;
     while (true) {
       final key =
           'random|${random.nextInt(1 << 32)}|${random.nextInt(1 << 32)}';
-      final question = makeQuestion(area, step, key);
+      final question = makeQuestion(puzzle, step, key);
       if (_seen.add(question.describe())) return question;
     }
   }
@@ -108,7 +104,7 @@ abstract class RandomGame extends Game {
   void next() {
     if (_isOver) {
       state = state.finished();
-    } else if (introducesEach) {
+    } else if (nextKind.$1 != state.question.puzzle) {
       state = _state(GameStage.intro, _newQuestion());
     } else {
       _show();

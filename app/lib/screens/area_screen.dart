@@ -5,7 +5,6 @@ import 'package:brain_crown/theme.dart';
 import 'package:brain_crown/widgets/buttons.dart';
 import 'package:brain_crown/widgets/growth_bar.dart';
 import 'package:brain_crown/widgets/motion.dart';
-import 'package:brain_crown/widgets/one_line.dart';
 import 'package:brain_crown/widgets/simple_page.dart';
 import 'package:brain_engine/brain_engine.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -23,7 +22,6 @@ class AreaScreen extends ConsumerWidget {
     final text = Theme.of(context).textTheme;
     final progress = ref.watch(progressProvider);
     final own = progress.areas[area]!;
-    final best = progress.bestPractice[area];
     return SimplePage(
       title: area.title,
       spacing: 14,
@@ -47,60 +45,21 @@ class AreaScreen extends ConsumerWidget {
           style: text.titleMedium,
         ),
         GrowthBar(own),
-        const SizedBox(height: 2),
-        InfoCard(
-          child: Column(
-            spacing: 10,
-            children: [
-              _Fact('Difficulty', 'Step ${own.step} of $lastStep'),
-              _Fact(
-                'Best practice',
-                best == null ? 'None yet' : '${best.round()} points',
-              ),
-              _Fact('Medal', Medal.of(best ?? 0)?.title ?? 'None yet'),
-            ],
+        const SizedBox(height: 6),
+        Text(
+          'Practise at step ${own.step} of $lastStep',
+          style: text.titleMedium,
+        ),
+        for (final puzzle in Puzzle.of(area))
+          BigButton(
+            label: puzzle.title,
+            detail: bestPractice(progress.bestPractice[puzzle]),
+            colour: area.colour,
+            onPressed: () => context.go(practiceRoute(puzzle)),
           ),
-        ),
-        BigButton(
-          label: 'Practise',
-          detail: '${PracticeRun.length} questions that follow your level',
-          colour: area.colour,
-          onPressed: () => context.go('/area/${area.key}/practice'),
-        ),
+        const SizedBox(height: 6),
         _TrialPart(own),
       ],
-    );
-  }
-}
-
-class _Fact extends StatelessWidget {
-  const new(this.name, this.value);
-
-  final String name;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    return MergeSemantics(
-      child: Row(
-        spacing: 12,
-        children: [
-          Expanded(
-            child: OneLine(
-              name,
-              style: text.bodyMedium!.copyWith(color: Palette.quietText),
-            ),
-          ),
-          Expanded(
-            child: OneLine(
-              value,
-              style: text.labelLarge,
-              alignment: Alignment.centerRight,
-            ),
-          ),
-        ],
-      ),
     );
   }
 }

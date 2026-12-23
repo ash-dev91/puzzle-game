@@ -21,8 +21,8 @@ class MedalsScreen extends ConsumerWidget {
       spacing: 10,
       children: [
         Text('Medals', style: text.titleMedium),
-        for (final area in Area.values)
-          _MedalRow(area: area, best: progress.bestPractice[area] ?? 0),
+        for (final puzzle in Puzzle.values)
+          _MedalRow(puzzle: puzzle, best: progress.bestPractice[puzzle] ?? 0),
         const SizedBox(height: 8),
         Text(
           'Badges, ${progress.badges.length} of ${Badge.values.length}',
@@ -36,9 +36,9 @@ class MedalsScreen extends ConsumerWidget {
 }
 
 class _MedalRow extends StatelessWidget {
-  const new({required this.area, required this.best});
+  const new({required this.puzzle, required this.best});
 
-  final Area area;
+  final Puzzle puzzle;
   final double best;
 
   @override
@@ -48,7 +48,7 @@ class _MedalRow extends StatelessWidget {
     return _AwardRow(
       icon: Icons.workspace_premium_rounded,
       colour: medal?.colour,
-      title: medal == null ? area.title : '${area.title}, ${medal.title}',
+      title: medal == null ? puzzle.title : '${puzzle.title}, ${medal.name}',
       detail: [
         if (best > 0) 'Best practice ${best.floor()} points.',
         if (next != null)
@@ -56,7 +56,7 @@ class _MedalRow extends StatelessWidget {
         else
           'That is the highest medal.',
       ].join(' '),
-      onTap: () => context.go('/area/${area.key}'),
+      onTap: () => context.go('/area/${puzzle.area.key}'),
     );
   }
 }

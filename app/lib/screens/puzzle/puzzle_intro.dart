@@ -1,12 +1,17 @@
 import 'package:brain_crown/drawing/area_icon.dart';
+import 'package:brain_crown/drawing/number_grid.dart';
+import 'package:brain_crown/drawing/picture_pieces.dart';
 import 'package:brain_crown/drawing/scales_view.dart';
 import 'package:brain_crown/drawing/shapes.dart';
 import 'package:brain_crown/drawing/sky_view.dart';
+import 'package:brain_crown/drawing/spotlight_view.dart';
 import 'package:brain_crown/screens/puzzle/calculation_board.dart';
+import 'package:brain_crown/screens/puzzle/number_board.dart';
 import 'package:brain_crown/screens/wording.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:brain_crown/widgets/buttons.dart';
 import 'package:brain_crown/widgets/motion.dart';
+import 'package:brain_crown/widgets/one_line.dart';
 import 'package:brain_crown/widgets/page_body.dart';
 import 'package:brain_engine/brain_engine.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -15,14 +20,14 @@ import 'package:material_ui/material_ui.dart';
 /// The rule of a puzzle in one sentence, with a moving example.
 class PuzzleIntro extends StatelessWidget {
   const new({
-    required this.area,
+    required this.puzzle,
     required this.detail,
     required this.onGo,
     required this.onQuit,
     super.key,
   });
 
-  final Area area;
+  final Puzzle puzzle;
 
   /// Such as `5 questions`.
   final String detail;
@@ -32,6 +37,7 @@ class PuzzleIntro extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    final area = puzzle.area;
     return PageBody(
       children: [
         Align(
@@ -47,24 +53,30 @@ class PuzzleIntro extends StatelessWidget {
           ),
         ),
         const PageGap(),
-        SizedBox(height: 230, child: PuzzleExample(area)),
+        SizedBox(height: 230, child: PuzzleExample(puzzle)),
         const PageGap(),
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
-          spacing: 10,
+          spacing: 8,
           children: [
-            AreaIcon(area, colour: area.colour, size: 32),
+            AreaIcon(area, colour: area.colour),
             Flexible(
               child: Text(
                 area.title,
-                style: text.headlineLarge!.copyWith(color: area.colour),
+                style: text.titleMedium!.copyWith(color: area.colour),
               ),
             ),
           ],
         ),
+        const SizedBox(height: 6),
+        OneLine(
+          puzzle.title,
+          style: text.headlineLarge,
+          alignment: Alignment.center,
+        ),
         const SizedBox(height: 12),
         Text(
-          ruleOf(area),
+          ruleOf(puzzle),
           textAlign: TextAlign.center,
           style: text.titleLarge!.copyWith(fontWeight: FontWeight.w500),
         ),
@@ -84,9 +96,9 @@ class PuzzleIntro extends StatelessWidget {
 /// A looping example of a puzzle. It stands still at a telling moment when
 /// less motion is on.
 class PuzzleExample extends ConsumerStatefulWidget {
-  const new(this.area, {super.key});
+  const new(this.puzzle, {super.key});
 
-  final Area area;
+  final Puzzle puzzle;
 
   @override
   ConsumerState<PuzzleExample> createState() => _PuzzleExampleState();
@@ -99,7 +111,7 @@ class _PuzzleExampleState extends ConsumerState<PuzzleExample>
 
   late final AnimationController _loop = AnimationController(
     vsync: this,
-    duration: Duration(milliseconds: widget.area == Area.visual ? 5200 : 4000),
+    duration: Duration(milliseconds: widget.puzzle == Puzzle.sky ? 5200 : 4000),
   );
 
   @override
@@ -120,29 +132,66 @@ class _PuzzleExampleState extends ConsumerState<PuzzleExample>
 
   @override
   Widget build(BuildContext context) => ExcludeSemantics(
-    child: switch (widget.area) {
-      Area.logic => AnimatedBuilder(
-        animation: _loop,
-        builder: (context, _) => Center(child: _weighing(_loop.value)),
+    child: Center(
+      child: switch (widget.puzzle) {
+        Puzzle.sky => _ExampleSky(_loop),
+        Puzzle.spotlight => _ExampleSpotlight(_loop),
+        final puzzle => AnimatedBuilder(
+          animation: _loop,
+          builder: (context, _) => _still(puzzle, _loop.value),
+        ),
+      },
+    ),
+  );
+
+  Widget _still(Puzzle puzzle, double t) => switch (puzzle) {
+    Puzzle.scales => _weighing(t),
+    Puzzle.picture => PicturePieces(
+      scene: Scene.balloon,
+      columns: 2,
+      pieces: t < 0.4 ? const [0, 3, 2, 1] : const [0, 1, 2, 3],
+      selected: t > 0.2 && t < 0.4 ? 1 : null,
+    ),
+    Puzzle.missing => FittedBox(
+      child: SumView(
+        tokens: const ['4', '+', CalculationQuestion.unknown, '=', '10'],
+        gap: t > 0.45 ? '6' : '',
       ),
-      Area.calculation => AnimatedBuilder(
-        animation: _loop,
-        builder: (context, _) => Center(
-          child: FittedBox(
-            child: SumView(
-              tokens: const ['4', '+', CalculationQuestion.unknown, '=', '10'],
-              gap: _loop.value > 0.45 ? '6' : '',
+    ),
+    Puzzle.path => _crossing(t),
+    Puzzle.shapes => _FlashingShapes(t),
+    Puzzle.number => FittedBox(
+      child: t < 0.4
+          ? const NumberLine('482915')
+          : NumberLine(
+              '482915'.substring(0, ((t - 0.4) * 14).floor().clamp(0, 6)),
+              count: 6,
             ),
+    ),
+    Puzzle.sky || Puzzle.spotlight => const SizedBox.shrink(),
+  };
+
+  /// The path grows to the corner, and then the sum shows.
+  Widget _crossing(double t) {
+    const path = [0, 1, 4, 5];
+    final length = (t * 6).floor().clamp(1, path.length);
+    return Column(
+      spacing: 12,
+      children: [
+        Expanded(
+          child: NumberGrid(
+            columns: 3,
+            numbers: const [2, 4, 5, 3, 1, 6],
+            path: path.sublist(0, length),
           ),
         ),
-      ),
-      Area.memory => AnimatedBuilder(
-        animation: _loop,
-        builder: (context, _) => _FlashingShapes(_loop.value),
-      ),
-      Area.visual => _ExampleSky(_loop),
-    },
-  );
+        Text(
+          length == path.length ? '2 + 4 + 1 + 6 = 13' : 'Target 13',
+          style: Theme.of(context).textTheme.titleLarge,
+        ),
+      ],
+    );
+  }
 
   /// Squares are added until they balance the circle.
   Widget _weighing(double t) {
@@ -265,4 +314,52 @@ class _ExampleSkyState extends State<_ExampleSky> {
   @override
   Widget build(BuildContext context) =>
       SkyView(question: _question, clock: _clock, lessMotion: false);
+}
+
+class _ExampleSpotlight extends StatefulWidget {
+  const new(this.loop);
+
+  final Animation<double> loop;
+
+  @override
+  State<_ExampleSpotlight> createState() => _ExampleSpotlightState();
+}
+
+class _ExampleSpotlightState extends State<_ExampleSpotlight> {
+  static const _question = SpotlightQuestion(
+    step: 1,
+    limitMs: 4000,
+    object: HiddenObject.rocket,
+    options: [HiddenObject.rocket],
+    turn: 0,
+    radius: 22,
+    stops: [(50, 24), (68, 45), (50, 60), (30, 72), (34, 45)],
+    paceMs: 800,
+  );
+
+  final ValueNotifier<int> _clock = ValueNotifier(0);
+
+  @override
+  void initState() {
+    super.initState();
+    widget.loop.addListener(_follow);
+    _follow();
+  }
+
+  void _follow() => _clock.value = (widget.loop.value * 4000).round();
+
+  @override
+  void dispose() {
+    widget.loop.removeListener(_follow);
+    _clock.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => SpotlightView(
+    question: _question,
+    shownMs: _clock,
+    lessMotion: false,
+    isLit: false,
+  );
 }

@@ -13,13 +13,12 @@ void main() {
   });
 
   test('builds the key in the order the plan gives', () {
+    final early = TestSeed.day(Day(2026, 12, 20));
+    final later = TestSeed.day(Day(2027, 1, 5));
+    expect(DailyTest.key(early, Area.logic, 3), 'v1|2026-12-20|logic|3|0');
     expect(
-      DailyTest.key('2027-01-05', Area.logic, 3),
-      'v1|2027-01-05|logic|3|0',
-    );
-    expect(
-      DailyTest.key('2027-01-05', Area.calculation, 1, replacement: 1),
-      'v1|2027-01-05|calc|1|1',
+      DailyTest.key(later, Area.calculation, 1, replacement: 1),
+      'v2|2027-01-05|${later.puzzleFor(Area.calculation).key}|1|1',
     );
   });
 

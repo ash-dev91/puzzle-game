@@ -18,7 +18,7 @@ void main() {
       final questions = <String>{};
       for (var i = 0; i < PracticeRun.length; i++) {
         final question = app
-            .read(practiceGameProvider(Area.calculation))
+            .read(practiceGameProvider(Puzzle.missing))
             .question;
         questions.add(question.describe());
         await giveAnswer(tester, question, right: right);
@@ -31,7 +31,7 @@ void main() {
 
     await tester.tap(find.text('Calculation'));
     await play(tester, const Duration(milliseconds: 500));
-    await tester.tap(find.text('Practise'));
+    await tester.tap(find.text('Missing number'));
     await play(tester, const Duration(milliseconds: 500));
     await tester.tap(find.text('Go'));
     await tester.pump();
@@ -49,7 +49,7 @@ void main() {
     expect(area().highestStep, 6);
     expect(area().growth, 1.5);
     expect(
-      app.read(progressProvider).bestPractice[Area.calculation],
+      app.read(progressProvider).bestPractice[Puzzle.missing],
       closeTo(280, 1),
     );
 
@@ -71,7 +71,7 @@ void main() {
     final app = await openApp(tester, database, clock: clock.call);
     await tester.tap(find.text('Memory'));
     await play(tester, const Duration(milliseconds: 500));
-    await tester.tap(find.text('Practise'));
+    await tester.tap(find.text('Phone number'));
     await play(tester, const Duration(milliseconds: 500));
     await tester.tap(find.text('Go'));
     await tester.pump();
@@ -79,7 +79,7 @@ void main() {
     await play(tester, const Duration(milliseconds: 500));
     await tester.tap(find.text('Stop'));
     await play(tester, const Duration(milliseconds: 500));
-    expect(find.text('Practise'), findsOneWidget);
+    expect(find.text('Phone number'), findsOneWidget);
     expect(app.read(progressProvider).lastPractice, isEmpty);
   });
 }

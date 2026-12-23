@@ -6,7 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 final NotifierProvider<WelcomeGame, GameState> welcomeGameProvider =
     NotifierProvider.autoDispose<WelcomeGame, GameState>(WelcomeGame.new);
 
-/// One easy question from each puzzle, for a new player. Nothing is saved.
+/// One easy question from each area, for a new player. Nothing is saved.
 class WelcomeGame extends RandomGame {
   int _answered = 0;
 
@@ -17,10 +17,8 @@ class WelcomeGame extends RandomGame {
   int get answered => _answered;
 
   @override
-  (Area, int) get nextKind => (Area.values[_answered], firstStep);
-
-  @override
-  bool get introducesEach => true;
+  (Puzzle, int) get nextKind =>
+      (Puzzle.of(Area.values[_answered]).first, firstStep);
 
   @override
   bool get swapsOnce => false;

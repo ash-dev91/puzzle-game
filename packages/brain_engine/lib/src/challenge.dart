@@ -1,51 +1,7 @@
-import 'package:brain_engine/src/daily_test.dart';
-import 'package:brain_engine/src/day.dart';
 import 'package:brain_engine/src/puzzles/area.dart';
 import 'package:brain_engine/src/scoring/score.dart';
+import 'package:brain_engine/src/test_seed.dart';
 import 'package:meta/meta.dart';
-
-/// What the 20 questions of a test grow from: a date, or a random number for
-/// a challenge between friends.
-@immutable
-class TestSeed {
-  /// The daily test of [day].
-  factory day(Day day) => TestSeed._(day, day - _firstDay);
-
-  /// A challenge test from a [number] below [numberCount].
-  const new random(this.number) : day = null;
-
-  /// Reads the text of [toString].
-  factory parse(String text) => text.startsWith(_challenge)
-      ? TestSeed.random(int.parse(text.substring(_challenge.length)))
-      : TestSeed.day(Day.parse(text));
-
-  const new _(this.day, this.number);
-
-  static const _challenge = 'challenge-';
-  static final Day _firstDay = Day(2020, 1, 1);
-
-  /// How many different challenge tests there are.
-  static const int numberCount = 1 << 22;
-
-  /// The date of a daily test, or null for a challenge test.
-  final Day? day;
-
-  /// The number that a code holds.
-  final int number;
-
-  /// The text used in question keys and saved data.
-  @override
-  String toString() => day == null ? '$_challenge$number' : '$day';
-
-  @override
-  bool operator ==(Object other) =>
-      other is TestSeed &&
-      other.number == number &&
-      (other.day == null) == (day == null);
-
-  @override
-  int get hashCode => Object.hash(number, day == null);
-}
 
 /// A short code that a player sends to a friend. It holds the questions of a
 /// test and the player's four scores, and nothing about the player.
@@ -55,11 +11,8 @@ class TestSeed {
 @immutable
 class ChallengeCode {
   /// Creates a code for a finished test.
-  const new({
-    required this.seed,
-    required this.scores,
-    this.rules = rulesVersion,
-  });
+  new({required this.seed, required this.scores, int? version})
+    : version = version ?? seed.rules.version;
 
   /// The code for [result] in the test of [seed].
   factory of(TestSeed seed, TestResult result) =>
@@ -71,12 +24,12 @@ class ChallengeCode {
   static const _length = 12;
 
   /// Bits for the rules version, the kind of seed, the seed and one score.
-  static const _rulesBits = 4;
+  static const _versionBits = 4;
   static const _numberBits = 22;
   static const _scoreBits = 7;
 
-  /// The version of the question rules, such as `v1`.
-  final String rules;
+  /// The version of the question rules that the sender's game used.
+  final int version;
 
   /// The questions.
   final TestSeed seed;
@@ -85,7 +38,7 @@ class ChallengeCode {
   final Map<Area, int> scores;
 
   /// Whether this version of the game can make the same questions.
-  bool get isPlayable => rules == rulesVersion;
+  bool get isPlayable => version == seed.rules.version;
 
   /// Reads a code as a player typed it, or gives null if it has a mistake.
   static ChallengeCode? tryParse(String typed) {
@@ -116,10 +69,8 @@ class ChallengeCode {
     final number = read(_numberBits);
     final isDay = read(1) == 0;
     return ChallengeCode(
-      rules: 'v${read(_rulesBits)}',
-      seed: isDay
-          ? TestSeed.day(TestSeed._firstDay + number)
-          : TestSeed.random(number),
+      version: read(_versionBits),
+      seed: TestSeed.fromCode(isDay: isDay, number: number),
       scores: scores,
     );
   }
@@ -135,8 +86,7 @@ class ChallengeCode {
   /// The code as the player sees it, such as `10AB-CDEF-GH12`.
   @override
   String toString() {
-    var bits = int.parse(rules.substring(1));
-    bits = bits << 1 | (seed.day == null ? 1 : 0);
+    var bits = version << 1 | (seed.day == null ? 1 : 0);
     bits = bits << _numberBits | seed.number;
     for (final area in Area.values) {
       bits = bits << _scoreBits | scores[area]!;

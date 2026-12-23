@@ -197,13 +197,8 @@ class TrialFailed extends StatelessWidget {
         ),
         const PageGap(),
         BigButton(
-          label: 'Practise now',
-          colour: area.colour,
-          onPressed: () => context.go('/area/${area.key}/practice'),
-        ),
-        const SizedBox(height: 10),
-        BigButton.quiet(
           label: 'Back to ${area.title}',
+          colour: area.colour,
           onPressed: () => context.go('/area/${area.key}'),
         ),
       ],

@@ -6,9 +6,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 
-final NotifierProviderFamily<PracticeGame, GameState, Area>
+final NotifierProviderFamily<PracticeGame, GameState, Puzzle>
 practiceGameProvider = NotifierProvider.autoDispose
-    .family<PracticeGame, GameState, Area>(PracticeGame.new);
+    .family<PracticeGame, GameState, Puzzle>(PracticeGame.new);
 
 /// What a finished practice changed.
 @immutable
@@ -30,11 +30,13 @@ class PracticeSummary {
   bool get isNewBest => run.score > bestBefore;
 }
 
-/// Plays eight questions in one area.
+/// Plays eight questions of one puzzle.
 class PracticeGame extends RandomGame {
-  new(this.area);
+  new(this.puzzle);
 
-  final Area area;
+  final Puzzle puzzle;
+
+  Area get _area => puzzle.area;
 
   late PracticeRun _run;
 
@@ -50,7 +52,7 @@ class PracticeGame extends RandomGame {
   int get answered => _run.answered;
 
   @override
-  (Area, int) get nextKind => (area, _run.step);
+  (Puzzle, int) get nextKind => (puzzle, _run.step);
 
   @override
   GameState build() {
@@ -59,7 +61,7 @@ class PracticeGame extends RandomGame {
   }
 
   void _reset() {
-    _run = PracticeRun.start(ref.read(progressProvider).areas[area]!.step);
+    _run = PracticeRun.start(ref.read(progressProvider).areas[_area]!.step);
     summary = null;
   }
 
@@ -78,12 +80,12 @@ class PracticeGame extends RandomGame {
 
   void _finish() {
     final before = ref.read(progressProvider);
-    _progress.finishPractice(area, _run);
+    _progress.finishPractice(puzzle, _run);
     summary = PracticeSummary(
       run: _run,
-      before: before.areas[area]!,
-      after: ref.read(progressProvider).areas[area]!,
-      bestBefore: before.bestPractice[area] ?? 0,
+      before: before.areas[_area]!,
+      after: ref.read(progressProvider).areas[_area]!,
+      bestBefore: before.bestPractice[puzzle] ?? 0,
     );
   }
 }

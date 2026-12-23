@@ -5,14 +5,34 @@ import 'package:brain_engine/src/saved_questions.dart';
 import 'package:test/test.dart';
 
 void main() {
-  test('30 dates still give the same questions', () {
-    // If this fails on purpose, raise rulesVersion from a future date and run
-    // tool/save_daily_questions.dart.
-    final saved = File('test/saved/daily_$rulesVersion.txt').readAsStringSync();
-    expect(
-      describeDailyTests(first: Day(2027, 1, 1), days: 30),
-      saved.replaceAll('\r\n', '\n'),
-    );
+  for (final MapEntry(key: rules, value: first) in savedDays.entries) {
+    test('30 dates with the ${rules.name} rules keep their questions', () {
+      // If this fails on purpose, add new rules from a future date, and run
+      // tool/save_daily_questions.dart.
+      final file = File('test/saved/daily_${rules.name}.txt');
+      expect(
+        describeDailyTests(first: first, days: 30),
+        file.readAsStringSync().replaceAll('\r\n', '\n'),
+      );
+      expect(Rules.on(first), rules);
+      expect(Rules.on(first + 29), rules);
+    });
+  }
+
+  test('each area alternates between its two puzzles', () {
+    for (var day = Day(2027, 1, 1); day < Day(2027, 3, 1); day += 1) {
+      final today = TestSeed.day(day);
+      final tomorrow = TestSeed.day(day + 1);
+      for (final area in Area.values) {
+        expect(today.puzzleFor(area).area, area);
+        expect(today.puzzleFor(area), isNot(tomorrow.puzzleFor(area)));
+      }
+      final newer = [
+        for (final area in Area.values)
+          if (today.puzzleFor(area) == Puzzle.of(area).last) area,
+      ];
+      expect(newer, hasLength(2));
+    }
   });
 
   test('has 20 questions, five an area, on the climbing steps', () {

@@ -1,6 +1,6 @@
 import 'dart:math';
 
-import 'package:brain_engine/src/puzzles/area.dart';
+import 'package:brain_engine/src/puzzles/puzzle.dart';
 import 'package:brain_engine/src/puzzles/question.dart';
 import 'package:brain_engine/src/seeded_random.dart';
 import 'package:meta/meta.dart';
@@ -147,7 +147,7 @@ class VisualQuestion extends Question {
   int get answer => flyers.where(counts).length;
 
   @override
-  Area get area => Area.visual;
+  Puzzle get puzzle => Puzzle.sky;
 
   @override
   int get showMs =>

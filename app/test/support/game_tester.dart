@@ -4,6 +4,9 @@ import 'package:brain_crown/app.dart';
 import 'package:brain_crown/data/database.dart';
 import 'package:brain_crown/data/providers.dart';
 import 'package:brain_crown/data/sharing.dart';
+import 'package:brain_crown/drawing/number_grid.dart';
+import 'package:brain_crown/drawing/picture_pieces.dart';
+import 'package:brain_crown/drawing/spotlight_view.dart';
 import 'package:brain_crown/flow/daily_game.dart';
 import 'package:brain_crown/flow/game.dart';
 import 'package:brain_crown/main.dart';
@@ -139,7 +142,104 @@ Future<void> giveAnswer(
       }
     case VisualQuestion(:final answer):
       await tap('${right ? answer : answer % 12 + 1}');
+    case PictureQuestion():
+      final swaps = right
+          ? swapsFor(question)
+          : List.filled(question.swaps, (0, 1));
+      for (final (a, b) in swaps) {
+        for (final place in [a, b]) {
+          await tapPlace(tester, find.byType(PicturePieces), place, (
+            question.columns,
+            question.rows,
+          ));
+        }
+        await play(tester, const Duration(milliseconds: 200));
+      }
+    case PathQuestion():
+      for (final place in (right ? question.answer : wrongPath(question)).skip(
+        1,
+      )) {
+        await tapPlace(tester, find.byType(NumberGrid), place, (
+          question.columns,
+          question.rows,
+        ));
+      }
+    case NumberQuestion(:final answer):
+      for (final digit in (right ? answer : '1').split('')) {
+        await tap(digit);
+      }
+      await tap('OK');
+    case SpotlightQuestion(:final object, :final options):
+      final other = options.firstWhere((one) => one != object);
+      await tap((right ? object : other).title);
   }
+}
+
+/// Taps the middle of a [place] in a grid of [size], in columns and rows.
+Future<void> tapPlace(
+  WidgetTester tester,
+  Finder grid,
+  int place,
+  (int, int) size,
+) async {
+  final (columns, rows) = size;
+  final box = tester.getRect(grid);
+  await tester.tapAt(
+    box.topLeft +
+        Offset(
+          (place % columns + 0.5) * box.width / columns,
+          (place ~/ columns + 0.5) * box.height / rows,
+        ),
+  );
+  await tester.pump(const Duration(milliseconds: 16));
+}
+
+/// The fewest swaps that rebuild the picture.
+List<(int, int)> swapsFor(PictureQuestion question) {
+  if (!question.neighboursOnly) {
+    var pieces = question.start;
+    final swaps = <(int, int)>[];
+    for (var place = 0; place < pieces.length; place++) {
+      final from = pieces.indexOf(place);
+      if (from == place) continue;
+      swaps.add((place, from));
+      pieces = PictureQuestion.swapped(pieces, place, from);
+    }
+    return swaps;
+  }
+  final seen = {question.start.join()};
+  var edge = [(question.start, <(int, int)>[])];
+  while (true) {
+    final next = <(List<int>, List<(int, int)>)>[];
+    for (final (pieces, swaps) in edge) {
+      if (PictureQuestion.isSolved(pieces)) return swaps;
+      for (var a = 0; a < pieces.length; a++) {
+        for (final b in [a + 1, a + question.columns]) {
+          if (b >= pieces.length || !question.canSwap(a, b)) continue;
+          final moved = PictureQuestion.swapped(pieces, a, b);
+          if (seen.add(moved.join())) next.add((moved, [...swaps, (a, b)]));
+        }
+      }
+    }
+    edge = next;
+  }
+}
+
+/// A path to the last corner that doesn't add up.
+List<int> wrongPath(PathQuestion question) {
+  final PathQuestion(:columns, :rows) = question;
+  final paths = [
+    [
+      for (var column = 0; column < columns; column++) column,
+      for (var row = 1; row < rows; row++) row * columns + columns - 1,
+    ],
+    [
+      for (var row = 0; row < rows; row++) row * columns,
+      for (var column = 1; column < columns; column++)
+        (rows - 1) * columns + column,
+    ],
+  ];
+  return paths.firstWhere((one) => question.totalOf(one) != question.target);
 }
 
 /// Plays today's test from the screen that is open, until [until] questions

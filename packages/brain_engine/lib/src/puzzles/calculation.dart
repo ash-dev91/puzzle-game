@@ -1,4 +1,4 @@
-import 'package:brain_engine/src/puzzles/area.dart';
+import 'package:brain_engine/src/puzzles/puzzle.dart';
 import 'package:brain_engine/src/puzzles/question.dart';
 import 'package:brain_engine/src/seeded_random.dart';
 
@@ -38,7 +38,7 @@ class CalculationQuestion extends Question {
   final int answer;
 
   @override
-  Area get area => Area.calculation;
+  Puzzle get puzzle => Puzzle.missing;
 
   @override
   String describe() => 'calc|$step|${tokens.join(' ')}|$answer';
