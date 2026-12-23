@@ -22,7 +22,8 @@ class ExercisesPage extends ConsumerWidget {
       spacing: 10,
       children: [
         Text(
-          'Play one round as often as you like. Gold opens the next level.',
+          'Play one round as often as you like. Each has three levels: '
+          'Junior, Master and Genius. Gold opens the next one.',
           style: text.bodyMedium!.copyWith(color: Palette.quietText),
         ),
         for (final area in Exercise.areasInOrder) ...[

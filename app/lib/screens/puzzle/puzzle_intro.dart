@@ -51,7 +51,11 @@ class PuzzleIntro extends StatelessWidget {
       padding: puzzle == Puzzle.sky
           ? EdgeInsets.zero
           : const EdgeInsets.all(12),
-      child: SizedBox.expand(child: PuzzleExample(puzzle)),
+      // The numbers in the picture leave room for the rest of it.
+      child: MediaQuery.withClampedTextScaling(
+        maxScaleFactor: 1.2,
+        child: SizedBox.expand(child: PuzzleExample(puzzle)),
+      ),
     ),
     onGo: onGo,
     onQuit: onQuit,

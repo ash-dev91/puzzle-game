@@ -10,6 +10,8 @@ import 'package:brain_engine/brain_engine.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+const _answerMove = Duration(milliseconds: QuestionClock.floodMoveMs);
+
 /// A board that the player fills with one colour. A tap on a key or on a tile
 /// picks the next colour.
 class FloodBoard extends ConsumerStatefulWidget {
@@ -88,25 +90,25 @@ class _FloodBoardState extends ConsumerState<FloodBoard> {
         widget.ask,
         SizedBox(
           height: 60,
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            spacing: 10,
-            children: [
-              for (final tint in _question.tints)
-                Flexible(
-                  child: _TintKey(
-                    tint,
-                    onTap: _isOpen && tint != _tiles.first
-                        ? () => _pick(tint)
-                        : null,
-                  ),
-                ),
-            ],
-          ),
+          child: isOver && !isSolved ? _AnswerRow(_question.answer) : _keys(),
         ),
       ],
     );
   }
+
+  Widget _keys() => Row(
+    mainAxisAlignment: MainAxisAlignment.center,
+    spacing: 10,
+    children: [
+      for (final tint in _question.tints)
+        Flexible(
+          child: _TintKey(
+            tint,
+            onTap: _isOpen && tint != _tiles.first ? () => _pick(tint) : null,
+          ),
+        ),
+    ],
+  );
 
   Widget _board() => AspectRatio(
     aspectRatio: 1,
@@ -145,10 +147,8 @@ class _FloodBoardState extends ConsumerState<FloodBoard> {
   Widget _replay() {
     final moves = _question.answer.length;
     return TweenAnimationBuilder<double>(
-      tween: Tween(begin: 0, end: moves + 0.5),
-      duration: lessMotionOf(context)
-          ? Duration.zero
-          : const Duration(milliseconds: 1500),
+      tween: Tween(begin: 0, end: moves.toDouble()),
+      duration: lessMotionOf(context) ? Duration.zero : _answerMove * moves,
       builder: (context, move, _) => FloodView(
         side: _question.side,
         hasWave: false,
@@ -156,6 +156,43 @@ class _FloodBoardState extends ConsumerState<FloodBoard> {
       ),
     );
   }
+}
+
+/// The colours of the shortest answer in their order. Each one jumps when the
+/// board above takes it.
+class _AnswerRow extends StatelessWidget {
+  const new(this.answer);
+
+  final List<Tint> answer;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    container: true,
+    label:
+        'The colours in order: ${answer.map((tint) => tint.name).join(', ')}',
+    child: ExcludeSemantics(
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        spacing: 6,
+        children: [
+          for (final (place, tint) in answer.indexed)
+            Flexible(
+              child: Entrance(
+                delay: _answerMove * (place + 1),
+                scaleFrom: 0.5,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 52),
+                  child: AspectRatio(
+                    aspectRatio: 1,
+                    child: FittedBox(child: _TintTile(tint, size: 52)),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    ),
+  );
 }
 
 class _MovesLeft extends StatelessWidget {
@@ -205,18 +242,32 @@ class _TintKey extends StatelessWidget {
         child: AnimatedOpacity(
           duration: const Duration(milliseconds: 120),
           opacity: onTap == null ? 0.3 : 1,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: tint.colour,
-              borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: Palette.ink, width: 2),
-            ),
-            child: Center(
-              child: ShapeIcon(tint.mark, size: 30, colour: Palette.ink),
-            ),
-          ),
+          child: _TintTile(tint),
         ),
       ),
     ),
+  );
+}
+
+/// A colour with its mark.
+class _TintTile extends StatelessWidget {
+  const new(this.tint, {this.size});
+
+  final Tint tint;
+
+  /// The length of a side, or null to fill the room.
+  final double? size;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: size,
+    height: size,
+    alignment: Alignment.center,
+    decoration: BoxDecoration(
+      color: tint.colour,
+      borderRadius: BorderRadius.circular(10),
+      border: Border.all(color: Palette.ink, width: 2),
+    ),
+    child: ShapeIcon(tint.mark, size: 30, colour: Palette.ink),
   );
 }

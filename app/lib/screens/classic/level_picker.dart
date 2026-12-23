@@ -139,7 +139,7 @@ class _LevelKey extends StatelessWidget {
               child: Padding(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 8,
-                  vertical: 12,
+                  vertical: 14,
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,

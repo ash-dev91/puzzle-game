@@ -103,8 +103,10 @@ class _ExerciseRow extends StatelessWidget {
           'That is the highest medal.'
         else if (best > 0)
           '${level.pointsFor(next) - best} more points for ${next.name}.'
-        else
-          '${next.title} in ${level.title} takes ${level.pointsFor(next)}.',
+        else ...[
+          '${next.title} in ${level.title}',
+          'takes ${level.pointsFor(next)} points.',
+        ],
       ].join(' '),
       onTap: () => context.go('/classic/exercises/${exercise.key}'),
     );

@@ -142,15 +142,18 @@ class _CandyBoardState extends ConsumerState<CandyBoard> {
           ),
         ),
         widget.ask,
-        if (isStuck)
-          BigButton(
-            label: 'Start over',
-            minHeight: 52,
-            colour: Palette.logic,
-            onPressed: _startOver,
-          )
-        else
-          BigButton.quiet(label: 'Start over', onPressed: _startOver),
+        AnimatedOpacity(
+          opacity: isOver ? 0 : 1,
+          duration: const Duration(milliseconds: 160),
+          child: isStuck
+              ? BigButton(
+                  label: 'Start over',
+                  minHeight: 52,
+                  colour: Palette.logic,
+                  onPressed: _startOver,
+                )
+              : BigButton.quiet(label: 'Start over', onPressed: _startOver),
+        ),
       ],
     );
   }

@@ -51,7 +51,7 @@ class _CalculationBoardState extends State<CalculationBoard> {
           ),
           keys: Keypad(
             area: Area.calculation,
-            typed: _typed,
+            typed: () => _typed,
             mostDigits: _mostDigits,
             isOpen: _isOpen,
             onTyped: (typed) => setState(() => _typed = typed),

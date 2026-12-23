@@ -55,16 +55,16 @@ class LampsQuestion extends Question {
   static const List<_LampsRule> _rules = [
     _LampsRule(3, 3, turned: 3, seconds: 12),
     _LampsRule(3, 3, turned: 5, seconds: 15),
-    _LampsRule(3, 4, turned: 6, seconds: 18),
-    _LampsRule(3, 4, turned: 9, seconds: 22),
-    _LampsRule(4, 4, turned: 10, seconds: 26),
-    _LampsRule(4, 4, turned: 14, seconds: 30),
-    _LampsRule(4, 5, turned: 15, seconds: 36),
-    _LampsRule(4, 5, turned: 19, seconds: 42),
-    _LampsRule(5, 5, turned: 20, seconds: 48),
-    _LampsRule(5, 5, turned: 25, seconds: 54),
-    _LampsRule(5, 6, turned: 27, seconds: 62),
-    _LampsRule(5, 6, turned: 30, seconds: 66),
+    _LampsRule(3, 4, turned: 6, seconds: 20),
+    _LampsRule(3, 4, turned: 9, seconds: 27),
+    _LampsRule(4, 4, turned: 10, seconds: 32),
+    _LampsRule(4, 4, turned: 14, seconds: 38),
+    _LampsRule(4, 5, turned: 15, seconds: 44),
+    _LampsRule(4, 5, turned: 19, seconds: 50),
+    _LampsRule(5, 5, turned: 20, seconds: 58),
+    _LampsRule(5, 5, turned: 25, seconds: 66),
+    _LampsRule(5, 6, turned: 27, seconds: 74),
+    _LampsRule(5, 6, turned: 30, seconds: 80),
   ];
 
   /// Pieces in a row.
