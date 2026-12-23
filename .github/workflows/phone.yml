@@ -98,6 +98,10 @@ jobs:
           sleep 10
           adb exec-out screencap -p > "$OUT/after-backup.png"
           adb uninstall "$app"
+          # Android brings a backup back at every install, and the next step needs
+          # an empty game.
+          adb shell bmgr wipe com.android.localtransport/.LocalTransport "$app"
+          adb shell bmgr enable false
 
       # This phone has no graphics chip. With a quarter of the dots, it draws
       # the same screens fast enough to play.
