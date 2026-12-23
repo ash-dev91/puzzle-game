@@ -20,9 +20,10 @@ Future<void> loadFonts() async {
   }
 }
 
-/// A player who has played for ten days, on January 5, 2027.
-Progress weekOfProgress() {
-  final today = Day(2027, 1, 5);
+/// A player who has played for ten days, up to [lastDay] (January 5, 2027 in
+/// the tests).
+Progress weekOfProgress({Day? lastDay}) {
+  final today = lastDay ?? Day(2027, 1, 5);
   const usedMs = {
     Area.logic: 1,
     Area.calculation: 1,

@@ -2,40 +2,68 @@
 ## This app: Brain Crown, a brain-training game
 
 It is in English only, works offline, and has no account, no ads and nothing to
-pay. It has one dark look for everyone, so the light theme changes nothing.
+pay. It has one dark look for everyone, so the light theme changes nothing. The
+spelling is British (colour, practise, licence).
 
-- New players first see welcome pages, which they can skip.
-- "Start today's test" is one short daily test: logic, calculation, memory and
-  visual puzzles. It ends with a brain and a crown on the strongest area.
-- "Play Classic" is new, and the most important part to test: four rounds of 45
-  seconds, one for each area. It ends with a brain in four parts. It says that
-  nothing is saved yet, and that is right.
+The parts of the game:
 
-The four Classic rounds:
+- Welcome pages for new players, which they can skip.
+- Today's test: 20 questions in four areas (Logic, Calculation, Memory, Visual).
+  It ends with a brain and a crown on the strongest area.
+- Practice: eight puzzles, two for each area, 8 questions at a time.
+- Growth: each area fills up with light. At 30% and 70% a trial opens, and
+  passing it gives the next level. There are medals, badges, a streak, a
+  calendar and a weekly report.
+- Challenge a friend: two players answer the same questions and compare them
+  with a code.
+- Classic: four rounds of 45 seconds, one for each area, then a brain in four
+  parts. It says that nothing is saved yet, and that is right.
+- Settings.
 
-1. Highest ball: five balls bounce, tap the one that goes highest.
-2. Lit windows: windows light up and go dark, tap the ones that were lit.
-3. Quick sums: type the answers.
-4. Spider web: tap where the spider comes out below.
+Other testers cover the parts that your goal doesn't name. Stay with your goal.
 
-### How to play with a clock
+### This copy is slow on purpose
 
-The clock runs while you look and think, so you will answer far fewer questions
-than a person. That is expected: low scores, wrong answers and "Time's up!" are
-not findings. During a round, act fast: you may send up to three taps in a row
-before the next screenshot, which replaces the rule of one screenshot after every
-action. Take single screenshots again as soon as the round is over.
+Its clock runs at a fifth of the normal speed, so that you have time to look and
+tap. A question that says 12 seconds takes a minute, a round of 45 seconds takes
+almost four minutes, and pages change slowly. Don't report any of that. Some
+testers find a saved game of ten days that was made for this test.
 
-Your budget is about 70 actions, not 30.
+You still answer more slowly than a person, so low scores, wrong answers and
+"Time's up" are not findings by themselves. Points, streaks, medals and
+percentages that don't add up are.
+
+### How to work
+
+- Send a tap and its screenshot as one command, which replaces two steps:
+  `adb shell input tap X Y && python3 scripts/android/screen.py results/<persona> NN`
+- When something moves or flashes on the screen, take up to four screenshots in
+  one command, with `&&` between them, and read all of them.
+- When you know several taps already (a number to type, squares in order), send
+  them in one command.
+- If you only have to wait, use `sleep 30`.
+- The game may show the same screen many times. That is normal here.
+- To close the game completely, if your goal says so:
+  `adb shell am force-stop com.braincrown.brain_crown`, and to open it again:
+  `adb shell monkey -p com.braincrown.brain_crown 1`
+- "Never clear app data" is about `adb`. The game's own "Erase my data" is part
+  of the test, if your goal names it.
+- Never send or share anything out of the phone.
+
+Your budget is about 80 actions, not 30. Write both report files after about 40
+actions, so that nothing is lost, and write them again at the end.
 
 ### What to look for here
 
-- Is it clear what to do before each round starts, and what was right or wrong
+- Is it clear what to do before each puzzle starts, and what was right or wrong
   after each answer?
-- Does the time that is left, the score and the brain at the end make sense?
-- Can you stop in the middle of a round and come back to the home page?
-- What happens when you press Back or leave the app during a round?
+- Is the answer that the game calls right really right? Check it yourself.
+- Do the time that is left, the points and the results add up?
+- Can you stop, go back and go on everywhere, without losing something that you
+  weren't warned about?
 - Is any text cut, too small, or on top of something else?
 - Does anything look unfinished, or behave differently from what it says?
 
-Say in your report which rounds you played and how many answers you gave.
+Only report what you saw on a screenshot, and name it. Say in your report what
+you played, how many questions you answered, and which part of your goal you
+didn't reach.

@@ -82,8 +82,13 @@ workflow, which you start by hand, once for each test.
 The "Agent testers" workflow lets [Mobile Agent
 Testers](https://github.com/pierridotite/mobile-agent-testers) try the game like
 a new player. `["robot"]` opens every screen without any AI. The people in
-`testers/personas.json` are played by Claude agents, which need a key: see the top
-of `.github/workflows/testers.yml`. Reports go to the Releases page.
+`testers/personas.json` are played by Claude agents, and together they cover the
+whole game. They need a key: see the top of `.github/workflows/testers.yml`.
+
+An agent needs seconds for each look at the screen, so it plays a copy with a
+slower clock, from `app/tool/tester_game.dart`. In `personas.json`, `copy` says
+which one: `real`, `slow`, or `saved` (slow, with a saved game of ten days).
+Reports go to the Releases page.
 
 After you change how a screen looks, draw the saved pictures again on Linux:
 

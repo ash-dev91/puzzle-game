@@ -4,25 +4,89 @@ name: Agent testers
 # https://github.com/pierridotite/mobile-agent-testers (MIT licence). Start it by
 # hand. The reports and pictures go to the Releases page, in testers-<name>.zip.
 #
-# "robot" opens every screen without any AI. The other testers are Claude agents.
-# They need the secret CLAUDE_CODE_OAUTH_TOKEN (a Claude plan, from the command
+# "robot" opens every screen of the real release build without any AI. The other
+# testers are Claude agents. They play the slower copy in app/tool/tester_game.dart
+# and need the secret CLAUDE_CODE_OAUTH_TOKEN (a Claude plan, from the command
 # "claude setup-token") or ANTHROPIC_API_KEY (pay per use).
 on:
   workflow_dispatch:
     inputs:
       testers:
-        description: Names from testers/personas.json, as ["robot"] or ["malik", "rosa"]
+        description: Names from testers/personas.json, as ["robot"] or ["nora", "malik"]
         default: '["robot"]'
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  test:
+  prepare:
     runs-on: ubuntu-latest
-    timeout-minutes: 70
+    timeout-minutes: 40
+    env:
+      TESTERS: ${{ inputs.testers }}
+    steps:
+      - name: Check the Claude key
+        if: inputs.testers != '["robot"]'
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          key="$CLAUDE_CODE_OAUTH_TOKEN$ANTHROPIC_API_KEY"
+          case "$key" in
+            "") echo "::error::No key is saved as a secret of this repository"; exit 1 ;;
+            *[[:space:]]*) echo "::error::The key has a space or a new line in it"; exit 1 ;;
+            sk-ant-*) echo "The key has ${#key} characters and starts right." ;;
+            *) echo "::error::The key doesn't start with sk-ant-"; exit 1 ;;
+          esac
+          npm install -g --silent @anthropic-ai/claude-code
+          claude -p "Answer with the word ready." --model haiku --max-turns 1 \
+            --output-format json > "$RUNNER_TEMP/answer" || true
+          jq -e 'if .is_error then error(.result) else "Claude answered." end' \
+            "$RUNNER_TEMP/answer"
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/flutter
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - name: Build the copies of the game that these testers play
+        run: |
+          mkdir ../copies
+          build() {
+            flutter build apk --release --target-platform android-x64 "${@:2}"
+            mv build/app/outputs/flutter-apk/app-release.apk "../copies/$1.apk"
+          }
+          for copy in $(jq -r --argjson names "$TESTERS" \
+              '[.[] | select(.id | IN($names[])) | .copy] | unique[]' ../testers/personas.json); do
+            case "$copy" in
+              real) build real ;;
+              slow) build slow --target tool/tester_game.dart ;;
+              saved) build saved --target tool/tester_game.dart --dart-define SAVED_GAME=true ;;
+            esac
+          done
+          ls -l ../copies
+        working-directory: app
+      - uses: actions/upload-artifact@v7
+        with:
+          name: copies
+          path: copies
+          if-no-files-found: error
+          retention-days: 1
+
+  test:
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    permissions:
+      actions: read
+      contents: write
     strategy:
       fail-fast: false
+      # All of them together could use up a Claude plan's limit in one go.
+      max-parallel: 3
       matrix:
         tester: ${{ fromJSON(inputs.testers) }}
     env:
@@ -43,19 +107,15 @@ jobs:
           ref: df1c0c624f3f822c777d1f5999540846ea89d767
           path: tool
           persist-credentials: false
-      - uses: ./.github/actions/flutter
-      - uses: actions/setup-java@v6
-        with:
-          distribution: temurin
-          java-version: 21
-          cache: gradle
 
-      - name: Build the release version for the virtual phone
+      - name: Get this tester's copy of the game
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
-          flutter build apk --release --target-platform android-x64
-          android/gradlew --project-dir android --stop
-          cp build/app/outputs/flutter-apk/app-release.apk ../tool/app.apk
-        working-directory: app
+          gh run download "$GITHUB_RUN_ID" --name copies --dir copies
+          copy=$(jq -r --arg name "$TESTER" '.[] | select(.id == $name) | .copy' testers/personas.json)
+          mv "copies/$copy.apk" tool/app.apk
 
       - name: Get the tester ready
         run: |
@@ -88,7 +148,7 @@ jobs:
           BRIEF: AGENT_BRIEF.md
           BLOCK_HOSTS: ""
           MODEL: sonnet
-          MAX_BUDGET_USD: "2"
+          MAX_BUDGET_USD: "4"
           # A game shows the same screens again and again.
           LOOP_LIMIT: "24"
         with:
