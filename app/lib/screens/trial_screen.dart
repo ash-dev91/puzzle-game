@@ -159,17 +159,21 @@ class _LevelUpState extends ConsumerState<LevelUp>
             style: text.bodyLarge,
           ),
         ),
-        if (overall != widget.overallBefore) ...[
-          const SizedBox(height: 10),
-          _afterLanding(
-            260,
-            Text(
-              'You are now a ${overall.title} overall.',
-              textAlign: TextAlign.center,
-              style: text.titleMedium,
-            ),
-          ),
-        ],
+        const SizedBox(height: 10),
+        _afterLanding(
+          260,
+          overall != widget.overallBefore
+              ? Text(
+                  'You are now a ${overall.title} overall.',
+                  textAlign: TextAlign.center,
+                  style: text.titleMedium,
+                )
+              : Text(
+                  'Your overall level is the one you reach in three areas.',
+                  textAlign: TextAlign.center,
+                  style: text.bodyMedium!.copyWith(color: Palette.quietText),
+                ),
+        ),
         const PageGap(),
         _afterLanding(
           380,

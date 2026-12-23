@@ -27,7 +27,7 @@ class QuestionView extends ConsumerStatefulWidget {
     required this.onInterrupted,
     required this.onQuit,
     this.isFirst = false,
-    this.isHeld = false,
+    this.isPaused = false,
     super.key,
   });
 
@@ -36,8 +36,9 @@ class QuestionView extends ConsumerStatefulWidget {
   /// Whether the header was not on screen before this question.
   final bool isFirst;
 
-  /// Whether the next question has to wait.
-  final bool isHeld;
+  /// Whether the player is asked something in front of the question. The clock
+  /// stops, and the board is hidden so that nobody can use this to think.
+  final bool isPaused;
   final ValueChanged<Outcome> onAnswer;
   final VoidCallback onDone;
 
@@ -90,7 +91,7 @@ class _QuestionViewState extends ConsumerState<QuestionView>
   @override
   void didUpdateWidget(QuestionView old) {
     super.didUpdateWidget(old);
-    _clock.holdsFeedback = widget.isHeld;
+    _clock.isPaused = widget.isPaused;
   }
 
   @override
@@ -208,7 +209,10 @@ class _QuestionViewState extends ConsumerState<QuestionView>
               constraints: const BoxConstraints(maxWidth: maxContentWidth),
               child: Padding(
                 padding: const EdgeInsets.all(18),
-                child: _board(context),
+                child: Visibility.maintain(
+                  visible: !widget.isPaused,
+                  child: _board(context),
+                ),
               ),
             ),
           ),

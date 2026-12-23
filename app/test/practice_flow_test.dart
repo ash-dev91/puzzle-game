@@ -1,6 +1,9 @@
 import 'package:brain_crown/data/providers.dart';
+import 'package:brain_crown/flow/game.dart';
 import 'package:brain_crown/flow/practice_game.dart';
+import 'package:brain_crown/screens/puzzle/logic_board.dart';
 import 'package:brain_engine/brain_engine.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support/game_tester.dart';
@@ -65,7 +68,7 @@ void main() {
     expect(saved.lastPractice[Area.calculation], Day(2027, 1, 5));
   });
 
-  testWidgets('no new question opens while the player is asked to stop', (
+  testWidgets('the question waits, unseen, while the player is asked to stop', (
     tester,
   ) async {
     final database = memoryDatabase();
@@ -75,17 +78,35 @@ void main() {
     await press(tester, 'Logic');
     await press(tester, 'Balance the scales');
     await tapSoon(tester, find.text('Go'));
-    int number() => app.read(practiceGameProvider(Puzzle.scales)).number;
+    GameState state() => app.read(practiceGameProvider(Puzzle.scales));
+    bool isSeen() => tester
+        .widget<Visibility>(
+          find
+              .ancestor(
+                of: find.byType(LogicBoard),
+                matching: find.byType(Visibility),
+              )
+              .first,
+        )
+        .visible;
 
     await tapSoon(tester, find.byTooltip('Stop'));
-    // The time of the open question runs out behind the sheet.
     await play(tester, const Duration(minutes: 1));
-    expect(number(), 1);
-    expect(find.textContaining('Time’s up'), findsOneWidget);
+    expect(state().number, 1);
+    expect(isSeen(), isFalse);
     await tester.tap(find.text('Keep playing'));
-    await play(tester, const Duration(seconds: 1));
-    expect(number(), 2);
+    await play(tester, const Duration(milliseconds: 500));
     expect(find.textContaining('Time’s up'), findsNothing);
+    expect(isSeen(), isTrue);
+
+    await giveAnswer(tester, state().question);
+    expect(find.text('Right!'), findsOneWidget);
+    await tester.tap(find.byTooltip('Stop'));
+    await play(tester, const Duration(seconds: 10));
+    expect(state().number, 1);
+    await tester.tap(find.text('Keep playing'));
+    await play(tester, const Duration(seconds: 2));
+    expect(state().number, 2);
   });
 
   testWidgets('stopping a practice changes nothing', (tester) async {

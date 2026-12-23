@@ -107,7 +107,7 @@ class _GameScreenState extends State<GameScreen> {
               key: ValueKey(state.attempt),
               state: state,
               isFirst: state.attempt == _firstAttempt,
-              isHeld: _isAsking,
+              isPaused: _isAsking,
               onAnswer: game.answer,
               onDone: game.next,
               onInterrupted: game.interrupt,

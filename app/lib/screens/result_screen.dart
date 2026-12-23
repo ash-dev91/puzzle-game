@@ -201,6 +201,12 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
               isLeader: area == crown && _crownDrop >= BrainView.crownLandsAt,
             ),
           ),
+        const SizedBox(height: 6),
+        Text(
+          'Each right answer counts, and a quick one counts more.',
+          textAlign: TextAlign.center,
+          style: text.bodyMedium!.copyWith(color: Palette.quietText),
+        ),
         const PageGap(),
         Arriving(
           amount: Curves.easeOutCubic.transform(_afterLanding(480, 520)),

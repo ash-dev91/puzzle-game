@@ -21,6 +21,10 @@ class MedalsScreen extends ConsumerWidget {
       spacing: 10,
       children: [
         Text('Medals', style: text.titleMedium),
+        Text(
+          'Each puzzle has its own medal, for your best practice.',
+          style: text.bodyMedium!.copyWith(color: Palette.quietText),
+        ),
         for (final puzzle in Puzzle.values)
           _MedalRow(puzzle: puzzle, best: progress.bestPractice[puzzle] ?? 0),
         const SizedBox(height: 8),
@@ -50,9 +54,9 @@ class _MedalRow extends StatelessWidget {
       colour: medal?.colour,
       title: medal == null ? puzzle.title : '${puzzle.title}, ${medal.name}',
       detail: [
-        if (best > 0) 'Best practice ${best.floor()} points.',
+        if (best > 0) 'Best: ${best.floor()} points.',
         if (next != null)
-          '${next.points - best.floor()} more for ${next.name}.'
+          '${next.points - best.floor()} more points for ${next.name}.'
         else
           'That is the highest medal.',
       ].join(' '),

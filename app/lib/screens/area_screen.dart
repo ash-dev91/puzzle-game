@@ -50,6 +50,10 @@ class AreaScreen extends ConsumerWidget {
           'Practise at step ${own.step} of $lastStep',
           style: text.titleMedium,
         ),
+        Text(
+          'Each step is a little harder. Right answers move you up.',
+          style: text.bodyMedium!.copyWith(color: Palette.quietText),
+        ),
         for (final puzzle in Puzzle.of(area))
           BigButton(
             label: puzzle.title,

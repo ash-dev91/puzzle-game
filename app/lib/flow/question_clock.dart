@@ -49,9 +49,9 @@ class QuestionClock extends ChangeNotifier {
   int _usedMs = 0;
   bool _wasRight = false;
 
-  /// Keeps the feedback on screen, for example behind a question to the
-  /// player. The answering time runs on, or it would be a way to think longer.
-  bool holdsFeedback = false;
+  /// Stops the clock, for example behind a question to the player.
+  bool get isPaused => _ticker.muted;
+  set isPaused(bool value) => _ticker.muted = value;
 
   /// Milliseconds since the show began.
   final ValueNotifier<int> shownMs = ValueNotifier(0);
@@ -87,10 +87,6 @@ class QuestionClock extends ChangeNotifier {
         if (ms >= question.limitMs) onTimeOut();
       case QuestionPhase.feedback:
         final end = _wasRight ? _rightMs : _wrongMs;
-        if (holdsFeedback && ms > end - _leaveMs) {
-          _inPhase = Duration(milliseconds: end - _leaveMs);
-          return;
-        }
         leaving.value = (1 - (end - ms) / _leaveMs).clamp(0, 1);
         if (ms >= end) {
           _ticker.stop();

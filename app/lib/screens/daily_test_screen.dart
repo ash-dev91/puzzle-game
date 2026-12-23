@@ -21,8 +21,8 @@ class DailyTestScreen extends ConsumerWidget {
       game: game,
       introDetail: '${state.count} questions, each a little harder',
       quitWarning:
-          'You can continue until midnight. Leaving now uses up the question '
-          'on screen.',
+          'You can continue until midnight. The question on screen is swapped '
+          'for a new one, but only the first time you leave.',
       finished: state.stage == GameStage.finished
           ? ResultScreen(seed: game.seed, friend: friend, reveal: true)
           : const SizedBox.shrink(),
