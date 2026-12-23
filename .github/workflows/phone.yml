@@ -80,6 +80,13 @@ jobs:
           done
           exit 1
 
+      # This phone has no graphics chip. With a quarter of the dots, it draws
+      # the same screens fast enough to play, and its graphics program crashes less.
+      - name: Give the phone fewer dots
+        run: |
+          adb shell wm size 540x1170
+          adb shell wm density 220
+
       - name: Open the release version
         run: |
           adb install app/build/app/outputs/flutter-apk/app-release.apk
@@ -94,7 +101,7 @@ jobs:
         run: |
           exec > >(tee "$OUT/backup.log") 2>&1
           app=com.braincrown.brain_crown
-          adb shell input tap 925 268
+          adb shell input tap 462 134
           sleep 5
           adb exec-out screencap -p > "$OUT/before-backup.png"
           adb shell input keyevent HOME
@@ -113,13 +120,6 @@ jobs:
           # an empty game.
           adb shell bmgr wipe com.android.localtransport/.LocalTransport "$app"
           adb shell bmgr enable false
-
-      # This phone has no graphics chip. With a quarter of the dots, it draws
-      # the same screens fast enough to play.
-      - name: Give the phone fewer dots
-        run: |
-          adb shell wm size 540x1170
-          adb shell wm density 220
 
       # The log is kept along the way, because a virtual phone that stops can't
       # be asked for it afterwards.
