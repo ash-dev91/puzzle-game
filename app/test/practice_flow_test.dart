@@ -29,7 +29,7 @@ void main() {
 
     AreaProgress area() => app.read(progressProvider).areas[Area.calculation]!;
 
-    await tester.tap(find.text('Calculation'));
+    await press(tester, 'Calculation');
     await play(tester, const Duration(milliseconds: 500));
     await tester.tap(find.text('Missing number'));
     await play(tester, const Duration(milliseconds: 500));
@@ -70,7 +70,7 @@ void main() {
     addTearDown(database.close);
     final clock = TestClock(DateTime(2027, 1, 5, 20));
     final app = await openApp(tester, database, clock: clock.call);
-    await tester.tap(find.text('Memory'));
+    await press(tester, 'Memory');
     await play(tester, const Duration(milliseconds: 500));
     await tester.tap(find.text('Phone number'));
     await play(tester, const Duration(milliseconds: 500));

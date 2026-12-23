@@ -1,3 +1,4 @@
+import 'dart:math';
 import 'dart:typed_data';
 import 'dart:ui' show FragmentProgram;
 
@@ -10,9 +11,14 @@ import 'package:brain_crown/drawing/picture_pieces.dart';
 import 'package:brain_crown/drawing/spotlight_view.dart';
 import 'package:brain_crown/flow/daily_game.dart';
 import 'package:brain_crown/flow/game.dart';
+import 'package:brain_crown/flow/random_game.dart';
 import 'package:brain_crown/main.dart';
+import 'package:brain_crown/screens/classic/classic_boards.dart';
+import 'package:brain_crown/screens/classic/exercise_words.dart';
+import 'package:brain_crown/screens/classic/round_view.dart';
 import 'package:brain_crown/screens/wording.dart';
 import 'package:brain_crown/widgets/buttons.dart';
+import 'package:brain_crown/widgets/tap_spot.dart';
 import 'package:brain_engine/brain_engine.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -63,6 +69,7 @@ Future<ProviderContainer> openApp(
   Sharer sharer = const Sharer(),
   bool isTestBuild = false,
   FragmentProgram? brainShader,
+  Random? random,
 }) async {
   tester.view
     ..physicalSize = size
@@ -81,6 +88,7 @@ Future<ProviderContainer> openApp(
     extraOverrides: [
       sharerProvider.overrideWithValue(sharer),
       testBuildProvider.overrideWithValue(isTestBuild),
+      if (random != null) randomProvider.overrideWithValue(random),
     ],
   );
   addTearDown(container.dispose);
@@ -225,6 +233,105 @@ Future<void> giveAnswer(
       final other = options.firstWhere((one) => one != object);
       await tap((right ? object : other).title);
   }
+}
+
+/// The question of the Classic round on screen.
+ClassicTask classicTask(WidgetTester tester) => switch (tester.widget(
+  find
+      .byWidgetPredicate(
+        (widget) =>
+            widget is BallsBoard ||
+            widget is WindowsBoard ||
+            widget is SumsBoard ||
+            widget is WebBoard,
+      )
+      .last,
+)) {
+  BallsBoard(:final task) => task,
+  WindowsBoard(:final task) => task,
+  SumsBoard(:final task) => task,
+  WebBoard(:final task) => task,
+  final other => throw StateError('No question in $other'),
+};
+
+/// Whether a Classic round is on screen and still has time.
+bool isClassicOpen(WidgetTester tester) =>
+    tester.any(find.byType(RoundView)) && !tester.any(find.text('Time’s up!'));
+
+/// Answers the Classic question on screen as soon as it is open. The time may
+/// run out before that.
+Future<void> giveClassicAnswer(
+  WidgetTester tester, {
+  bool right = true,
+  Future<void> Function(int ms)? wait,
+}) async {
+  final pause = wait ?? (int ms) => play(tester, Duration(milliseconds: ms));
+  final task = classicTask(tester);
+  final request = find.text(task.exercise.ask(answering: true));
+  for (var i = 0; i < 100 && !tester.any(request); i++) {
+    if (!isClassicOpen(tester)) return;
+    await pause(50);
+  }
+  // Nobody answers before the question has landed.
+  await pause(250);
+  Future<void> tap(String label, {required int thenWait}) async {
+    if (!isClassicOpen(tester)) return;
+    final spot = find.byWidgetPredicate(
+      (widget) =>
+          (widget is TapSpot && widget.label == label) ||
+          (widget is AnswerKey && widget.label == label),
+    );
+    await tester.tap(spot.last);
+    await tester.pump(const Duration(milliseconds: 16));
+    await pause(thenWait);
+  }
+
+  switch (task) {
+    case BallsTask(:final balls, :final answer):
+      final place = right ? answer : (answer + 1) % balls.length;
+      await tap('Ball ${place + 1}', thenWait: 0);
+    case WindowsTask(:final side, :final lit):
+      final dark = List.generate(
+        side * side,
+        (place) => place,
+      ).firstWhere((place) => !lit.contains(place));
+      for (final place in right ? lit : [lit.first, dark]) {
+        await tap(
+          'Window ${place % side + 1} on floor ${side - place ~/ side}',
+          thenWait: 200,
+        );
+      }
+    case SumTask(:final answer):
+      final typed = right
+          ? '$answer'
+          : '$answer'.split('').map((one) => one == '1' ? '2' : '1').join();
+      for (final digit in typed.split('')) {
+        await tap(digit, thenWait: 150);
+      }
+    case WebTask(:final threads, :final answer):
+      final thread = right ? answer : (answer + 1) % threads;
+      await tap('${thread + 1}', thenWait: 0);
+    default:
+      throw ArgumentError.value(task, 'task');
+  }
+}
+
+/// Plays a Classic round until its time is up.
+Future<void> playClassicRound(
+  WidgetTester tester, {
+  bool Function(int index)? right,
+}) async {
+  for (var i = 0; isClassicOpen(tester); i++) {
+    final task = classicTask(tester);
+    // About as fast as a good player.
+    await play(tester, const Duration(milliseconds: 1500));
+    await giveClassicAnswer(tester, right: right?.call(i) ?? true);
+    await playUntil(
+      tester,
+      () => !isClassicOpen(tester) || classicTask(tester) != task,
+    );
+  }
+  await playUntil(tester, () => !tester.any(find.byType(RoundView)));
 }
 
 /// Taps the middle of a [place] in a grid of [size], in columns and rows.

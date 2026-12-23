@@ -2,6 +2,13 @@
 library;
 
 export 'src/challenge.dart';
+export 'src/classic/balls.dart';
+export 'src/classic/exercise.dart';
+export 'src/classic/round.dart';
+export 'src/classic/sums.dart';
+export 'src/classic/task.dart';
+export 'src/classic/web.dart';
+export 'src/classic/windows.dart';
 export 'src/daily_test.dart';
 export 'src/day.dart';
 export 'src/player_log.dart';

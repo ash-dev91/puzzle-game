@@ -1,0 +1,42 @@
+import 'package:brain_engine/src/classic/balls.dart';
+import 'package:brain_engine/src/classic/exercise.dart';
+import 'package:brain_engine/src/classic/sums.dart';
+import 'package:brain_engine/src/classic/web.dart';
+import 'package:brain_engine/src/classic/windows.dart';
+import 'package:brain_engine/src/puzzles/area.dart';
+import 'package:brain_engine/src/seeded_random.dart';
+import 'package:meta/meta.dart';
+
+/// One question of a Classic exercise. A round has as many as the player can
+/// answer.
+@immutable
+abstract class ClassicTask {
+  /// Creates a question at a difficulty [step].
+  const new({required this.step})
+    : assert(step >= firstStep && step <= lastStep, 'No such step: $step');
+
+  /// Makes a random question of [exercise] at [step].
+  factory generate(Exercise exercise, int step, SeededRandom random) =>
+      switch (exercise) {
+        Exercise.balls => BallsTask.generate(step, random),
+        Exercise.windows => WindowsTask.generate(step, random),
+        Exercise.sums => SumTask.generate(step, random),
+        Exercise.web => WebTask.generate(step, random),
+      };
+
+  /// The exercise this question belongs to.
+  Exercise get exercise;
+
+  /// The difficulty step, from 1 to 12.
+  final int step;
+
+  /// How long something is shown before the player may answer.
+  int get showMs => 0;
+
+  /// The whole question and its answer as text. Two questions with the same
+  /// text are the same question.
+  String describe();
+
+  @override
+  String toString() => describe();
+}

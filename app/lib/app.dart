@@ -3,6 +3,7 @@ import 'package:brain_crown/name.dart';
 import 'package:brain_crown/screens/area_screen.dart';
 import 'package:brain_crown/screens/calendar_screen.dart';
 import 'package:brain_crown/screens/challenge_screen.dart';
+import 'package:brain_crown/screens/classic/classic_screen.dart';
 import 'package:brain_crown/screens/daily_test_screen.dart';
 import 'package:brain_crown/screens/duel_screen.dart';
 import 'package:brain_crown/screens/home_screen.dart';
@@ -135,6 +136,10 @@ final routerProvider = Provider<GoRouter>((ref) {
             builder: (context, state) => DuelScreen(
               ChallengeCode.tryParse(state.pathParameters['code']!)!,
             ),
+          ),
+          GoRoute(
+            path: 'classic',
+            builder: (context, state) => const ClassicScreen(),
           ),
           GoRoute(
             path: 'settings',

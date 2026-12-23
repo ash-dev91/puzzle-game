@@ -1,6 +1,7 @@
 import 'dart:math';
 import 'dart:ui' as ui;
 
+import 'package:brain_crown/drawing/brain_lines.dart';
 import 'package:brain_crown/drawing/frame_watch.dart';
 import 'package:brain_crown/drawing/outline.dart';
 import 'package:brain_crown/theme.dart';
@@ -31,14 +32,6 @@ class BrainMayMove extends Notifier<bool> {
 /// The part of the drawing plane that the brain fills.
 const _view = Rect.fromLTWH(22, 14, 362, 260);
 
-final Path _outline = outline(
-  'M70 200C30 190 25 140 60 125C50 80 95 50 130 62C150 25 215 20 235 45 '
-  'C275 25 330 50 335 90C380 105 388 165 354 190C356 230 312 250 282 235 '
-  'C260 262 215 262 195 240C165 262 120 255 112 228C90 232 72 220 70 200Z',
-);
-
-final Path _stem = outline('M212 235c4 20 0 30-6 38h40c-4-14 2-28 6-44z');
-
 final Map<Area, Path> _regions = {
   Area.logic: outline(
     'M0 0H190C170 50 200 90 165 150C130 150 100 165 40 195H0Z',
@@ -55,12 +48,6 @@ final Map<Area, Path> _regions = {
     'M320 0H420V320H290C300 240 270 200 285 165C310 110 300 60 320 0Z',
   ),
 };
-
-final Path _folds = outline(
-  'M128 78c18-6 32 6 22 20M70 160c8 10 22 8 26-2M212 58c-6 14 8 24 22 16 '
-  'M268 62c16 0 22 14 10 22M318 104c16 2 22 14 14 24M350 172c6 12-2 22-14 22 '
-  'M100 200c8 14 24 12 30 2M246 186c8 12 22 10 28 2',
-);
 
 /// The lines between the areas, from the middle outwards. Light runs along
 /// them.
@@ -509,14 +496,14 @@ class _BrainPainter extends CustomPainter {
       _swell(canvas, 1 + 0.012 * _breathAt(seconds.value) - 0.045 * wobble);
     }
     canvas
-      ..drawPath(_stem, Paint()..color = Palette.unlit)
-      ..clipPath(_outline);
+      ..drawPath(brainStem, Paint()..color = Palette.unlit)
+      ..clipPath(brainOutline);
     for (final MapEntry(key: area, value: region) in _regions.entries) {
       canvas.drawPath(region, _paintFor(area));
     }
     // Thin layers on top of each other look like one soft edge.
     for (final width in const [30.0, 23.0, 16.0, 10.0, 5.0]) {
-      canvas.drawPath(_outline, _edge..strokeWidth = width);
+      canvas.drawPath(brainOutline, _edge..strokeWidth = width);
     }
     final line = Paint()
       ..style = PaintingStyle.stroke
@@ -527,7 +514,7 @@ class _BrainPainter extends CustomPainter {
       canvas.drawPath(region, line);
     }
     canvas.drawPath(
-      _folds,
+      brainFolds,
       line
         ..strokeWidth = 6
         ..color = Palette.background.withValues(alpha: 0.32),

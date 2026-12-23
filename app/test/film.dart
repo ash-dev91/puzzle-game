@@ -9,9 +9,11 @@ import 'package:brain_crown/app.dart';
 import 'package:brain_crown/data/progress.dart';
 import 'package:brain_crown/data/providers.dart';
 import 'package:brain_crown/drawing/picture_pieces.dart';
+import 'package:brain_crown/flow/classic_game.dart';
 import 'package:brain_crown/flow/daily_game.dart';
 import 'package:brain_crown/flow/practice_game.dart';
 import 'package:brain_crown/flow/trial_game.dart';
+import 'package:brain_crown/screens/classic/round_header.dart';
 import 'package:brain_engine/brain_engine.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -143,6 +145,52 @@ void main() {
     });
   }
 
+  scene('classic_start', (tester, camera) async {
+    await tester.tap(find.text('Play Classic'));
+    await camera.roll(1500);
+    await tester.tap(find.text('Start'));
+    await camera.roll(5200);
+  });
+
+  for (final (place, exercise) in Exercise.values.indexed) {
+    scene('classic_${exercise.key}', (tester, camera) async {
+      _playRounds(camera.app, place);
+      camera.app.read(classicGameProvider.notifier).next();
+      camera.app.read(routerProvider).go('/classic');
+      await play(tester, const Duration(milliseconds: 900));
+      await camera.roll(700);
+      await tester.tap(find.text('Go'));
+      await camera.roll(1500);
+      for (final right in [true, false, true, true, true]) {
+        await giveClassicAnswer(tester, right: right, wait: camera.roll);
+        // Until the next question is on its way.
+        final task = classicTask(tester);
+        while (classicTask(tester) == task) {
+          await camera.roll(40);
+        }
+        await camera.roll(800);
+      }
+    });
+  }
+
+  scene('classic_end', (tester, camera) async {
+    _playRounds(camera.app, 3);
+    camera.app.read(classicGameProvider.notifier)
+      ..next()
+      ..go();
+    camera.app.read(routerProvider).go('/classic');
+    await play(tester, const Duration(milliseconds: 900));
+    while (tester.any(find.byType(RoundHeader)) &&
+        tester.widget<RoundHeader>(find.byType(RoundHeader)).leftMs.value >
+            6200) {
+      await giveClassicAnswer(tester);
+      await play(tester, const Duration(milliseconds: 1300));
+    }
+    await camera.roll(10500);
+    await tester.tap(find.text('See your brain'));
+    await camera.roll(7500);
+  });
+
   scene('practice', (tester, camera) async {
     camera.app
         .read(routerProvider)
@@ -196,6 +244,19 @@ void main() {
     await tester.tap(find.text('Back to home'));
     await camera.roll(3000);
   });
+}
+
+/// Gives the Classic game [count] finished rounds with different points.
+void _playRounds(ProviderContainer app, int count) {
+  final game = app.listen(classicGameProvider.notifier, (_, _) {}).read()
+    ..start();
+  for (final (place, right) in const [11, 14, 8, 5].take(count).indexed) {
+    var round = ClassicRound.start(Exercise.values[place]);
+    for (var i = 0; i < right; i++) {
+      round = round.after(right: i != 6);
+    }
+    game.finish(round);
+  }
 }
 
 /// A player whose Logic is ready for the Master trial.

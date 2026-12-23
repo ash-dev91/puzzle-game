@@ -113,6 +113,14 @@ jobs:
       - name: Play the whole game
         run: |
           set -o pipefail
+          # Pictures along the way show what the player saw.
+          (
+            while sleep 20; do
+              adb exec-out screencap -p > "$OUT/play-$(date +%H%M%S).png"
+            done
+          ) &
+          pictures=$!
+          trap 'kill $pictures' EXIT
           flutter test integration_test --device-id emulator-5554 2>&1 | tee "$OUT/play.log"
         working-directory: app
 

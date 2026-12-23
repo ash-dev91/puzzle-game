@@ -1,21 +1,28 @@
 @Tags(['screens'])
 library;
 
+import 'dart:math';
+
 import 'package:brain_crown/app.dart';
 import 'package:brain_crown/data/progress.dart';
 import 'package:brain_crown/data/providers.dart';
 import 'package:brain_crown/drawing/share_card.dart';
 import 'package:brain_crown/drawing/spotlight_view.dart';
+import 'package:brain_crown/flow/classic_game.dart';
 import 'package:brain_crown/flow/game.dart';
 import 'package:brain_crown/flow/practice_game.dart';
+import 'package:brain_crown/flow/round_clock.dart';
 import 'package:brain_crown/name.dart';
+import 'package:brain_crown/screens/classic/classic_boards.dart';
 import 'package:brain_crown/screens/dates.dart';
 import 'package:brain_crown/screens/practice_screen.dart';
 import 'package:brain_crown/screens/puzzle/question_view.dart';
 import 'package:brain_crown/screens/trial_screen.dart';
 import 'package:brain_crown/screens/wording.dart';
 import 'package:brain_crown/theme.dart';
+import 'package:brain_crown/widgets/buttons.dart';
 import 'package:brain_crown/widgets/one_line.dart';
+import 'package:brain_crown/widgets/tap_spot.dart';
 import 'package:brain_engine/brain_engine.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -123,6 +130,7 @@ void main() {
         String? path,
         bool isWelcomed = true,
         bool isTestBuild = false,
+        Random? random,
       }) async {
         final database = memoryDatabase();
         addTearDown(database.close);
@@ -135,6 +143,7 @@ void main() {
           textScale: textScale,
           isWelcomed: isWelcomed,
           isTestBuild: isTestBuild,
+          random: random,
         );
         if (path != null) {
           app.read(routerProvider).go(path);
@@ -393,6 +402,110 @@ void main() {
           ),
         );
         await expectPicture('practice_result');
+      });
+
+      testWidgets('the start of Classic', (tester) async {
+        await open(tester, path: '/classic');
+        await expectPicture('classic_start');
+      });
+
+      for (final (place, exercise) in Exercise.values.indexed) {
+        testWidgets('Classic ${exercise.key}', (tester) async {
+          final app = await open(tester, random: Random(12));
+          final game =
+              app.listen(classicGameProvider.notifier, (_, _) {}).read()
+                ..start();
+          var round = ClassicRound.start(exercise);
+          for (final right in [true, true, true, false, true, true]) {
+            round = round.after(right: right);
+          }
+          for (var i = 0; i < place; i++) {
+            game.finish(ClassicRound.start(Exercise.values[i]));
+          }
+          game.next();
+          app.read(routerProvider).go('/classic');
+          await settle(tester);
+          await play(tester, const Duration(milliseconds: 1500));
+          await expectPicture('classic_${exercise.key}_intro');
+          game.go();
+          await play(tester, const Duration(milliseconds: 900));
+          await expectPicture('classic_${exercise.key}');
+          await giveClassicAnswer(tester, right: false);
+          await play(tester, const Duration(milliseconds: 600));
+          await expectPicture('classic_${exercise.key}_wrong');
+          game.finish(round);
+          await settle(tester);
+          await expectPicture('classic_${exercise.key}_score');
+        });
+      }
+
+      for (final exercise in [Exercise.windows, Exercise.web]) {
+        testWidgets('the hardest Classic ${exercise.key}', (tester) async {
+          final app = await open(tester);
+          final task = ClassicTask.generate(exercise, 12, SeededRandom(4));
+          final clock = RoundClock(vsync: tester, onNext: () {}, onOver: () {})
+            ..open(showMs: 0);
+          await show(
+            tester,
+            app,
+            Scaffold(
+              body: SafeArea(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 170, 16, 16),
+                  child: switch (task) {
+                    final WindowsTask task => WindowsBoard(
+                      task: task,
+                      clock: clock,
+                      onAnswer: (_) => clock.finish(lengthMs: 9000),
+                    ),
+                    final WebTask task => WebBoard(
+                      task: task,
+                      clock: clock,
+                      onAnswer: (_) => clock.finish(lengthMs: 9000),
+                    ),
+                    _ => throw StateError('$task'),
+                  },
+                ),
+              ),
+            ),
+          );
+          final first = switch (task) {
+            WindowsTask(:final lit) =>
+              'Window ${lit.first % 5 + 1} on floor ${5 - lit.first ~/ 5}',
+            WebTask(:final answer) => '${answer + 1}',
+            _ => '',
+          };
+          await tester.tap(
+            find.byWidgetPredicate(
+              (widget) =>
+                  (widget is TapSpot && widget.label == first) ||
+                  (widget is AnswerKey && widget.label == first),
+            ),
+          );
+          await play(tester, const Duration(milliseconds: 700));
+          await expectPicture('classic_${exercise.key}_hard');
+          await tester.pumpWidget(const SizedBox());
+          clock.dispose();
+        });
+      }
+
+      testWidgets('the brain at the end of Classic', (tester) async {
+        final app = await open(tester);
+        final game = app.listen(classicGameProvider.notifier, (_, _) {}).read()
+          ..start();
+        for (final (place, count) in const [9, 12, 6, 3].indexed) {
+          var round = ClassicRound.start(Exercise.values[place]);
+          for (var i = 0; i < count; i++) {
+            round = round.after(right: true);
+          }
+          game.finish(round);
+        }
+        game.next();
+        app.read(routerProvider).go('/classic');
+        await play(tester, const Duration(milliseconds: 2600));
+        await expectPicture('classic_brain_fills');
+        await play(tester, const Duration(seconds: 5));
+        await expectPicture('classic_brain');
       });
 
       testWidgets('coming back to an unfinished test', (tester) async {

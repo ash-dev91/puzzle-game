@@ -6,6 +6,7 @@ import 'package:brain_crown/screens/puzzle/question_view.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:brain_crown/widgets/buttons.dart';
 import 'package:brain_crown/widgets/page_body.dart';
+import 'package:brain_crown/widgets/quit_sheet.dart';
 import 'package:brain_crown/widgets/transitions.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -61,13 +62,8 @@ class _GameScreenState extends State<GameScreen> {
 
   Future<void> _askToQuit() async {
     if (widget.state.stage != GameStage.playing) return _leave();
-    final wantsToStop = await showModalBottomSheet<bool>(
-      context: context,
-      backgroundColor: Palette.background,
-      isScrollControlled: true,
-      builder: (context) => _QuitSheet(widget.quitWarning),
-    );
-    if (!mounted || !(wantsToStop ?? false)) return;
+    final wantsToStop = await askToStop(context, widget.quitWarning);
+    if (!mounted || !wantsToStop) return;
     if (widget.usesUpQuestion) widget.game.interrupt();
     _leave();
   }
@@ -112,44 +108,6 @@ class _GameScreenState extends State<GameScreen> {
             ),
             GameStage.finished => widget.finished,
           },
-        ),
-      ),
-    );
-  }
-}
-
-class _QuitSheet extends StatelessWidget {
-  const new(this.warning);
-
-  final String warning;
-
-  @override
-  Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    return SafeArea(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text('Stop for now?', style: text.headlineMedium),
-            const SizedBox(height: 10),
-            Text(
-              warning,
-              style: text.bodyLarge!.copyWith(color: Palette.quietText),
-            ),
-            const SizedBox(height: 24),
-            BigButton(
-              label: 'Keep playing',
-              onPressed: () => Navigator.pop(context, false),
-            ),
-            const SizedBox(height: 10),
-            BigButton.quiet(
-              label: 'Stop',
-              onPressed: () => Navigator.pop(context, true),
-            ),
-          ],
         ),
       ),
     );

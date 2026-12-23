@@ -37,6 +37,7 @@ class BurstPainter extends CustomPainter {
     required this.colours,
     required this.length,
     this.kind = BurstKind.sparks,
+    this.strength = 1,
   }) : super(repaint: time);
 
   final ValueListenable<double> time;
@@ -46,6 +47,9 @@ class BurstPainter extends CustomPainter {
   /// How long the burst takes.
   final Duration length;
   final BurstKind kind;
+
+  /// Makes the pieces larger and faster, above 1.
+  final double strength;
 
   late final List<_Piece> _pieces = _scatter(kind, Random(7));
 
@@ -80,7 +84,7 @@ class BurstPainter extends CustomPainter {
       final ring = Curves.easeOutCubic.transform(t);
       canvas.drawCircle(
         origin,
-        20 + 80 * ring,
+        20 + 80 * strength * ring,
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = 12 * (1 - ring)
@@ -90,10 +94,10 @@ class BurstPainter extends CustomPainter {
     for (final (i, piece) in _pieces.indexed) {
       // How far a thrown piece gets when the air slows it down.
       final reach = (1 - exp(-kind.drag * seconds)) / kind.drag;
-      final way = kind.speed * piece.speed * reach;
+      final way = kind.speed * strength * piece.speed * reach;
       final fall = kind.gravity * (seconds - reach) / kind.drag;
       final shrink = 1 - Curves.easeIn.transform(max(0, (t - 0.55) / 0.45));
-      final side = kind.size * piece.size * shrink;
+      final side = kind.size * strength * piece.size * shrink;
       canvas
         ..save()
         ..translate(
@@ -127,7 +131,10 @@ class BurstPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(BurstPainter old) =>
-      old.time != time || old.origin != origin || old.kind != kind;
+      old.time != time ||
+      old.origin != origin ||
+      old.kind != kind ||
+      old.strength != strength;
 }
 
 class _Piece {

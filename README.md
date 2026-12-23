@@ -38,6 +38,23 @@ Each has 12 difficulty steps, in a table at the top of its file in
 `packages/brain_engine/lib/src/puzzles`. In the daily test, each area alternates
 between its two puzzles.
 
+## Classic
+
+"Play Classic" on the home page is a first try-out of another way to play: four
+rounds of 45 seconds, each against the clock. It ends with a brain in four parts
+that fill up with your points. Nothing is saved yet.
+
+| Round | Area | What to do |
+| --- | --- | --- |
+| Highest ball | Visual | Tap the ball that goes highest. |
+| Lit windows | Memory | Tap the windows that were lit. |
+| Quick sums | Calculation | Type the answers. |
+| Spider web | Logic | Tap where the spider comes out. |
+
+The rules are in `packages/brain_engine/lib/src/classic`. A right answer makes
+the next question a step harder, and a wrong one makes it two steps easier. The
+points for a full round are first guesses.
+
 ## Run it
 
 You need Flutter 3.50.4.
@@ -56,9 +73,9 @@ dart analyze
 (cd app && flutter test integration_test --device-id <phone>)
 ```
 
-The last command plays every puzzle on a phone, in about six minutes. It needs a
-phone without the game on it. GitHub can do the same with the "Virtual phone"
-workflow, which you start by hand.
+The last command plays every puzzle on a phone, in about eleven minutes. It
+needs a phone without the game on it. GitHub can do the same with the "Virtual
+phone" workflow, which you start by hand.
 
 After you change how a screen looks, draw the saved pictures again on Linux:
 

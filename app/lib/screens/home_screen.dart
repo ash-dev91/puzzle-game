@@ -104,6 +104,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         _TestButton(progress: progress, today: today),
         const SizedBox(height: 18),
         _LastSevenDays(progress: progress, today: today),
+        const SizedBox(height: 18),
+        BigButton.quiet(
+          label: 'Play Classic',
+          detail: 'New: four quick rounds, 4 minutes',
+          onPressed: () => context.go('/classic'),
+        ),
         const PageGap(),
         Text('Practise one area', style: text.titleMedium),
         const SizedBox(height: 12),
