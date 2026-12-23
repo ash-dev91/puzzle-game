@@ -58,7 +58,7 @@ jobs:
 
       - name: Keep the log
         if: always()
-        run: adb logcat -d > phone.log || true
+        run: timeout 30 adb logcat -d > phone.log || true
       - uses: actions/upload-artifact@v7
         if: always()
         with:

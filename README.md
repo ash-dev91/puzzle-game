@@ -48,8 +48,8 @@ cd app && flutter test --update-goldens test/screens_test.dart
 
 ## Try it on an Android phone
 
-Every change builds an install file. Open the latest run of the "Checks"
-workflow and download `brain-crown-android`. It needs Android 11 or newer.
+Every change builds an install file. Open the Releases page and download
+`brain-crown.apk` from "Newest test build". It needs Android 11 or newer.
 
 Test builds share the key in `app/android/app/testing.keystore`, so a new one
 installs over the last one and keeps your progress. This key is public to anyone
