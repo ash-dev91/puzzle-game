@@ -3,15 +3,23 @@ import 'package:brain_engine/brain_engine.dart';
 import 'package:material_ui/material_ui.dart';
 
 final Map<Area, Path> _paths = {
-  Area.logic: outline('M12 4v16M7 20h10M4 8h16M4 8l-2 6h4zM20 8l-2 6h4z'),
+  Area.logic: outline(
+    'M5 8H9.500C8 3 15 3 13.500 8H18.500V12.500C22.500 11 22.500 17.500 18.500 '
+    '16V20.500H5V16C9 17.500 9 11 5 12.500Z',
+  ),
   Area.calculation: outline(
-    'M4 8h7M7.500 4.500v7M14 8h6M4 17h7M14 15h6M14 19h6',
+    'M4 8h7M7.500 4.500v7M14 8h6M4.500 14.500l5.500 5.500 '
+    'M10 14.500l-5.500 5.500 '
+    'M14 15h6M14 19h6',
   ),
   Area.memory: outline(
-    'M4 4h7v7H4zM13 13h7v7h-7zM17 4v7M13.500 7.500h7M4 16.500h7',
+    'M12 7C9.500 5 6 5 3 6.500V18C6 16.500 9.500 16.500 12 18.500 '
+    'C14.500 16.500 18 16.500 21 18V6.500C18 5 14.500 5 12 7ZM12 7V18.500',
   ),
-  Area.visual: outline('M2 12c5-8 15-8 20 0-5 8-15 8-20 0z')
-    ..addOval(Rect.fromCircle(center: const Offset(12, 12), radius: 3)),
+  Area.visual: outline(
+    'M2 12C6 5.500 18 5.500 22 12C18 18.500 6 18.500 2 12Z '
+    'M15 12A3 3 0 1 1 9 12A3 3 0 1 1 15 12Z',
+  ),
 };
 
 /// The small line drawing that stands for an area.

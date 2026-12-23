@@ -1,6 +1,6 @@
 import 'dart:math';
 
-import 'package:brain_crown/drawing/area_icon.dart';
+import 'package:brain_crown/drawing/coach.dart';
 import 'package:brain_crown/drawing/number_grid.dart';
 import 'package:brain_crown/drawing/picture_pieces.dart';
 import 'package:brain_crown/drawing/scales_view.dart';
@@ -9,12 +9,13 @@ import 'package:brain_crown/drawing/sky_view.dart';
 import 'package:brain_crown/drawing/spotlight_view.dart';
 import 'package:brain_crown/screens/puzzle/calculation_board.dart';
 import 'package:brain_crown/screens/puzzle/number_board.dart';
+import 'package:brain_crown/screens/puzzle/puzzle_header.dart';
 import 'package:brain_crown/screens/wording.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:brain_crown/widgets/buttons.dart';
 import 'package:brain_crown/widgets/motion.dart';
 import 'package:brain_crown/widgets/one_line.dart';
-import 'package:brain_crown/widgets/page_body.dart';
+import 'package:brain_crown/widgets/school.dart';
 import 'package:brain_engine/brain_engine.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -37,65 +38,122 @@ class PuzzleIntro extends StatelessWidget {
   final VoidCallback onQuit;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      WallTheme(child: Builder(builder: _page));
+
+  Widget _page(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    final area = puzzle.area;
-    return PageBody(
-      footer: BigButton(label: 'Go', colour: area.colour, onPressed: onGo),
-      children: [
-        Align(
-          alignment: Alignment.centerLeft,
-          child: Transform.translate(
-            offset: const Offset(-12, 0),
-            child: IconButton(
-              onPressed: onQuit,
-              tooltip: 'Back',
-              iconSize: 30,
-              icon: const Icon(Icons.close_rounded),
-            ),
-          ),
-        ),
-        const PageGap(),
-        SizedBox(
-          height: exampleHeight(context, most: 230),
-          child: PuzzleExample(puzzle),
-        ),
-        const PageGap(),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          spacing: 8,
+    return Scaffold(
+      body: Ground(
+        child: Column(
           children: [
-            AreaIcon(area, colour: area.colour),
-            Flexible(
-              child: Text(
-                area.title,
-                style: text.titleMedium!.copyWith(color: area.colour),
+            ChalkBar(
+              title: puzzle.area.title,
+              left: QuitButton(onQuit, tooltip: 'Back'),
+              right: RoundBadge.area(puzzle.area),
+            ),
+            Expanded(
+              child: LayoutBuilder(
+                builder: (context, limits) => SingleChildScrollView(
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxWidth: maxContentWidth,
+                        minHeight: limits.maxHeight,
+                      ),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(18, 18, 18, 0),
+                            child: Entrance(
+                              scaleFrom: 0.94,
+                              child: _bubble(context, text),
+                            ),
+                          ),
+                          _owl(text),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            MetalFooter(
+              child: SizedBox(
+                width: double.infinity,
+                child: BigButton(label: 'Go', onPressed: onGo),
               ),
             ),
           ],
         ),
-        const SizedBox(height: 6),
-        OneLine(
-          puzzle.title,
-          style: text.headlineLarge,
-          alignment: Alignment.center,
-        ),
-        const SizedBox(height: 12),
-        Text(
-          ruleOf(puzzle),
-          textAlign: TextAlign.center,
-          style: text.titleLarge!.copyWith(fontWeight: FontWeight.w500),
-        ),
-        const SizedBox(height: 10),
-        Text(
-          detail,
-          textAlign: TextAlign.center,
-          style: text.bodyMedium!.copyWith(color: Palette.quietText),
-        ),
-        const PageGap(flex: 2),
-      ],
+      ),
     );
   }
+
+  Widget _bubble(BuildContext context, TextTheme text) => Column(
+    crossAxisAlignment: CrossAxisAlignment.end,
+    children: [
+      PaperCard(
+        cornerSize: 22,
+        padding: const EdgeInsets.fromLTRB(22, 22, 22, 24),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 12,
+          children: [
+            OneLine(
+              puzzle.title,
+              style: text.headlineLarge,
+              alignment: Alignment.center,
+            ),
+            Text(
+              ruleOf(puzzle),
+              textAlign: TextAlign.center,
+              style: text.bodyLarge!.copyWith(fontSize: 17),
+            ),
+            SizedBox(
+              height: exampleHeight(context, most: 210),
+              child: PictureFrame(
+                colour: switch (puzzle) {
+                  Puzzle.scales ||
+                  Puzzle.missing ||
+                  Puzzle.number => PictureFrame.cream,
+                  _ => PictureFrame.night,
+                },
+                padding: puzzle == Puzzle.sky
+                    ? EdgeInsets.zero
+                    : const EdgeInsets.all(12),
+                child: SizedBox.expand(child: PuzzleExample(puzzle)),
+              ),
+            ),
+          ],
+        ),
+      ),
+      Padding(
+        padding: const EdgeInsets.only(right: 120),
+        child: Transform.translate(
+          offset: const Offset(0, -1),
+          child: const CustomPaint(size: Size(46, 30), painter: SpeechTail()),
+        ),
+      ),
+    ],
+  );
+
+  Widget _owl(TextTheme text) => Padding(
+    padding: const EdgeInsets.only(left: 22, right: 10),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsets.only(bottom: 40),
+            child: Text(detail, style: text.titleMedium),
+          ),
+        ),
+        const SizedBox(width: 200, child: Coach()),
+      ],
+    ),
+  );
 }
 
 /// How high an example may be, so that the rule below it fits on a small phone
@@ -200,7 +258,7 @@ class _PuzzleExampleState extends ConsumerState<PuzzleExample>
         ),
         OneLine(
           length == path.length ? '2 + 4 + 1 + 6 = 13' : 'Target 13',
-          style: Theme.of(context).textTheme.titleLarge,
+          style: plainStyle(20, Palette.text),
           alignment: Alignment.center,
         ),
       ],
@@ -246,17 +304,13 @@ class _FlashingShapes extends StatelessWidget {
                   duration: const Duration(milliseconds: 90),
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: i == lit ? Palette.memory : Palette.card,
-                    borderRadius: BorderRadius.circular(24),
+                    color: i == lit ? Palette.memory : Palette.paper,
+                    borderRadius: BorderRadius.circular(14),
                   ),
                   child: Pop(
                     trigger: i == lit ? lit : null,
                     size: 0.2,
-                    child: ShapeIcon(
-                      shape,
-                      size: 58,
-                      colour: i == lit ? Palette.ink : Palette.text,
-                    ),
+                    child: ShapeIcon(shape, size: 58, colour: Palette.ink),
                   ),
                 ),
               ),

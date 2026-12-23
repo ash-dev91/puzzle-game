@@ -71,7 +71,12 @@ void _keepReminders(ProviderContainer container, Reminders reminders) {
 }
 
 Stream<LicenseEntry> _fontLicence() async* {
-  yield LicenseEntryWithLineBreaks([
-    'Lexend',
-  ], await rootBundle.loadString('assets/fonts/OFL.txt'));
+  for (final (font, file) in const [
+    ('Lexend', 'OFL.txt'),
+    ('Patrick Hand', 'PatrickHand-OFL.txt'),
+  ]) {
+    yield LicenseEntryWithLineBreaks([
+      font,
+    ], await rootBundle.loadString('assets/fonts/$file'));
+  }
 }

@@ -170,7 +170,7 @@ class SkyView extends StatelessWidget {
     image: true,
     label: 'The sky',
     child: ClipRRect(
-      borderRadius: BorderRadius.circular(28),
+      borderRadius: BorderRadius.circular(4),
       child: Stack(
         fit: StackFit.expand,
         children: [

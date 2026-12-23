@@ -1,6 +1,7 @@
 import 'package:brain_crown/data/providers.dart';
 import 'package:brain_crown/drawing/number_grid.dart';
 import 'package:brain_crown/flow/question_clock.dart';
+import 'package:brain_crown/widgets/school.dart';
 import 'package:brain_engine/brain_engine.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -11,12 +12,16 @@ class PathBoard extends ConsumerStatefulWidget {
     required this.question,
     required this.phase,
     required this.onAnswer,
+    required this.ask,
     super.key,
   });
 
   final PathQuestion question;
   final QuestionPhase phase;
   final ValueChanged<bool> onAnswer;
+
+  /// What to do now.
+  final Widget ask;
 
   @override
   ConsumerState<PathBoard> createState() => _PathBoardState();
@@ -61,42 +66,56 @@ class _PathBoardState extends ConsumerState<PathBoard> {
   @override
   Widget build(BuildContext context) {
     final isOver = widget.phase == QuestionPhase.feedback;
-    return Center(
-      child: AspectRatio(
-        aspectRatio: _question.columns / _question.rows,
-        child: LayoutBuilder(
-          builder: (context, limits) {
-            void drag(Offset position) =>
-                _touch(_placeAt(position, limits.biggest, edge: 0.16));
-            return GestureDetector(
-              onTapUp: (tap) =>
-                  _touch(_placeAt(tap.localPosition, limits.biggest)),
-              onPanStart: (start) => drag(start.localPosition),
-              onPanUpdate: (update) => drag(update.localPosition),
-              excludeFromSemantics: true,
-              child: Stack(
-                children: [
-                  ExcludeSemantics(
-                    child: NumberGrid(
-                      columns: _question.columns,
-                      numbers: _question.numbers,
-                      path: isOver ? _question.answer : _path,
-                      next: _isOpen ? _question.nextFor(_path) : const {},
-                      isSolved:
-                          isOver &&
-                          _question.totalOf(_path) == _question.target &&
-                          _path.last == _question.numbers.length - 1,
-                    ),
-                  ),
-                  Positioned.fill(child: _spokenPlaces()),
-                ],
-              ),
-            );
-          },
+    return Column(
+      spacing: 12,
+      children: [
+        Expanded(
+          child: PictureFrame(
+            colour: PictureFrame.night,
+            padding: const EdgeInsets.all(10),
+            child: _grid(isOver: isOver),
+          ),
         ),
-      ),
+        widget.ask,
+      ],
     );
   }
+
+  Widget _grid({required bool isOver}) => Center(
+    child: AspectRatio(
+      aspectRatio: _question.columns / _question.rows,
+      child: LayoutBuilder(
+        builder: (context, limits) {
+          void drag(Offset position) =>
+              _touch(_placeAt(position, limits.biggest, edge: 0.16));
+          return GestureDetector(
+            onTapUp: (tap) =>
+                _touch(_placeAt(tap.localPosition, limits.biggest)),
+            onPanStart: (start) => drag(start.localPosition),
+            onPanUpdate: (update) => drag(update.localPosition),
+            excludeFromSemantics: true,
+            child: Stack(
+              children: [
+                ExcludeSemantics(
+                  child: NumberGrid(
+                    columns: _question.columns,
+                    numbers: _question.numbers,
+                    path: isOver ? _question.answer : _path,
+                    next: _isOpen ? _question.nextFor(_path) : const {},
+                    isSolved:
+                        isOver &&
+                        _question.totalOf(_path) == _question.target &&
+                        _path.last == _question.numbers.length - 1,
+                  ),
+                ),
+                Positioned.fill(child: _spokenPlaces()),
+              ],
+            ),
+          );
+        },
+      ),
+    ),
+  );
 
   /// What a screen reader says and taps.
   Widget _spokenPlaces() => Column(

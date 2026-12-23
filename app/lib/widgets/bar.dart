@@ -19,24 +19,25 @@ class Bar extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Semantics(
     label: label,
-    child: ClipRRect(
-      borderRadius: BorderRadius.circular(8),
-      child: ColoredBox(
-        color: Palette.unlit,
-        child: SizedBox(
-          height: 16,
-          child: Align(
-            alignment: Alignment.centerLeft,
-            child: FractionallySizedBox(
-              widthFactor: value.clamp(0, 1),
-              heightFactor: 1,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: colour,
-                  borderRadius: BorderRadius.circular(8),
-                ),
-              ),
-            ),
+    child: Container(
+      height: 18,
+      padding: const EdgeInsets.all(1.5),
+      decoration: BoxDecoration(
+        color: context.isOnWall ? const Color(0xFFEDEDF3) : Palette.deepBoard,
+        border: Border.all(
+          color: context.isOnWall ? Palette.darkMetal : Palette.metal,
+          width: 1.5,
+        ),
+        borderRadius: BorderRadius.circular(5),
+      ),
+      alignment: Alignment.centerLeft,
+      child: FractionallySizedBox(
+        widthFactor: value.clamp(0, 1),
+        heightFactor: 1,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: colour,
+            borderRadius: BorderRadius.circular(2),
           ),
         ),
       ),

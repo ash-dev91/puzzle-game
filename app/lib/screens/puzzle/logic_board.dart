@@ -8,6 +8,7 @@ import 'package:brain_crown/theme.dart';
 import 'package:brain_crown/widgets/buttons.dart';
 import 'package:brain_crown/widgets/motion.dart';
 import 'package:brain_crown/widgets/number_pad.dart';
+import 'package:brain_crown/widgets/school.dart';
 import 'package:brain_engine/brain_engine.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -18,6 +19,7 @@ class LogicBoard extends StatelessWidget {
     required this.question,
     required this.phase,
     required this.onAnswer,
+    required this.ask,
     super.key,
   });
 
@@ -25,18 +27,25 @@ class LogicBoard extends StatelessWidget {
   final QuestionPhase phase;
   final ValueChanged<bool> onAnswer;
 
+  /// What to do now.
+  final Widget ask;
+
   @override
   Widget build(BuildContext context) => Column(
-    spacing: 16,
+    spacing: 12,
     children: [
       Expanded(
-        child: Column(
-          children: [
-            for (final scales in question.scales)
-              Expanded(child: Center(child: SwingingScales(scales))),
-          ],
+        child: PictureFrame(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+          child: Column(
+            children: [
+              for (final scales in question.scales)
+                Expanded(child: Center(child: SwingingScales(scales))),
+            ],
+          ),
         ),
       ),
+      ask,
       switch (question) {
         final OrderQuestion question => _OrderKeys(
           question: question,
@@ -105,7 +114,7 @@ class _OrderKeysState extends ConsumerState<_OrderKeys> {
                     ? '${shape.name}, number ${numbered.indexOf(shape) + 1}'
                     : shape.name,
                 area: Area.logic,
-                radius: 22,
+                radius: 14,
                 lit: !isOver && _tapped.contains(shape),
                 mark: isOver ? KeyMark.right : KeyMark.none,
                 popDelay: Duration(
@@ -148,20 +157,13 @@ class _OrderKeyFace extends StatelessWidget {
             from: const Offset(0, 8),
             scaleFrom: 0.5,
             curve: const Springy(),
-            child: Text(
-              '$number',
-              style: Theme.of(context).textTheme.titleLarge!
-                  .copyWith(color: ink, fontSize: 22),
-            ),
+            child: Text('$number', style: plainStyle(22, ink)),
           ),
         Glide(
           value: number > 0 ? 46 : 54,
           curve: const Springy(),
-          builder: (context, size) => ShapeIcon(
-            shape,
-            size: size,
-            colour: number > 0 ? Palette.ink : shape.colour,
-          ),
+          builder: (context, size) =>
+              ShapeIcon(shape, size: size, colour: shape.colour, hasEdge: true),
         ),
       ],
     ),

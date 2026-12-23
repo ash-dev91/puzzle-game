@@ -82,7 +82,7 @@ void main() {
 
   scene('home', progress: weekOfProgress, (tester, camera) async {
     await camera.roll(4000);
-    await tester.tap(find.text('Logic'));
+    await tester.tap(find.text('Practise'));
     await camera.roll(1000);
   });
 

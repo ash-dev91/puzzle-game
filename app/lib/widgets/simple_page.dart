@@ -1,5 +1,6 @@
 import 'package:brain_crown/theme.dart';
 import 'package:brain_crown/widgets/one_line.dart';
+import 'package:brain_crown/widgets/school.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// A page with a title and a back arrow, which scrolls when it is long.
@@ -19,20 +20,23 @@ class SimplePage extends StatelessWidget {
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
       title: OneLine(title, style: Theme.of(context).textTheme.titleLarge),
-      backgroundColor: Palette.background,
+      backgroundColor: Palette.deepBoard,
+      shape: const Border(bottom: BorderSide(color: Palette.metal, width: 4)),
       scrolledUnderElevation: 0,
     ),
-    body: SafeArea(
-      top: false,
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: maxContentWidth),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: spacing,
-              children: children,
+    body: Ground(
+      child: SafeArea(
+        top: false,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: maxContentWidth),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: spacing,
+                children: children,
+              ),
             ),
           ),
         ),
@@ -41,7 +45,7 @@ class SimplePage extends StatelessWidget {
   );
 }
 
-/// A rounded card behind some content.
+/// A panel behind some content.
 class InfoCard extends StatelessWidget {
   const new({
     required this.child,
@@ -56,7 +60,8 @@ class InfoCard extends StatelessWidget {
   Widget build(BuildContext context) => DecoratedBox(
     decoration: BoxDecoration(
       color: Palette.card,
-      borderRadius: BorderRadius.circular(20),
+      border: Border.all(color: Palette.text.withValues(alpha: 0.35), width: 2),
+      borderRadius: BorderRadius.circular(12),
     ),
     child: Padding(padding: padding, child: child),
   );

@@ -14,6 +14,7 @@ import 'package:brain_crown/screens/puzzle/visual_board.dart';
 import 'package:brain_crown/screens/wording.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:brain_crown/widgets/motion.dart';
+import 'package:brain_crown/widgets/school.dart';
 import 'package:brain_engine/brain_engine.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -150,24 +151,32 @@ class _QuestionViewState extends ConsumerState<QuestionView>
     // grow them a little.
     builder: (context, _) => MediaQuery.withClampedTextScaling(
       maxScaleFactor: 1.2,
-      child: Scaffold(
-        body: Listener(
-          onPointerDown: (finger) => _finger = finger.localPosition,
-          onPointerMove: (finger) => _finger = finger.localPosition,
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              Column(
+      child: WallTheme(
+        child: Scaffold(
+          body: Ground(
+            child: Listener(
+              onPointerDown: (finger) => _finger = finger.localPosition,
+              onPointerMove: (finger) => _finger = finger.localPosition,
+              child: Stack(
+                fit: StackFit.expand,
                 children: [
-                  if (widget.isFirst)
-                    Entrance(from: const Offset(0, -150), child: _header())
-                  else
-                    _header(),
-                  Expanded(child: _movingBoard(context)),
+                  Column(
+                    children: [
+                      if (widget.isFirst)
+                        Entrance(from: const Offset(0, -150), child: _header())
+                      else
+                        _header(),
+                      Expanded(child: _movingBoard(context)),
+                      TimeFooter(
+                        timeLeft: _clock.timeLeft,
+                        leaving: _clock.leaving,
+                      ),
+                    ],
+                  ),
+                  if (_isOver && _clock.wasRight) _sparks(),
                 ],
               ),
-              if (_isOver && _clock.wasRight) _sparks(),
-            ],
+            ),
           ),
         ),
       ),
@@ -175,13 +184,9 @@ class _QuestionViewState extends ConsumerState<QuestionView>
   );
 
   Widget _header() => PuzzleHeader(
-    area: _question.area,
-    place: '${widget.state.number}/${widget.state.count}',
+    puzzle: _question.puzzle,
+    place: 'Question ${widget.state.number} of ${widget.state.count}',
     marks: _marks,
-    title: _title,
-    wasRight: _isOver ? _clock.wasRight : null,
-    timeLeft: _clock.timeLeft,
-    leaving: _clock.leaving,
     onQuit: widget.onQuit,
   );
 
@@ -204,11 +209,12 @@ class _QuestionViewState extends ConsumerState<QuestionView>
         active: _isOver && !_clock.wasRight,
         child: SafeArea(
           top: false,
+          bottom: false,
           child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: maxContentWidth),
               child: Padding(
-                padding: const EdgeInsets.all(18),
+                padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
                 child: Visibility.maintain(
                   visible: !widget.isPaused,
                   child: _board(context),
@@ -240,22 +246,26 @@ class _QuestionViewState extends ConsumerState<QuestionView>
 
   Widget _board(BuildContext context) {
     void answer(bool right) => _finish(right: right);
+    final ask = AskPill(_title, wasRight: _isOver ? _clock.wasRight : null);
     return switch (_question) {
       final LogicQuestion question => LogicBoard(
         question: question,
         phase: _clock.phase,
         onAnswer: answer,
+        ask: ask,
       ),
       final CalculationQuestion question => CalculationBoard(
         question: question,
         phase: _clock.phase,
         onAnswer: answer,
+        ask: ask,
       ),
       final MemoryQuestion question => MemoryBoard(
         question: question,
         phase: _clock.phase,
         shownMs: _clock.shownMs,
         onAnswer: answer,
+        ask: ask,
       ),
       final VisualQuestion question => VisualBoard(
         question: question,
@@ -263,21 +273,25 @@ class _QuestionViewState extends ConsumerState<QuestionView>
         shownMs: _clock.shownMs,
         lessMotion: lessMotionOf(context),
         onAnswer: answer,
+        ask: ask,
       ),
       final PictureQuestion question => PictureBoard(
         question: question,
         phase: _clock.phase,
         onAnswer: answer,
+        ask: ask,
       ),
       final PathQuestion question => PathBoard(
         question: question,
         phase: _clock.phase,
         onAnswer: answer,
+        ask: ask,
       ),
       final NumberQuestion question => NumberBoard(
         question: question,
         phase: _clock.phase,
         onAnswer: answer,
+        ask: ask,
       ),
       final SpotlightQuestion question => SpotlightBoard(
         question: question,
@@ -285,6 +299,7 @@ class _QuestionViewState extends ConsumerState<QuestionView>
         answeringMs: _clock.answeringMs,
         lessMotion: lessMotionOf(context),
         onAnswer: answer,
+        ask: ask,
       ),
       _ => throw StateError('No board for $_question'),
     };

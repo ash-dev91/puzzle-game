@@ -251,6 +251,7 @@ void main() {
       });
 
       for (final (screen, path) in const [
+        ('practise', '/practise'),
         ('area', '/area/logic'),
         ('area_trial', '/area/calc'),
         ('calendar', '/calendar'),

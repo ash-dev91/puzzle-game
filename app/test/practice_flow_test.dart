@@ -33,6 +33,7 @@ void main() {
 
     AreaProgress area() => app.read(progressProvider).areas[Area.calculation]!;
 
+    await press(tester, 'Practise');
     await press(tester, 'Calculation');
     await play(tester, const Duration(milliseconds: 500));
     await tester.tap(find.text('Missing number'));
@@ -76,6 +77,7 @@ void main() {
     addTearDown(database.close);
     final clock = TestClock(DateTime(2027, 1, 5, 20));
     final app = await openApp(tester, database, clock: clock.call);
+    await press(tester, 'Practise');
     await press(tester, 'Logic');
     await press(tester, 'Balance the scales');
     await tapSoon(tester, find.text('Go'));
@@ -149,6 +151,7 @@ void main() {
     addTearDown(database.close);
     final clock = TestClock(DateTime(2027, 1, 5, 20));
     final app = await openApp(tester, database, clock: clock.call);
+    await press(tester, 'Practise');
     await press(tester, 'Memory');
     await play(tester, const Duration(milliseconds: 500));
     await tester.tap(find.text('Phone number'));

@@ -1,6 +1,7 @@
 import 'package:brain_crown/drawing/spotlight_view.dart';
 import 'package:brain_crown/flow/question_clock.dart';
 import 'package:brain_crown/widgets/buttons.dart';
+import 'package:brain_crown/widgets/school.dart';
 import 'package:brain_engine/brain_engine.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
@@ -13,6 +14,7 @@ class SpotlightBoard extends StatefulWidget {
     required this.answeringMs,
     required this.lessMotion,
     required this.onAnswer,
+    required this.ask,
     super.key,
   });
 
@@ -23,6 +25,9 @@ class SpotlightBoard extends StatefulWidget {
   final ValueListenable<int> answeringMs;
   final bool lessMotion;
   final ValueChanged<bool> onAnswer;
+
+  /// What to do now.
+  final Widget ask;
 
   @override
   State<SpotlightBoard> createState() => _SpotlightBoardState();
@@ -48,24 +53,27 @@ class _SpotlightBoardState extends State<SpotlightBoard> {
   Widget build(BuildContext context) {
     final options = widget.question.options;
     return Column(
-      spacing: 14,
+      spacing: 12,
       children: [
         Expanded(
           child: Center(
-            child: SpotlightView(
-              question: widget.question,
-              shownMs: widget.answeringMs,
-              lessMotion: widget.lessMotion,
-              isLit: widget.phase == QuestionPhase.feedback,
+            child: PictureFrame(
+              child: SpotlightView(
+                question: widget.question,
+                shownMs: widget.answeringMs,
+                lessMotion: widget.lessMotion,
+                isLit: widget.phase == QuestionPhase.feedback,
+              ),
             ),
           ),
         ),
+        widget.ask,
         Column(
-          spacing: 8,
+          spacing: 10,
           children: [
             for (var first = 0; first < options.length; first += _perRow)
               SizedBox(
-                height: 52,
+                height: 46,
                 child: Row(
                   spacing: 8,
                   crossAxisAlignment: CrossAxisAlignment.stretch,

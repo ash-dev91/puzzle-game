@@ -30,7 +30,7 @@ class GrowthBar extends StatelessWidget {
                   child: const SizedBox(
                     width: 4,
                     height: double.infinity,
-                    child: ColoredBox(color: Palette.background),
+                    child: ColoredBox(color: Palette.deepBoard),
                   ),
                 ),
               ),
@@ -51,8 +51,8 @@ class GrowthBar extends StatelessWidget {
                     level.title,
                     style: style.copyWith(
                       color: level == progress.level
-                          ? Palette.text
-                          : Palette.quietText,
+                          ? Theme.of(context).colorScheme.onSurface
+                          : context.quietColour,
                       fontWeight: level == progress.level
                           ? FontWeight.w700
                           : null,

@@ -33,8 +33,8 @@ void _paint(Canvas canvas, TestResult result, Level level, String date) {
   _write(
     canvas,
     crown == null ? 'My brain today' : 'I’m a ${crown.title} brain',
-    top: 90,
-    size: 84,
+    top: 76,
+    size: 104,
     weight: FontWeight.w700,
   );
   _write(
@@ -71,7 +71,7 @@ void _paint(Canvas canvas, TestResult result, Level level, String date) {
       maxWidth: columnWidth,
     );
   }
-  _write(canvas, gameName, top: 1180, size: 44, weight: FontWeight.w700);
+  _write(canvas, gameName, top: 1168, size: 56, weight: FontWeight.w700);
   _write(canvas, date, top: 1246, size: 34, colour: Palette.quietText);
 }
 
@@ -89,9 +89,8 @@ void _write(
     text: TextSpan(
       text: words,
       style: TextStyle(
-        fontFamily: 'Lexend',
+        fontFamily: weight == FontWeight.w700 ? 'Patrick Hand' : 'Lexend',
         fontSize: size,
-        fontWeight: weight,
         color: colour,
       ),
     ),

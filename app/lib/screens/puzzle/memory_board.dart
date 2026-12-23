@@ -5,6 +5,7 @@ import 'package:brain_crown/flow/question_clock.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:brain_crown/widgets/buttons.dart';
 import 'package:brain_crown/widgets/motion.dart';
+import 'package:brain_crown/widgets/school.dart';
 import 'package:brain_engine/brain_engine.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -17,6 +18,7 @@ class MemoryBoard extends ConsumerStatefulWidget {
     required this.phase,
     required this.shownMs,
     required this.onAnswer,
+    required this.ask,
     super.key,
   });
 
@@ -24,6 +26,9 @@ class MemoryBoard extends ConsumerStatefulWidget {
   final QuestionPhase phase;
   final ValueListenable<int> shownMs;
   final ValueChanged<bool> onAnswer;
+
+  /// What to do now.
+  final Widget ask;
 
   @override
   ConsumerState<MemoryBoard> createState() => _MemoryBoardState();
@@ -77,10 +82,10 @@ class _MemoryBoardState extends ConsumerState<MemoryBoard> {
         ? question.sequence[_litIndex!]
         : null;
     return Column(
-      spacing: 18,
+      spacing: 12,
       children: [
         SizedBox(
-          height: 40,
+          height: 34,
           child: isOver
               ? FittedBox(
                   fit: BoxFit.scaleDown,
@@ -96,8 +101,11 @@ class _MemoryBoardState extends ConsumerState<MemoryBoard> {
                           curve: const Springy(10),
                           child: ShapeIcon(
                             shape,
-                            size: 36,
-                            colour: i < _tapped ? Palette.memory : Palette.text,
+                            size: 32,
+                            colour: i < _tapped
+                                ? Palette.memory
+                                : Palette.paper,
+                            hasEdge: true,
                           ),
                         ),
                     ],
@@ -106,42 +114,47 @@ class _MemoryBoardState extends ConsumerState<MemoryBoard> {
               : _Dots(done: _tapped, count: question.sequence.length),
         ),
         Expanded(
-          child: Column(
-            spacing: 12,
-            children: [
-              for (var row = 0; row < 3; row++)
-                Expanded(
-                  child: Row(
-                    spacing: 12,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      for (final shape in Shape.values.skip(row * 2).take(2))
-                        Expanded(
-                          child: AnswerKey(
-                            label: shape.name,
-                            area: Area.memory,
-                            radius: 28,
-                            lit: shape == lit,
-                            glows: true,
-                            mark: isOver && shape == _mistake
-                                ? KeyMark.wrong
-                                : KeyMark.none,
-                            onTap: widget.phase == QuestionPhase.answer
-                                ? () => _tap(shape)
-                                : null,
-                            child: (ink) => Pop(
-                              trigger: shape == lit ? _litIndex : null,
-                              size: 0.2,
-                              child: ShapeIcon(shape, size: 74, colour: ink),
+          child: PictureFrame(
+            colour: PictureFrame.night,
+            padding: const EdgeInsets.fromLTRB(12, 12, 12, 15),
+            child: Column(
+              spacing: 14,
+              children: [
+                for (var row = 0; row < 3; row++)
+                  Expanded(
+                    child: Row(
+                      spacing: 12,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        for (final shape in Shape.values.skip(row * 2).take(2))
+                          Expanded(
+                            child: AnswerKey(
+                              label: shape.name,
+                              area: Area.memory,
+                              radius: 14,
+                              lit: shape == lit,
+                              glows: true,
+                              mark: isOver && shape == _mistake
+                                  ? KeyMark.wrong
+                                  : KeyMark.none,
+                              onTap: widget.phase == QuestionPhase.answer
+                                  ? () => _tap(shape)
+                                  : null,
+                              child: (ink) => Pop(
+                                trigger: shape == lit ? _litIndex : null,
+                                size: 0.2,
+                                child: ShapeIcon(shape, size: 74, colour: ink),
+                              ),
                             ),
                           ),
-                        ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
         ),
+        widget.ask,
       ],
     );
   }
@@ -167,9 +180,10 @@ class _Dots extends StatelessWidget {
             child: DecoratedBox(
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: i < done ? Palette.memory : Palette.unlit,
+                color: i < done ? Palette.memory : Palette.paper,
+                border: Border.all(color: Palette.darkMetal, width: 2),
               ),
-              child: const SizedBox.square(dimension: 20),
+              child: const SizedBox.square(dimension: 22),
             ),
           ),
       ],

@@ -1,8 +1,8 @@
 import 'package:brain_crown/data/progress.dart';
 import 'package:brain_crown/data/providers.dart';
 import 'package:brain_crown/data/reminders.dart';
-import 'package:brain_crown/drawing/area_icon.dart';
 import 'package:brain_crown/drawing/brain_view.dart';
+import 'package:brain_crown/drawing/coach.dart';
 import 'package:brain_crown/name.dart';
 import 'package:brain_crown/screens/dates.dart';
 import 'package:brain_crown/theme.dart';
@@ -10,6 +10,7 @@ import 'package:brain_crown/widgets/buttons.dart';
 import 'package:brain_crown/widgets/motion.dart';
 import 'package:brain_crown/widgets/one_line.dart';
 import 'package:brain_crown/widgets/page_body.dart';
+import 'package:brain_crown/widgets/school.dart';
 import 'package:brain_engine/brain_engine.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -46,82 +47,300 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final progress = ref.watch(progressProvider);
     final today = ref.read(progressProvider.notifier).today;
     final streak = progress.streak.shownOn(today);
-    final lit = progress.growth.floor();
-    final quiet = text.bodyMedium!.copyWith(color: Palette.quietText);
+    final trial = [
+      for (final area in progress.areas.values)
+        if (area.openTrial != null) area,
+    ].firstOrNull;
     return PageBody(
+      padding: const EdgeInsets.fromLTRB(20, 14, 20, 0),
+      footer: const _Tray(),
       children: [
         Row(
           children: [
-            Expanded(child: OneLine(gameName, style: text.headlineSmall)),
-            for (final (icon, name, route) in const [
-              (Icons.calendar_month_rounded, 'Streak calendar', '/calendar'),
-              (Icons.workspace_premium_rounded, 'Medals and badges', '/medals'),
-              (Icons.settings_rounded, 'Settings', '/settings'),
-            ])
-              IconButton(
-                onPressed: () => context.go(route),
-                tooltip: name,
-                iconSize: 28,
-                color: Palette.quietText,
-                icon: Icon(icon),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  OneLine(
+                    gameName,
+                    style: text.headlineLarge!.copyWith(fontSize: 44),
+                  ),
+                  const CustomPaint(size: Size(200, 8), painter: _Underline()),
+                ],
               ),
+            ),
+            IconButton(
+              onPressed: () => context.go('/settings'),
+              tooltip: 'Settings',
+              iconSize: 30,
+              color: Palette.text,
+              icon: const Icon(Icons.settings_rounded),
+            ),
           ],
         ),
-        Text(
-          [
-            '${progress.level.title} level',
-            if (streak > 0) '$streak-day streak',
-          ].join(', '),
-          style: quiet,
-        ),
-        const SizedBox(height: 10),
-        LightGlide(
-          light: {
-            for (final area in progress.areas.values)
-              area.area: 0.15 + 0.85 * area.growth / 100,
-          },
-          builder: (context, light) => BrainView(
-            light: light,
-            leader: progress.strongest,
-            lessMotion: lessMotionOf(context),
-            label: 'Your brain, $lit percent lit',
-          ),
-        ),
-        const SizedBox(height: 6),
-        ExcludeSemantics(
-          child: Glide(
-            value: lit.toDouble(),
-            duration: const Duration(milliseconds: 1300),
-            curve: const Interval(0.25, 1, curve: Curves.easeInOutCubic),
-            builder: (context, shown) => Text(
-              'Your brain is ${shown.round()}% lit',
-              textAlign: TextAlign.center,
-              style: quiet,
-            ),
-          ),
-        ),
+        const SizedBox(height: 12),
+        _BrainRow(progress: progress, streak: streak),
+        const SizedBox(height: 14),
         const PageGap(),
         _TestButton(progress: progress, today: today),
-        const SizedBox(height: 18),
+        const SizedBox(height: 20),
         _LastSevenDays(progress: progress, today: today),
-        const SizedBox(height: 18),
-        BigButton.quiet(
-          label: 'Play Classic',
-          detail: 'New: four quick rounds, 4 minutes',
-          onPressed: () => context.go('/classic'),
-        ),
         const PageGap(),
-        Text('Practise one area', style: text.titleMedium),
-        const SizedBox(height: 12),
-        _PracticeGrid(progress),
-        const SizedBox(height: 10),
-        BigButton.quiet(
-          label: 'Challenge a friend',
-          onPressed: () => context.go('/challenge'),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: 34),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: 4,
+                  children: [
+                    const _MenuLine(
+                      label: 'Play Classic',
+                      detail: 'Four quick rounds',
+                      icon: Icons.timer_outlined,
+                      colour: Color(0xFFC09AE6),
+                      route: '/classic',
+                    ),
+                    _MenuLine(
+                      label: 'Practise',
+                      detail: trial == null ? 'Pick one area' : 'Trial open',
+                      icon: Icons.extension_rounded,
+                      colour: Palette.logic,
+                      route: '/practise',
+                    ),
+                    const _MenuLine(
+                      label: 'Challenge',
+                      detail: 'Play a friend',
+                      icon: Icons.people_alt_rounded,
+                      colour: Palette.memory,
+                      route: '/challenge',
+                    ),
+                    const _MenuLine(
+                      label: 'Calendar',
+                      detail: 'Streak and report',
+                      icon: Icons.calendar_month_rounded,
+                      colour: Palette.calculation,
+                      route: '/calendar',
+                    ),
+                    const _MenuLine(
+                      label: 'Medals',
+                      detail: 'What you have won',
+                      icon: Icons.workspace_premium_rounded,
+                      colour: Palette.visual,
+                      route: '/medals',
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(width: 160, child: Coach()),
+          ],
         ),
       ],
     );
   }
+}
+
+/// The brain, and what it has come to.
+class _BrainRow extends StatelessWidget {
+  const new({required this.progress, required this.streak});
+
+  final Progress progress;
+  final int streak;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final lit = progress.growth.floor();
+    return Row(
+      spacing: 14,
+      children: [
+        Expanded(
+          flex: 13,
+          child: LightGlide(
+            light: {
+              for (final area in progress.areas.values)
+                area.area: 0.15 + 0.85 * area.growth / 100,
+            },
+            builder: (context, light) => BrainView(
+              light: light,
+              leader: progress.strongest,
+              lessMotion: lessMotionOf(context),
+              label: 'Your brain, $lit percent lit',
+            ),
+          ),
+        ),
+        Expanded(
+          flex: 10,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 4,
+            children: [
+              ExcludeSemantics(
+                child: Glide(
+                  value: lit.toDouble(),
+                  duration: const Duration(milliseconds: 1300),
+                  curve: const Interval(0.25, 1, curve: Curves.easeInOutCubic),
+                  builder: (context, shown) => OneLine(
+                    '${shown.round()}% lit',
+                    style: text.headlineLarge,
+                  ),
+                ),
+              ),
+              OneLine('${progress.level.title} level', style: text.titleMedium),
+              if (streak > 0)
+                OneLine(
+                  '$streak-day streak',
+                  style: text.titleMedium!.copyWith(color: Area.visual.chalk),
+                ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// A line of chalk under the name of the game.
+class _Underline extends CustomPainter {
+  const new();
+
+  @override
+  void paint(Canvas canvas, Size size) => canvas.drawPath(
+    Path()
+      ..moveTo(2, size.height * 0.7)
+      ..cubicTo(
+        size.width * 0.3,
+        0,
+        size.width * 0.6,
+        size.height,
+        size.width,
+        size.height * 0.3,
+      ),
+    Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 3
+      ..strokeCap = StrokeCap.round
+      ..color = Palette.text.withValues(alpha: 0.85),
+  );
+
+  @override
+  bool shouldRepaint(_Underline old) => false;
+}
+
+/// One line of the menu on the board.
+class _MenuLine extends ConsumerWidget {
+  const new({
+    required this.label,
+    required this.detail,
+    required this.icon,
+    required this.colour,
+    required this.route,
+  });
+
+  final String label;
+  final String detail;
+  final IconData icon;
+  final Color colour;
+  final String route;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final text = Theme.of(context).textTheme;
+    return Semantics(
+      button: true,
+      child: Pressable(
+        child: InkWell(
+          onTap: () {
+            ref.read(feedbackProvider).tap();
+            context.go(route);
+          },
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 54),
+            child: Row(
+              spacing: 11,
+              children: [
+                RoundBadge.icon(icon, colour: colour),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      OneLine(
+                        label,
+                        style: text.titleLarge!.copyWith(height: 1),
+                      ),
+                      OneLine(
+                        detail,
+                        style: text.bodySmall!.copyWith(
+                          fontSize: 13,
+                          color: Palette.quietText,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The metal edge below the board, with a sponge and some chalk.
+class _Tray extends StatelessWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context) => const CustomPaint(
+    size: Size(double.infinity, 26),
+    painter: _TrayPainter(),
+  );
+}
+
+class _TrayPainter extends CustomPainter {
+  const new();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    // It runs on to the edges of the screen, also below the safe area.
+    final metal = Rect.fromLTRB(-600, 0, size.width + 600, size.height + 80);
+    final line = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2
+      ..color = const Color(0xFF6F7089);
+    void block(Rect box, Color colour, double radius) {
+      final shape = RRect.fromRectAndRadius(box, Radius.circular(radius));
+      canvas
+        ..drawRRect(shape, Paint()..color = colour)
+        ..drawRRect(shape, line);
+    }
+
+    canvas
+      ..drawRect(
+        metal,
+        Paint()
+          ..shader = const LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Palette.lightMetal, Color(0xFF9C9CB5)],
+          ).createShader(Offset.zero & size),
+      )
+      ..drawRect(
+        Rect.fromLTRB(metal.left, 0, metal.right, 3),
+        Paint()..color = const Color(0xFF17332B),
+      );
+    block(const Rect.fromLTWH(8, -12, 62, 11), const Color(0xFFF6F1E2), 3);
+    block(const Rect.fromLTWH(8, -4, 62, 9), const Color(0xFF8A6A4C), 2);
+    block(const Rect.fromLTWH(86, -3, 30, 8), Palette.paper, 4);
+    block(const Rect.fromLTWH(122, -3, 20, 8), Palette.redChalk, 4);
+  }
+
+  @override
+  bool shouldRepaint(_TrayPainter old) => false;
 }
 
 class _TestButton extends StatelessWidget {
@@ -152,7 +371,7 @@ class _TestButton extends StatelessWidget {
   }
 }
 
-/// A dot for each of the last seven days, filled when the test was finished.
+/// The last seven days, ticked off when the test was finished.
 class _LastSevenDays extends StatelessWidget {
   const new({required this.progress, required this.today});
 
@@ -209,119 +428,48 @@ class _DayDot extends StatelessWidget {
     trigger: isPlayed ? isPlayed : null,
     delay: const Duration(milliseconds: 700),
     size: 0.35,
-    child: Container(
-      width: 30,
-      height: 30,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: isPlayed
-            ? Palette.text
-            : isToday
-            ? null
-            : Palette.unlit,
-        border: isToday ? Border.all(color: Colors.white, width: 3) : null,
-      ),
-      child: isPlayed
-          ? const Icon(Icons.check_rounded, size: 20, color: Palette.ink)
-          : null,
+    child: CustomPaint(
+      size: const Size.square(30),
+      painter: _DayPainter(isPlayed: isPlayed, isToday: isToday),
     ),
   );
 }
 
-class _PracticeGrid extends StatelessWidget {
-  const new(this.progress);
+/// A ring of chalk, with a red tick when the day was played.
+class _DayPainter extends CustomPainter {
+  const new({required this.isPlayed, required this.isToday});
 
-  final Progress progress;
-
-  @override
-  Widget build(BuildContext context) => Column(
-    spacing: 10,
-    children: [
-      for (final pair in const [
-        [Area.logic, Area.calculation],
-        [Area.memory, Area.visual],
-      ])
-        IntrinsicHeight(
-          child: Row(
-            spacing: 10,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              for (final area in pair)
-                Expanded(
-                  child: _PracticeCard(
-                    area,
-                    hasTrial: progress.areas[area]!.openTrial != null,
-                  ),
-                ),
-            ],
-          ),
-        ),
-    ],
-  );
-}
-
-class _PracticeCard extends ConsumerWidget {
-  const new(this.area, {required this.hasTrial});
-
-  final Area area;
-
-  /// Whether a trial is open in this area.
-  final bool hasTrial;
+  final bool isPlayed;
+  final bool isToday;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final style = Theme.of(context).textTheme.labelLarge!
-        .copyWith(color: Palette.ink);
-    return Semantics(
-      button: true,
-      child: Pressable(
-        child: Material(
-          color: area.colour,
-          borderRadius: BorderRadius.circular(18),
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: () {
-              ref.read(feedbackProvider).tap();
-              context.go('/area/${area.key}');
-            },
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 72),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 10,
-                ),
-                child: Row(
-                  spacing: 9,
-                  children: [
-                    AreaIcon(area, colour: Palette.ink),
-                    Expanded(
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        alignment: Alignment.centerLeft,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(area.title, style: style),
-                            if (hasTrial)
-                              Text(
-                                'Trial open',
-                                style: style.copyWith(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w500,
-                                ),
-                              ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
+  void paint(Canvas canvas, Size size) {
+    final chalk = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round
+      ..strokeWidth = isToday ? 3 : 1.8
+      ..color = isToday ? Palette.text : const Color(0xFF8DB0A3);
+    canvas.drawArc(
+      Rect.fromCircle(center: const Offset(15, 15), radius: 11.5),
+      -1.2,
+      isToday ? 5.7 : 6.28,
+      false,
+      chalk,
+    );
+    if (!isPlayed) return;
+    canvas.drawPath(
+      Path()
+        ..moveTo(7, 16)
+        ..lineTo(13, 22)
+        ..lineTo(26, 4),
+      chalk
+        ..strokeWidth = 3.6
+        ..color = Palette.redChalk,
     );
   }
+
+  @override
+  bool shouldRepaint(_DayPainter old) =>
+      old.isPlayed != isPlayed || old.isToday != isToday;
 }

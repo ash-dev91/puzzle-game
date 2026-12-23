@@ -9,6 +9,7 @@ import 'package:brain_crown/screens/duel_screen.dart';
 import 'package:brain_crown/screens/home_screen.dart';
 import 'package:brain_crown/screens/medals_screen.dart';
 import 'package:brain_crown/screens/practice_screen.dart';
+import 'package:brain_crown/screens/practise_screen.dart';
 import 'package:brain_crown/screens/report_screen.dart';
 import 'package:brain_crown/screens/result_screen.dart';
 import 'package:brain_crown/screens/settings_screen.dart';
@@ -64,6 +65,10 @@ final routerProvider = Provider<GoRouter>((ref) {
                 : '/',
             builder: (context, state) =>
                 ResultScreen(seed: TestSeed.day(_dayOf(state))),
+          ),
+          GoRoute(
+            path: 'practise',
+            builder: (context, state) => const PractiseScreen(),
           ),
           GoRoute(
             path: 'area/:area',

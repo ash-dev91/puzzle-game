@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:brain_crown/data/providers.dart';
 import 'package:brain_crown/data/sharing.dart';
 import 'package:brain_crown/drawing/brain_view.dart';
+import 'package:brain_crown/drawing/coach.dart';
 import 'package:brain_crown/drawing/share_card.dart';
 import 'package:brain_crown/name.dart';
 import 'package:brain_crown/screens/dates.dart';
@@ -12,7 +13,9 @@ import 'package:brain_crown/widgets/bar.dart';
 import 'package:brain_crown/widgets/buttons.dart';
 import 'package:brain_crown/widgets/confetti.dart';
 import 'package:brain_crown/widgets/motion.dart';
+import 'package:brain_crown/widgets/one_line.dart';
 import 'package:brain_crown/widgets/page_body.dart';
+import 'package:brain_crown/widgets/school.dart';
 import 'package:brain_engine/brain_engine.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -139,11 +142,13 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
   }
 
   @override
-  Widget build(BuildContext context) => GestureDetector(
-    onTap: () => _reveal.value = 1,
-    child: AnimatedBuilder(
-      animation: _reveal,
-      builder: (context, _) => _page(context),
+  Widget build(BuildContext context) => WallTheme(
+    child: GestureDetector(
+      onTap: () => _reveal.value = 1,
+      child: AnimatedBuilder(
+        animation: _reveal,
+        builder: (context, _) => _page(context),
+      ),
     ),
   );
 
@@ -156,37 +161,30 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
     };
     final wordsIn = _afterLanding(0, 560);
     return PageBody(
-      padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
+      padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
       arrives: !widget.reveal,
       children: [
-        Column(
+        Row(
           children: [
-            Arriving(
-              amount: const Springy(9).transform(wordsIn),
-              opacity: partOf(wordsIn, 0, 0.35),
-              from: const Offset(0, 14),
-              scaleFrom: 0.6,
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  crown == null
-                      ? 'No crown today'
-                      : 'You’re a ${crown.title} brain',
-                  style: text.headlineLarge,
-                ),
+            Expanded(
+              child: Arriving(
+                amount: const Springy(9).transform(wordsIn),
+                opacity: partOf(wordsIn, 0, 0.35),
+                from: const Offset(0, 14),
+                scaleFrom: 0.6,
+                child: _words(context, crown, level),
               ),
             ),
-            const SizedBox(height: 8),
-            Arriving(
-              amount: Curves.easeOutCubic.transform(_afterLanding(180, 420)),
-              from: const Offset(0, 10),
-              child: Text(
-                widget.seed.day == null
-                    ? '${_result.overall.round()}% overall in this challenge'
-                    : '${_result.overall.round()}% overall, '
-                          '${level.title} level',
-                textAlign: TextAlign.center,
-                style: text.bodyLarge!.copyWith(color: Palette.quietText),
+            const CustomPaint(
+              size: Size(24, 24),
+              painter: SpeechTail(isSideways: true),
+            ),
+            SizedBox(
+              width: 118,
+              child: Coach(
+                mood: _ms >= _landedAt && crown != null
+                    ? Mood.happy
+                    : Mood.calm,
               ),
             ),
           ],
@@ -194,21 +192,30 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
         const SizedBox(height: 26),
         _brain(context, shown),
         const PageGap(),
-        for (final area in _order.reversed)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 7),
-            child: _ScoreRow(
-              area: area,
-              percent: _result.rounded[area]!,
-              shown: shown[area]!,
-              isLeader: area == crown && _crownDrop >= BrainView.crownLandsAt,
-            ),
+        PaperCard(
+          hasCorners: false,
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+          child: Column(
+            children: [
+              for (final area in _order.reversed)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  child: _ScoreRow(
+                    area: area,
+                    percent: _result.rounded[area]!,
+                    shown: shown[area]!,
+                    isLeader:
+                        area == crown && _crownDrop >= BrainView.crownLandsAt,
+                  ),
+                ),
+            ],
           ),
-        const SizedBox(height: 6),
+        ),
+        const SizedBox(height: 8),
         Text(
           'Each right answer counts, and a quick one counts more.',
           textAlign: TextAlign.center,
-          style: text.bodyMedium!.copyWith(color: Palette.quietText),
+          style: text.bodySmall!.copyWith(color: Palette.quietInk),
         ),
         const PageGap(),
         Arriving(
@@ -222,6 +229,36 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
           ),
         ),
       ],
+    );
+  }
+
+  /// What the owl says.
+  Widget _words(BuildContext context, Area? crown, Level level) {
+    final text = Theme.of(context).textTheme;
+    return PaperCard(
+      cornerSize: 14,
+      padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
+      child: Column(
+        spacing: 4,
+        children: [
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              crown == null
+                  ? 'No crown today'
+                  : 'You’re a ${crown.title} brain',
+              style: text.titleLarge,
+            ),
+          ),
+          Text(
+            widget.seed.day == null
+                ? '${_result.overall.round()}% overall in this challenge'
+                : '${_result.overall.round()}% overall, ${level.title} level',
+            textAlign: TextAlign.center,
+            style: text.bodySmall,
+          ),
+        ],
+      ),
     );
   }
 
@@ -390,33 +427,36 @@ class _ScoreRow extends StatelessWidget {
     return Pop(
       trigger: isLeader ? area : null,
       size: 0.04,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 4,
+      child: Row(
+        spacing: 10,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  area.title,
-                  style: text.bodyMedium!.copyWith(fontWeight: FontWeight.w500),
-                ),
-              ),
-              Opacity(
-                opacity: min(1, shown * 3),
-                child: Text(
-                  '${(percent * shown).round()}%',
-                  style: text.labelLarge,
-                  semanticsLabel: '$percent%',
-                ),
-              ),
-            ],
+          RoundBadge.area(area, size: 30),
+          Expanded(
+            flex: 5,
+            child: OneLine(
+              area.title,
+              style: text.bodyMedium!.copyWith(fontWeight: FontWeight.w500),
+            ),
           ),
-          ExcludeSemantics(
-            child: Bar(
-              value: percent / 100 * shown,
-              colour: area.colour,
-              label: '',
+          Expanded(
+            flex: 6,
+            child: ExcludeSemantics(
+              child: Bar(
+                value: percent / 100 * shown,
+                colour: area.colour,
+                label: '',
+              ),
+            ),
+          ),
+          SizedBox(
+            width: 46,
+            child: Opacity(
+              opacity: min(1, shown * 3),
+              child: OneLine(
+                '${(percent * shown).round()}%',
+                alignment: Alignment.centerRight,
+                style: text.labelLarge,
+              ),
             ),
           ),
         ],

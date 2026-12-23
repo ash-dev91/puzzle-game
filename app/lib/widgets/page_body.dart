@@ -1,5 +1,6 @@
 import 'package:brain_crown/theme.dart';
 import 'package:brain_crown/widgets/motion.dart';
+import 'package:brain_crown/widgets/school.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Keeps a screen inside the safe area and at phone width on tablets. It
@@ -42,26 +43,28 @@ class PageBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final parts = _parts;
     return Scaffold(
-      body: SafeArea(
-        child: Column(
-          children: [
-            Expanded(
-              child: LayoutBuilder(
-                builder: (context, limits) => SingleChildScrollView(
-                  child: Center(
-                    child: ConstrainedBox(
-                      constraints: BoxConstraints(
-                        maxWidth: maxContentWidth,
-                        minHeight: limits.maxHeight,
-                      ),
-                      child: IntrinsicHeight(
-                        child: Padding(
-                          padding: footer == null
-                              ? padding
-                              : padding.copyWith(bottom: 0),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: parts,
+      body: Ground(
+        child: SafeArea(
+          child: Column(
+            children: [
+              Expanded(
+                child: LayoutBuilder(
+                  builder: (context, limits) => SingleChildScrollView(
+                    child: Center(
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(
+                          maxWidth: maxContentWidth,
+                          minHeight: limits.maxHeight,
+                        ),
+                        child: IntrinsicHeight(
+                          child: Padding(
+                            padding: footer == null
+                                ? padding
+                                : padding.copyWith(bottom: 0),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: parts,
+                            ),
                           ),
                         ),
                       ),
@@ -69,20 +72,20 @@ class PageBody extends StatelessWidget {
                   ),
                 ),
               ),
-            ),
-            if (footer case final footer?)
-              Container(
-                constraints: const BoxConstraints(maxWidth: maxContentWidth),
-                padding: padding.copyWith(top: 10),
-                width: double.infinity,
-                child: arrives
-                    ? Entrance(
-                        delay: _step * parts.whereType<Entrance>().length,
-                        child: footer,
-                      )
-                    : footer,
-              ),
-          ],
+              if (footer case final footer?)
+                Container(
+                  constraints: const BoxConstraints(maxWidth: maxContentWidth),
+                  padding: padding.copyWith(top: 10),
+                  width: double.infinity,
+                  child: arrives
+                      ? Entrance(
+                          delay: _step * parts.whereType<Entrance>().length,
+                          child: footer,
+                        )
+                      : footer,
+                ),
+            ],
+          ),
         ),
       ),
     );

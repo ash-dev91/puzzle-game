@@ -1,130 +1,171 @@
-import 'package:brain_crown/drawing/area_icon.dart';
+import 'package:brain_crown/screens/wording.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:brain_crown/widgets/motion.dart';
+import 'package:brain_crown/widgets/school.dart';
 import 'package:brain_engine/brain_engine.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The coloured top of every puzzle: what to do, and how long is left.
+/// The top of every puzzle: its name, and which question this is.
 class PuzzleHeader extends StatelessWidget {
   const new({
-    required this.area,
+    required this.puzzle,
     required this.place,
-    required this.title,
-    required this.timeLeft,
-    required this.leaving,
     required this.onQuit,
-    this.wasRight,
     this.marks,
     super.key,
   });
 
-  final Area area;
+  final Puzzle puzzle;
 
-  /// Right and wrong answers to show as dots in place of the area's name, with
-  /// null for a question still to come.
+  /// Right and wrong answers to show as dots after the [place], with null for a
+  /// question still to come.
   final List<bool?>? marks;
 
-  /// Such as `3/5`.
+  /// Such as `Question 3 of 5`.
   final String place;
-  final String title;
-
-  /// Shown as a sign beside the title, or null before the answer.
-  final bool? wasRight;
-
-  /// From 1 to 0.
-  final ValueListenable<double> timeLeft;
-
-  /// From 0 to 1 while the time fills up for the next question.
-  final ValueListenable<double> leaving;
   final VoidCallback onQuit;
 
   @override
-  Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    final name = text.labelLarge!.copyWith(color: Palette.ink);
-    return Material(
-      color: area.colour,
-      borderRadius: const BorderRadius.vertical(bottom: Radius.circular(32)),
-      child: SafeArea(
-        bottom: false,
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      ChalkBar(
+        title: puzzle.title,
+        left: QuitButton(onQuit),
+        right: RoundBadge.area(puzzle.area),
+      ),
+      DecoratedBox(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Color(0xFFD2D2E0), Color(0xFFB0B0C6)],
+          ),
+          border: Border(
+            bottom: BorderSide(color: Palette.darkMetal, width: 2),
+          ),
+        ),
         child: Center(
           heightFactor: 1,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: maxContentWidth),
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(12, 6, 24, 20),
-              child: Column(
-                children: [
-                  Row(
-                    children: [
-                      SizedBox(
-                        width: 56,
-                        child: Align(
-                          alignment: Alignment.centerLeft,
-                          child: IconButton(
-                            onPressed: onQuit,
-                            tooltip: 'Stop',
-                            iconSize: 30,
-                            color: Palette.ink,
-                            icon: const Icon(Icons.close_rounded),
-                          ),
-                        ),
-                      ),
-                      Expanded(
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          spacing: 8,
-                          children: [
-                            AreaIcon(area, colour: Palette.ink),
-                            if (marks case final marks?)
-                              AnswerDots(marks, colour: Palette.ink)
-                            else
-                              Text(area.title, style: name),
-                          ],
-                        ),
-                      ),
-                      SizedBox(
-                        width: 44,
-                        child: Text(
-                          place,
-                          style: name,
-                          textAlign: TextAlign.right,
-                          semanticsLabel:
-                              'Question ${place.replaceFirst('/', ' of ')}',
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 4),
-                  Padding(
-                    padding: const EdgeInsets.only(left: 12),
-                    child: SizedBox(
-                      height: 68,
-                      child: LayoutBuilder(
-                        builder: (context, limits) => FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: SizedBox(
-                            width: limits.maxWidth,
-                            child: Entrance(
-                              key: ValueKey(title),
-                              duration: const Duration(milliseconds: 260),
-                              from: const Offset(0, 6),
-                              scaleFrom: 0.9,
-                              curve: const Springy(),
-                              child: _title(text.headlineMedium!),
-                            ),
-                          ),
-                        ),
-                      ),
+          child: Container(
+            constraints: const BoxConstraints(maxWidth: maxContentWidth - 32),
+            height: 32,
+            margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            decoration: BoxDecoration(
+              color: Palette.paper,
+              border: Border.all(color: Palette.darkMetal, width: 1.5),
+              borderRadius: BorderRadius.circular(5),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              spacing: 14,
+              children: [
+                Flexible(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      place,
+                      style: plainStyle(
+                        15,
+                        Palette.ink,
+                      ).copyWith(fontWeight: FontWeight.w500),
                     ),
                   ),
-                  const SizedBox(height: 10),
-                  Padding(
-                    padding: const EdgeInsets.only(left: 12),
-                    child: CustomPaint(
-                      size: const Size(double.infinity, 10),
-                      painter: _TimeBarPainter(timeLeft, leaving, area.colour),
+                ),
+                if (marks case final marks?)
+                  AnswerDots(marks, colour: Palette.background, size: 20),
+              ],
+            ),
+          ),
+        ),
+      ),
+    ],
+  );
+}
+
+/// The cross that stops a game.
+class QuitButton extends StatelessWidget {
+  const new(this.onQuit, {this.tooltip = 'Stop', super.key});
+
+  final VoidCallback onQuit;
+  final String tooltip;
+
+  @override
+  Widget build(BuildContext context) => IconButton(
+    onPressed: onQuit,
+    tooltip: tooltip,
+    iconSize: 30,
+    color: Palette.text,
+    icon: const Icon(Icons.close_rounded),
+  );
+}
+
+/// What to do now, or how it went, in a white pill.
+class AskPill extends StatelessWidget {
+  const new(this.words, {this.wasRight, super.key});
+
+  final String words;
+
+  /// Shown as a sign before the words, or null before the answer.
+  final bool? wasRight;
+
+  @override
+  Widget build(BuildContext context) {
+    final wasRight = this.wasRight;
+    final colour = switch (wasRight) {
+      null => Palette.darkMetal,
+      true => const Color(0xFF2F8A4B),
+      false => Palette.wrongOnPaper,
+    };
+    return Container(
+      height: 58,
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 4),
+      decoration: BoxDecoration(
+        color: Palette.paper,
+        border: Border.all(color: colour, width: wasRight == null ? 2 : 3),
+        borderRadius: BorderRadius.circular(29),
+      ),
+      child: LayoutBuilder(
+        builder: (context, limits) => FittedBox(
+          fit: BoxFit.scaleDown,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: limits.maxWidth),
+            child: Entrance(
+              key: ValueKey(words),
+              duration: const Duration(milliseconds: 260),
+              from: const Offset(0, 6),
+              scaleFrom: 0.9,
+              curve: const Springy(),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                spacing: 10,
+                children: [
+                  if (wasRight != null)
+                    ExcludeSemantics(
+                      child: Icon(
+                        wasRight
+                            ? Icons.check_circle_rounded
+                            : Icons.cancel_rounded,
+                        size: 30,
+                        color: colour,
+                      ),
+                    ),
+                  Flexible(
+                    child: Semantics(
+                      liveRegion: true,
+                      child: Text(
+                        words,
+                        textAlign: TextAlign.center,
+                        // Keeps the sign close to words on two lines.
+                        textWidthBasis: TextWidthBasis.longestLine,
+                        style: plainStyle(
+                          18,
+                          Palette.ink,
+                        ).copyWith(fontWeight: FontWeight.w500),
+                      ),
                     ),
                   ),
                 ],
@@ -135,37 +176,34 @@ class PuzzleHeader extends StatelessWidget {
       ),
     );
   }
+}
 
-  /// What to do, or how it went.
-  Widget _title(TextStyle style) {
-    final wasRight = this.wasRight;
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
+/// The time that is left, at the bottom of a puzzle.
+class TimeFooter extends StatelessWidget {
+  const new({required this.timeLeft, required this.leaving, super.key});
+
+  /// From 1 to 0.
+  final ValueListenable<double> timeLeft;
+
+  /// From 0 to 1 while the time fills up for the next question.
+  final ValueListenable<double> leaving;
+
+  @override
+  Widget build(BuildContext context) => MetalFooter(
+    padding: const EdgeInsets.fromLTRB(16, 9, 16, 11),
+    child: Row(
       spacing: 10,
       children: [
-        if (wasRight != null)
-          ExcludeSemantics(
-            child: Icon(
-              wasRight ? Icons.check_circle_rounded : Icons.cancel_rounded,
-              size: 32,
-              color: Palette.ink,
-            ),
-          ),
-        Flexible(
-          child: Semantics(
-            liveRegion: true,
-            child: Text(
-              title,
-              textAlign: TextAlign.center,
-              // Keeps the sign close to a title of two lines.
-              textWidthBasis: TextWidthBasis.longestLine,
-              style: style.copyWith(color: Palette.ink),
-            ),
+        const Icon(Icons.timer_outlined, size: 28, color: Palette.ink),
+        Expanded(
+          child: CustomPaint(
+            size: const Size(double.infinity, 20),
+            painter: _TimeBarPainter(timeLeft, leaving),
           ),
         ),
       ],
-    );
-  }
+    ),
+  );
 }
 
 /// A dot for each question of a trial: a tick, a cross, or an empty ring.
@@ -203,35 +241,41 @@ class AnswerDots extends StatelessWidget {
 
 /// Repaints with the clock without rebuilding the screen.
 class _TimeBarPainter extends CustomPainter {
-  new(this.timeLeft, this.leaving, this.colour)
+  new(this.timeLeft, this.leaving)
     : super(repaint: Listenable.merge([timeLeft, leaving]));
 
   final ValueListenable<double> timeLeft;
   final ValueListenable<double> leaving;
-  final Color colour;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final track = Color.lerp(colour, Palette.ink, 0.35)!;
-    final radius = Radius.circular(size.height / 2);
     final left = timeLeft.value;
     final refill = Curves.easeInOut.transform(leaving.value);
+    final frame = RRect.fromRectAndRadius(
+      (Offset.zero & size).deflate(1),
+      const Radius.circular(4),
+    );
+    final room = (Offset.zero & size).deflate(4);
     canvas
-      ..clipRRect(RRect.fromRectAndRadius(Offset.zero & size, radius))
-      ..drawColor(track, BlendMode.src)
+      ..drawRRect(frame, Paint()..color = Palette.paper)
       ..drawRRect(
-        RRect.fromLTRBR(
-          0,
-          0,
-          size.width * (left + (1 - left) * refill),
-          size.height,
-          radius,
+        frame,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2
+          ..color = const Color(0xFF6F7089),
+      )
+      ..drawRect(
+        Rect.fromLTWH(
+          room.left,
+          room.top,
+          room.width * (left + (1 - left) * refill),
+          room.height,
         ),
-        Paint()..color = Palette.ink,
+        Paint()..color = Palette.background,
       );
   }
 
   @override
-  bool shouldRepaint(_TimeBarPainter old) =>
-      old.timeLeft != timeLeft || old.colour != colour;
+  bool shouldRepaint(_TimeBarPainter old) => old.timeLeft != timeLeft;
 }
