@@ -9,6 +9,7 @@ import 'package:brain_crown/data/sharing.dart';
 import 'package:brain_crown/drawing/number_grid.dart';
 import 'package:brain_crown/drawing/picture_pieces.dart';
 import 'package:brain_crown/drawing/spotlight_view.dart';
+import 'package:brain_crown/flow/classic_game.dart';
 import 'package:brain_crown/flow/daily_game.dart';
 import 'package:brain_crown/flow/game.dart';
 import 'package:brain_crown/flow/random_game.dart';
@@ -332,6 +333,30 @@ Future<void> playClassicRound(
     );
   }
   await playUntil(tester, () => !tester.any(find.byType(RoundView)));
+}
+
+/// Plays the four Classic rounds from the home page and back to it. Every
+/// round goes a little worse than the one before.
+Future<void> playClassicDay(WidgetTester tester, ProviderContainer app) async {
+  await press(tester, 'Play Classic');
+  await press(tester, 'Start');
+  for (final (place, exercise) in Exercise.values.indexed) {
+    await press(tester, 'Go');
+    await playClassicRound(tester, right: (index) => index % (6 - place) > 0);
+    final round = app.read(classicGameProvider).finished.last;
+    expect(round.exercise, exercise);
+    expect(round.rightCount, greaterThan(3));
+    await play(tester, const Duration(milliseconds: 1500));
+    expect(find.text(roundCount(round)), findsOneWidget);
+    if (place < Exercise.values.length - 1) {
+      await press(tester, 'Next: ${Exercise.values[place + 1].title}');
+    }
+  }
+  await press(tester, 'See your brain');
+  await play(tester, const Duration(seconds: 7));
+  expect(find.textContaining('of 4,000 points'), findsOneWidget);
+  await press(tester, 'Back to home');
+  expect(find.text('Play Classic'), findsOneWidget);
 }
 
 /// Taps the middle of a [place] in a grid of [size], in columns and rows.

@@ -70,7 +70,7 @@ cd app && flutter run
 dart analyze
 (cd packages/brain_engine && dart test)
 (cd app && flutter test)
-(cd app && flutter test integration_test --device-id <phone>)
+(cd app && flutter test integration_test/full_play_test.dart --device-id <phone>)
 ```
 
 The last command plays every puzzle on a phone, in about eleven minutes. It

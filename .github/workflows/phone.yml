@@ -2,9 +2,14 @@ name: Virtual phone
 
 # Plays the whole game on an Android 11 phone. It takes long, so start it by
 # hand before a build goes to players. Its pictures and logs go to the Releases
-# page, in virtual-phone.zip.
+# page, in virtual-phone-full_play.zip.
 on:
   workflow_dispatch:
+    inputs:
+      play:
+        description: Which test in app/integration_test to play
+        type: choice
+        options: [full_play, classic_play]
 
 permissions:
   contents: write
@@ -17,6 +22,7 @@ jobs:
       IMAGE: system-images;android-30;default;x86_64
       ANDROID_AVD_HOME: ${{ github.workspace }}/.avd
       OUT: ${{ github.workspace }}/virtual-phone
+      PLAY: ${{ inputs.play || 'full_play' }}
     steps:
       # The virtual phone needs more room than a new GitHub computer has left.
       - name: Remove programs that this job never uses
@@ -110,18 +116,26 @@ jobs:
           adb shell wm size 540x1170
           adb shell wm density 220
 
-      - name: Play the whole game
+      # The log, the pictures and the memory are kept along the way, because a
+      # virtual phone that stops can't be asked for them afterwards.
+      - name: Play the game
         run: |
           set -o pipefail
-          # Pictures along the way show what the player saw.
+          adb logcat > "$OUT/phone.log" &
+          log=$!
           (
             while sleep 20; do
-              adb exec-out screencap -p > "$OUT/play-$(date +%H%M%S).png"
+              now=$(date +%H%M%S)
+              timeout 15 adb exec-out screencap -p > "$OUT/play-$now.png"
+              echo "$now" >> "$OUT/memory.log"
+              free -m >> "$OUT/memory.log"
+              ps -eo rss,comm --sort=-rss | head -6 >> "$OUT/memory.log"
             done
           ) &
           pictures=$!
-          trap 'kill $pictures' EXIT
-          flutter test integration_test --device-id emulator-5554 2>&1 | tee "$OUT/play.log"
+          trap 'kill $log $pictures' EXIT
+          flutter test "integration_test/${PLAY}_test.dart" \
+            --device-id emulator-5554 2>&1 | tee "$OUT/play.log"
         working-directory: app
 
       - name: Keep the pictures and logs
@@ -129,6 +143,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          timeout 30 adb logcat -d > "$OUT/phone.log" || true
-          zip -r virtual-phone.zip virtual-phone
-          gh release upload test-build virtual-phone.zip --clobber
+          sudo dmesg | tail -100 > "$OUT/computer.log"
+          zip -qr "virtual-phone-$PLAY.zip" virtual-phone
+          gh release upload test-build "virtual-phone-$PLAY.zip" --clobber

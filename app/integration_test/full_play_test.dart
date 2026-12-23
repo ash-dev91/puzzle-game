@@ -1,12 +1,10 @@
 import 'package:brain_crown/app.dart';
 import 'package:brain_crown/data/providers.dart';
 import 'package:brain_crown/flow/challenge_game.dart';
-import 'package:brain_crown/flow/classic_game.dart';
 import 'package:brain_crown/flow/game.dart';
 import 'package:brain_crown/flow/practice_game.dart';
 import 'package:brain_crown/flow/welcome_game.dart';
 import 'package:brain_crown/main.dart' as game;
-import 'package:brain_crown/screens/classic/exercise_words.dart';
 import 'package:brain_engine/brain_engine.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -82,28 +80,9 @@ void main() {
     }
     await play(tester, const Duration(seconds: 5));
 
-    // A Classic day. Every round goes a little worse than the one before.
     app.read(routerProvider).go('/');
     await play(tester, const Duration(seconds: 1));
-    await press(tester, 'Play Classic');
-    await press(tester, 'Start');
-    for (final (place, exercise) in Exercise.values.indexed) {
-      await press(tester, 'Go');
-      await playClassicRound(tester, right: (index) => index % (6 - place) > 0);
-      final round = app.read(classicGameProvider).finished.last;
-      expect(round.exercise, exercise);
-      expect(round.rightCount, greaterThan(3));
-      await play(tester, const Duration(milliseconds: 1500));
-      expect(find.text(roundCount(round)), findsOneWidget);
-      if (place < Exercise.values.length - 1) {
-        await press(tester, 'Next: ${Exercise.values[place + 1].title}');
-      }
-    }
-    await press(tester, 'See your brain');
-    await play(tester, const Duration(seconds: 7));
-    expect(find.textContaining('of 4,000 points'), findsOneWidget);
-    await press(tester, 'Back to home');
-    expect(find.text('Play Classic'), findsOneWidget);
+    await playClassicDay(tester, app);
 
     // Everything also reached the save file.
     final saved = await app.read(databaseProvider).loadProgress();
