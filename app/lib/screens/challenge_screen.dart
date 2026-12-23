@@ -35,11 +35,13 @@ class _ChallengeScreenState extends ConsumerState<ChallengeScreen> {
   /// Goes to the test of the typed code, or straight to the comparison if the
   /// player has finished it before.
   void _useCode() {
-    final code = ChallengeCode.tryParse(_typed.text);
+    final code = ChallengeCode.find(_typed.text);
     final progress = ref.read(progressProvider);
     final today = ref.read(progressProvider.notifier).today;
     final day = code?.seed.day;
-    if (code == null) {
+    if (_typed.text.trim().isEmpty) {
+      _show('Type or paste your friend’s code first.');
+    } else if (code == null) {
       _show('That code has a mistake. Check each letter and try again.');
     } else if (!code.isPlayable) {
       _show(
@@ -77,32 +79,41 @@ class _ChallengeScreenState extends ConsumerState<ChallengeScreen> {
       spacing: 12,
       children: [
         Text('You both answer the same 20 questions.', style: text.bodyLarge),
+        Text(
+          'Only today’s test counts for your brain and your streak.',
+          style: quiet,
+        ),
         const SizedBox(height: 8),
         Text('Your friend sent a code', style: text.titleMedium),
-        TextField(
-          controller: _typed,
-          autocorrect: false,
-          enableSuggestions: false,
-          textCapitalization: TextCapitalization.characters,
-          textInputAction: TextInputAction.go,
-          style: text.titleLarge,
-          decoration: InputDecoration(
-            hintText: 'ABCD-EFGH-JKMN',
-            hintStyle: text.titleLarge!.copyWith(color: Palette.unlit),
-            errorText: _problem,
-            errorMaxLines: 4,
-            errorStyle: text.bodySmall!.copyWith(color: Palette.wrong),
-            filled: true,
-            fillColor: Palette.card,
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(18),
-              borderSide: BorderSide.none,
+        MergeSemantics(
+          child: Semantics(
+            label: 'Your friend’s code',
+            child: TextField(
+              controller: _typed,
+              autocorrect: false,
+              enableSuggestions: false,
+              textCapitalization: TextCapitalization.characters,
+              textInputAction: TextInputAction.go,
+              style: text.titleLarge,
+              decoration: InputDecoration(
+                hintText: 'ABCD-EFGH-JKMN',
+                hintStyle: text.titleLarge!.copyWith(color: Palette.unlit),
+                errorText: _problem,
+                errorMaxLines: 4,
+                errorStyle: text.bodySmall!.copyWith(color: Palette.wrong),
+                filled: true,
+                fillColor: Palette.card,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(18),
+                  borderSide: BorderSide.none,
+                ),
+              ),
+              onChanged: (_) {
+                if (_problem != null) setState(() => _problem = null);
+              },
+              onSubmitted: (_) => _useCode(),
             ),
           ),
-          onChanged: (_) {
-            if (_problem != null) setState(() => _problem = null);
-          },
-          onSubmitted: (_) => _useCode(),
         ),
         BigButton(label: 'Use this code', onPressed: _useCode),
         const SizedBox(height: 16),
@@ -121,11 +132,6 @@ class _ChallengeScreenState extends ConsumerState<ChallengeScreen> {
           label: 'Play a new test',
           detail: 'Then send your friend the code',
           onPressed: _startNew,
-        ),
-        Text(
-          'A new test doesn’t count for your brain or your streak.',
-          textAlign: TextAlign.center,
-          style: quiet,
         ),
       ],
     );

@@ -44,6 +44,11 @@ void main() {
   test('reads what players really type', () {
     final typed = '$example'.toLowerCase();
     expect(ChallengeCode.tryParse(' $typed\n'), isNotNull);
+    expect(
+      ChallengeCode.find('I scored 55%. Can you beat me? My code: $typed. Ha!'),
+      isNotNull,
+    );
+    expect(ChallengeCode.find('I scored 55%. Can you beat me?'), isNull);
     expect(ChallengeCode.tryParse(typed.replaceAll('-', ' ')), isNotNull);
     expect(ChallengeCode.tryParse(_bare(example)), isNotNull);
     final misread = typed.replaceAll('0', 'o').replaceAll('1', 'l');

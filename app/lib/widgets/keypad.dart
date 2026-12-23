@@ -125,3 +125,19 @@ class Keypad extends ConsumerWidget {
     },
   );
 }
+
+/// What the player typed, below the right answer. It always takes the same
+/// room, so that nothing moves when it shows.
+class TypedBefore extends StatelessWidget {
+  const new(this.typed, {super.key});
+
+  /// Empty while there is nothing to show.
+  final String typed;
+
+  @override
+  Widget build(BuildContext context) => Text(
+    typed.isEmpty ? '' : 'You typed $typed',
+    style: Theme.of(context).textTheme.titleMedium!
+        .copyWith(color: Palette.quietText),
+  );
+}

@@ -75,6 +75,18 @@ class ChallengeCode {
     );
   }
 
+  static final _inText = RegExp(r'\b\w{4}-\w{4}-\w{4}\b');
+
+  /// Reads a code as [tryParse] does, or finds it in a whole message that a
+  /// player pasted.
+  static ChallengeCode? find(String text) =>
+      tryParse(text) ??
+      _inText
+          .allMatches(text)
+          .map((match) => tryParse(match[0]!))
+          .nonNulls
+          .firstOrNull;
+
   /// A check digit that notices any single wrong letter and any two letters
   /// that are swapped. Each place has a different weight in the field of 32
   /// numbers.

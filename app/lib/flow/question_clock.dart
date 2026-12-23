@@ -30,7 +30,7 @@ class QuestionClock extends ChangeNotifier {
   }
 
   static const _rightMs = 900;
-  static const _wrongMs = 1600;
+  static const _wrongMs = 2000;
 
   /// The last part of the feedback, in which the question moves away.
   static const _leaveMs = 170;

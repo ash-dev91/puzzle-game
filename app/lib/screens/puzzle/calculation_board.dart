@@ -37,10 +37,20 @@ class _CalculationBoardState extends State<CalculationBoard> {
         child: Center(
           child: FittedBox(
             fit: BoxFit.scaleDown,
-            child: SumView(
-              tokens: widget.question.tokens,
-              gap: _isOpen ? _typed : '${widget.question.answer}',
-              isSolved: widget.phase == QuestionPhase.feedback,
+            child: Column(
+              spacing: 6,
+              children: [
+                SumView(
+                  tokens: widget.question.tokens,
+                  gap: _isOpen ? _typed : '${widget.question.answer}',
+                  isSolved: widget.phase == QuestionPhase.feedback,
+                ),
+                TypedBefore(
+                  _isOpen || _typed == '${widget.question.answer}'
+                      ? ''
+                      : _typed,
+                ),
+              ],
             ),
           ),
         ),

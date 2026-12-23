@@ -47,4 +47,4 @@ class Sharer {
 /// The message that carries a challenge code.
 String challengeText(ChallengeCode code) =>
     'I scored ${Duel.overall(code.scores)}% in $gameName. Can you beat me? '
-    'Tap “Challenge a friend” in the game and type this code: $code';
+    'My code: $code. Tap “Challenge a friend” in the game and paste it.';

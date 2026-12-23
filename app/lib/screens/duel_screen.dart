@@ -23,6 +23,7 @@ class DuelScreen extends ConsumerWidget {
     final result = ref.watch(progressProvider).resultOf(friend.seed)!;
     final mine = result.rounded;
     final theirs = friend.scores;
+    final myCode = ChallengeCode.of(friend.seed, result);
     return PageBody(
       children: [
         const SizedBox(height: 8),
@@ -66,9 +67,9 @@ class DuelScreen extends ConsumerWidget {
         const PageGap(),
         BigButton(
           label: 'Send your code back',
-          onPressed: () => ref
-              .read(sharerProvider)
-              .shareText(challengeText(ChallengeCode.of(friend.seed, result))),
+          detail: '$myCode',
+          onPressed: () =>
+              ref.read(sharerProvider).shareText(challengeText(myCode)),
         ),
         const SizedBox(height: 10),
         BigButton.quiet(

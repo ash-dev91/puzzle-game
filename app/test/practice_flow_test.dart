@@ -1,10 +1,11 @@
 import 'package:brain_crown/data/providers.dart';
 import 'package:brain_crown/flow/game.dart';
 import 'package:brain_crown/flow/practice_game.dart';
+import 'package:brain_crown/screens/practice_screen.dart';
 import 'package:brain_crown/screens/puzzle/logic_board.dart';
 import 'package:brain_engine/brain_engine.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'support/game_tester.dart';
 
@@ -25,7 +26,7 @@ void main() {
             .question;
         questions.add(question.describe());
         await giveAnswer(tester, question, right: right);
-        await play(tester, const Duration(milliseconds: 1700));
+        await play(tester, const Duration(milliseconds: 2100));
       }
       expect(questions, hasLength(PracticeRun.length));
     }
@@ -107,6 +108,40 @@ void main() {
     await tester.tap(find.text('Keep playing'));
     await play(tester, const Duration(seconds: 2));
     expect(state().number, 2);
+  });
+
+  testWidgets('points are cut off, never rounded up', (tester) async {
+    var run = const PracticeRun.start(4);
+    for (var i = 0; i < PracticeRun.length; i++) {
+      run = run.after(
+        Outcome(
+          puzzle: Puzzle.sky,
+          step: run.step,
+          right: i != 2,
+          usedMs: 2970,
+          limitMs: 6000,
+        ),
+      );
+    }
+    expect(run.score % 1, greaterThan(0.5));
+    const before = AreaProgress(area: Area.visual);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: PracticeResult(
+          puzzle: Puzzle.sky,
+          summary: PracticeSummary(
+            run: run,
+            before: before,
+            after: before.afterPractice(run, grows: true),
+            bestBefore: 0,
+          ),
+          onPlayAgain: () {},
+        ),
+      ),
+    );
+    await play(tester, const Duration(seconds: 3));
+    expect(find.text('${run.score.floor()}'), findsOneWidget);
+    expect(find.textContaining('You won the'), findsOneWidget);
   });
 
   testWidgets('stopping a practice changes nothing', (tester) async {

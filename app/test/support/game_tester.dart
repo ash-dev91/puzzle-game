@@ -42,8 +42,7 @@ class TestSharer implements Sharer {
   final List<PlayerLog> logs = [];
 
   /// The challenge code in the last text.
-  ChallengeCode get lastCode =>
-      ChallengeCode.tryParse(texts.last.split(' ').last)!;
+  ChallengeCode get lastCode => ChallengeCode.find(texts.last)!;
 
   @override
   Future<void> shareText(String text) async => texts.add(text);

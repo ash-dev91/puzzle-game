@@ -57,7 +57,7 @@ void main() {
       final question = app.read(trialGameProvider(Area.logic)).question;
       expect(question.step, 6);
       await giveAnswer(tester, question, right: i < rightCount);
-      await play(tester, const Duration(milliseconds: 1700));
+      await play(tester, const Duration(milliseconds: 2100));
     }
     await play(tester, const Duration(seconds: 2));
   }
@@ -132,7 +132,7 @@ void main() {
         DailyTest.questionFor(seed, i).describe(),
       );
       await giveAnswer(tester, state().question, right: right(i));
-      await play(tester, const Duration(milliseconds: 1700));
+      await play(tester, const Duration(milliseconds: 2100));
     }
     await play(tester, const Duration(seconds: 5));
   }
@@ -190,10 +190,15 @@ void main() {
     expect(answer.seed, seed);
     await closeApp(tester);
 
-    // The first friend sees both brains without playing again.
+    // The first friend pastes the whole message, and sees both brains without
+    // playing again.
     await openApp(tester, firstDatabase, clock: clock.call);
     await press(tester, 'Challenge a friend');
-    await tester.enterText(find.byType(TextField), '$answer');
+    expect(
+      tester.getSemantics(find.byType(TextField)).label,
+      contains('Your friend’s code'),
+    );
+    await tester.enterText(find.byType(TextField), secondShare.texts.last);
     await press(tester, 'Use this code');
     expect(find.text('Your friend wins'), findsOneWidget);
   });
@@ -246,7 +251,7 @@ void main() {
       final question = app.read(welcomeGameProvider).question;
       expect((question.area, question.step), (area, 1));
       await giveAnswer(tester, question, right: area != Area.memory);
-      await play(tester, const Duration(milliseconds: 1700));
+      await play(tester, const Duration(milliseconds: 2100));
     }
     await press(tester, 'Go to my brain');
     expect(find.text('Start today’s test'), findsOneWidget);

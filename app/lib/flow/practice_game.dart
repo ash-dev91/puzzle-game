@@ -27,7 +27,7 @@ class PracticeSummary {
   /// The best points before this practice.
   final double bestBefore;
 
-  bool get isNewBest => run.score > bestBefore;
+  bool get isNewBest => run.score.floor() > bestBefore.floor();
 }
 
 /// Plays eight questions of one puzzle.

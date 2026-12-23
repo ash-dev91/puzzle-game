@@ -34,29 +34,39 @@ class _NumberBoardState extends State<NumberBoard> {
       spacing: 16,
       children: [
         Expanded(
-          child: Center(
-            child: Entrance(
-              key: ValueKey(widget.phase),
-              duration: const Duration(milliseconds: 260),
-              from: Offset.zero,
-              scaleFrom: 0.8,
-              curve: const Springy(),
-              child: Pop(
-                trigger: _typed,
-                size: 0.05,
-                child: switch (widget.phase) {
-                  QuestionPhase.show => NumberLine(question.digits),
-                  QuestionPhase.answer => NumberLine(
-                    _typed,
-                    count: question.digits.length,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Flexible(
+                child: Entrance(
+                  key: ValueKey(widget.phase),
+                  duration: const Duration(milliseconds: 260),
+                  from: Offset.zero,
+                  scaleFrom: 0.8,
+                  curve: const Springy(),
+                  child: Pop(
+                    trigger: _typed,
+                    size: 0.05,
+                    child: switch (widget.phase) {
+                      QuestionPhase.show => NumberLine(question.digits),
+                      QuestionPhase.answer => NumberLine(
+                        _typed,
+                        count: question.digits.length,
+                      ),
+                      QuestionPhase.feedback => NumberLine(
+                        question.answer,
+                        typed: _typed,
+                      ),
+                    },
                   ),
-                  QuestionPhase.feedback => NumberLine(
-                    question.answer,
-                    typed: _typed,
-                  ),
-                },
+                ),
               ),
-            ),
+              TypedBefore(
+                isShown || isOpen || _typed == question.answer
+                    ? ''
+                    : NumberQuestion.grouped(_typed),
+              ),
+            ],
           ),
         ),
         Flexible(

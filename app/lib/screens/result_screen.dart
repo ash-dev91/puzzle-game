@@ -181,7 +181,10 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
               amount: Curves.easeOutCubic.transform(_afterLanding(180, 420)),
               from: const Offset(0, 10),
               child: Text(
-                '${_result.overall.round()}% overall, ${level.title} level',
+                widget.seed.day == null
+                    ? '${_result.overall.round()}% overall in this challenge'
+                    : '${_result.overall.round()}% overall, '
+                          '${level.title} level',
                 textAlign: TextAlign.center,
                 style: text.bodyLarge!.copyWith(color: Palette.quietText),
               ),
@@ -324,32 +327,34 @@ class _Actions extends ConsumerWidget {
             colour: trialArea.area.colour,
             onPressed: () => context.go('/area/${trialArea.area.key}'),
           ),
-        IntrinsicHeight(
-          child: Row(
-            spacing: 10,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Expanded(
-                child: BigButton.quiet(
-                  label: 'Share',
-                  onPressed: () => unawaited(_sharePicture(ref)),
-                ),
-              ),
-              Expanded(
-                child: BigButton.quiet(
-                  label: 'Challenge',
-                  onPressed: () => unawaited(
-                    ref
-                        .read(sharerProvider)
-                        .shareText(
-                          challengeText(ChallengeCode.of(seed, result)),
-                        ),
+        // With a friend, the next page has a button that sends the code.
+        if (friend == null)
+          IntrinsicHeight(
+            child: Row(
+              spacing: 10,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  child: BigButton.quiet(
+                    label: 'Share',
+                    onPressed: () => unawaited(_sharePicture(ref)),
                   ),
                 ),
-              ),
-            ],
+                Expanded(
+                  child: BigButton.quiet(
+                    label: 'Challenge',
+                    onPressed: () => unawaited(
+                      ref
+                          .read(sharerProvider)
+                          .shareText(
+                            challengeText(ChallengeCode.of(seed, result)),
+                          ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
-        ),
         if (friend != null || trialArea != null)
           BigButton.quiet(
             label: 'Back to home',

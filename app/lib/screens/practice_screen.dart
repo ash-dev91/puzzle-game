@@ -62,9 +62,11 @@ class PracticeResult extends StatelessWidget {
     final quiet = text.bodyLarge!.copyWith(color: Palette.quietText);
     final area = puzzle.area;
     final run = summary.run;
-    final points = run.score.round();
+    // Cut off, never rounded up, like everywhere else: 149.6 is no medal yet.
+    final points = run.score.floor();
     final best = max(run.score, summary.bestBefore);
     final medal = Medal.of(best);
+    final hasWonMedal = medal != null && medal != Medal.of(summary.bestBefore);
     final next = Medal.nextAfter(best);
     final stepChange = summary.after.step - summary.before.step;
     final grew = summary.after.growth.floor() > summary.before.growth.floor();
@@ -99,6 +101,16 @@ class PracticeResult extends StatelessWidget {
           textAlign: TextAlign.center,
           style: quiet,
         ),
+        if (hasWonMedal) ...[
+          const SizedBox(height: 18),
+          Entrance(
+            delay: _countUp,
+            from: Offset.zero,
+            scaleFrom: 0.6,
+            curve: const Springy(),
+            child: _MedalWon(medal),
+          ),
+        ],
         const PageGap(),
         if (next != null) ...[
           Glide(
@@ -109,7 +121,7 @@ class PracticeResult extends StatelessWidget {
               value: shown,
               colour: area.colour,
               label:
-                  'Best ${best.round()} of ${next.points} points for '
+                  'Best ${best.floor()} of ${next.points} points for '
                   '${next.name}',
             ),
           ),
@@ -164,4 +176,26 @@ class PracticeResult extends StatelessWidget {
       ],
     );
   }
+}
+
+class _MedalWon extends StatelessWidget {
+  const new(this.medal);
+
+  final Medal medal;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    mainAxisAlignment: MainAxisAlignment.center,
+    spacing: 8,
+    children: [
+      Icon(Icons.workspace_premium_rounded, size: 30, color: medal.colour),
+      Flexible(
+        child: Text(
+          'You won the ${medal.name} medal!',
+          style: Theme.of(context).textTheme.titleMedium!
+              .copyWith(color: medal.colour),
+        ),
+      ),
+    ],
+  );
 }

@@ -9,6 +9,7 @@ Future<bool> askToStop(BuildContext context, String warning) async =>
       context: context,
       backgroundColor: Palette.background,
       isScrollControlled: true,
+      barrierLabel: 'Keep playing',
       builder: (context) => _QuitSheet(warning),
     ) ??
     false;
