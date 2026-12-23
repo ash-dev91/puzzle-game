@@ -60,6 +60,16 @@
     "device": {"name": "Pixel 7, Android 14", "profile": "pixel_7", "android_api": 34, "font_scale": 1.0, "theme": "dark"}
   },
   {
+    "id": "kai",
+    "platform": "android",
+    "copy": "slow",
+    "profile": "Cook, 31, has finished hundreds of levels of colour sorting and pipe games, and says at once when a puzzle feels clumsy.",
+    "goal": "Skip the welcome pages. In Logic, practise Colour flood, then Candy jars. In Visual, practise Untangle the stars, then Light the lamps. Play 8 questions of each. In each, solve some, and let the time run out or use up the moves once to see the answer. Say which puzzles are too easy, too hard or too short on time.",
+    "locale": "en-US",
+    "geo": [40.7128, -74.006],
+    "device": {"name": "Pixel 7, Android 14", "profile": "pixel_7", "android_api": 34, "font_scale": 1.0, "theme": "dark"}
+  },
+  {
     "id": "ines",
     "platform": "android",
     "copy": "saved",
@@ -74,7 +84,7 @@
     "platform": "android",
     "copy": "saved",
     "profile": "Retired teacher, 68, reads everything, has low patience with jargon and uses large text on a small, older phone.",
-    "goal": "You already have a saved game. Open every page that you can find and scroll each one to its end: home, calendar, last week's report, medals, settings, licences, challenge a friend, the four areas, the rules page of all eight puzzles, and the rules page of Classic. Read all of it, and answer one question of each puzzle to see its screen. Look for text that is cut, too small, unclear or on top of something else.",
+    "goal": "You already have a saved game. Open every page that you can find and scroll each one to its end: home, calendar, last week's report, medals, settings, licences, challenge a friend, the four areas, the rules page of all twelve puzzles, Classic, and the page with all its exercises. Read all of it, and answer one question of each puzzle to see its screen. Look for text that is cut, too small, unclear or on top of something else.",
     "locale": "en-GB",
     "geo": [51.5072, -0.1276],
     "device": {"name": "Small phone, Android 11", "profile": "Nexus 5", "android_api": 30, "font_scale": 1.3, "theme": "light"}

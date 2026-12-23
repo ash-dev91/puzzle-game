@@ -31,6 +31,10 @@ String askFor(
     (true, true) => 'Now type it backwards',
   },
   SpotlightQuestion() => 'What is hiding in the dark?',
+  FloodQuestion() => 'Fill the board with one colour',
+  CandyQuestion() => 'Sort the candies by colour',
+  UntangleQuestion() => 'Drag stars to untangle the lines',
+  LampsQuestion() => 'Turn the wires to light every lamp',
   _ => throw ArgumentError.value(question, 'question'),
 };
 
@@ -65,6 +69,10 @@ String correction(Question question) => switch (question) {
   NumberQuestion() => 'This was the number',
   SpotlightQuestion(:final object) =>
     'It was the ${object.title.toLowerCase()}',
+  FloodQuestion(:final answer) => 'It takes ${answer.length} moves, like this',
+  CandyQuestion() => 'This is how they belong',
+  UntangleQuestion() => 'Like this, no lines cross',
+  LampsQuestion() => 'This lights every lamp',
   _ => throw ArgumentError.value(question, 'question'),
 };
 
@@ -79,6 +87,12 @@ String ruleOf(Puzzle puzzle) => switch (puzzle) {
   Puzzle.number => 'Read the number, then type it from memory.',
   Puzzle.sky => 'Count what you are asked for as it flies past.',
   Puzzle.spotlight => 'Name what is hiding while a small light moves over it.',
+  Puzzle.flood =>
+    'Pick colours to grow the patch in the corner until it fills the board.',
+  Puzzle.candy =>
+    'Move the top candies onto the same colour, or into an empty jar.',
+  Puzzle.untangle => 'Drag the stars until none of their lines cross.',
+  Puzzle.lamps => 'Tap a wire to turn it. Join every lamp to the battery.',
 };
 
 extension PuzzleName on Puzzle {
@@ -91,6 +105,10 @@ extension PuzzleName on Puzzle {
     Puzzle.number => 'Phone number',
     Puzzle.sky => 'Count what flies past',
     Puzzle.spotlight => 'Spotlight',
+    Puzzle.flood => 'Colour flood',
+    Puzzle.candy => 'Candy jars',
+    Puzzle.untangle => 'Untangle the stars',
+    Puzzle.lamps => 'Light the lamps',
   };
 }
 
