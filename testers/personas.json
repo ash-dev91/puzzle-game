@@ -1,0 +1,29 @@
+[
+  {
+    "id": "robot",
+    "platform": "android",
+    "profile": "No person: a robot that opens every screen.",
+    "goal": "Open every screen once.",
+    "locale": "en-US",
+    "geo": [51.5072, -0.1276],
+    "device": {"name": "Pixel 7, Android 14", "profile": "pixel_7", "android_api": 34, "font_scale": 1.0, "theme": "dark"}
+  },
+  {
+    "id": "malik",
+    "platform": "android",
+    "profile": "Student, 21, skips every text and taps fast. Loved brain games on an old Nokia phone.",
+    "goal": "Skip the welcome pages, play a whole Classic day of four rounds, look at the brain at the end, and play it again.",
+    "locale": "en-US",
+    "geo": [40.7128, -74.006],
+    "device": {"name": "Pixel 7, Android 14", "profile": "pixel_7", "android_api": 34, "font_scale": 1.0, "theme": "dark"}
+  },
+  {
+    "id": "rosa",
+    "platform": "android",
+    "profile": "Retired teacher, 68, reads everything, has low patience with jargon and uses large text on a small, older phone.",
+    "goal": "Go through the welcome pages, finish today's test, then play a Classic day without any help.",
+    "locale": "en-GB",
+    "geo": [51.5072, -0.1276],
+    "device": {"name": "Small phone, Android 11", "profile": "Nexus 5", "android_api": 30, "font_scale": 1.3, "theme": "light"}
+  }
+]
