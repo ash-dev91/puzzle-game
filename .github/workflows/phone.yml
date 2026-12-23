@@ -63,7 +63,7 @@ jobs:
           echo no | "$tools/avdmanager" create avd --name phone --package "$IMAGE" --device pixel_5
           echo disk.dataPartition.size=3G >> "$ANDROID_AVD_HOME/phone.avd/config.ini"
           nohup "$ANDROID_HOME/emulator/emulator" -avd phone -no-window -no-audio \
-            -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 2048 \
+            -no-boot-anim -no-snapshot -gpu software -memory 2048 \
             > "$OUT/emulator.log" 2>&1 &
 
       - name: Wait for the virtual phone
@@ -117,9 +117,7 @@ jobs:
           adb shell wm density 220
 
       # The log is kept along the way, because a virtual phone that stops can't
-      # be asked for it afterwards. Don't take pictures of the screen here: the
-      # virtual phone has stopped three times while one was taken of a game that
-      # moves.
+      # be asked for it afterwards.
       - name: Play the game
         run: |
           set -o pipefail
