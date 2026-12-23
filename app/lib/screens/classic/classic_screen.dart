@@ -12,8 +12,8 @@ import 'package:brain_crown/screens/classic/score_page.dart';
 import 'package:brain_crown/screens/lesson_page.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:brain_crown/widgets/buttons.dart';
-import 'package:brain_crown/widgets/owl_says.dart';
 import 'package:brain_crown/widgets/page_body.dart';
+import 'package:brain_crown/widgets/professor_says.dart';
 import 'package:brain_crown/widgets/quit_sheet.dart';
 import 'package:brain_crown/widgets/transitions.dart';
 import 'package:brain_engine/brain_engine.dart';
@@ -159,7 +159,7 @@ class ClassicStart extends ConsumerWidget {
       ),
       children: [
         _CloseButton(onQuit),
-        OwlSays(
+        ProfessorSays(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             spacing: 4,
@@ -254,7 +254,7 @@ class ExerciseIntro extends ConsumerWidget {
       example: ClassicExample(exercise),
       mostExampleHeight: 200,
       choice: LevelPicker(exercise),
-      owlWidth: 140,
+      coachWidth: 140,
       onGo: onGo,
       onQuit: onQuit,
     );

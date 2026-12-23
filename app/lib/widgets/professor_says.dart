@@ -2,9 +2,9 @@ import 'package:brain_crown/drawing/coach.dart';
 import 'package:brain_crown/widgets/school.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Words on paper that the owl says. With large text or on a short screen the
-/// owl leaves its room to the words.
-class OwlSays extends StatelessWidget {
+/// Words on paper that the professor says. With large text or on a short screen
+/// he leaves his room to the words.
+class ProfessorSays extends StatelessWidget {
   const new({required this.child, this.mood = Mood.calm, super.key});
 
   final Widget child;

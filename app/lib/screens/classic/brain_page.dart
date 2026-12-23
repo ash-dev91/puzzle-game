@@ -9,8 +9,8 @@ import 'package:brain_crown/screens/dates.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:brain_crown/widgets/buttons.dart';
 import 'package:brain_crown/widgets/motion.dart';
-import 'package:brain_crown/widgets/owl_says.dart';
 import 'package:brain_crown/widgets/page_body.dart';
+import 'package:brain_crown/widgets/professor_says.dart';
 import 'package:brain_engine/brain_engine.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -208,7 +208,7 @@ class _BrainPageState extends ConsumerState<BrainPage>
           const PageGap(),
           _afterShow(
             0,
-            OwlSays(
+            ProfessorSays(
               mood: strongest == null ? Mood.calm : Mood.happy,
               child: Column(
                 spacing: 4,

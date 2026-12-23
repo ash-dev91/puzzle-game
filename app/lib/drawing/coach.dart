@@ -14,12 +14,12 @@ enum Mood {
   /// Laughs and waves the pointer.
   happy,
 
-  /// Tilts its head and frowns a little.
+  /// Tilts his head and frowns a little.
   sorry,
 }
 
-/// Professor Owl, who explains the game and comments on the results. The owl
-/// blinks and breathes, and stands still when less motion is on.
+/// The professor, who explains the game and comments on the results. He blinks
+/// and breathes, and stands still when less motion is on.
 class Coach extends StatefulWidget {
   const new({this.mood = Mood.calm, super.key});
 
@@ -32,7 +32,7 @@ class Coach extends StatefulWidget {
   State<Coach> createState() => _CoachState();
 }
 
-/// The owl in the middle of a page. It stays away when the text is large
+/// The professor in the middle of a page. He stays away when the text is large
 /// or the screen is short, and leaves the room to the words.
 class CoachSpot extends StatelessWidget {
   const new({this.mood = Mood.calm, super.key});
@@ -91,26 +91,31 @@ class _CoachState extends State<Coach> with SingleTickerProviderStateMixin {
 const _view = Rect.fromLTRB(-34, 0, 230, 316);
 
 const _ink = Color(0xFF14244A);
-const _bark = Color(0xFF4A2C1A);
+const _hairLine = Color(0xFF15131A);
+const _skinLine = Color(0xFF9A5B3C);
 const _gold = Color(0xFFEDB944);
 const _deepGold = Color(0xFF9A6D12);
 const _navy = [Color(0xFF4468AE), Color(0xFF2B4A88), Color(0xFF1A2E5C)];
-const _feather = [Color(0xFFB98458), Color(0xFF8E5C3A), Color(0xFF5F3A24)];
+const _skin = [Color(0xFFFFDDBE), Color(0xFFF7C6A0), Color(0xFFE3A078)];
+const _hair = [Color(0xFF55505E), Color(0xFF35313C), Color(0xFF211E27)];
 
-final Path _feet = outline(
-  'M92 290c-4 8-14 10-18 14h38c2-6 0-10-2-14zM136 290c-2 6-2 10 0 14h38 '
-  'c-6-4-14-6-18-14z',
+final Path _legs = outline('M90 280h26v18h-26zM128 280h26v18h-26z');
+final Path _shoes = outline(
+  'M116 294C116 306 114 308 108 308H78C74 300 84 294 94 292ZM128 294C128 306 '
+  '130 308 136 308H166C170 300 160 294 150 292Z',
 );
 final Path _gown = outline(
-  'M64 176C44 206 38 256 44 290C70 302 172 302 200 290C206 250 200 206 178 '
-  '176Z',
+  'M88 172C60 178 38 250 44 290C70 302 172 302 200 290C206 250 184 178 154 '
+  '172Z',
 );
-final Path _chest = outline(
-  'M92 170C94 214 106 246 121 262C136 246 148 214 150 170Z',
+final Path _waistcoat = outline(
+  'M90 172C94 214 106 246 121 262C136 246 148 214 152 172Z',
 );
-final Path _down = outline(
-  'M106 198q7 8 15 0q8 8 15 0M108 214q6 8 13 0q7 8 13 0M113 230q4 7 8 0 '
-  'q5 7 9 0',
+final Path _shirt = outline('M98 172L121 222L144 172Z');
+final Path _bow = outline(
+  'M121 200C112 190 102 190 99 192C97 200 97 208 99 214C104 216 113 212 121 '
+  '204C129 212 138 216 143 214C145 208 145 200 143 192C140 190 130 190 121 '
+  '200Z',
 );
 final Path _collar = outline(
   'M90 168C90 214 104 246 121 264L112 292M152 168C152 214 138 246 121 264',
@@ -118,31 +123,51 @@ final Path _collar = outline(
 final Path _farSleeve = outline(
   'M174 184C204 198 214 236 200 262C186 262 172 250 168 230Z',
 );
-final Path _farWing = outline('M190 236c8 2 12 10 8 18-8 2-16-2-18-8z');
+final Path _farHand = outline(
+  'M184 236C190 230 202 232 204 240C206 250 202 260 194 262C186 262 178 258 '
+  '176 252C174 246 178 240 184 236Z',
+);
 final Path _sleeve = outline(
   'M70 184C48 188 20 200 8 218C16 238 40 244 62 236Z',
 );
-final Path _wing = outline(
-  'M12 206c10-6 22-4 28 4 4 8 0 18-8 20-12 2-22-4-24-12 0-6 2-10 4-12z',
+final Path _hand = outline(
+  'M10 212C12 202 24 198 34 202C42 206 44 216 40 224C36 232 24 234 16 230C10 '
+  '226 8 218 10 212Z',
 );
-final Path _tufts = outline(
-  'M48 82L34 52C52 56 66 62 74 74ZM194 82L208 52C190 56 176 62 168 74Z',
+
+/// Hair that stands out below the cap on both sides.
+final Path _curls = outline(
+  'M66 78C48 82 40 96 46 106C34 110 34 126 44 132C38 142 46 154 58 152C62 160 '
+  '74 160 80 152L162 152C168 160 180 160 184 152C196 154 204 142 198 132C208 '
+  '126 208 110 196 106C202 96 194 82 176 78Z',
 );
-final Path _head = outline(
-  'M121 58C70 58 44 90 46 128C48 166 82 186 121 186C160 186 194 166 196 128 '
-  'C198 90 172 58 121 58Z',
+final Path _ears = outline(
+  'M64 116C52 112 48 124 52 134C55 143 63 145 68 140ZM178 116C190 112 194 124 '
+  '190 134C187 143 179 145 174 140Z',
 );
 final Path _face = outline(
-  'M121 112C112 86 62 86 58 126C56 158 96 176 121 172C146 176 186 158 184 '
-  '126C180 86 130 86 121 112Z',
+  'M121 66C82 66 64 90 63 122C62 158 88 184 121 184C154 184 180 158 179 122 '
+  'C178 90 160 66 121 66Z',
 );
-final Path _brows = outline(
-  'M112 100C100 84 78 82 62 98C78 94 94 98 108 110ZM130 100C142 84 164 82 '
-  '180 98C164 94 148 98 134 110Z',
+final Path _cheeks = outline(
+  'M66 140a11 8 0 1 0 22 0a11 8 0 1 0 -22 0ZM154 140a11 8 0 1 0 22 0a11 8 0 '
+  '1 0 -22 0Z',
 );
-final Path _beak = outline(
-  'M121 136C113 138 108 144 109 150C113 158 118 164 121 168C124 164 129 158 '
-  '133 150C134 144 129 138 121 136Z',
+final Path _nose = outline(
+  'M121 121C112 121 105 130 106 138C107 146 115 149 121 149C127 149 135 '
+  '146 136 138C137 130 130 121 121 121Z',
+);
+
+/// A broad moustache with its ends curled up.
+final Path _moustache = outline(
+  'M121 146C112 138 98 140 88 148C80 154 70 154 66 146C64 141 68 137 72 140 '
+  'C68 132 56 136 56 147C57 164 78 170 94 166C106 164 116 160 121 154C126 160 '
+  '136 164 148 166C164 170 185 164 186 147C186 136 174 132 170 140C174 137 178 '
+  '141 176 146C172 154 162 154 154 148C144 140 130 138 121 146Z',
+);
+final Path _beard = outline(
+  'M104 172C110 176 132 176 138 172C140 186 130 198 121 208C112 198 102 186 '
+  '104 172Z',
 );
 final Path _capBand = outline(
   'M62 84C62 62 82 50 121 50C160 50 180 62 180 84C160 74 82 74 62 84Z',
@@ -213,15 +238,25 @@ class _CoachPainter extends CustomPainter {
 
   void _paintBody(Canvas canvas) {
     canvas
-      ..drawPath(_feet, Paint()..color = const Color(0xFFE9962E))
-      ..drawPath(_feet, _line(const Color(0xFFA8611A), 2));
+      ..drawPath(_legs, Paint()..color = const Color(0xFF3B3F4D))
+      ..drawPath(_legs, _line(_ink, 2.5))
+      ..drawPath(_shoes, Paint()..color = const Color(0xFF6B3A22))
+      ..drawPath(_shoes, _line(_hairLine, 2.5));
     _fill(canvas, _gown, _navy);
     canvas
-      ..drawPath(_chest, Paint()..color = const Color(0xFFF4E2C0))
-      ..drawPath(_down, _line(const Color(0xFFC49A68), 3))
-      ..drawPath(_collar, _line(const Color(0xFFF0C04E), 5));
+      ..drawPath(_waistcoat, Paint()..color = const Color(0xFF2F8A6B))
+      ..drawPath(_shirt, Paint()..color = const Color(0xFFFFFDF6))
+      ..drawPath(_shirt, _line(const Color(0xFF1C5A45), 2));
+    for (final y in const [230.0, 244.0]) {
+      canvas.drawCircle(Offset(121, y), 3, Paint()..color = _gold);
+    }
+    canvas
+      ..drawPath(_collar, _line(_deepGold, 8))
+      ..drawPath(_collar, _line(const Color(0xFFF0C04E), 5))
+      ..drawPath(_bow, Paint()..color = const Color(0xFFD9483B))
+      ..drawPath(_bow, _line(const Color(0xFF7C2A20), 2.5));
     _fill(canvas, _farSleeve, _navy);
-    // A red book under the wing.
+    // A red book under his arm.
     final book = RRect.fromRectAndRadius(
       const Rect.fromLTWH(-25, -20, 50, 40),
       const Radius.circular(4),
@@ -243,10 +278,11 @@ class _CoachPainter extends CustomPainter {
         _line(const Color(0xFFF8D27A), 4),
       )
       ..restore();
-    _fill(canvas, _farWing, _feather, edge: _bark, width: 2);
+    _fill(canvas, _farHand, _skin, edge: _skinLine, width: 2.5);
+    canvas.drawPath(outline('M180 246h12M182 254h10'), _line(_skinLine, 2));
   }
 
-  /// The wing that holds the pointer.
+  /// The arm that holds the pointer.
   void _paintArm(Canvas canvas, double now) {
     final wave = switch (mood) {
       Mood.calm => 0.025 * sin(now * 1.3),
@@ -264,36 +300,88 @@ class _CoachPainter extends CustomPainter {
       ..drawCircle(tip, 5, _line(const Color(0xFF6E4526), 2))
       ..restore();
     _fill(canvas, _sleeve, _navy);
-    _fill(canvas, _wing, _feather, edge: _bark, width: 2.5);
-    canvas
-      ..drawLine(const Offset(18, 212), const Offset(34, 216), _line(_bark, 2))
-      ..drawLine(const Offset(17, 220), const Offset(32, 223), _line(_bark, 2));
+    _fill(canvas, _hand, _skin, edge: _skinLine, width: 2.5);
+    canvas.drawPath(
+      outline('M12 214q9 4 17 1M12 222q8 3 16 1M34 203q-8 3-8 10'),
+      _line(_skinLine, 2),
+    );
   }
 
   void _paintHead(Canvas canvas, double now) {
-    _fill(canvas, _tufts, _feather, edge: _bark, width: 2.5);
-    _fill(canvas, _head, _feather, edge: _bark);
-    canvas.drawPath(
-      _face,
-      Paint()
-        ..shader = ui.Gradient.radial(
-          const Offset(115, 118),
-          88,
-          const [Color(0xFFFFF8E6), Color(0xFFF2DDB8), Color(0xFFD3AC7B)],
-          const [0, 0.7, 1],
-        ),
-    );
-    for (final x in const [91.0, 151.0]) {
-      _paintEye(canvas, Offset(x, 128), now);
+    final isHappy = mood == Mood.happy;
+    _fill(canvas, _curls, _hair, edge: _hairLine);
+    _fill(canvas, _ears, _skin, edge: _skinLine, width: 2.5);
+    _fill(canvas, _face, _skin, edge: _skinLine);
+    canvas.drawPath(_cheeks, Paint()..color = const Color(0x66F0836B));
+    for (final x in const [95.0, 147.0]) {
+      _paintEye(canvas, Offset(x, 119), now);
     }
-    final rim = _line(const Color(0xFFC98F1F), 4.5);
+    // The glasses hang together over the nose.
+    canvas.drawPath(
+      outline('M111 118q10-8 20 0M79 117l-14-4M163 117l14-4'),
+      _line(_deepGold, 3.5),
+    );
+    _paintBrows(canvas);
+    _fill(
+      canvas,
+      _nose,
+      const [Color(0xFFFFD0AE), Color(0xFFF2AE86), Color(0xFFDB8E68)],
+      edge: _skinLine,
+      width: 2.5,
+    );
+    if (mood == Mood.sorry) {
+      canvas.drawPath(outline('M110 171q11-7 22 0'), _line(_skinLine, 4));
+    } else {
+      _paintMouth(canvas, isOpen: isHappy);
+    }
+    _fill(canvas, _beard, _hair, edge: _hairLine, width: 2.5);
     canvas
-      ..drawPath(outline('M116 126q5-5 10 0M66 124l-16-6M176 124l16-6'), rim)
-      ..drawPath(_brows, Paint()..color = const Color(0xFFFFFBEF))
-      ..drawPath(_brows, _line(const Color(0xFFA98B63), 2))
-      ..drawPath(_beak, Paint()..color = const Color(0xFFF0A034))
-      ..drawPath(_beak, _line(const Color(0xFF9A5A14), 2.5));
+      ..save()
+      ..translate(121, 150)
+      ..scale(1, mood == Mood.sorry ? 0.92 : 1)
+      ..translate(-121, isHappy ? -152 : -150);
+    _fill(canvas, _moustache, _hair, edge: _hairLine, width: 2.5);
+    canvas
+      ..drawPath(
+        outline(
+          'M112 150C102 146 94 152 86 157M130 150C140 146 148 152 156 157',
+        ),
+        _line(const Color(0x66FFFFFF), 2.5),
+      )
+      ..restore();
     _paintCap(canvas, now);
+  }
+
+  /// The mouth below the moustache.
+  void _paintMouth(Canvas canvas, {required bool isOpen}) => canvas
+    ..save()
+    ..translate(121, 160)
+    ..scale(1, isOpen ? 1 : 0.55)
+    ..drawOval(
+      Rect.fromCenter(center: const Offset(0, 6), width: 30, height: 22),
+      Paint()..color = const Color(0xFF7A2A2A),
+    )
+    ..drawOval(
+      Rect.fromCenter(center: const Offset(0, 13), width: 18, height: 9),
+      Paint()..color = const Color(0xFFF08A80),
+    )
+    ..restore();
+
+  void _paintBrows(Canvas canvas) {
+    final brow = _line(_hairLine, 8);
+    final (outer, inner, top) = switch (mood) {
+      Mood.calm => (97.0, 96.0, 89.0),
+      Mood.happy => (95.0, 93.0, 84.0),
+      Mood.sorry => (101.0, 91.0, 91.0),
+    };
+    for (final way in const [-1.0, 1.0]) {
+      canvas.drawPath(
+        Path()
+          ..moveTo(121 + way * 42, outer)
+          ..quadraticBezierTo(121 + way * 27, top, 121 + way * 14, inner),
+        brow,
+      );
+    }
   }
 
   /// How far the eyes are closed, from 0 to 1. They blink every few seconds.
@@ -303,7 +391,7 @@ class _CoachPainter extends CustomPainter {
   }
 
   void _paintEye(Canvas canvas, Offset middle, double now) {
-    const radius = 24.0;
+    const radius = 16.0;
     final ball = Rect.fromCircle(center: middle, radius: radius);
     canvas
       ..drawOval(ball, Paint()..color = const Color(0xFFFFFDF4))
@@ -313,32 +401,31 @@ class _CoachPainter extends CustomPainter {
       // Eyes that laugh.
       canvas.drawPath(
         Path()
-          ..moveTo(middle.dx - 12, middle.dy + 5)
+          ..moveTo(middle.dx - 8, middle.dy + 4)
           ..quadraticBezierTo(
             middle.dx,
-            middle.dy - 15,
-            middle.dx + 12,
-            middle.dy + 5,
+            middle.dy - 11,
+            middle.dx + 8,
+            middle.dy + 4,
           ),
-        _line(const Color(0xFF1D1410), 6),
+        _line(const Color(0xFF1D1410), 4.5),
       );
     } else {
       final pupil =
           middle +
           (mood == Mood.sorry
-              ? const Offset(-1, 5)
+              ? const Offset(-1, 4)
               : Offset(-2.5 + 1.5 * sin(now * 0.7), 1));
       canvas
-        ..drawCircle(pupil, 14.5, Paint()..color = const Color(0xFFF0A93A))
-        ..drawCircle(pupil, 9, Paint()..color = const Color(0xFF1D1410))
+        ..drawCircle(pupil, 7.5, Paint()..color = const Color(0xFF1D1410))
         ..drawCircle(
-          pupil + const Offset(-4, -5),
-          4,
+          pupil + const Offset(-2.5, -3),
+          2.8,
           Paint()..color = Colors.white,
         )
         ..drawCircle(
-          pupil + const Offset(4, 5),
-          2,
+          pupil + const Offset(2.5, 3),
+          1.3,
           Paint()..color = Colors.white,
         )
         // The lid comes down over the eye.
@@ -349,12 +436,13 @@ class _CoachPainter extends CustomPainter {
             ball.width,
             ball.height * _blinkAt(now),
           ),
-          Paint()..color = const Color(0xFFD9B187),
+          Paint()..color = const Color(0xFFEDB48C),
         );
     }
     canvas
       ..restore()
-      ..drawOval(ball, _line(const Color(0xFFC98F1F), 4.5));
+      ..drawOval(ball, _line(_deepGold, 5))
+      ..drawOval(ball, _line(_gold, 2.5));
   }
 
   void _paintCap(Canvas canvas, double now) {

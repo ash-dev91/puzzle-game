@@ -10,7 +10,7 @@ import 'package:brain_crown/widgets/school.dart';
 import 'package:brain_engine/brain_engine.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The owl explains a game on a sheet of paper, with a moving example.
+/// The professor explains a game on a sheet of paper, with a moving example.
 class LessonPage extends StatelessWidget {
   const new({
     required this.area,
@@ -22,7 +22,7 @@ class LessonPage extends StatelessWidget {
     this.note = '',
     this.choice,
     this.mostExampleHeight = 210,
-    this.owlWidth = 200,
+    this.coachWidth = 200,
     super.key,
   });
 
@@ -32,12 +32,12 @@ class LessonPage extends StatelessWidget {
   final Widget example;
   final double mostExampleHeight;
 
-  /// A few words beside the owl, such as `5 questions`.
+  /// A few words beside the professor, such as `5 questions`.
   final String note;
 
   /// What the player can set before the game, below the example.
   final Widget? choice;
-  final double owlWidth;
+  final double coachWidth;
   final VoidCallback onGo;
   final VoidCallback onQuit;
 
@@ -75,7 +75,7 @@ class LessonPage extends StatelessWidget {
                               child: _bubble(context, text),
                             ),
                           ),
-                          _owl(context, text),
+                          _coach(context, text),
                         ],
                       ),
                     ),
@@ -124,7 +124,7 @@ class LessonPage extends StatelessWidget {
         ),
       ),
       Padding(
-        padding: EdgeInsets.only(right: owlWidth * 0.6),
+        padding: EdgeInsets.only(right: coachWidth * 0.6),
         child: Transform.translate(
           offset: const Offset(0, -1),
           child: const CustomPaint(size: Size(46, 30), painter: SpeechTail()),
@@ -133,7 +133,7 @@ class LessonPage extends StatelessWidget {
     ],
   );
 
-  Widget _owl(BuildContext context, TextTheme text) => Padding(
+  Widget _coach(BuildContext context, TextTheme text) => Padding(
     padding: const EdgeInsets.only(left: 22, right: 10),
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.end,
@@ -146,7 +146,7 @@ class LessonPage extends StatelessWidget {
         ),
         SizedBox(
           // Large words beside it need room.
-          width: CoachSpot.isTight(context) ? 130 : owlWidth,
+          width: CoachSpot.isTight(context) ? 130 : coachWidth,
           child: const Coach(),
         ),
       ],

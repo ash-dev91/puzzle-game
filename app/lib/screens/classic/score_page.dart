@@ -7,8 +7,8 @@ import 'package:brain_crown/screens/classic/exercise_words.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:brain_crown/widgets/buttons.dart';
 import 'package:brain_crown/widgets/motion.dart';
-import 'package:brain_crown/widgets/owl_says.dart';
 import 'package:brain_crown/widgets/page_body.dart';
+import 'package:brain_crown/widgets/professor_says.dart';
 import 'package:brain_crown/widgets/simple_page.dart';
 import 'package:brain_engine/brain_engine.dart';
 import 'package:flutter/scheduler.dart';
@@ -205,7 +205,7 @@ class _ScorePageState extends ConsumerState<ScorePage>
           child: Pop(
             trigger: _isFull ? true : null,
             size: 0.06,
-            child: OwlSays(
+            child: ProfessorSays(
               mood: medal != null && _isFull ? Mood.happy : Mood.calm,
               child: Column(
                 spacing: 4,

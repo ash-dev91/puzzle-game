@@ -232,7 +232,7 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
     );
   }
 
-  /// What the owl says.
+  /// What the professor says.
   Widget _words(BuildContext context, Area? crown, Level level) {
     final text = Theme.of(context).textTheme;
     return PaperCard(
