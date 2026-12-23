@@ -171,6 +171,7 @@ class AppDatabase extends _$AppDatabase {
   static const _vibration = 'vibration';
   static const _lessMotion = 'less_motion';
   static const _reminder = 'reminder';
+  static const _lastReminder = 'last_reminder';
   static const _isWelcomed = 'welcomed';
 
   @override
@@ -415,14 +416,19 @@ class AppDatabase extends _$AppDatabase {
       final saved => saved == 'on',
     };
     const usual = Settings();
-    final reminder = values[_reminder];
+    // Off is saved as a word.
+    final reminder = int.tryParse(values[_reminder] ?? '');
     // Saves from before the welcome pages have no such value.
     final hasPlayed = await (select(answers)..limit(1)).getSingleOrNull();
     return Settings(
       sound: read(_sound, byDefault: usual.sound),
       vibration: read(_vibration, byDefault: usual.vibration),
       lessMotion: read(_lessMotion, byDefault: usual.lessMotion),
-      reminder: reminder == null ? null : int.tryParse(reminder),
+      reminder: reminder,
+      lastReminder:
+          int.tryParse(values[_lastReminder] ?? '') ??
+          reminder ??
+          usual.lastReminder,
       isWelcomed: read(_isWelcomed, byDefault: hasPlayed != null),
     );
   }
@@ -433,6 +439,7 @@ class AppDatabase extends _$AppDatabase {
     await _saveValue(_vibration, write(on: settings.vibration));
     await _saveValue(_lessMotion, write(on: settings.lessMotion));
     await _saveValue(_reminder, '${settings.reminder ?? 'off'}');
+    await _saveValue(_lastReminder, '${settings.lastReminder}');
     await _saveValue(_isWelcomed, write(on: settings.isWelcomed));
   });
 

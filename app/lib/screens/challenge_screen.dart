@@ -94,10 +94,14 @@ class _ChallengeScreenState extends ConsumerState<ChallengeScreen> {
               enableSuggestions: false,
               textCapitalization: TextCapitalization.characters,
               textInputAction: TextInputAction.go,
+              // The button below stays in sight above the keyboard.
+              scrollPadding: const EdgeInsets.fromLTRB(20, 20, 20, 150),
               style: text.titleLarge,
               decoration: InputDecoration(
                 hintText: 'ABCD-EFGH-JKMN',
-                hintStyle: text.titleLarge!.copyWith(color: Palette.unlit),
+                hintStyle: text.titleLarge!.copyWith(
+                  color: Palette.quietText.withValues(alpha: 0.65),
+                ),
                 errorText: _problem,
                 errorMaxLines: 4,
                 errorStyle: text.bodySmall!.copyWith(color: Palette.wrong),

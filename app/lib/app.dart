@@ -15,6 +15,7 @@ import 'package:brain_crown/screens/settings_screen.dart';
 import 'package:brain_crown/screens/trial_screen.dart';
 import 'package:brain_crown/screens/welcome_screen.dart';
 import 'package:brain_crown/theme.dart';
+import 'package:brain_crown/widgets/british_words.dart';
 import 'package:brain_engine/brain_engine.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -165,6 +166,7 @@ class BrainCrownApp extends ConsumerWidget {
       title: gameName,
       debugShowCheckedModeBanner: false,
       theme: buildTheme(),
+      localizationsDelegates: const [BritishWords.delegate],
       routerConfig: ref.watch(routerProvider),
       // The player's own choice works like the phone's setting.
       builder: (context, screen) => MediaQuery(

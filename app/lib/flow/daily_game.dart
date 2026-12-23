@@ -23,6 +23,9 @@ class DailyGame extends TestGame {
   }
 
   @override
+  bool get missedOne => _progress.takeMissed(seed);
+
+  @override
   TestRun open(TestRun run) => _progress.openDailyQuestion(run);
 
   @override

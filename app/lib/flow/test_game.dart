@@ -17,6 +17,10 @@ abstract class TestGame extends Game {
   @protected
   TestRun firstRun();
 
+  /// Whether a question was used up while the game was closed.
+  @protected
+  bool get missedOne => false;
+
   /// Notes that the next question is on screen.
   @protected
   TestRun open(TestRun run);
@@ -32,6 +36,7 @@ abstract class TestGame extends Game {
   @override
   GameState build() {
     _run = firstRun();
+    if (missedOne) return _next(GameStage.waiting, Interruption.missed);
     if (_startsArea) return _next(GameStage.intro);
     return _next(
       GameStage.waiting,
@@ -55,6 +60,10 @@ abstract class TestGame extends Game {
 
   @override
   void begin() {
+    if (state.stage == GameStage.waiting && _startsArea) {
+      state = _next(GameStage.intro);
+      return;
+    }
     _attempt++;
     _run = open(_run);
     state = _next(GameStage.playing);

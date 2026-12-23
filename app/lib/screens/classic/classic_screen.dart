@@ -7,6 +7,7 @@ import 'package:brain_crown/screens/classic/classic_example.dart';
 import 'package:brain_crown/screens/classic/exercise_words.dart';
 import 'package:brain_crown/screens/classic/round_view.dart';
 import 'package:brain_crown/screens/classic/score_page.dart';
+import 'package:brain_crown/screens/puzzle/puzzle_intro.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:brain_crown/widgets/buttons.dart';
 import 'package:brain_crown/widgets/one_line.dart';
@@ -127,6 +128,7 @@ class ClassicStart extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     return PageBody(
+      footer: BigButton(label: 'Start', onPressed: onStart),
       children: [
         _CloseButton(onQuit),
         const SizedBox(height: 6),
@@ -149,8 +151,7 @@ class ClassicStart extends StatelessWidget {
           textAlign: TextAlign.center,
           style: text.bodySmall!.copyWith(color: Palette.quietText),
         ),
-        const SizedBox(height: 14),
-        BigButton(label: 'Start', onPressed: onStart),
+        const SizedBox(height: 4),
       ],
     );
   }
@@ -226,11 +227,12 @@ class ExerciseIntro extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final area = exercise.area;
     return PageBody(
+      footer: BigButton(label: 'Go', colour: area.colour, onPressed: onGo),
       children: [
         _CloseButton(onQuit),
         const PageGap(),
         SizedBox(
-          height: 300,
+          height: exampleHeight(context, most: 300),
           child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 300),
@@ -271,7 +273,6 @@ class ExerciseIntro extends StatelessWidget {
           style: text.bodyMedium!.copyWith(color: Palette.quietText),
         ),
         const PageGap(flex: 2),
-        BigButton(label: 'Go', colour: area.colour, onPressed: onGo),
       ],
     );
   }

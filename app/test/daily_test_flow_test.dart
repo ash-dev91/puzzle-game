@@ -120,6 +120,22 @@ void main() {
       DailyTest.questionAt(_day, 2, replacement: 1).describe(),
     );
     await answerDaily(tester, reopened, until: 4);
+
+    // It happens again, in the last question of the first puzzle. The swap is
+    // used, so the player hears that the question counted as wrong.
+    await closeApp(tester);
+    final last = await openApp(tester, database, clock: clock.call);
+    expect(find.text('5 of 20 questions done'), findsOneWidget);
+    await tester.tap(find.text('Continue today’s test'));
+    await play(tester, const Duration(milliseconds: 500));
+    expect(find.textContaining('it counted as wrong'), findsOneWidget);
+    expect(find.text('Next: Calculation, question 1 of 5'), findsOneWidget);
+    // A new puzzle still starts with its rule.
+    await tester.tap(find.text('Continue'));
+    await play(tester, const Duration(milliseconds: 500));
+    expect(state(last).stage, GameStage.intro);
+    await tapSoon(tester, find.text('Go'));
+    expect(state(last).stage, GameStage.playing);
   });
 
   testWidgets('an unfinished test is dropped at midnight', (tester) async {

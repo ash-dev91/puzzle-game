@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:brain_crown/drawing/area_icon.dart';
 import 'package:brain_crown/drawing/number_grid.dart';
 import 'package:brain_crown/drawing/picture_pieces.dart';
@@ -39,6 +41,7 @@ class PuzzleIntro extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final area = puzzle.area;
     return PageBody(
+      footer: BigButton(label: 'Go', colour: area.colour, onPressed: onGo),
       children: [
         Align(
           alignment: Alignment.centerLeft,
@@ -53,7 +56,10 @@ class PuzzleIntro extends StatelessWidget {
           ),
         ),
         const PageGap(),
-        SizedBox(height: 230, child: PuzzleExample(puzzle)),
+        SizedBox(
+          height: exampleHeight(context, most: 230),
+          child: PuzzleExample(puzzle),
+        ),
         const PageGap(),
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -87,10 +93,17 @@ class PuzzleIntro extends StatelessWidget {
           style: text.bodyMedium!.copyWith(color: Palette.quietText),
         ),
         const PageGap(flex: 2),
-        BigButton(label: 'Go', colour: area.colour, onPressed: onGo),
       ],
     );
   }
+}
+
+/// How high an example may be, so that the rule below it fits on a small phone
+/// and with large text.
+double exampleHeight(BuildContext context, {required double most}) {
+  final growth = max(1, MediaQuery.textScalerOf(context).scale(16) / 16);
+  final screen = MediaQuery.heightOf(context) / 844;
+  return (most * screen / growth).clamp(0.55 * most, most);
 }
 
 /// A looping example of a puzzle. It stands still at a telling moment when
@@ -185,9 +198,10 @@ class _PuzzleExampleState extends ConsumerState<PuzzleExample>
             path: path.sublist(0, length),
           ),
         ),
-        Text(
+        OneLine(
           length == path.length ? '2 + 4 + 1 + 6 = 13' : 'Target 13',
           style: Theme.of(context).textTheme.titleLarge,
+          alignment: Alignment.center,
         ),
       ],
     );

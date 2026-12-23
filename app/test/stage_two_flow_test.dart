@@ -230,7 +230,7 @@ void main() {
     await press(tester, 'Challenge a friend');
     await tester.enterText(find.byType(TextField), '$code');
     await press(tester, 'Use this code');
-    expect(find.textContaining('That test is for January 6'), findsOneWidget);
+    expect(find.textContaining('That test is for 6 January'), findsOneWidget);
   });
 
   testWidgets('the welcome pages show once and lead to the first test', (
@@ -260,6 +260,27 @@ void main() {
     await closeApp(tester);
     await openApp(tester, database, clock: clock.call, isWelcomed: false);
     expect(find.text('Start today’s test'), findsOneWidget);
+  });
+
+  testWidgets('a reminder comes back at the time the player chose', (
+    tester,
+  ) async {
+    final database = newDatabase();
+    final app = await openApp(tester, database, clock: clock.call);
+    await tester.tap(find.byTooltip('Settings'));
+    await play(tester, const Duration(seconds: 1));
+    await press(tester, 'Daily reminder');
+    expect(find.text('7:00 PM'), findsOneWidget);
+    app.read(settingsProvider.notifier).turnReminder(8 * 60 + 30);
+    await press(tester, 'Daily reminder');
+    expect(app.read(settingsProvider).reminder, isNull);
+
+    await closeApp(tester);
+    await openApp(tester, database, clock: clock.call);
+    await tester.tap(find.byTooltip('Settings'));
+    await play(tester, const Duration(seconds: 1));
+    await press(tester, 'Daily reminder');
+    expect(find.text('8:30 AM'), findsOneWidget);
   });
 
   testWidgets('erasing leaves a new player and an empty save file', (

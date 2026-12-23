@@ -28,9 +28,12 @@ class ReportScreen extends ConsumerWidget {
       spacing: 12,
       children: [
         Text(
-          report.changes == null
-              ? weekInWords(monday)
-              : '${weekInWords(monday)}, compared with the week before',
+          [
+            '${weekInWords(monday)}. Your average scores in the daily tests',
+            if (report.changes != null)
+              ', and the change since the week before',
+            '.',
+          ].join(),
           style: text.bodyMedium!.copyWith(color: Palette.quietText),
         ),
         for (final area in Area.values)

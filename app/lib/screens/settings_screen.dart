@@ -1,6 +1,5 @@
 import 'package:brain_crown/data/providers.dart';
 import 'package:brain_crown/data/reminders.dart';
-import 'package:brain_crown/data/settings.dart';
 import 'package:brain_crown/data/sharing.dart';
 import 'package:brain_crown/data/version.dart';
 import 'package:brain_crown/drawing/brain_view.dart';
@@ -26,7 +25,9 @@ class SettingsScreen extends ConsumerWidget {
     final keeper = ref.read(settingsProvider.notifier);
     if (!on) return keeper.turnReminder(null);
     final allowed = await ref.read(remindersProvider)?.askPermission() ?? true;
-    if (allowed) return keeper.turnReminder(Settings.suggestedReminder);
+    if (allowed) {
+      return keeper.turnReminder(ref.read(settingsProvider).lastReminder);
+    }
     if (!context.mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
@@ -112,7 +113,10 @@ class SettingsScreen extends ConsumerWidget {
               if (reminder != null)
                 ListTile(
                   title: Text('Reminder time', style: text.bodyLarge),
-                  trailing: Text(clockTime(reminder), style: text.titleMedium),
+                  trailing: Text(
+                    clockTime(context, reminder),
+                    style: text.titleMedium,
+                  ),
                   onTap: () => _pickTime(context, ref, reminder),
                 ),
               const Divider(color: Palette.card, height: 32),
@@ -261,8 +265,6 @@ class _Choice extends StatelessWidget {
               style: text.bodySmall!.copyWith(color: Palette.quietText),
             ),
       value: value,
-      activeThumbColor: Palette.ink,
-      activeTrackColor: Palette.logic,
       onChanged: onChanged,
     );
   }

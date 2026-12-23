@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 class PageBody extends StatelessWidget {
   const new({
     required this.children,
+    this.footer,
     this.padding = const EdgeInsets.fromLTRB(24, 20, 24, 24),
     this.arrives = true,
     super.key,
@@ -15,6 +16,9 @@ class PageBody extends StatelessWidget {
 
   /// Shown from top to bottom. A [PageGap] pushes the rest down.
   final List<Widget> children;
+
+  /// The main button, which stays in sight below a page that scrolls.
+  final Widget? footer;
   final EdgeInsets padding;
 
   /// Whether the parts come in one after another. A page with its own show
@@ -35,31 +39,54 @@ class PageBody extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    body: SafeArea(
-      child: LayoutBuilder(
-        builder: (context, limits) => SingleChildScrollView(
-          child: Center(
-            child: ConstrainedBox(
-              constraints: BoxConstraints(
-                maxWidth: maxContentWidth,
-                minHeight: limits.maxHeight,
-              ),
-              child: IntrinsicHeight(
-                child: Padding(
-                  padding: padding,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: _parts,
+  Widget build(BuildContext context) {
+    final parts = _parts;
+    return Scaffold(
+      body: SafeArea(
+        child: Column(
+          children: [
+            Expanded(
+              child: LayoutBuilder(
+                builder: (context, limits) => SingleChildScrollView(
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxWidth: maxContentWidth,
+                        minHeight: limits.maxHeight,
+                      ),
+                      child: IntrinsicHeight(
+                        child: Padding(
+                          padding: footer == null
+                              ? padding
+                              : padding.copyWith(bottom: 0),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: parts,
+                          ),
+                        ),
+                      ),
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
+            if (footer case final footer?)
+              Container(
+                constraints: const BoxConstraints(maxWidth: maxContentWidth),
+                padding: padding.copyWith(top: 10),
+                width: double.infinity,
+                child: arrives
+                    ? Entrance(
+                        delay: _step * parts.whereType<Entrance>().length,
+                        child: footer,
+                      )
+                    : footer,
+              ),
+          ],
         ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 /// Free space between parts of a [PageBody]. A little of it stays when the

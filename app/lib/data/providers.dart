@@ -42,7 +42,7 @@ class SettingsKeeper extends Notifier<Settings> {
 
   /// Reminds the player each day, [minutes] after midnight, or never.
   void turnReminder(int? minutes) =>
-      change(state.copyWith(reminder: () => minutes));
+      change(state.copyWith(reminder: () => minutes, lastReminder: minutes));
 }
 
 final progressProvider = NotifierProvider<ProgressKeeper, Progress>(
@@ -67,6 +67,10 @@ class ProgressKeeper extends Notifier<Progress> {
       ? _setRun(run.replaced())
       : answerDaily(run, missedOutcome(run.nextQuestion));
 
+  /// The test in which a question counted as wrong because the app was closed
+  /// in the middle of it. The player hears about it when the test goes on.
+  TestSeed? _missedIn;
+
   /// Deals with a test that was cut short when the app was last closed.
   void settleAfterRestart() {
     final run = state.run;
@@ -74,8 +78,16 @@ class ProgressKeeper extends Notifier<Progress> {
     if (run.isComplete) {
       finishDaily(run);
     } else if (run.openIndex != null) {
+      if (run.replacedIndex != null) _missedIn = run.seed;
       closeDailyQuestion(run);
     }
+  }
+
+  /// Whether a restart used up a question of [seed]. Says so only once.
+  bool takeMissed(TestSeed seed) {
+    if (_missedIn != seed) return false;
+    _missedIn = null;
+    return true;
   }
 
   TestRun _setRun(TestRun run) {

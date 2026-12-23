@@ -63,6 +63,12 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
           ),
         ),
         const _Legend(),
+        Text(
+          'One missed day in a week is a rest day. It keeps your streak.',
+          textAlign: TextAlign.center,
+          style: Theme.of(context).textTheme.bodyMedium!
+              .copyWith(color: Palette.quietText),
+        ),
         _ReportLink(today: _today, results: progress.results),
       ],
     );

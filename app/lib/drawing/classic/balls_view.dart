@@ -2,6 +2,7 @@ import 'dart:math';
 import 'dart:ui' as ui;
 
 import 'package:brain_crown/drawing/label.dart';
+import 'package:brain_crown/drawing/shaded_ball.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:brain_crown/widgets/motion.dart';
 import 'package:brain_engine/brain_engine.dart';
@@ -82,6 +83,9 @@ class _BallsPainter extends CustomPainter {
   static const double _top = 16;
   static const double _floorHeight = 40;
 
+  /// Around the winner, and around a wrong choice.
+  static const double _ringWidth = 5;
+
   /// How far a ball may swing past its highest point.
   static const double _overshoot = 0.02;
 
@@ -134,7 +138,7 @@ class _BallsPainter extends CustomPainter {
     final ground = groundOf(size);
     if (isOver) _paintLine(canvas, size, ground, radius);
     for (var i = 0; i < task.balls.length; i++) {
-      _paintBall(canvas, i, lane * (i + 0.5), ground, radius);
+      _paintBall(canvas, i, lane, ground, radius);
     }
     canvas.restore();
   }
@@ -161,10 +165,11 @@ class _BallsPainter extends CustomPainter {
   void _paintBall(
     Canvas canvas,
     int place,
-    double x,
+    double laneWidth,
     double ground,
     double radius,
   ) {
+    final x = laneWidth * (place + 0.5);
     final ball = task.balls[place];
     final ms = taskMs.value;
     final flight = ball.flightAt(ms);
@@ -183,8 +188,10 @@ class _BallsPainter extends CustomPainter {
     final isWinner = place == task.answer;
     final faded = isOver && !isWinner && place != chosen;
     final alpha = faded ? 1 - 0.6 * partOf(feedbackMs.value, 0, 220) : 1.0;
+    // It never grows out of its lane, because the wall would cut it off.
+    final growth = min(0.16, laneWidth / 2 / (radius + _ringWidth) - 1);
     final pop = isOver && isWinner
-        ? 1 + 0.16 * sin(pi * partOf(feedbackMs.value, 120, 460))
+        ? 1 + growth * sin(pi * partOf(feedbackMs.value, 120, 460))
         : 1.0;
     // The shadow gets small and faint as the ball goes up.
     canvas.drawOval(
@@ -208,35 +215,20 @@ class _BallsPainter extends CustomPainter {
     if (isOver && (isWinner || place == chosen)) {
       canvas.drawCircle(
         Offset.zero,
-        radius + 5,
+        radius + _ringWidth,
         Paint()..color = isWinner ? Colors.white : Palette.wrong,
       );
     }
     final colour = _colours[place % _colours.length];
-    canvas
-      ..drawCircle(
-        Offset.zero,
-        radius,
-        Paint()
-          ..shader = ui.Gradient.radial(
-            Offset(-radius * 0.35, -radius * 0.45),
-            radius * 1.5,
-            [
-              Color.lerp(colour, Colors.white, 0.55)!.withValues(alpha: alpha),
-              colour.withValues(alpha: alpha),
-              Color.lerp(colour, Palette.ink, 0.45)!.withValues(alpha: alpha),
-            ],
-            const [0, 0.45, 1],
-          ),
-      )
-      ..drawOval(
-        Rect.fromCenter(
-          center: Offset(-radius * 0.36, -radius * 0.56),
-          width: radius * 0.5,
-          height: radius * 0.28,
-        ),
-        Paint()..color = Colors.white.withValues(alpha: 0.6 * alpha),
-      );
+    paintBall(canvas, Offset.zero, radius, colour, alpha: alpha);
+    canvas.drawOval(
+      Rect.fromCenter(
+        center: Offset(-radius * 0.36, -radius * 0.56),
+        width: radius * 0.5,
+        height: radius * 0.28,
+      ),
+      Paint()..color = Colors.white.withValues(alpha: 0.6 * alpha),
+    );
     paintLabel(
       canvas,
       '${place + 1}',

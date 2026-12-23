@@ -1,6 +1,7 @@
 import 'dart:math';
 import 'dart:ui' as ui;
 
+import 'package:brain_crown/drawing/shaded_ball.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:brain_crown/widgets/motion.dart';
 import 'package:brain_engine/brain_engine.dart';
@@ -297,21 +298,7 @@ class _WebPainter extends CustomPainter {
         );
       }
     }
-    canvas.drawCircle(
-      Offset.zero,
-      14,
-      Paint()
-        ..shader = ui.Gradient.radial(
-          const Offset(-4, -5),
-          20,
-          [
-            Color.lerp(_spider, Colors.white, 0.5)!,
-            _spider,
-            const Color(0xFF6A49C9),
-          ],
-          const [0, 0.5, 1],
-        ),
-    );
+    paintBall(canvas, Offset.zero, 14, _spider);
     // It looks where it goes.
     final look = runs ? at.vector * 1.8 : const Offset(0, 1.6);
     final blink = now % 2600 < 110 ? 0.15 : 1.0;

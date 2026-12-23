@@ -99,6 +99,11 @@ ThemeData buildTheme() {
         TargetPlatform.linux: const GamePageTransitions(),
       },
     ),
+    switchTheme: SwitchThemeData(
+      thumbColor: _forSwitch(on: Palette.ink, off: Palette.quietText),
+      trackColor: _forSwitch(on: Palette.logic, off: Palette.card),
+      trackOutlineColor: _forSwitch(on: Palette.logic, off: Palette.quietText),
+    ),
     textTheme: TextTheme(
       headlineLarge: base.copyWith(fontSize: 32, fontWeight: bold, height: 1.1),
       headlineMedium: base.copyWith(
@@ -116,3 +121,10 @@ ThemeData buildTheme() {
     ),
   );
 }
+
+WidgetStateProperty<Color> _forSwitch({
+  required Color on,
+  required Color off,
+}) => WidgetStateProperty.resolveWith(
+  (states) => states.contains(WidgetState.selected) ? on : off,
+);
