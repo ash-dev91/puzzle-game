@@ -144,7 +144,7 @@ alone gives a gap above 5 in about one of three tries.
 
 ## Generated files
 
-- `store/pictures`: `cd app && flutter test test/store_pictures.dart`
+- `store/pictures` and the iOS icon: `cd app && flutter test test/store_pictures.dart`
 - `app/lib/data/database.g.dart`: `cd app && dart run build_runner build`
 - `app/assets/sounds`: `cd app && dart run tool/make_sounds.dart`
 - `daily_v2.txt`: `cd packages/brain_engine && dart run tool/save_daily_questions.dart`.

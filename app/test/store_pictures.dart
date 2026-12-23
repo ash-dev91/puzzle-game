@@ -6,7 +6,9 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:brain_crown/app.dart';
+import 'package:brain_crown/drawing/brain_lines.dart';
 import 'package:brain_crown/drawing/brain_view.dart';
+import 'package:brain_crown/drawing/outline.dart';
 import 'package:brain_crown/flow/game.dart';
 import 'package:brain_crown/screens/puzzle/question_view.dart';
 import 'package:brain_crown/theme.dart';
@@ -38,6 +40,7 @@ void main() {
     Question? question,
     int waitMs = 1000,
     DateTime? time,
+    bool startsRound = false,
   }) => testWidgets(name, (tester) async {
     final shader = await tester.runAsync(
       () => ui.FragmentProgram.fromAsset('shaders/living_brain.frag'),
@@ -76,6 +79,7 @@ void main() {
         ),
       );
     }
+    if (startsRound) await press(tester, 'Go');
     await play(tester, Duration(milliseconds: waitMs));
 
     final page = tester.firstRenderObject(find.byType(MaterialApp));
@@ -138,9 +142,10 @@ void main() {
     waitMs: 6000,
   );
   picture(
-    '8_report',
-    'See your week,\narea by area',
-    path: '/calendar/report/2026-12-28',
+    '8_classic',
+    'Eight quick\nClassic rounds',
+    path: '/classic/exercises/web',
+    startsRound: true,
   );
 
   test('banner', () async {
@@ -150,6 +155,68 @@ void main() {
       _paintBanner,
     );
   });
+
+  for (final (size, path) in [
+    (512.0, '${folder.path}/icon.png'),
+    (1024.0, 'ios/Runner/Assets.xcassets/AppIcon.appiconset/icon.png'),
+  ]) {
+    test('icon of ${size.round()}', () async {
+      await _draw(
+        Size.square(size),
+        File(path),
+        (canvas) => _paintIcon(canvas, size),
+      );
+    });
+  }
+}
+
+/// The same picture as `ic_launcher_foreground.xml`, without its spare edge.
+void _paintIcon(Canvas canvas, double size) {
+  canvas
+    ..drawColor(Palette.background, BlendMode.src)
+    ..scale(size / 72)
+    ..translate(-18, -18)
+    ..save()
+    ..translate(20.911, 36.55)
+    ..scale(0.163)
+    ..drawPath(brainStem, Paint()..color = Palette.unlit)
+    ..clipPath(brainOutline);
+  const middle = Offset(203, 140);
+  for (final (area, a, b) in const [
+    (Area.logic, Offset(623, -150), Offset(623, 430)),
+    (Area.calculation, Offset(-217, -150), Offset(-217, 430)),
+    (Area.memory, Offset(-217, -150), Offset(623, -150)),
+    (Area.visual, Offset(-217, 430), Offset(623, 430)),
+  ]) {
+    canvas.drawPath(
+      Path()..addPolygon([middle, a, b], true),
+      Paint()..color = area.colour,
+    );
+  }
+  Paint line(double width, Color colour) => Paint()
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = width
+    ..strokeCap = StrokeCap.round
+    ..strokeJoin = StrokeJoin.round
+    ..color = colour;
+  final crown = outline('M6 50L0 10l19 16L36 0l17 26 19-16-6 40z');
+  canvas
+    ..drawLine(
+      const Offset(-217, -150),
+      const Offset(623, 430),
+      line(10, Palette.background),
+    )
+    ..drawLine(
+      const Offset(623, -150),
+      const Offset(-217, 430),
+      line(10, Palette.background),
+    )
+    ..drawPath(brainFolds, line(7, Palette.ink.withValues(alpha: 0.26)))
+    ..restore()
+    ..translate(41.04, 22.5)
+    ..scale(0.36)
+    ..drawPath(crown, Paint()..color = const Color(0xFFFFD75E))
+    ..drawPath(crown, line(5, Palette.ink));
 }
 
 /// A phone screen that fills the picture under the words.
@@ -178,7 +245,7 @@ Future<void> _draw(
 void _paintPhonePicture(Canvas canvas, ui.Image screen, String words) {
   const size = Size(1080, 1920);
   _paintBackground(canvas, size);
-  final title = _write(words, 92)..layout(maxWidth: size.width - 80);
+  final title = _write(words, 118)..layout(maxWidth: size.width - 80);
   title.paint(
     canvas,
     Offset((size.width - title.width) / 2, 200 - title.height / 2),
@@ -191,13 +258,13 @@ void _paintPhonePicture(Canvas canvas, ui.Image screen, String words) {
     screen.height.toDouble(),
   );
   final frame = RRect.fromRectAndCorners(
-    place.inflate(10),
+    place.inflate(14),
     topLeft: const Radius.circular(64),
     topRight: const Radius.circular(64),
   );
   canvas
-    ..drawRRect(frame, Paint()..color = Palette.unlit)
-    ..clipRRect(frame.deflate(10))
+    ..drawRRect(frame, Paint()..color = Palette.metal)
+    ..clipRRect(frame.deflate(14))
     ..drawImage(screen, place.topLeft, Paint());
 }
 
@@ -214,8 +281,11 @@ void _paintBanner(Canvas canvas) {
     crown: Area.memory,
   );
   canvas.restore();
-  final title = _write('Eight brain\npuzzles', 72, align: TextAlign.left)
-    ..layout(maxWidth: 440);
+  final title = _write(
+    'Brain puzzles\nfor every day',
+    84,
+    align: TextAlign.left,
+  )..layout(maxWidth: 440);
   title.paint(canvas, Offset(56, 250 - title.height / 2));
 }
 
@@ -225,7 +295,7 @@ void _paintBackground(Canvas canvas, Size size) => canvas.drawRect(
     ..shader = ui.Gradient.linear(
       Offset.zero,
       Offset(size.width * 0.3, size.height),
-      const [Color(0xFF6A4FD0), Color(0xFF33265E)],
+      const [Color(0xFF3A7263), Palette.deepBoard],
     ),
 );
 
@@ -237,10 +307,9 @@ TextPainter _write(
   text: TextSpan(
     text: words,
     style: TextStyle(
-      fontFamily: 'Lexend',
+      fontFamily: 'Patrick Hand',
       fontSize: size,
-      height: 1.15,
-      fontWeight: FontWeight.w700,
+      height: 1.05,
       color: Palette.text,
     ),
   ),
