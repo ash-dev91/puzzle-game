@@ -1,3 +1,4 @@
+import 'package:brain_crown/language.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:brain_crown/widgets/buttons.dart';
 import 'package:material_ui/material_ui.dart';
@@ -9,7 +10,7 @@ Future<bool> askToStop(BuildContext context, String warning) async =>
       context: context,
       backgroundColor: Palette.background,
       isScrollControlled: true,
-      barrierLabel: 'Keep playing',
+      barrierLabel: say('Keep playing', 'واصل اللعب'),
       builder: (context) => _QuitSheet(warning),
     ) ??
     false;
@@ -29,7 +30,10 @@ class _QuitSheet extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('Stop for now?', style: text.headlineMedium),
+            Text(
+              say('Stop for now?', 'هل تتوقف الآن؟'),
+              style: text.headlineMedium,
+            ),
             const SizedBox(height: 10),
             Text(
               warning,
@@ -37,12 +41,12 @@ class _QuitSheet extends StatelessWidget {
             ),
             const SizedBox(height: 24),
             BigButton(
-              label: 'Keep playing',
+              label: say('Keep playing', 'واصل اللعب'),
               onPressed: () => Navigator.pop(context, false),
             ),
             const SizedBox(height: 10),
             BigButton.quiet(
-              label: 'Stop',
+              label: say('Stop', 'توقّف'),
               onPressed: () => Navigator.pop(context, true),
             ),
           ],

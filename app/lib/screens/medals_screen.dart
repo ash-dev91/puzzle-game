@@ -1,4 +1,5 @@
 import 'package:brain_crown/data/providers.dart';
+import 'package:brain_crown/language.dart';
 import 'package:brain_crown/screens/classic/exercise_words.dart';
 import 'package:brain_crown/screens/dates.dart';
 import 'package:brain_crown/screens/wording.dart';
@@ -18,28 +19,43 @@ class MedalsScreen extends ConsumerWidget {
     final text = Theme.of(context).textTheme;
     final progress = ref.watch(progressProvider);
     return SimplePage(
-      title: 'Medals and badges',
+      title: say('Medals and badges', 'الميداليات والشارات'),
       spacing: 10,
       children: [
-        Text('Practice medals', style: text.titleMedium),
         Text(
-          'Each puzzle has its own medal, for your best practice.',
+          say('Practice medals', 'ميداليات التدريب'),
+          style: text.titleMedium,
+        ),
+        Text(
+          say(
+            'Each puzzle has its own medal, for your best practice.',
+            'لكل لغز ميدالية خاصة به لأفضل تدريب لك.',
+          ),
           style: text.bodyMedium!.copyWith(color: Palette.quietText),
         ),
         for (final area in Area.values)
           for (final puzzle in Puzzle.of(area))
             _MedalRow(puzzle: puzzle, best: progress.bestPractice[puzzle] ?? 0),
         const SizedBox(height: 8),
-        Text('Classic medals', style: text.titleMedium),
         Text(
-          'Each exercise has a medal for every level.',
+          say('Classic medals', 'الميداليات الكلاسيكية'),
+          style: text.titleMedium,
+        ),
+        Text(
+          say(
+            'Each exercise has a medal for every level.',
+            'لكل تمرين ميدالية في كل مستوى.',
+          ),
           style: text.bodyMedium!.copyWith(color: Palette.quietText),
         ),
         for (final exercise in Exercise.values)
           _ExerciseRow(exercise, progress.classic),
         const SizedBox(height: 8),
         Text(
-          'Badges, ${progress.badges.length} of ${Badge.values.length}',
+          say(
+            'Badges, ${progress.badges.length} of ${Badge.values.length}',
+            'الشارات، ${progress.badges.length} من ${Badge.values.length}',
+          ),
           style: text.titleMedium,
         ),
         for (final badge in Badge.values)
@@ -62,13 +78,22 @@ class _MedalRow extends StatelessWidget {
     return _AwardRow(
       icon: Icons.workspace_premium_rounded,
       colour: medal?.colour,
-      title: medal == null ? puzzle.title : '${puzzle.title}, ${medal.name}',
+      title: medal == null
+          ? puzzle.title
+          : say(
+              '${puzzle.title}, ${medal.name}',
+              '${puzzle.title}، ${medal.title}',
+            ),
       detail: [
-        if (best > 0) 'Best: ${best.floor()} points.',
+        if (best > 0)
+          say(
+            'Best: ${best.floor()} points.',
+            'الأفضل: ${Arabic.points(best.floor())}.',
+          ),
         if (next != null)
-          '${next.points - best.floor()} more points for ${next.name}.'
+          '${morePoints(next.points - best.floor(), next)}.'
         else
-          'That is the highest medal.',
+          say('That is the highest medal.', 'هذه أعلى ميدالية.'),
       ].join(' '),
       onTap: () => context.go('/practise/${puzzle.area.key}'),
     );
@@ -104,17 +129,27 @@ class _ExerciseRow extends StatelessWidget {
       colour: medal?.colour,
       title: medal == null
           ? exercise.title
-          : '${exercise.title}, ${medal.name} in ${won!.title}',
+          : say(
+              '${exercise.title}, ${medal.name} in ${won!.title}',
+              '${exercise.title}، ${medal.title} في ${won.title}',
+            ),
       detail: [
-        if (best > 0) 'Best in ${level.title}: $best points.',
+        if (best > 0)
+          say(
+            'Best in ${level.title}: $best points.',
+            'الأفضل في ${level.title}: ${Arabic.points(best)}.',
+          ),
         if (next == null)
-          'That is the highest medal.'
+          say('That is the highest medal.', 'هذه أعلى ميدالية.')
         else if (best > 0)
-          '${level.pointsFor(next) - best} more points for ${next.name}.'
-        else ...[
-          '${next.title} in ${level.title}',
-          'takes ${level.pointsFor(next)} points.',
-        ],
+          '${morePoints(level.pointsFor(next) - best, next)}.'
+        else
+          say(
+            '${next.title} in ${level.title} '
+                'takes ${level.pointsFor(next)} points.',
+            'ال${next.title} في ${level.title} '
+                'تتطلب ${level.pointsFor(next)} نقطة.',
+          ),
       ].join(' '),
       onTap: () => context.go('/classic/exercises/${exercise.key}'),
     );
@@ -144,7 +179,10 @@ class _BadgeRow extends StatelessWidget {
     colour: wonOn == null ? null : Palette.calculation,
     title: badge.title,
     detail: switch (wonOn) {
-      final day? => '${badge.howToWin}. Won on ${day.inFull}.',
+      final day? => say(
+        '${badge.howToWin}. Won on ${day.inFull}.',
+        '${badge.howToWin}. فزت بها في ${day.inFull}.',
+      ),
       null => '${badge.howToWin}.',
     },
   );
@@ -188,7 +226,9 @@ class _AwardRow extends StatelessWidget {
                     icon,
                     size: 28,
                     color: colour == null ? Palette.quietText : Palette.ink,
-                    semanticLabel: colour == null ? 'Not won yet' : 'Won',
+                    semanticLabel: colour == null
+                        ? say('Not won yet', 'لم تفز بها بعد')
+                        : say('Won', 'فزت بها'),
                   ),
                 ),
                 Expanded(

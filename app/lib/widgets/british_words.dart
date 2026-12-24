@@ -1,3 +1,4 @@
+import 'package:brain_crown/language.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -27,7 +28,8 @@ class _BritishWordsDelegate
   const new();
 
   @override
-  bool isSupported(Locale locale) => true;
+  bool isSupported(Locale locale) =>
+      locale.languageCode == Language.english.code;
 
   @override
   Future<MaterialLocalizations> load(Locale locale) =>

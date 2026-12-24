@@ -1,4 +1,5 @@
 import 'package:brain_crown/drawing/coach.dart';
+import 'package:brain_crown/widgets/direction.dart';
 import 'package:brain_crown/widgets/school.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -21,9 +22,11 @@ class ProfessorSays extends StatelessWidget {
     return Row(
       children: [
         Expanded(child: card),
-        const CustomPaint(
-          size: Size(22, 24),
-          painter: SpeechTail(isSideways: true),
+        const Mirrored(
+          child: CustomPaint(
+            size: Size(22, 24),
+            painter: SpeechTail(isSideways: true),
+          ),
         ),
         SizedBox(width: 112, child: Coach(mood: mood)),
       ],

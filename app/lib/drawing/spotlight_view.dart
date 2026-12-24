@@ -1,4 +1,5 @@
 import 'package:brain_crown/drawing/blend.dart';
+import 'package:brain_crown/language.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:brain_engine/brain_engine.dart';
 import 'package:flutter/foundation.dart';
@@ -45,12 +46,51 @@ extension HiddenObjectLook on HiddenObject {
     HiddenObject.bell => Icons.notifications_rounded,
   };
 
-  String get title => switch (this) {
+  String get title => say(switch (this) {
     HiddenObject.chair => 'Armchair',
     HiddenObject.iceCream => 'Ice cream',
     HiddenObject.bulb => 'Light bulb',
     HiddenObject.paw => 'Paw print',
     _ => '${name[0].toUpperCase()}${name.substring(1)}',
+  }, _inArabic);
+
+  String get _inArabic => switch (this) {
+    HiddenObject.car => 'سيارة',
+    HiddenObject.bus => 'حافلة',
+    HiddenObject.truck => 'شاحنة',
+    HiddenObject.train => 'قطار',
+    HiddenObject.motorbike => 'دراجة نارية',
+    HiddenObject.tractor => 'جرار',
+    HiddenObject.flower => 'زهرة',
+    HiddenObject.tree => 'شجرة',
+    HiddenObject.leaf => 'ورقة شجر',
+    HiddenObject.cloud => 'سحابة',
+    HiddenObject.sun => 'شمس',
+    HiddenObject.paw => 'أثر قدم حيوان',
+    HiddenObject.chair => 'كرسي',
+    HiddenObject.sofa => 'أريكة',
+    HiddenObject.bed => 'سرير',
+    HiddenObject.cup => 'كوب',
+    HiddenObject.house => 'بيت',
+    HiddenObject.bulb => 'مصباح كهربائي',
+    HiddenObject.key => 'مفتاح',
+    HiddenObject.hammer => 'مطرقة',
+    HiddenObject.spanner => 'مفتاح ربط',
+    HiddenObject.brush => 'فرشاة',
+    HiddenObject.pencil => 'قلم رصاص',
+    HiddenObject.scissors => 'مقص',
+    HiddenObject.cake => 'كعكة',
+    HiddenObject.iceCream => 'مثلجات',
+    HiddenObject.pizza => 'بيتزا',
+    HiddenObject.burger => 'برغر',
+    HiddenObject.egg => 'بيضة',
+    HiddenObject.glass => 'كأس',
+    HiddenObject.plane => 'طائرة',
+    HiddenObject.rocket => 'صاروخ',
+    HiddenObject.umbrella => 'مظلة',
+    HiddenObject.anchor => 'مرساة',
+    HiddenObject.headphones => 'سماعات رأس',
+    HiddenObject.bell => 'جرس',
   };
 }
 
@@ -83,8 +123,14 @@ class SpotlightView extends StatelessWidget {
       child: Semantics(
         image: true,
         label: isLit
-            ? 'The object was ${question.object.title}'
-            : 'A dark picture with a small light moving over it',
+            ? say(
+                'The object was ${question.object.title}',
+                'كان الشيء ${question.object.title}',
+              )
+            : say(
+                'A dark picture with a small light moving over it',
+                'صورة مظلمة يتحرك فوقها ضوء صغير',
+              ),
         child: TweenAnimationBuilder<double>(
           tween: Tween(end: isLit ? 1 : 0),
           duration: lessMotion

@@ -31,6 +31,9 @@ class FakeAccounts implements Accounts {
 
   bool isOffline = false;
 
+  /// How long Google and the database need.
+  Duration delay = Duration.zero;
+
   /// Writes the next save, but loses the connection before the answer.
   bool losesAnswer = false;
 
@@ -51,13 +54,14 @@ class FakeAccounts implements Accounts {
     _changes.add(account);
   }
 
-  void _needInternet() {
+  Future<void> _needInternet() async {
+    if (delay > Duration.zero) await Future<void>.delayed(delay);
     if (isOffline) throw AccountProblem.offline;
   }
 
   @override
   Future<Account?> signIn() async {
-    _needInternet();
+    await _needInternet();
     final email = pick;
     if (email == null) return null;
     _set(Account(id: cloud._idOf(email), email: email, name: name));
@@ -69,14 +73,14 @@ class FakeAccounts implements Accounts {
 
   @override
   Future<bool> stillExists() async {
-    _needInternet();
+    await _needInternet();
     if (!cloud.ids.containsValue(_account?.id)) _set(null);
     return _account != null;
   }
 
   @override
   Future<bool> delete() async {
-    _needInternet();
+    await _needInternet();
     if (pick == null) return false;
     cloud.saves.remove(_account!.id);
     cloud.ids.remove(_account!.email);
@@ -89,7 +93,7 @@ class FakeAccounts implements Accounts {
     Account account,
     Future<OnlineSave?> Function(OnlineSave? save) change,
   ) async {
-    _needInternet();
+    await _needInternet();
     final next = await change(cloud.saves[account.id]);
     meanwhile?.call();
     meanwhile = null;

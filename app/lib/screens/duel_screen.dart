@@ -2,6 +2,7 @@ import 'package:brain_crown/data/providers.dart';
 import 'package:brain_crown/data/sharing.dart';
 import 'package:brain_crown/drawing/area_icon.dart';
 import 'package:brain_crown/drawing/brain_view.dart';
+import 'package:brain_crown/language.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:brain_crown/widgets/buttons.dart';
 import 'package:brain_crown/widgets/motion.dart';
@@ -29,9 +30,9 @@ class DuelScreen extends ConsumerWidget {
         const SizedBox(height: 8),
         Text(
           switch (Duel.between(mine, theirs)) {
-            Duel.won => 'You win',
-            Duel.draw => 'It’s a draw',
-            Duel.lost => 'Your friend wins',
+            Duel.won => say('You win', 'فزت'),
+            Duel.draw => say('It’s a draw', 'تعادل'),
+            Duel.lost => say('Your friend wins', 'فاز صديقك'),
           },
           textAlign: TextAlign.center,
           style: text.headlineLarge,
@@ -45,7 +46,11 @@ class DuelScreen extends ConsumerWidget {
               child: Entrance(
                 duration: const Duration(milliseconds: 460),
                 from: const Offset(-60, 0),
-                child: _Side(name: 'You', scores: mine, crown: result.crown),
+                child: _Side(
+                  name: say('You', 'أنت'),
+                  scores: mine,
+                  crown: result.crown,
+                ),
               ),
             ),
             Expanded(
@@ -53,7 +58,7 @@ class DuelScreen extends ConsumerWidget {
                 duration: const Duration(milliseconds: 460),
                 from: const Offset(60, 0),
                 child: _Side(
-                  name: 'Friend',
+                  name: say('Friend', 'صديقك'),
                   scores: theirs,
                   crown: _crownOf(theirs),
                 ),
@@ -66,14 +71,14 @@ class DuelScreen extends ConsumerWidget {
           _AreaDuel(area: area, mine: mine[area]!, theirs: theirs[area]!),
         const PageGap(),
         BigButton(
-          label: 'Send your code back',
+          label: say('Send your code back', 'أرسل رمزك إليه'),
           detail: '$myCode',
           onPressed: () =>
               ref.read(sharerProvider).shareText(challengeText(myCode)),
         ),
         const SizedBox(height: 10),
         BigButton.quiet(
-          label: 'Back to home',
+          label: say('Back to home', 'العودة إلى الرئيسية'),
           onPressed: () => context.go('/'),
         ),
       ],
@@ -111,7 +116,12 @@ class _Side extends ConsumerWidget {
             leader: crown,
             crownDrop: drop,
             lessMotion: lessMotionOf(context),
-            label: '$name, crown on ${crown?.title ?? 'no area'}',
+            label: crown == null
+                ? say('$name, crown on no area', '$name، بلا تاج')
+                : say(
+                    '$name, crown on ${crown!.title}',
+                    '$name، التاج على ${crown!.title}',
+                  ),
           ),
         ),
         MergeSemantics(
@@ -140,7 +150,10 @@ class _AreaDuel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
-    label: '${area.title}, you $mine percent, friend $theirs percent',
+    label: say(
+      '${area.title}, you $mine percent, friend $theirs percent',
+      '${area.title}، أنت $mine بالمئة، صديقك $theirs بالمئة',
+    ),
     excludeSemantics: true,
     child: Padding(
       padding: const EdgeInsets.symmetric(vertical: 5),

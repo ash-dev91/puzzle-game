@@ -5,7 +5,6 @@ import 'dart:math';
 
 import 'package:brain_crown/app.dart';
 import 'package:brain_crown/data/account/accounts.dart';
-import 'package:brain_crown/data/account/sync.dart';
 import 'package:brain_crown/data/progress.dart';
 import 'package:brain_crown/data/providers.dart';
 import 'package:brain_crown/drawing/share_card.dart';
@@ -242,17 +241,18 @@ void main() {
       });
 
       testWidgets('account', (tester) async {
-        final app = await open(
-          tester,
-          path: '/settings',
-          accounts: FakeAccounts(FakeCloud()),
-        );
+        final accounts = FakeAccounts(FakeCloud());
+        final app = await open(tester, path: '/settings', accounts: accounts);
         await expectPicture('settings_account');
         app.read(routerProvider).go('/settings/account');
         await settle(tester);
         await expectPicture('account_signed_out');
-        await app.read(syncProvider.notifier).signIn();
-        await settle(tester);
+        accounts.delay = const Duration(seconds: 1);
+        await tester.tap(find.text('Continue with Google'));
+        await play(tester, const Duration(milliseconds: 600));
+        await expectPicture('account_busy');
+        await play(tester, const Duration(seconds: 6));
+        accounts.delay = Duration.zero;
         await expectPicture('account_signed_in');
         await tester.ensureVisible(find.text('Delete account'));
         await tester.tap(find.text('Delete account'));

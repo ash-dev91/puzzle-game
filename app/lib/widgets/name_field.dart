@@ -1,4 +1,5 @@
 import 'package:brain_crown/data/providers.dart';
+import 'package:brain_crown/language.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:brain_crown/widgets/buttons.dart';
 import 'package:brain_crown/widgets/one_line.dart';
@@ -24,7 +25,7 @@ class NameField extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     return MergeSemantics(
       child: Semantics(
-        label: 'Your name',
+        label: say('Your name', 'اسمك'),
         child: TextField(
           controller: controller,
           autofocus: autofocus,
@@ -40,7 +41,7 @@ class NameField extends StatelessWidget {
           scrollPadding: const EdgeInsets.fromLTRB(20, 20, 20, 150),
           style: text.titleLarge,
           decoration: InputDecoration(
-            hintText: 'Your name',
+            hintText: say('Your name', 'اسمك'),
             hintStyle: text.titleLarge!.copyWith(
               color: Palette.quietText.withValues(alpha: 0.65),
             ),
@@ -98,14 +99,17 @@ class _NameDialogState extends ConsumerState<_NameDialog> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            OneLine('What should I call you?', style: text.titleLarge),
+            OneLine(
+              say('What should I call you?', 'بماذا أناديك؟'),
+              style: text.titleLarge,
+            ),
             const SizedBox(height: 16),
             NameField(controller: _name, onDone: _save, autofocus: true),
             const SizedBox(height: 20),
-            BigButton(label: 'Save', onPressed: _save),
+            BigButton(label: say('Save', 'حفظ'), onPressed: _save),
             const SizedBox(height: 10),
             BigButton.quiet(
-              label: 'Cancel',
+              label: say('Cancel', 'إلغاء'),
               onPressed: () => Navigator.pop(context),
             ),
           ],

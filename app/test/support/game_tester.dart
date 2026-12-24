@@ -10,12 +10,14 @@ import 'package:brain_crown/data/sharing.dart';
 import 'package:brain_crown/drawing/classic/leaves_view.dart';
 import 'package:brain_crown/drawing/number_grid.dart';
 import 'package:brain_crown/drawing/picture_pieces.dart';
+import 'package:brain_crown/drawing/shapes.dart';
 import 'package:brain_crown/drawing/spotlight_view.dart';
 import 'package:brain_crown/drawing/untangle_view.dart';
 import 'package:brain_crown/flow/classic_game.dart';
 import 'package:brain_crown/flow/daily_game.dart';
 import 'package:brain_crown/flow/game.dart';
 import 'package:brain_crown/flow/random_game.dart';
+import 'package:brain_crown/language.dart';
 import 'package:brain_crown/main.dart';
 import 'package:brain_crown/screens/classic/classic_board.dart';
 import 'package:brain_crown/screens/classic/exercise_words.dart';
@@ -70,6 +72,7 @@ Future<ProviderContainer> openApp(
   Size size = const Size(390, 844),
   double textScale = 1,
   bool isWelcomed = true,
+  Language? language,
   Sharer sharer = const Sharer(),
   bool isTestBuild = false,
   FragmentProgram? brainShader,
@@ -85,6 +88,10 @@ Future<ProviderContainer> openApp(
   if (isWelcomed) {
     final settings = await database.loadSettings();
     await database.saveSettings(settings.copyWith(isWelcomed: true));
+  }
+  if (language != null) {
+    final settings = await database.loadSettings();
+    await database.saveSettings(settings.copyWith(language: language));
   }
   final container = await openGame(
     database,
@@ -189,7 +196,7 @@ Future<void> giveAnswer(
   switch (question) {
     case OrderQuestion(:final answer):
       for (final shape in right ? answer : answer.reversed) {
-        await tap(shape.name);
+        await tap(shape.title);
       }
     case WeighQuestion(:final answer):
       await tap('${right ? answer : answer % 12 + 1}');
@@ -197,14 +204,14 @@ Future<void> giveAnswer(
       for (final digit in '${right ? answer : answer + 1}'.split('')) {
         await tap(digit);
       }
-      await tap('OK');
+      await tap(say('OK', 'تم'));
     case MemoryQuestion(:final answer):
       if (right) {
         for (final shape in answer) {
-          await tap(shape.name);
+          await tap(shape.title);
         }
       } else {
-        await tap(Shape.values.firstWhere((one) => one != answer.first).name);
+        await tap(Shape.values.firstWhere((one) => one != answer.first).title);
       }
     case VisualQuestion(:final answer):
       await tap('${right ? answer : answer % 12 + 1}');
@@ -234,7 +241,7 @@ Future<void> giveAnswer(
       for (final digit in (right ? answer : '1').split('')) {
         await tap(digit);
       }
-      await tap('OK');
+      await tap(say('OK', 'تم'));
     case SpotlightQuestion(:final object, :final options):
       final other = options.firstWhere((one) => one != object);
       await tap((right ? object : other).title);
@@ -308,9 +315,11 @@ Future<void> untangle(WidgetTester tester, UntangleQuestion question) async {
 ClassicTask classicTask(WidgetTester tester) =>
     tester.widget<ClassicBoard>(find.byType(ClassicBoard).last).task;
 
+String get _timeUp => say('Time’s up!', 'انتهى الوقت!');
+
 /// Whether a Classic round is on screen and still has time.
 bool isClassicOpen(WidgetTester tester) =>
-    tester.any(find.byType(RoundView)) && !tester.any(find.text('Time’s up!'));
+    tester.any(find.byType(RoundView)) && !tester.any(find.text(_timeUp));
 
 /// Answers the Classic question on screen as soon as it is open. The time may
 /// run out before that.
@@ -339,7 +348,7 @@ Future<void> answerClassicTask(
   bool right = true,
 }) async {
   Future<void> tap(String label, {required int thenWait}) async {
-    if (tester.any(find.text('Time’s up!'))) return;
+    if (tester.any(find.text(_timeUp))) return;
     final spot = find.byWidgetPredicate(
       (widget) =>
           (widget is TapSpot && widget.label == label) ||
@@ -364,15 +373,19 @@ Future<void> answerClassicTask(
   switch (task) {
     case BallsTask(:final balls, :final answer):
       final place = right ? answer : (answer + 1) % balls.length;
-      await tap('Ball ${place + 1}', thenWait: 0);
+      await tap('${say('Ball', 'الكرة')} ${place + 1}', thenWait: 0);
     case WindowsTask(:final side, :final lit):
       final dark = List.generate(
         side * side,
         (place) => place,
       ).firstWhere((place) => !lit.contains(place));
       for (final place in right ? lit : [lit.first, dark]) {
+        final (window, floor) = (place % side + 1, side - place ~/ side);
         await tap(
-          'Window ${place % side + 1} on floor ${side - place ~/ side}',
+          say(
+            'Window $window on floor $floor',
+            'النافذة $window في الطابق $floor',
+          ),
           thenWait: 200,
         );
       }
@@ -387,13 +400,13 @@ Future<void> answerClassicTask(
     case ShapesTask(:final sequence):
       final other = Shape.values.firstWhere((one) => one != sequence.first);
       for (final shape in right ? sequence : [other]) {
-        await tap(shape.name, thenWait: 180);
+        await tap(shape.title, thenWait: 180);
       }
     case ClocksTask(:final answer):
       await type(answer);
     case SliderTask(:final tiles):
       if (!right) {
-        await tap('Skip', thenWait: 0);
+        await tap(say('Skip', 'تخطٍّ'), thenWait: 0);
         return;
       }
       var now = tiles;
@@ -421,7 +434,10 @@ Future<void> answerClassicTask(
       }
     case AliensTask(:final numbers, :final place):
       final alien = right ? place : (place + 1) % numbers.length;
-      await tap('Alien with ${numbers[alien]}', thenWait: 0);
+      await tap(
+        say('Alien with ${numbers[alien]}', 'الفضائي صاحب ${numbers[alien]}'),
+        thenWait: 0,
+      );
     case TrainTask(:final answer):
       await type(answer);
     case WeightsTask(:final answer):

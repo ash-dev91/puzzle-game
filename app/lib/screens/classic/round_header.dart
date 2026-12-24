@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:brain_crown/drawing/label.dart';
+import 'package:brain_crown/language.dart';
 import 'package:brain_crown/screens/classic/exercise_words.dart';
 import 'package:brain_crown/screens/puzzle/puzzle_header.dart';
 import 'package:brain_crown/theme.dart';
@@ -39,7 +40,10 @@ class RoundHeader extends StatelessWidget {
       children: [
         ChalkBar(
           title: isOnStreak
-              ? '${round.rightInARow} in a row!'
+              ? say(
+                  '${round.rightInARow} in a row!',
+                  '${round.rightInARow} على التوالي!',
+                )
               : round.exercise.title,
           sideWidth: 70,
           left: QuitButton(onQuit),
@@ -105,8 +109,8 @@ class _TimeLost extends StatelessWidget {
   static const int _seconds = ClassicRound.wrongCostMs ~/ 1000;
 
   @override
-  Widget build(BuildContext context) => Positioned(
-    left: 30,
+  Widget build(BuildContext context) => PositionedDirectional(
+    start: 30,
     top: -6,
     child: TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: 1),
@@ -124,7 +128,7 @@ class _TimeLost extends StatelessWidget {
             ),
       child: Semantics(
         liveRegion: true,
-        label: '$_seconds seconds less',
+        label: say('$_seconds seconds less', 'خسرت $_seconds ثانية'),
         excludeSemantics: true,
         child: DecoratedBox(
           decoration: BoxDecoration(
@@ -133,7 +137,10 @@ class _TimeLost extends StatelessWidget {
           ),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 1),
-            child: Text('−$_seconds s', style: plainStyle(16, Colors.white)),
+            child: Text(
+              say('−$_seconds s', '${leftToRight('−$_seconds')} ث'),
+              style: plainStyle(16, Colors.white),
+            ),
           ),
         ),
       ),
@@ -155,7 +162,7 @@ class _Points extends StatelessWidget {
       value: score.toDouble(),
       duration: const Duration(milliseconds: 420),
       builder: (context, shown) => Semantics(
-        label: '$score points',
+        label: say('$score points', Arabic.points(score)),
         excludeSemantics: true,
         child: OneLine(
           '${shown.round()}',

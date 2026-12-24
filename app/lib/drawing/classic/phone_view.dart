@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:brain_crown/drawing/blend.dart';
 import 'package:brain_crown/drawing/label.dart';
+import 'package:brain_crown/language.dart';
 import 'package:brain_crown/widgets/motion.dart';
 import 'package:brain_crown/widgets/school.dart';
 import 'package:brain_engine/brain_engine.dart';
@@ -257,7 +258,10 @@ class _PhonePainter extends CustomPainter {
     if (hasNote) {
       paintLabel(
         canvas,
-        'You typed ${NumberQuestion.grouped(typed)}',
+        say(
+          'You typed ${NumberQuestion.grouped(typed)}',
+          'كتبت ${leftToRight(NumberQuestion.grouped(typed))}',
+        ),
         Offset(screen.center.dx, screen.bottom - 15),
         size: 14,
         colour: _digit,

@@ -1,6 +1,6 @@
 name: brain_crown
 description: An offline brain-training puzzle game.
-version: 0.8.1+1
+version: 0.9.0+1
 publish_to: none
 resolution: workspace
 
@@ -18,6 +18,8 @@ dependencies:
   flutter:
     sdk: flutter
   flutter_local_notifications: ^23.2.0
+  flutter_localizations:
+    sdk: flutter
   flutter_riverpod: ^3.5.0
   flutter_soloud: ^5.6.1
   go_router: ^18.2.1
@@ -45,7 +47,10 @@ flutter:
   assets:
     - assets/fonts/OFL.txt
     - assets/fonts/PatrickHand-OFL.txt
+    - assets/fonts/PlaypenSansArabic-OFL.txt
+    - assets/fonts/ReadexPro-OFL.txt
     - assets/privacy.md
+    - assets/privacy_ar.md
     - assets/sounds/
   shaders:
     - shaders/blend.frag
@@ -62,3 +67,15 @@ flutter:
     - family: Patrick Hand
       fonts:
         - asset: assets/fonts/PatrickHand-400.ttf
+    # Arabic letters. The two fonts above have none.
+    - family: Readex Pro
+      fonts:
+        - asset: assets/fonts/ReadexPro-400.ttf
+          weight: 400
+        - asset: assets/fonts/ReadexPro-500.ttf
+          weight: 500
+        - asset: assets/fonts/ReadexPro-700.ttf
+          weight: 700
+    - family: Playpen Sans Arabic
+      fonts:
+        - asset: assets/fonts/PlaypenSansArabic-400.ttf

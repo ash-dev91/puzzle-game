@@ -1,6 +1,7 @@
 import 'package:brain_crown/drawing/classic/aliens_view.dart';
 import 'package:brain_crown/drawing/classic/receipt_view.dart';
 import 'package:brain_crown/flow/round_clock.dart';
+import 'package:brain_crown/language.dart';
 import 'package:brain_crown/screens/classic/typed_board.dart';
 import 'package:brain_crown/widgets/tap_spot.dart';
 import 'package:brain_engine/brain_engine.dart';
@@ -136,7 +137,10 @@ class _AliensBoardState extends State<AliensBoard> {
       fit: StackFit.expand,
       children: [
         Semantics(
-          label: 'The sum is ${task.sum}',
+          label: say(
+            'The sum is ${task.sum}',
+            'العملية هي ${leftToRight(task.sum)}',
+          ),
           child: AliensView(
             task: task,
             taskMs: widget.clock.taskMs,
@@ -151,7 +155,7 @@ class _AliensBoardState extends State<AliensBoard> {
             for (final (place, number) in task.numbers.indexed)
               Expanded(
                 child: TapSpot(
-                  label: 'Alien with $number',
+                  label: say('Alien with $number', 'الفضائي صاحب $number'),
                   onTap: isOpen ? () => _end(place) : null,
                 ),
               ),

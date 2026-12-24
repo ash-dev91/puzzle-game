@@ -2,6 +2,7 @@ import 'package:brain_crown/data/providers.dart';
 import 'package:brain_crown/drawing/burst.dart';
 import 'package:brain_crown/flow/game.dart';
 import 'package:brain_crown/flow/question_clock.dart';
+import 'package:brain_crown/language.dart';
 import 'package:brain_crown/screens/puzzle/calculation_board.dart';
 import 'package:brain_crown/screens/puzzle/candy_board.dart';
 import 'package:brain_crown/screens/puzzle/flood_board.dart';
@@ -17,6 +18,7 @@ import 'package:brain_crown/screens/puzzle/untangle_board.dart';
 import 'package:brain_crown/screens/puzzle/visual_board.dart';
 import 'package:brain_crown/screens/wording.dart';
 import 'package:brain_crown/theme.dart';
+import 'package:brain_crown/widgets/direction.dart';
 import 'package:brain_crown/widgets/motion.dart';
 import 'package:brain_crown/widgets/school.dart';
 import 'package:brain_engine/brain_engine.dart';
@@ -143,12 +145,16 @@ class _QuestionViewState extends ConsumerState<QuestionView>
   String get _title => switch (_clock.phase) {
     QuestionPhase.show => askFor(_question, answering: false),
     QuestionPhase.answer => askFor(_question, answering: true),
-    QuestionPhase.feedback when _clock.wasRight => 'Right!',
-    QuestionPhase.feedback when _ranOut =>
+    QuestionPhase.feedback when _clock.wasRight => say('Right!', 'صحيح!'),
+    QuestionPhase.feedback when _ranOut => say(
       'Time’s up. ${correction(_question)}',
+      'انتهى الوقت. ${correction(_question)}',
+    ),
     QuestionPhase.feedback => switch (_question) {
-      FloodQuestion(:final answer) =>
+      FloodQuestion(:final answer) => say(
         'No moves left. It takes ${answer.length}',
+        'نفدت الحركات. يكفي ${answer.length}',
+      ),
       final question => correction(question, pathTotal: _pathTotal),
     },
   };
@@ -199,7 +205,10 @@ class _QuestionViewState extends ConsumerState<QuestionView>
 
   Widget _header() => PuzzleHeader(
     puzzle: _question.puzzle,
-    place: 'Question ${widget.state.number} of ${widget.state.count}',
+    place: say(
+      'Question ${widget.state.number} of ${widget.state.count}',
+      'السؤال ${widget.state.number} من ${widget.state.count}',
+    ),
     marks: _marks,
     onQuit: widget.onQuit,
   );
@@ -231,7 +240,7 @@ class _QuestionViewState extends ConsumerState<QuestionView>
                 padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
                 child: Visibility.maintain(
                   visible: !widget.isPaused,
-                  child: _board(context),
+                  child: LeftToRight(child: _board(context)),
                 ),
               ),
             ),
@@ -260,7 +269,9 @@ class _QuestionViewState extends ConsumerState<QuestionView>
 
   Widget _board(BuildContext context) {
     void answer(bool right) => _finish(right: right);
-    final ask = AskPill(_title, wasRight: _isOver ? _clock.wasRight : null);
+    final ask = InWords(
+      child: AskPill(_title, wasRight: _isOver ? _clock.wasRight : null),
+    );
     return switch (_question) {
       final LogicQuestion question => LogicBoard(
         question: question,

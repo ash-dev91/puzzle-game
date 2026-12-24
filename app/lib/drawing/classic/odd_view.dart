@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:brain_crown/drawing/outline.dart';
 import 'package:brain_crown/drawing/shapes.dart';
+import 'package:brain_crown/language.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:brain_engine/brain_engine.dart';
 import 'package:material_ui/material_ui.dart';
@@ -37,6 +38,39 @@ extension OddFormLook on OddForm {
   };
 }
 
+extension OddFormName on OddForm {
+  String get title => say(name, switch (this) {
+    OddForm.circle => 'دائرة',
+    OddForm.triangle => 'مثلث',
+    OddForm.square => 'مربع',
+    OddForm.pentagon => 'خماسي',
+    OddForm.hexagon => 'سداسي',
+    OddForm.star => 'نجمة',
+    OddForm.heart => 'قلب',
+    OddForm.moon => 'هلال',
+    OddForm.flag => 'علم',
+    OddForm.hook => 'خطاف',
+    OddForm.stairs => 'درج',
+    OddForm.boot => 'حذاء',
+  });
+
+  /// Several of them in Arabic.
+  String get plural => switch (this) {
+    OddForm.circle => 'الدوائر',
+    OddForm.triangle => 'المثلثات',
+    OddForm.square => 'المربعات',
+    OddForm.pentagon => 'الأشكال الخماسية',
+    OddForm.hexagon => 'الأشكال السداسية',
+    OddForm.star => 'النجوم',
+    OddForm.heart => 'القلوب',
+    OddForm.moon => 'الأهلّة',
+    OddForm.flag => 'الأعلام',
+    OddForm.hook => 'الخطاطيف',
+    OddForm.stairs => 'الأدراج',
+    OddForm.boot => 'الأحذية',
+  };
+}
+
 /// One picture of an odd one out, as large as its room.
 class OddPictureView extends StatelessWidget {
   const new(this.picture, {super.key});
@@ -46,11 +80,12 @@ class OddPictureView extends StatelessWidget {
   /// What a screen reader says.
   static String describe(OddPicture picture) => [
     picture.tint.title,
-    picture.form.name,
-    if (picture.dots > 0) 'with ${picture.dots} dots',
+    picture.form.title,
+    if (picture.dots > 0)
+      say('with ${picture.dots} dots', 'عدد نقاطه ${picture.dots}'),
     if (picture.form.hasSides) ...[
-      'turned ${picture.turn} degrees',
-      if (picture.isMirrored) 'in a mirror',
+      say('turned ${picture.turn} degrees', 'مدار ${picture.turn} درجة'),
+      if (picture.isMirrored) say('in a mirror', 'في مرآة'),
     ],
   ].join(' ');
 

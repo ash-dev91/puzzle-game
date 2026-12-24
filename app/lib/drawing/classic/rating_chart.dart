@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:brain_crown/theme.dart';
+import 'package:brain_crown/widgets/direction.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -21,18 +22,27 @@ class RatingChart extends StatelessWidget {
       steps,
       Theme.of(context).textTheme.bodySmall!
           .copyWith(color: Palette.quietText, fontSize: 12, height: 1),
+      isRightToLeft: isRightToLeft(context),
     ),
   );
 }
 
 class _RatingPainter extends CustomPainter {
-  const new(this.ratings, this.steps, this.style);
+  const new(
+    this.ratings,
+    this.steps,
+    this.style, {
+    required this.isRightToLeft,
+  });
 
   final List<double> ratings;
   final List<int> steps;
   final TextStyle style;
 
-  /// Room for the numbers on the right, and for the dot of the last day.
+  /// Whether the newest day is on the left, as in Arabic.
+  final bool isRightToLeft;
+
+  /// Room for the numbers after the newest day, and for the dot of that day.
   static const double _axisWidth = 32;
   static const double _margin = 7;
 
@@ -45,25 +55,34 @@ class _RatingPainter extends CustomPainter {
     final width = size.width - _axisWidth;
     double height(num rating) =>
         size.height - _margin - rating / top * (size.height - 2 * _margin);
+    double across(double x) => isRightToLeft ? size.width - x : x;
     final grid = Paint()
       ..color = Palette.unlit
       ..strokeWidth = 1.5;
     for (final step in [0, ...steps]) {
       if (step > top) continue;
       final y = height(step);
-      canvas.drawLine(Offset(0, y), Offset(width, y), grid);
+      canvas.drawLine(Offset(across(0), y), Offset(across(width), y), grid);
       final label = TextPainter(
         text: TextSpan(text: '$step', style: style),
         textDirection: TextDirection.ltr,
       )..layout();
       label
-        ..paint(canvas, Offset(size.width - label.width, y - label.height / 2))
+        ..paint(
+          canvas,
+          Offset(
+            isRightToLeft ? 0 : size.width - label.width,
+            y - label.height / 2,
+          ),
+        )
         ..dispose();
     }
     Offset place(int day) => Offset(
-      ratings.length == 1
-          ? width / 2
-          : _margin + day * (width - 2 * _margin) / (ratings.length - 1),
+      across(
+        ratings.length == 1
+            ? width / 2
+            : _margin + day * (width - 2 * _margin) / (ratings.length - 1),
+      ),
       height(ratings[day]),
     );
     final line = Path()..moveTo(place(0).dx, place(0).dy);
@@ -88,6 +107,7 @@ class _RatingPainter extends CustomPainter {
   @override
   bool shouldRepaint(_RatingPainter old) =>
       old.style != style ||
+      old.isRightToLeft != isRightToLeft ||
       !listEquals(old.ratings, ratings) ||
       !listEquals(old.steps, steps);
 }

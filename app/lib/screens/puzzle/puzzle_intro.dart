@@ -8,6 +8,7 @@ import 'package:brain_crown/drawing/shapes.dart';
 import 'package:brain_crown/drawing/sky_view.dart';
 import 'package:brain_crown/drawing/spotlight_view.dart';
 import 'package:brain_crown/drawing/untangle_view.dart';
+import 'package:brain_crown/language.dart';
 import 'package:brain_crown/screens/lesson_page.dart';
 import 'package:brain_crown/screens/puzzle/calculation_board.dart';
 import 'package:brain_crown/screens/puzzle/number_board.dart';
@@ -234,7 +235,9 @@ class _PuzzleExampleState extends ConsumerState<PuzzleExample>
           ),
         ),
         OneLine(
-          length == path.length ? '2 + 4 + 1 + 6 = 13' : 'Target 13',
+          length == path.length
+              ? '2 + 4 + 1 + 6 = 13'
+              : say('Target 13', 'الهدف 13'),
           style: plainStyle(20, Palette.text),
           alignment: Alignment.center,
         ),

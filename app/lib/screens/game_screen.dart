@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:brain_crown/drawing/coach.dart';
 import 'package:brain_crown/flow/game.dart';
+import 'package:brain_crown/language.dart';
 import 'package:brain_crown/screens/puzzle/puzzle_intro.dart';
 import 'package:brain_crown/screens/puzzle/question_view.dart';
 import 'package:brain_crown/theme.dart';
@@ -100,7 +101,9 @@ class _GameScreenState extends State<GameScreen> {
             ),
             GameStage.waiting => _WaitingView(
               state: state,
-              stopLabel: widget.exit == '/' ? 'Back to home' : 'Stop here',
+              stopLabel: widget.exit == '/'
+                  ? say('Back to home', 'العودة إلى الرئيسية')
+                  : say('Stop here', 'توقّف هنا'),
               onContinue: game.begin,
               onQuit: _leave,
             ),
@@ -145,7 +148,7 @@ class _WaitingView extends StatelessWidget {
         spacing: 10,
         children: [
           BigButton(
-            label: 'Continue',
+            label: say('Continue', 'متابعة'),
             colour: state.area.colour,
             onPressed: onContinue,
           ),
@@ -157,28 +160,41 @@ class _WaitingView extends StatelessWidget {
         const CoachSpot(),
         const SizedBox(height: 20),
         Text(
-          'Welcome back',
+          say('Welcome back', 'أهلًا بعودتك'),
           style: text.headlineLarge,
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: 14),
         Text(
           switch (state.interruption) {
-            Interruption.replaced =>
+            Interruption.replaced => say(
               'You left during a question, so we swapped it for a new one. '
                   'That works once in each round.',
-            Interruption.missed =>
+              'خرجت أثناء سؤال، فاستبدلناه بسؤال جديد. '
+                  'يحدث هذا مرة واحدة في كل جولة.',
+            ),
+            Interruption.missed => say(
               'You left during a question. The one swap was already used, so '
                   'it counted as wrong.',
-            Interruption.resumed => 'Your test is just as you left it.',
+              'خرجت أثناء سؤال. استُخدم الاستبدال الوحيد من قبل، '
+                  'فحُسبت الإجابة خاطئة.',
+            ),
+            Interruption.resumed => say(
+              'Your test is just as you left it.',
+              'اختبارك كما تركته تمامًا.',
+            ),
           },
           textAlign: TextAlign.center,
           style: text.bodyLarge!.copyWith(color: Palette.quietText),
         ),
         const SizedBox(height: 14),
         Text(
-          'Next: ${state.area.title}, '
-          'question ${state.number} of ${state.count}',
+          say(
+            'Next: ${state.area.title}, '
+                'question ${state.number} of ${state.count}',
+            'التالي: ${state.area.title}، '
+                'السؤال ${state.number} من ${state.count}',
+          ),
           textAlign: TextAlign.center,
           style: text.titleMedium!.copyWith(color: state.area.chalk),
         ),

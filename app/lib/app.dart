@@ -1,5 +1,6 @@
 import 'package:brain_crown/data/account/accounts.dart';
 import 'package:brain_crown/data/providers.dart';
+import 'package:brain_crown/language.dart';
 import 'package:brain_crown/name.dart';
 import 'package:brain_crown/screens/account_screen.dart';
 import 'package:brain_crown/screens/area_screen.dart';
@@ -23,6 +24,7 @@ import 'package:brain_crown/screens/trial_screen.dart';
 import 'package:brain_crown/screens/welcome_screen.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:brain_crown/widgets/british_words.dart';
+import 'package:brain_crown/widgets/busy.dart';
 import 'package:brain_engine/brain_engine.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -48,7 +50,9 @@ bool isGame(Uri address) => switch (address.pathSegments) {
   _ => false,
 };
 
+/// A new language gets a new router, so that every screen is built again.
 final routerProvider = Provider<GoRouter>((ref) {
+  ref.watch(settingsProvider.select((settings) => settings.language));
   final router = GoRouter(
     redirect: (context, state) {
       final isWelcomed = ref.read(settingsProvider).isWelcomed;
@@ -236,6 +240,9 @@ class BrainCrownApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final language = ref.watch(
+      settingsProvider.select((settings) => settings.language),
+    );
     final lessMotion = ref.watch(
       settingsProvider.select((settings) => settings.lessMotion),
     );
@@ -243,7 +250,12 @@ class BrainCrownApp extends ConsumerWidget {
       title: gameName,
       debugShowCheckedModeBanner: false,
       theme: buildTheme(),
-      localizationsDelegates: const [BritishWords.delegate],
+      locale: language.locale,
+      supportedLocales: [for (final one in Language.values) one.locale],
+      localizationsDelegates: const [
+        BritishWords.delegate,
+        ...GlobalMaterialLocalizations.delegates,
+      ],
       routerConfig: ref.watch(routerProvider),
       // The player's own choice works like the phone's setting.
       builder: (context, screen) => MediaQuery(
@@ -252,7 +264,10 @@ class BrainCrownApp extends ConsumerWidget {
               lessMotion || MediaQuery.disableAnimationsOf(context),
         ),
         // Screens fade into this colour, not into black.
-        child: ColoredBox(color: Palette.background, child: screen),
+        child: ColoredBox(
+          color: Palette.background,
+          child: BusyCover(child: screen!),
+        ),
       ),
     );
   }

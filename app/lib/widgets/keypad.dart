@@ -2,8 +2,10 @@ import 'dart:math';
 
 import 'package:brain_crown/data/providers.dart';
 import 'package:brain_crown/drawing/coach.dart';
+import 'package:brain_crown/language.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:brain_crown/widgets/buttons.dart';
+import 'package:brain_crown/widgets/direction.dart';
 import 'package:brain_engine/brain_engine.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -71,7 +73,7 @@ class Keypad extends ConsumerWidget {
           _row([
             _key(
               context,
-              label: 'Clear',
+              label: say('Clear', 'مسح'),
               size: 18,
               onTap: isOff ? null : () => change((_) => ''),
             ),
@@ -79,7 +81,7 @@ class Keypad extends ConsumerWidget {
             if (onSubmit != null)
               _key(
                 context,
-                label: 'OK',
+                label: say('OK', 'تم'),
                 size: 22,
                 lit: !isOff,
                 onTap: isOff ? null : onSubmit,
@@ -87,7 +89,7 @@ class Keypad extends ConsumerWidget {
             else
               _key(
                 context,
-                label: 'Erase',
+                label: say('Erase', 'حذف رقم'),
                 icon: Icons.backspace_rounded,
                 size: 24,
                 onTap: isOff
@@ -150,8 +152,12 @@ class TypedBefore extends StatelessWidget {
   final String typed;
 
   @override
-  Widget build(BuildContext context) => Text(
-    typed.isEmpty ? '' : 'You typed $typed',
-    style: plainStyle(17, Palette.ink),
+  Widget build(BuildContext context) => InWords(
+    child: Text(
+      typed.isEmpty
+          ? ''
+          : say('You typed $typed', 'كتبت ${leftToRight(typed)}'),
+      style: plainStyle(17, Palette.ink),
+    ),
   );
 }

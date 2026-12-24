@@ -1,3 +1,5 @@
+import 'package:brain_crown/data/providers.dart';
+import 'package:brain_crown/language.dart';
 import 'package:brain_crown/name.dart';
 import 'package:brain_crown/widgets/simple_page.dart';
 import 'package:flutter/services.dart';
@@ -5,16 +7,20 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The same file is the public privacy page, so both always say the same.
-final _privacyProvider = FutureProvider<String>(
-  (ref) => rootBundle.loadString('assets/privacy.md', cache: false),
-);
+final _privacyProvider = FutureProvider<String>((ref) {
+  final language = ref.watch(settingsProvider.select((one) => one.language));
+  return rootBundle.loadString(switch (language) {
+    Language.english => 'assets/privacy.md',
+    Language.arabic => 'assets/privacy_ar.md',
+  }, cache: false);
+});
 
 class PrivacyPage extends ConsumerWidget {
   const new({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => SimplePage(
-    title: 'Privacy policy',
+    title: say('Privacy policy', 'سياسة الخصوصية'),
     spacing: 12,
     children: [
       if (ref.watch(_privacyProvider).value case final words?)
@@ -22,11 +28,11 @@ class PrivacyPage extends ConsumerWidget {
         for (final part in words.trim().split('\n\n').skip(1)) ..._draw(part),
       // The fonts and packages in the game ask for this.
       Align(
-        alignment: Alignment.centerLeft,
+        alignment: AlignmentDirectional.centerStart,
         child: TextButton(
           onPressed: () =>
               showLicensePage(context: context, applicationName: gameName),
-          child: const _Paragraph('Licences'),
+          child: _Paragraph(say('Licences', 'التراخيص')),
         ),
       ),
     ],

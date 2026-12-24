@@ -1,9 +1,11 @@
 import 'dart:math';
 
 import 'package:brain_crown/drawing/coach.dart';
+import 'package:brain_crown/language.dart';
 import 'package:brain_crown/screens/puzzle/puzzle_header.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:brain_crown/widgets/buttons.dart';
+import 'package:brain_crown/widgets/direction.dart';
 import 'package:brain_crown/widgets/long_page.dart';
 import 'package:brain_crown/widgets/motion.dart';
 import 'package:brain_crown/widgets/one_line.dart';
@@ -54,7 +56,7 @@ class LessonPage extends StatelessWidget {
           children: [
             ChalkBar(
               title: area.title,
-              left: QuitButton(onQuit, tooltip: 'Back'),
+              left: QuitButton(onQuit, tooltip: say('Back', 'رجوع')),
               right: RoundBadge.area(area),
             ),
             Expanded(
@@ -87,7 +89,7 @@ class LessonPage extends StatelessWidget {
             MetalFooter(
               child: SizedBox(
                 width: double.infinity,
-                child: BigButton(label: 'Go', onPressed: onGo),
+                child: BigButton(label: say('Go', 'ابدأ'), onPressed: onGo),
               ),
             ),
           ],
@@ -118,7 +120,7 @@ class LessonPage extends StatelessWidget {
             ),
             SizedBox(
               height: exampleHeight(context, most: mostExampleHeight),
-              child: example,
+              child: LeftToRight(child: example),
             ),
             ?choice,
           ],
@@ -126,10 +128,12 @@ class LessonPage extends StatelessWidget {
       ),
       if (!CoachSpot.isTight(context))
         Padding(
-          padding: EdgeInsets.only(right: coachWidth * 0.6),
+          padding: EdgeInsetsDirectional.only(end: coachWidth * 0.6),
           child: Transform.translate(
             offset: const Offset(0, -1),
-            child: const CustomPaint(size: Size(46, 30), painter: SpeechTail()),
+            child: const Mirrored(
+              child: CustomPaint(size: Size(46, 30), painter: SpeechTail()),
+            ),
           ),
         ),
     ],
@@ -145,7 +149,7 @@ class LessonPage extends StatelessWidget {
       );
     }
     return Padding(
-      padding: const EdgeInsets.only(left: 22, right: 10),
+      padding: const EdgeInsetsDirectional.only(start: 22, end: 10),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [

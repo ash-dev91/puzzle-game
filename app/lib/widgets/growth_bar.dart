@@ -1,3 +1,4 @@
+import 'package:brain_crown/language.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:brain_crown/widgets/bar.dart';
 import 'package:brain_engine/brain_engine.dart';
@@ -21,12 +22,15 @@ class GrowthBar extends StatelessWidget {
             Bar(
               value: progress.growth / 100,
               colour: progress.area.colour,
-              label: '${progress.growth.floor()} percent lit',
+              label: say(
+                '${progress.growth.floor()} percent lit',
+                'مضاء بنسبة ${progress.growth.floor()} بالمئة',
+              ),
             ),
             for (final level in const [Level.junior, Level.master])
               Positioned.fill(
                 child: Align(
-                  alignment: Alignment(level.ceiling / 50 - 1, 0),
+                  alignment: AlignmentDirectional(level.ceiling / 50 - 1, 0),
                   child: const SizedBox(
                     width: 4,
                     height: double.infinity,

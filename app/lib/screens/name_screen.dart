@@ -2,6 +2,7 @@ import 'package:brain_crown/data/account/accounts.dart';
 import 'package:brain_crown/data/account/sync.dart';
 import 'package:brain_crown/data/providers.dart';
 import 'package:brain_crown/drawing/coach.dart';
+import 'package:brain_crown/language.dart';
 import 'package:brain_crown/screens/account_screen.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:brain_crown/widgets/buttons.dart';
@@ -24,7 +25,6 @@ class NameScreen extends ConsumerStatefulWidget {
 
 class _NameScreenState extends ConsumerState<NameScreen> {
   final _name = TextEditingController();
-  bool _isBusy = false;
 
   @override
   void dispose() {
@@ -45,14 +45,14 @@ class _NameScreenState extends ConsumerState<NameScreen> {
   }
 
   Future<void> _signIn() async {
-    setState(() => _isBusy = true);
+    FocusScope.of(context).unfocus();
     try {
-      final isIn = await ref.read(syncProvider.notifier).signIn();
-      if (isIn && mounted) _finish();
+      final isIn = await signInWithGoogle(ref);
+      if (!isIn || !mounted) return;
+      tellSignedIn(context, ref.read(syncProvider));
+      _finish();
     } on AccountProblem catch (problem) {
       if (mounted) tellProblem(context, problem);
-    } finally {
-      if (mounted) setState(() => _isBusy = false);
     }
   }
 
@@ -66,7 +66,7 @@ class _NameScreenState extends ConsumerState<NameScreen> {
         ProfessorSays(
           mood: Mood.happy,
           child: Text(
-            'What should I call you?',
+            say('What should I call you?', 'بماذا أناديك؟'),
             textAlign: TextAlign.center,
             style: text.titleLarge!.copyWith(color: Palette.ink),
           ),
@@ -78,21 +78,24 @@ class _NameScreenState extends ConsumerState<NameScreen> {
           listenable: _name,
           builder: (context, _) => BigButton(
             label: _name.text.trim().isEmpty
-                ? 'Go on without a name'
-                : 'That’s me',
+                ? say('Go on without a name', 'المتابعة بلا اسم')
+                : say('That’s me', 'هذا أنا'),
             onPressed: _finish,
           ),
         ),
         if (hasAccounts) ...[
           const SizedBox(height: 28),
           Text(
-            'Or sign in. That takes your name from Google and keeps your '
-            'progress safe.',
+            say(
+              'Or sign in. That takes your name from Google and keeps your '
+                  'progress safe.',
+              'أو سجّل الدخول. نأخذ اسمك من Google ويبقى تقدّمك محفوظًا.',
+            ),
             textAlign: TextAlign.center,
             style: text.bodyMedium!.copyWith(color: Palette.quietText),
           ),
           const SizedBox(height: 12),
-          GoogleButton(onPressed: _isBusy ? null : _signIn),
+          GoogleButton(onPressed: _signIn),
         ],
         const PageGap(),
       ],

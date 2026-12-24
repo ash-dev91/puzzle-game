@@ -168,6 +168,16 @@ test build from the Releases page. Remove the test build first.
 [privacy policy](https://github.com/ash-dev91/puzzle-game/blob/HEAD/app/assets/privacy.md)
 that Google Play links to.
 
+## Languages
+
+The game is in English and Arabic. Both texts stand next to each other in the
+code, as `say('Settings', 'الإعدادات')` from `app/lib/language.dart`. The privacy
+policy has one file for each language, so a change in `app/assets/privacy.md`
+also belongs in `privacy_ar.md`.
+
+`arabic_test.dart` opens every page in Arabic and saves its picture. It fails if
+a page still shows English words.
+
 ## Find out if the areas are equally hard
 
 The four area averages of real players should be within 5 points of each other.

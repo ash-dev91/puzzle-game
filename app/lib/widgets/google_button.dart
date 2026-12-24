@@ -1,4 +1,6 @@
 import 'package:brain_crown/drawing/outline.dart';
+import 'package:brain_crown/language.dart';
+import 'package:brain_crown/theme.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The button to sign in with Google. Its colours, sizes and words follow
@@ -6,49 +8,47 @@ import 'package:material_ui/material_ui.dart';
 class GoogleButton extends StatelessWidget {
   const new({required this.onPressed, super.key});
 
-  /// Null while it does nothing.
-  final VoidCallback? onPressed;
+  final VoidCallback onPressed;
 
   static const _ink = Color(0xFF1F1F1F);
 
   @override
   Widget build(BuildContext context) => Semantics(
     button: true,
-    enabled: onPressed != null,
-    child: Opacity(
-      opacity: onPressed == null ? 0.6 : 1,
-      child: Material(
-        color: Colors.white,
-        shape: RoundedRectangleBorder(
-          side: const BorderSide(color: Color(0xFF747775)),
-          borderRadius: BorderRadius.circular(12),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onPressed,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 56),
-            child: const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                spacing: 12,
-                children: [
-                  CustomPaint(size: Size.square(24), painter: _GoogleLogo()),
-                  Flexible(
-                    child: Text(
-                      'Continue with Google',
-                      style: TextStyle(
-                        fontFamily: 'Roboto',
-                        fontFamilyFallback: ['Lexend'],
-                        fontSize: 18,
-                        fontWeight: FontWeight.w500,
-                        color: _ink,
-                      ),
+    child: Material(
+      color: Colors.white,
+      shape: RoundedRectangleBorder(
+        side: const BorderSide(color: Color(0xFF747775)),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onPressed,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 56),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              spacing: 12,
+              children: [
+                const CustomPaint(
+                  size: Size.square(24),
+                  painter: _GoogleLogo(),
+                ),
+                Flexible(
+                  child: Text(
+                    say('Continue with Google', 'المتابعة باستخدام Google'),
+                    style: const TextStyle(
+                      fontFamily: 'Roboto',
+                      fontFamilyFallback: ['Lexend', ...plainFallback],
+                      fontSize: 18,
+                      fontWeight: FontWeight.w500,
+                      color: _ink,
                     ),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
         ),

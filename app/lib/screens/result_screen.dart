@@ -6,13 +6,16 @@ import 'package:brain_crown/data/sharing.dart';
 import 'package:brain_crown/drawing/brain_view.dart';
 import 'package:brain_crown/drawing/coach.dart';
 import 'package:brain_crown/drawing/share_card.dart';
+import 'package:brain_crown/language.dart';
 import 'package:brain_crown/name.dart';
 import 'package:brain_crown/screens/dates.dart';
 import 'package:brain_crown/screens/wording.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:brain_crown/widgets/bar.dart';
+import 'package:brain_crown/widgets/busy.dart';
 import 'package:brain_crown/widgets/buttons.dart';
 import 'package:brain_crown/widgets/confetti.dart';
+import 'package:brain_crown/widgets/direction.dart';
 import 'package:brain_crown/widgets/motion.dart';
 import 'package:brain_crown/widgets/one_line.dart';
 import 'package:brain_crown/widgets/page_body.dart';
@@ -181,8 +184,14 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
       arrives: !widget.reveal,
       footer: arriving(
         widget.friend != null || trialArea != null
-            ? BigButton.quiet(label: 'Back to home', onPressed: goHome)
-            : BigButton(label: 'Back to home', onPressed: goHome),
+            ? BigButton.quiet(
+                label: say('Back to home', 'العودة إلى الرئيسية'),
+                onPressed: goHome,
+              )
+            : BigButton(
+                label: say('Back to home', 'العودة إلى الرئيسية'),
+                onPressed: goHome,
+              ),
       ),
       children: [
         Row(
@@ -196,9 +205,11 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
                 child: _words(context, crown, level),
               ),
             ),
-            const CustomPaint(
-              size: Size(24, 24),
-              painter: SpeechTail(isSideways: true),
+            const Mirrored(
+              child: CustomPaint(
+                size: Size(24, 24),
+                painter: SpeechTail(isSideways: true),
+              ),
             ),
             SizedBox(
               width: 118,
@@ -235,9 +246,16 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
         const SizedBox(height: 8),
         Text(
           widget.seed.day == null
-              ? 'Quick right answers count more.'
-              : 'Quick right answers count more. Every test adds a little '
-                    'light to your brain at home.',
+              ? say(
+                  'Quick right answers count more.',
+                  'الإجابات الصحيحة السريعة تُحسب أكثر.',
+                )
+              : say(
+                  'Quick right answers count more. Every test adds a little '
+                      'light to your brain at home.',
+                  'الإجابات الصحيحة السريعة تُحسب أكثر. كل اختبار يضيف '
+                      'قليلًا من النور إلى عقلك في الصفحة الرئيسية.',
+                ),
           textAlign: TextAlign.center,
           style: text.bodySmall!.copyWith(color: Palette.quietInk),
         ),
@@ -270,7 +288,12 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
         children: [
           if (name != null)
             OneLine(
-              calling(name, crown == null ? 'Good try!' : 'Well done!'),
+              calling(
+                name,
+                crown == null
+                    ? say('Good try!', 'محاولة جيدة!')
+                    : say('Well done!', 'أحسنت!'),
+              ),
               alignment: Alignment.center,
               style: text.titleMedium,
             ),
@@ -278,15 +301,21 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
             fit: BoxFit.scaleDown,
             child: Text(
               crown == null
-                  ? 'No crown today'
-                  : 'You’re a ${crown.title} brain',
+                  ? say('No crown today', 'لا تاج اليوم')
+                  : say(
+                      'You’re a ${crown.title} brain',
+                      'أنت بطل ${crown.title}',
+                    ),
               style: text.titleLarge,
             ),
           ),
           Text(
             widget.seed.day == null
-                ? '${_result.overall.round()}% overall in this challenge'
-                : '${_result.overall.round()}% overall, ${level.title} level',
+                ? say(
+                    '${_result.overall.round()}% overall in this challenge',
+                    '${overallScore(_result.overall)} في هذا التحدي',
+                  )
+                : overallAndLevel(_result.overall, level),
             textAlign: TextAlign.center,
             style: text.bodySmall,
           ),
@@ -330,9 +359,13 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
         lessMotion: lessMotionOf(context),
         label: [
           for (final area in Area.values)
-            '${area.title} ${percents[area]} percent',
-          if (crown != null) 'the crown is on ${crown.title}',
-        ].join(', '),
+            say(
+              '${area.title} ${percents[area]} percent',
+              '${area.title} ${percents[area]} بالمئة',
+            ),
+          if (crown != null)
+            say('the crown is on ${crown.title}', 'التاج على ${crown.title}'),
+        ].join(comma),
       ),
     );
     return crown == null
@@ -359,14 +392,22 @@ class _Actions extends ConsumerWidget {
 
   Future<void> _sharePicture(WidgetRef ref) async {
     final today = ref.read(progressProvider.notifier).today;
-    final png = await drawShareCard(
-      result: result,
-      level: ref.read(progressProvider).level,
-      date: (seed.day ?? today).inFull,
+    final sharer = ref.read(sharerProvider);
+    final level = ref.read(progressProvider).level;
+    final png = await ref
+        .read(busyProvider.notifier)
+        .during(
+          say('Drawing your picture…', 'نرسم صورتك…'),
+          () => drawShareCard(
+            result: result,
+            level: level,
+            date: (seed.day ?? today).inFull,
+          ),
+        );
+    await sharer.sharePicture(
+      png,
+      text: say('My brain in $gameName', 'عقلي في $gameName'),
     );
-    await ref
-        .read(sharerProvider)
-        .sharePicture(png, text: 'My brain in $gameName');
   }
 
   @override
@@ -379,13 +420,19 @@ class _Actions extends ConsumerWidget {
       children: [
         if (friend != null)
           BigButton(
-            label: 'Compare with your friend',
+            label: say('Compare with your friend', 'قارن مع صديقك'),
             onPressed: () => context.go('/duel/$friend'),
           )
         else if (trialArea != null)
           BigButton(
-            label: '${trialArea.area.title} trial is open',
-            detail: 'Pass it to become a ${trialArea.openTrial!.target.title}',
+            label: say(
+              '${trialArea.area.title} trial is open',
+              'اختبار الترقية في ${trialArea.area.title} مفتوح',
+            ),
+            detail: say(
+              'Pass it to become a ${trialArea.openTrial!.target.title}',
+              'انجح فيه لتبلغ مستوى ${trialArea.openTrial!.target.title}',
+            ),
             colour: trialArea.area.colour,
             onPressed: () => context.go('/practise/${trialArea.area.key}'),
           ),
@@ -398,13 +445,13 @@ class _Actions extends ConsumerWidget {
               children: [
                 Expanded(
                   child: BigButton.quiet(
-                    label: 'Share',
+                    label: say('Share', 'شارك'),
                     onPressed: () => unawaited(_sharePicture(ref)),
                   ),
                 ),
                 Expanded(
                   child: BigButton.quiet(
-                    label: 'Challenge',
+                    label: say('Challenge', 'تحدَّ'),
                     onPressed: () => unawaited(
                       ref
                           .read(sharerProvider)
@@ -472,7 +519,7 @@ class _ScoreRow extends StatelessWidget {
               opacity: min(1, shown * 3),
               child: OneLine(
                 '${(percent * shown).round()}%',
-                alignment: Alignment.centerRight,
+                alignment: AlignmentDirectional.centerEnd,
                 style: text.labelLarge,
               ),
             ),

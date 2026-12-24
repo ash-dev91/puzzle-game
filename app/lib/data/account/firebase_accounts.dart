@@ -22,6 +22,9 @@ class FirebaseAccounts implements Accounts {
       ? FirebaseAccounts._(firebaseOptions)
       : null;
 
+  /// The player sees a turning circle meanwhile, so it must end.
+  static const _patience = Duration(seconds: 30);
+
   final Future<void> _isReady;
 
   static Future<void> _start(FirebaseOptions options) async {
@@ -42,7 +45,9 @@ class FirebaseAccounts implements Accounts {
   Future<Account?> signIn() => _explained(() async {
     final google = await _askGoogle();
     if (google == null) return null;
-    final signedIn = await FirebaseAuth.instance.signInWithCredential(google);
+    final signedIn = await FirebaseAuth.instance
+        .signInWithCredential(google)
+        .timeout(_patience);
     final user = signedIn.user;
     if (user == null) return null;
     final profile = signedIn.additionalUserInfo?.profile;

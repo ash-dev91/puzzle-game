@@ -3,6 +3,7 @@ import 'package:brain_crown/drawing/classic/leaves_view.dart';
 import 'package:brain_crown/drawing/classic/stars_view.dart';
 import 'package:brain_crown/drawing/spotlight_view.dart';
 import 'package:brain_crown/flow/round_clock.dart';
+import 'package:brain_crown/language.dart';
 import 'package:brain_crown/screens/classic/number_row.dart';
 import 'package:brain_crown/screens/puzzle/spotlight_board.dart';
 import 'package:brain_crown/widgets/buttons.dart';
@@ -63,7 +64,7 @@ class _BallsBoardState extends State<BallsBoard> {
             for (var place = 0; place < task.balls.length; place++)
               Expanded(
                 child: TapSpot(
-                  label: 'Ball ${place + 1}',
+                  label: say('Ball ${place + 1}', 'الكرة ${place + 1}'),
                   onTap: isOpen ? () => _choose(place) : null,
                 ),
               ),

@@ -1,7 +1,7 @@
 
 ## This app: Brain Crown, a brain-training game
 
-It is in English only, works offline and without an account, and has no ads and nothing to
+It is in English and Arabic, works offline and without an account, and has no ads and nothing to
 pay. It has one look for everyone, a classroom with a chalkboard and a moving
 professor, so the light and dark themes change nothing. The spelling is British
 (colour, practise, licence).

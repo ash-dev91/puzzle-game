@@ -8,12 +8,14 @@ import 'package:brain_crown/data/database.dart';
 import 'package:brain_crown/data/progress.dart';
 import 'package:brain_crown/data/providers.dart';
 import 'package:brain_crown/main.dart';
+import 'package:brain_crown/widgets/busy.dart';
 import 'package:brain_engine/brain_engine.dart';
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter/painting.dart' show Size;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart' show BackButton;
 
 import 'support/fake_accounts.dart';
 import 'support/game_tester.dart';
@@ -540,6 +542,55 @@ void main() {
       expect(accounts.cloud.saves, isEmpty);
       expect(find.text('Continue with Google'), findsOneWidget);
       expect(app.read(syncProvider).account, isNull);
+      await play(tester, const Duration(seconds: 6));
+    });
+
+    testWidgets('says that it is busy until it is done', (tester) async {
+      final (app, accounts) = await open(tester);
+      await press(tester, 'Account');
+      accounts.delay = const Duration(seconds: 2);
+      await press(tester, 'Continue with Google');
+      expect(find.text('Signing in…'), findsOneWidget);
+      // Nothing below can be tapped.
+      await tester.tap(find.byType(BackButton), warnIfMissed: false);
+      await play(tester, const Duration(seconds: 2));
+      expect(find.text('Account'), findsOneWidget);
+      await play(tester, const Duration(seconds: 3));
+      expect(find.text('Signing in…'), findsNothing);
+      expect(find.textContaining('You are signed in.'), findsOneWidget);
+      await play(tester, const Duration(seconds: 6));
+
+      // It also ends when something goes wrong.
+      accounts.isOffline = true;
+      await press(tester, 'Save now');
+      expect(find.text('Saving…'), findsWidgets);
+      await play(tester, const Duration(seconds: 2));
+      expect(find.text('Saving…'), findsNothing);
+      expect(find.byType(Spinner), findsNothing);
+      expect(app.read(busyProvider), isNull);
+      expect(find.textContaining('You are offline'), findsOneWidget);
+      await play(tester, const Duration(seconds: 6));
+    });
+
+    testWidgets('a new player sees that the sign-in worked', (tester) async {
+      final database = memoryDatabase();
+      addTearDown(database.close);
+      final accounts = FakeAccounts(FakeCloud(), name: 'Ada')
+        ..delay = const Duration(seconds: 1);
+      final app = await openApp(
+        tester,
+        database,
+        clock: TestClock(DateTime(2027, 1, 5, 20)).call,
+        accounts: accounts,
+        isWelcomed: false,
+      );
+      app.read(routerProvider).go('/welcome/name');
+      await play(tester, const Duration(milliseconds: 600));
+      await press(tester, 'Continue with Google');
+      expect(find.text('Signing in…'), findsOneWidget);
+      await play(tester, const Duration(seconds: 3));
+      expect(find.textContaining('You are signed in.'), findsOneWidget);
+      expect(find.textContaining('Ada'), findsOneWidget);
       await play(tester, const Duration(seconds: 6));
     });
 

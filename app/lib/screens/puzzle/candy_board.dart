@@ -1,6 +1,7 @@
 import 'package:brain_crown/data/providers.dart';
 import 'package:brain_crown/drawing/candy_view.dart';
 import 'package:brain_crown/flow/question_clock.dart';
+import 'package:brain_crown/language.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:brain_crown/widgets/buttons.dart';
 import 'package:brain_crown/widgets/school.dart';
@@ -166,16 +167,19 @@ class _CandyBoardState extends ConsumerState<CandyBoard> {
               Expanded(
                 child: isStuck
                     ? BigButton(
-                        label: 'Undo',
+                        label: say('Undo', 'تراجع'),
                         minHeight: 56,
                         colour: Palette.logic,
                         onPressed: _undo,
                       )
-                    : BigButton.quiet(label: 'Undo', onPressed: _undo),
+                    : BigButton.quiet(
+                        label: say('Undo', 'تراجع'),
+                        onPressed: _undo,
+                      ),
               ),
               Expanded(
                 child: BigButton.quiet(
-                  label: 'Start over',
+                  label: say('Start over', 'ابدأ من جديد'),
                   onPressed: _startOver,
                 ),
               ),
@@ -187,11 +191,19 @@ class _CandyBoardState extends ConsumerState<CandyBoard> {
   }
 
   String _spokenJar(int jar) {
-    final colours = [for (final one in _jars[jar].reversed) _tints[one].name];
+    final colours = [
+      for (final one in _jars[jar].reversed) _tints[one].title.toLowerCase(),
+    ];
     return [
-      'Jar ${jar + 1}',
-      if (jar == _selected) 'chosen',
-      if (colours.isEmpty) 'empty' else 'from the top: ${colours.join(', ')}',
-    ].join(', ');
+      say('Jar ${jar + 1}', 'الجرة ${jar + 1}'),
+      if (jar == _selected) say('chosen', 'مختارة'),
+      if (colours.isEmpty)
+        say('empty', 'فارغة')
+      else
+        say(
+          'from the top: ${colours.join(comma)}',
+          'من الأعلى: ${colours.join(comma)}',
+        ),
+    ].join(comma);
   }
 }

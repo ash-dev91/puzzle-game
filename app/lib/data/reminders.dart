@@ -1,4 +1,5 @@
 import 'package:brain_crown/data/providers.dart';
+import 'package:brain_crown/language.dart';
 import 'package:brain_engine/brain_engine.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart'
@@ -43,13 +44,16 @@ class Reminders {
   Future<void> _lastChange = Future.value();
   static final _log = Logger('Reminders');
 
-  static const _details = NotificationDetails(
+  static NotificationDetails get _details => NotificationDetails(
     android: AndroidNotificationDetails(
       'daily_reminder',
-      'Daily reminder',
-      channelDescription: 'Tells you when today’s test is waiting',
+      say('Daily reminder', 'التذكير اليومي'),
+      channelDescription: say(
+        'Tells you when today’s test is waiting',
+        'يخبرك عندما يكون اختبار اليوم بانتظارك',
+      ),
     ),
-    iOS: DarwinNotificationDetails(),
+    iOS: const DarwinNotificationDetails(),
   );
 
   Future<bool> _start() async {
@@ -106,8 +110,8 @@ class Reminders {
       for (final (id, time) in times.indexed) {
         await _plugin.zonedSchedule(
           id: id,
-          title: 'Today’s brain test is ready',
-          body: '4 puzzles, about 3 minutes.',
+          title: say('Today’s brain test is ready', 'اختبار عقلك اليوم جاهز'),
+          body: say('4 puzzles, about 3 minutes.', '4 ألغاز، نحو 3 دقائق.'),
           scheduledDate: TZDateTime.from(time, UTC),
           notificationDetails: _details,
           androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,

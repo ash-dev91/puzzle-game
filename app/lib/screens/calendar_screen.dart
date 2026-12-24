@@ -1,8 +1,9 @@
 import 'dart:async';
 
 import 'package:brain_crown/data/providers.dart';
-import 'package:brain_crown/screens/classic/exercise_words.dart';
+import 'package:brain_crown/language.dart';
 import 'package:brain_crown/screens/dates.dart';
+import 'package:brain_crown/screens/wording.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:brain_crown/widgets/buttons.dart';
 import 'package:brain_crown/widgets/simple_page.dart';
@@ -44,18 +45,18 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
             context: context,
             backgroundColor: Palette.background,
             isScrollControlled: true,
-            barrierLabel: 'Close',
+            barrierLabel: say('Close', 'إغلاق'),
             builder: (context) => _DaySheet(
               title: day.inFull,
               choices: [
                 (
-                  label: 'Daily test',
-                  detail: '${test.overall.round()}% overall',
+                  label: say('Daily test', 'الاختبار اليومي'),
+                  detail: overallScore(test.overall),
                   path: testPath,
                 ),
                 (
-                  label: 'Classic',
-                  detail: '${withComma(ClassicBrain(rounds).total)} points',
+                  label: say('Classic', 'الكلاسيكي'),
+                  detail: pointsInWords(ClassicBrain(rounds).total),
                   path: classicPath,
                 ),
               ],
@@ -70,15 +71,15 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
     final played = progress.playedDays;
     final first = played.fold(_today, (a, b) => b < a ? b : a);
     return SimplePage(
-      title: 'Your streak',
+      title: say('Your streak', 'أيامك المتتالية'),
       spacing: 18,
       children: [
         Row(
           spacing: 10,
           children: [
-            _Count(progress.streak.shownOn(_today), 'Now'),
-            _Count(progress.streak.best, 'Best'),
-            _Count(played.length, 'Played'),
+            _Count(progress.streak.shownOn(_today), say('Now', 'الآن')),
+            _Count(progress.streak.best, say('Best', 'الأفضل')),
+            _Count(played.length, say('Played', 'أيام اللعب')),
           ],
         ),
         InfoCard(
@@ -104,7 +105,10 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
         ),
         const _Legend(),
         Text(
-          'One missed day in a week is a rest day. It keeps your streak.',
+          say(
+            'One missed day in a week is a rest day. It keeps your streak.',
+            'اليوم الواحد الفائت في الأسبوع يوم راحة. لا يقطع أيامك المتتالية.',
+          ),
           textAlign: TextAlign.center,
           style: Theme.of(context).textTheme.bodyMedium!
               .copyWith(color: Palette.quietText),
@@ -165,7 +169,7 @@ class _MonthTitle extends StatelessWidget {
     children: [
       IconButton(
         onPressed: onBack,
-        tooltip: 'Month before',
+        tooltip: say('Month before', 'الشهر السابق'),
         icon: const Icon(Icons.chevron_left_rounded),
       ),
       Expanded(
@@ -179,7 +183,7 @@ class _MonthTitle extends StatelessWidget {
       ),
       IconButton(
         onPressed: onForward,
-        tooltip: 'Next month',
+        tooltip: say('Next month', 'الشهر التالي'),
         icon: const Icon(Icons.chevron_right_rounded),
       ),
     ],
@@ -213,11 +217,11 @@ class _MonthGrid extends StatelessWidget {
         ExcludeSemantics(
           child: Row(
             children: [
-              for (final name in weekdayNames)
+              for (final letter in weekdayLetters)
                 Expanded(
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
-                    child: Text(name.substring(0, 1), style: style),
+                    child: Text(letter, style: style),
                   ),
                 ),
             ],
@@ -290,10 +294,10 @@ class _DayCell extends StatelessWidget {
     return Semantics(
       label: [
         day.inWords,
-        if (isToday) 'today',
-        if (isPlayed) 'played',
-        if (isRest) 'rest day',
-      ].join(', '),
+        if (isToday) say('today', 'اليوم'),
+        if (isPlayed) say('played', 'لعبت'),
+        if (isRest) say('rest day', 'يوم راحة'),
+      ].join(comma),
       button: isPlayed,
       excludeSemantics: true,
       child: Center(
@@ -350,13 +354,13 @@ class _Legend extends StatelessWidget {
   const new();
 
   @override
-  Widget build(BuildContext context) => const Wrap(
+  Widget build(BuildContext context) => Wrap(
     alignment: WrapAlignment.center,
     spacing: 22,
     runSpacing: 6,
     children: [
-      _LegendItem(Palette.text, 'Played'),
-      _LegendItem(Palette.unlit, 'Rest day'),
+      _LegendItem(Palette.text, say('Played', 'لعبت')),
+      _LegendItem(Palette.unlit, say('Rest day', 'يوم راحة')),
     ],
   );
 }
@@ -398,15 +402,19 @@ class _ReportLink extends StatelessWidget {
     final monday = WeeklyReport.lastWeek(today);
     if (WeeklyReport.of(results, monday) == null) {
       return Text(
-        'You get a brain report on Monday after a week with at least '
-        '${WeeklyReport.testsNeeded} daily tests.',
+        say(
+          'You get a brain report on Monday after a week with at least '
+              '${WeeklyReport.testsNeeded} daily tests.',
+          'يصلك تقرير عن عقلك يوم الاثنين بعد أسبوع لا تقل فيه الاختبارات '
+              'اليومية عن ${WeeklyReport.testsNeeded}.',
+        ),
         textAlign: TextAlign.center,
         style: Theme.of(context).textTheme.bodyMedium!
             .copyWith(color: Palette.quietText),
       );
     }
     return BigButton(
-      label: 'Weekly brain report',
+      label: say('Weekly brain report', 'تقرير العقل الأسبوعي'),
       detail: weekInWords(monday),
       onPressed: () => context.go('/calendar/report/$monday'),
     );

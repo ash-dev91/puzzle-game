@@ -1,5 +1,7 @@
+import 'package:brain_crown/language.dart';
 import 'package:brain_crown/screens/wording.dart';
 import 'package:brain_crown/theme.dart';
+import 'package:brain_crown/widgets/direction.dart';
 import 'package:brain_crown/widgets/motion.dart';
 import 'package:brain_crown/widgets/school.dart';
 import 'package:brain_engine/brain_engine.dart';
@@ -73,15 +75,15 @@ class PuzzleHeader extends StatelessWidget {
 
 /// The cross that stops a game.
 class QuitButton extends StatelessWidget {
-  const new(this.onQuit, {this.tooltip = 'Stop', super.key});
+  const new(this.onQuit, {this.tooltip, super.key});
 
   final VoidCallback onQuit;
-  final String tooltip;
+  final String? tooltip;
 
   @override
   Widget build(BuildContext context) => IconButton(
     onPressed: onQuit,
-    tooltip: tooltip,
+    tooltip: tooltip ?? say('Stop', 'توقّف'),
     iconSize: 30,
     color: Palette.text,
     icon: const Icon(Icons.close_rounded),
@@ -182,9 +184,11 @@ class TimeFooter extends StatelessWidget {
       children: [
         const Icon(Icons.timer_outlined, size: 28, color: Palette.ink),
         Expanded(
-          child: CustomPaint(
-            size: const Size(double.infinity, 20),
-            painter: _TimeBarPainter(timeLeft, leaving),
+          child: Mirrored(
+            child: CustomPaint(
+              size: const Size(double.infinity, 20),
+              painter: _TimeBarPainter(timeLeft, leaving),
+            ),
           ),
         ),
       ],
@@ -202,9 +206,10 @@ class AnswerDots extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
-    label:
-        '${marks.where((mark) => mark ?? false).length} right, '
-        '${marks.where((mark) => mark == false).length} wrong',
+    label: rightAndWrong(
+      marks.where((mark) => mark ?? false).length,
+      marks.where((mark) => mark == false).length,
+    ),
     excludeSemantics: true,
     child: Row(
       mainAxisSize: MainAxisSize.min,

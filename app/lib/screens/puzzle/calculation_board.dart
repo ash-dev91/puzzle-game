@@ -1,4 +1,5 @@
 import 'package:brain_crown/flow/question_clock.dart';
+import 'package:brain_crown/language.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:brain_crown/widgets/keypad.dart';
 import 'package:brain_crown/widgets/motion.dart';
@@ -110,7 +111,9 @@ class SumView extends StatelessWidget {
                   style: style.copyWith(
                     color: isSolved ? Palette.ink : const Color(0xFFC4345A),
                   ),
-                  semanticsLabel: gap.isEmpty ? 'missing number' : null,
+                  semanticsLabel: gap.isEmpty
+                      ? say('missing number', 'العدد الناقص')
+                      : null,
                 ),
               ),
             )

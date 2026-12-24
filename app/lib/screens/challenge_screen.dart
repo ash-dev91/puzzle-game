@@ -3,9 +3,11 @@ import 'package:brain_crown/data/sharing.dart';
 import 'package:brain_crown/flow/challenge_game.dart';
 import 'package:brain_crown/flow/game.dart';
 import 'package:brain_crown/flow/random_game.dart';
+import 'package:brain_crown/language.dart';
 import 'package:brain_crown/screens/dates.dart';
 import 'package:brain_crown/screens/game_screen.dart';
 import 'package:brain_crown/screens/result_screen.dart';
+import 'package:brain_crown/screens/wording.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:brain_crown/widgets/buttons.dart';
 import 'package:brain_crown/widgets/simple_page.dart';
@@ -40,18 +42,36 @@ class _ChallengeScreenState extends ConsumerState<ChallengeScreen> {
     final today = ref.read(progressProvider.notifier).today;
     final day = code?.seed.day;
     if (_typed.text.trim().isEmpty) {
-      _show('Type or paste your friend’s code first.');
+      _show(
+        say(
+          'Type or paste your friend’s code first.',
+          'اكتب رمز صديقك أو الصقه أولًا.',
+        ),
+      );
     } else if (code == null) {
-      _show('That code has a mistake. Check each letter and try again.');
+      _show(
+        say(
+          'That code has a mistake. Check each letter and try again.',
+          'في هذا الرمز خطأ. راجع كل حرف وحاول مرة أخرى.',
+        ),
+      );
     } else if (!code.isPlayable) {
       _show(
-        'That code comes from another version of the game. You both need the '
-        'newest one.',
+        say(
+          'That code comes from another version of the game. You both need the '
+              'newest one.',
+          'هذا الرمز من إصدار آخر من اللعبة. تحتاجان كلاكما إلى أحدث إصدار.',
+        ),
       );
     } else if (progress.resultOf(code.seed) != null) {
       context.go('/duel/$code');
     } else if (day != null && day > today) {
-      _show('That test is for ${day.inWords}. Try the code again then.');
+      _show(
+        say(
+          'That test is for ${day.inWords}. Try the code again then.',
+          'هذا اختبار يوم ${day.inWords}. جرّب الرمز مرة أخرى حينها.',
+        ),
+      );
     } else if (day == today) {
       context.go('/test?friend=$code');
     } else {
@@ -75,20 +95,34 @@ class _ChallengeScreenState extends ConsumerState<ChallengeScreen> {
       progressProvider.select((progress) => progress.results[today]),
     );
     return SimplePage(
-      title: 'Challenge a friend',
+      title: say('Challenge a friend', 'تحدَّ صديقًا'),
       spacing: 12,
       children: [
-        Text('You both answer the same 20 questions.', style: text.bodyLarge),
         Text(
-          'Only today’s test counts for your brain and your streak.',
+          say(
+            'You both answer the same 20 questions.',
+            'تجيبان معًا عن الأسئلة العشرين نفسها.',
+          ),
+          style: text.bodyLarge,
+        ),
+        Text(
+          say(
+            'Only today’s test counts for your brain and your streak.',
+            'لا يُحسب لعقلك وأيامك المتتالية إلا اختبار اليوم.',
+          ),
           style: quiet,
         ),
         const SizedBox(height: 8),
-        Text('Your friend sent a code', style: text.titleMedium),
+        Text(
+          say('Your friend sent a code', 'أرسل لك صديقك رمزًا'),
+          style: text.titleMedium,
+        ),
         MergeSemantics(
           child: Semantics(
-            label: 'Your friend’s code',
+            label: say('Your friend’s code', 'رمز صديقك'),
             child: TextField(
+              // A code is in Latin letters.
+              textDirection: TextDirection.ltr,
               controller: _typed,
               autocorrect: false,
               enableSuggestions: false,
@@ -119,13 +153,16 @@ class _ChallengeScreenState extends ConsumerState<ChallengeScreen> {
             ),
           ),
         ),
-        BigButton(label: 'Use this code', onPressed: _useCode),
+        BigButton(
+          label: say('Use this code', 'استخدم هذا الرمز'),
+          onPressed: _useCode,
+        ),
         const SizedBox(height: 16),
-        Text('Start a challenge', style: text.titleMedium),
+        Text(say('Start a challenge', 'ابدأ تحديًا'), style: text.titleMedium),
         if (result != null)
           BigButton(
-            label: 'Send today’s result',
-            detail: '${result.overall.round()}% overall',
+            label: say('Send today’s result', 'أرسل نتيجة اليوم'),
+            detail: overallScore(result.overall),
             onPressed: () => ref
                 .read(sharerProvider)
                 .shareText(
@@ -133,8 +170,11 @@ class _ChallengeScreenState extends ConsumerState<ChallengeScreen> {
                 ),
           ),
         BigButton.quiet(
-          label: 'Play a new test',
-          detail: 'Then send your friend the code',
+          label: say('Play a new test', 'العب اختبارًا جديدًا'),
+          detail: say(
+            'Then send your friend the code',
+            'ثم أرسل الرمز إلى صديقك',
+          ),
           onPressed: _startNew,
         ),
       ],
@@ -157,8 +197,11 @@ class ChallengePlayScreen extends ConsumerWidget {
     return GameScreen(
       state: state,
       game: ref.watch(challengeGameProvider(seed).notifier),
-      introDetail: '${state.count} questions, each a little harder',
-      quitWarning: 'This challenge will start again from the first question.',
+      introDetail: harderQuestions(state.count),
+      quitWarning: say(
+        'This challenge will start again from the first question.',
+        'سيبدأ هذا التحدي من جديد من السؤال الأول.',
+      ),
       usesUpQuestion: false,
       finished: state.stage == GameStage.finished
           ? ResultScreen(seed: seed, friend: friend, reveal: true)

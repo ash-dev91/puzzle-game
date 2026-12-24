@@ -1,9 +1,11 @@
 import 'package:brain_crown/drawing/brain_view.dart';
 import 'package:brain_crown/flow/game.dart';
 import 'package:brain_crown/flow/welcome_game.dart';
+import 'package:brain_crown/language.dart';
 import 'package:brain_crown/screens/game_screen.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:brain_crown/widgets/buttons.dart';
+import 'package:brain_crown/widgets/language_choice.dart';
 import 'package:brain_crown/widgets/motion.dart';
 import 'package:brain_crown/widgets/page_body.dart';
 import 'package:brain_engine/brain_engine.dart';
@@ -29,30 +31,38 @@ typedef _Page = ({
 });
 
 class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
-  static final List<_Page> _pages = [
+  static List<_Page> get _pages => [
     (
-      title: 'Twelve brain puzzles',
-      words:
-          'For logic, calculation, memory and visual. A new test every day, '
-          'in about 3 minutes.',
+      title: say('Twelve brain puzzles', 'اثنا عشر لغزًا للعقل'),
+      words: say(
+        'For logic, calculation, memory and visual. A new test every day, '
+            'in about 3 minutes.',
+        'في المنطق والحساب والذاكرة والملاحظة. اختبار جديد كل يوم '
+            'في نحو 3 دقائق.',
+      ),
       light: {for (final area in Area.values) area: 0.75},
       percents: null,
       crown: null,
     ),
     (
-      title: 'Find your strongest area',
-      words:
-          'After each test you see your brain, and the crown lands on your '
-          'best area.',
+      title: say('Find your strongest area', 'اكتشف أقوى مجالاتك'),
+      words: say(
+        'After each test you see your brain, and the crown lands on your '
+            'best area.',
+        'بعد كل اختبار ترى عقلك، ويحطّ التاج على أفضل مجالاتك.',
+      ),
       light: lightOf(_example, Area.memory),
       percents: _example,
       crown: Area.memory,
     ),
     (
-      title: 'Light up your brain',
-      words:
-          'It starts dark. Every test and practice adds colour, from '
-          'Junior to Master to Genius.',
+      title: say('Light up your brain', 'أضئ عقلك'),
+      words: say(
+        'It starts dark. Every test and practice adds colour, from '
+            'Junior to Master to Genius.',
+        'يبدأ مظلمًا. كل اختبار وتدريب يضيف إليه لونًا، '
+            'من مبتدئ إلى خبير إلى عبقري.',
+      ),
       light: const {
         Area.logic: 0.6,
         Area.calculation: 0.35,
@@ -85,15 +95,18 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
       },
       child: PageBody(
         children: [
-          Align(
-            alignment: Alignment.centerRight,
-            child: TextButton(
-              onPressed: () => context.go('/welcome/name'),
-              child: Text(
-                'Skip',
-                style: text.bodyLarge!.copyWith(color: Palette.quietText),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              const LanguageButton(),
+              TextButton(
+                onPressed: () => context.go('/welcome/name'),
+                child: Text(
+                  say('Skip', 'تخطٍّ'),
+                  style: text.bodyLarge!.copyWith(color: Palette.quietText),
+                ),
               ),
-            ),
+            ],
           ),
           const PageGap(),
           LightGlide(
@@ -111,7 +124,10 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                 leader: page.crown,
                 crownDrop: page.crown == null ? null : drop,
                 lessMotion: lessMotionOf(context),
-                label: 'A brain with four coloured areas',
+                label: say(
+                  'A brain with four coloured areas',
+                  'عقل بأربعة مجالات ملوّنة',
+                ),
               ),
             ),
           ),
@@ -160,7 +176,9 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
           ),
           const SizedBox(height: 20),
           BigButton(
-            label: isLast ? 'Try one of each' : 'Next',
+            label: isLast
+                ? say('Try one of each', 'جرّب واحدًا من كل نوع')
+                : say('Next', 'التالي'),
             onPressed: () =>
                 isLast ? context.go('/welcome/try') : setState(() => _place++),
           ),
@@ -180,8 +198,11 @@ class WelcomeTryScreen extends ConsumerWidget {
     return GameScreen(
       state: state,
       game: ref.watch(welcomeGameProvider.notifier),
-      introDetail: 'One easy question to try',
-      quitWarning: 'You can try every puzzle later from the home screen.',
+      introDetail: say('One easy question to try', 'سؤال سهل واحد للتجربة'),
+      quitWarning: say(
+        'You can try every puzzle later from the home screen.',
+        'يمكنك تجربة كل الألغاز لاحقًا من الصفحة الرئيسية.',
+      ),
       usesUpQuestion: false,
       exit: '/welcome',
       finished: state.stage == GameStage.finished
@@ -203,23 +224,26 @@ class _Ready extends ConsumerWidget {
         BrainView(
           light: {for (final area in Area.values) area: 0.15},
           lessMotion: lessMotionOf(context),
-          label: 'Your brain, still dark',
+          label: say('Your brain, still dark', 'عقلك، ما زال مظلمًا'),
         ),
         const PageGap(),
         Text(
-          'That’s all you need',
+          say('That’s all you need', 'هذا كل ما تحتاجه'),
           textAlign: TextAlign.center,
           style: text.headlineMedium,
         ),
         const SizedBox(height: 12),
         Text(
-          'Your first daily test is waiting. It starts easy and gets harder.',
+          say(
+            'Your first daily test is waiting. It starts easy and gets harder.',
+            'اختبارك اليومي الأول بانتظارك. يبدأ سهلًا ثم يزداد صعوبة.',
+          ),
           textAlign: TextAlign.center,
           style: text.bodyLarge!.copyWith(color: Palette.quietText),
         ),
         const PageGap(),
         BigButton(
-          label: 'Go to my brain',
+          label: say('Go to my brain', 'إلى عقلي'),
           onPressed: () => context.go('/welcome/name'),
         ),
       ],

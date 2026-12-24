@@ -2,6 +2,7 @@ import 'package:brain_crown/data/providers.dart';
 import 'package:brain_crown/data/sounds.dart';
 import 'package:brain_crown/drawing/shapes.dart';
 import 'package:brain_crown/flow/question_clock.dart';
+import 'package:brain_crown/language.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:brain_crown/widgets/buttons.dart';
 import 'package:brain_crown/widgets/motion.dart';
@@ -134,7 +135,7 @@ class _MemoryBoardState extends ConsumerState<MemoryBoard> {
                         for (final shape in Shape.values.skip(row * 2).take(2))
                           Expanded(
                             child: AnswerKey(
-                              label: shape.name,
+                              label: shape.title,
                               area: Area.memory,
                               radius: 14,
                               lit: shape == lit,
@@ -173,7 +174,7 @@ class _Dots extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
-    label: '$done of $count done',
+    label: say('$done of $count done', 'أنهيت $done من $count'),
     child: Row(
       mainAxisAlignment: MainAxisAlignment.center,
       spacing: 12,

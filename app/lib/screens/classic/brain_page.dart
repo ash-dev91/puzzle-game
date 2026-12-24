@@ -4,6 +4,7 @@ import 'package:brain_crown/drawing/area_icon.dart';
 import 'package:brain_crown/drawing/burst.dart';
 import 'package:brain_crown/drawing/classic/four_part_brain.dart';
 import 'package:brain_crown/drawing/coach.dart';
+import 'package:brain_crown/language.dart';
 import 'package:brain_crown/screens/classic/exercise_words.dart';
 import 'package:brain_crown/screens/classic/rating_card.dart';
 import 'package:brain_crown/screens/dates.dart';
@@ -54,9 +55,12 @@ class _BrainPageState extends ConsumerState<BrainPage>
   /// For how many days the points are explained.
   static const _newDays = 3;
 
-  static final String _whatPointsMean =
-      'Each part holds ${withComma(ClassicBrain.fullPart)}.\n'
-      '${Level.junior.title} gives up to ${Level.junior.mostPoints}.';
+  static String get _whatPointsMean => say(
+    'Each part holds ${withComma(ClassicBrain.fullPart)}.\n'
+        '${Level.junior.title} gives up to ${Level.junior.mostPoints}.',
+    'يتّسع كل جزء لـ ${withComma(ClassicBrain.fullPart)} نقطة.\n'
+        'يمنح مستوى ${Level.junior.title} حتى ${Level.junior.mostPoints}.',
+  );
 
   late final BrainShow _show = BrainShow(widget.brain);
   final ValueNotifier<double> _ms = ValueNotifier(0);
@@ -151,19 +155,24 @@ class _BrainPageState extends ConsumerState<BrainPage>
               _afterShow(
                 260,
                 BigButton(
-                  label: 'See what you unlocked',
+                  label: say('See what you unlocked', 'شاهد ما فتحته'),
                   onPressed: onUnlocked,
                 ),
               )
             else if (widget.onExercises case final onExercises?)
               _afterShow(
                 260,
-                BigButton(label: 'Play more', onPressed: onExercises),
+                BigButton(
+                  label: say('Play more', 'العب المزيد'),
+                  onPressed: onExercises,
+                ),
               ),
             _afterShow(
               340,
               BigButton.quiet(
-                label: day == null ? 'Back to home' : 'Back to the calendar',
+                label: day == null
+                    ? say('Back to home', 'العودة إلى الرئيسية')
+                    : say('Back to the calendar', 'العودة إلى التقويم'),
                 onPressed: widget.onQuit,
               ),
             ),
@@ -172,7 +181,7 @@ class _BrainPageState extends ConsumerState<BrainPage>
         children: [
           const SizedBox(height: 8),
           Text(
-            widget.day?.inFull ?? 'Today’s result',
+            widget.day?.inFull ?? say('Today’s result', 'نتيجة اليوم'),
             textAlign: TextAlign.center,
             style: text.titleLarge!.copyWith(color: Palette.quietText),
           ),
@@ -191,8 +200,8 @@ class _BrainPageState extends ConsumerState<BrainPage>
                   label: [
                     for (final area in brain.fromWeakest.reversed)
                       '${area.title} ${brain.scores[area]}',
-                    'total ${brain.total}',
-                  ].join(', '),
+                    say('total ${brain.total}', 'المجموع ${brain.total}'),
+                  ].join(comma),
                 ),
                 if (strongest != null)
                   Positioned.fill(
@@ -234,14 +243,17 @@ class _BrainPageState extends ConsumerState<BrainPage>
                   if (ref.watch(progressProvider.select((one) => one.name))
                       case final name? when strongest != null)
                     OneLine(
-                      calling(name, 'Well done!'),
+                      calling(name, say('Well done!', 'أحسنت!')),
                       alignment: Alignment.center,
                       style: text.titleMedium!.copyWith(color: Palette.ink),
                     ),
                   Text(
                     strongest == null
-                        ? 'No points this time'
-                        : '${strongest.title} is your strongest part',
+                        ? say('No points this time', 'لا نقاط هذه المرة')
+                        : say(
+                            '${strongest.title} is your strongest part',
+                            'أقوى أجزائك ${strongest.title}',
+                          ),
                     textAlign: TextAlign.center,
                     style: text.titleLarge!.copyWith(
                       color: Palette.background,
@@ -249,7 +261,10 @@ class _BrainPageState extends ConsumerState<BrainPage>
                     ),
                   ),
                   OneLine(
-                    '${withComma(brain.total)} of 4,000 points',
+                    say(
+                      '${withComma(brain.total)} of 4,000 points',
+                      '${withComma(brain.total)} من 4,000 نقطة',
+                    ),
                     alignment: Alignment.center,
                     style: text.bodyMedium!.copyWith(
                       color: Palette.ink,
@@ -259,7 +274,7 @@ class _BrainPageState extends ConsumerState<BrainPage>
                   Text(
                     [
                       if (isNew) _whatPointsMean,
-                      if (day == null && streak > 0) '$streak-day streak',
+                      if (day == null && streak > 0) streakInWords(streak),
                     ].join('\n'),
                     textAlign: TextAlign.center,
                     style: text.bodySmall!.copyWith(color: Palette.quietInk),
