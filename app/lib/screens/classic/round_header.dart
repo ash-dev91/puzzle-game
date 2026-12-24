@@ -49,12 +49,19 @@ class RoundHeader extends StatelessWidget {
           child: Row(
             spacing: 14,
             children: [
-              Glide(
-                value: isOnStreak ? 1 : 0,
-                builder: (context, glow) => CustomPaint(
-                  size: const Size.square(62),
-                  painter: _ClockPainter(leftMs, glow),
-                ),
+              Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  Glide(
+                    value: isOnStreak ? 1 : 0,
+                    builder: (context, glow) => CustomPaint(
+                      size: const Size.square(62),
+                      painter: _ClockPainter(leftMs, glow),
+                    ),
+                  ),
+                  if (round.wrongCount > 0)
+                    _TimeLost(key: ValueKey(round.wrongCount)),
+                ],
               ),
               Expanded(
                 child: Container(
@@ -89,6 +96,49 @@ class RoundHeader extends StatelessWidget {
       ],
     );
   }
+}
+
+/// The seconds that a wrong answer costs. They fly off the clock once.
+class _TimeLost extends StatelessWidget {
+  const new({super.key});
+
+  static const int _seconds = ClassicRound.wrongCostMs ~/ 1000;
+
+  @override
+  Widget build(BuildContext context) => Positioned(
+    left: 30,
+    top: -6,
+    child: TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: const Duration(milliseconds: 1500),
+      builder: (context, t, words) => t == 1
+          ? const SizedBox.shrink()
+          : Opacity(
+              opacity: 1 - partOf(t, 0.7, 1),
+              child: Transform.translate(
+                offset: lessMotionOf(context)
+                    ? Offset.zero
+                    : Offset(0, 14 - 24 * Curves.easeOut.transform(t)),
+                child: words,
+              ),
+            ),
+      child: Semantics(
+        liveRegion: true,
+        label: '$_seconds seconds less',
+        excludeSemantics: true,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: Palette.wrongOnPaper,
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 1),
+            child: Text('−$_seconds s', style: plainStyle(16, Colors.white)),
+          ),
+        ),
+      ),
+    ),
+  );
 }
 
 /// The points so far, which count up.

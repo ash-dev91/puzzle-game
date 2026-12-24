@@ -56,6 +56,9 @@ class RoundClock extends ChangeNotifier {
   double _feedbackLength = 0;
   double _sinceOver = 0;
 
+  /// What a wrong answer still has to take from the time.
+  double _toLose = 0;
+
   /// The time that is left in the round.
   final ValueNotifier<double> leftMs = ValueNotifier(
     ClassicRound.lengthMs.toDouble(),
@@ -86,10 +89,15 @@ class RoundClock extends ChangeNotifier {
     if (!_ticker.isActive) _ticker.start();
   }
 
-  /// Stops the time and shows the feedback for [lengthMs].
-  void finish({required int lengthMs}) {
+  /// How fast the time that a wrong answer costs runs off.
+  static const double _loseMs = 450;
+
+  /// Stops the time and shows the feedback for [lengthMs]. An answer may take
+  /// away [lostMs] of the time.
+  void finish({required int lengthMs, int lostMs = 0}) {
     assert(_phase == RoundPhase.answer, 'The question is not open');
     _feedbackLength = lengthMs.toDouble();
+    _toLose = lostMs.toDouble();
     _enter(RoundPhase.feedback);
   }
 
@@ -109,6 +117,8 @@ class RoundClock extends ChangeNotifier {
     switch (_phase) {
       case RoundPhase.show || RoundPhase.answer:
         taskMs.value += frame;
+        // An alien that lands at this moment ends its question.
+        if (_phase == RoundPhase.feedback) return;
         leftMs.value = (leftMs.value - frame).clamp(0, double.infinity);
         if (leftMs.value == 0) return _enter(RoundPhase.over);
         if (_phase == RoundPhase.show && taskMs.value >= _showMs) {
@@ -116,15 +126,26 @@ class RoundClock extends ChangeNotifier {
         }
       case RoundPhase.feedback:
         feedbackMs.value += frame;
+        _lose(ClassicRound.wrongCostMs * frame / _loseMs);
         leaving.value = (1 - (_feedbackLength - feedbackMs.value) / _leaveMs)
             .clamp(0, 1);
-        if (feedbackMs.value >= _feedbackLength) onNext();
+        if (feedbackMs.value < _feedbackLength) return;
+        _lose(_toLose);
+        leftMs.value == 0 ? _enter(RoundPhase.over) : onNext();
       case RoundPhase.over:
         _sinceOver += frame;
         if (_sinceOver < _overMs) return;
         _ticker.stop();
         onOver();
     }
+  }
+
+  /// Takes away up to [most] of the time that still has to go.
+  void _lose(double most) {
+    final lost = most < _toLose ? most : _toLose;
+    if (lost == 0) return;
+    _toLose -= lost;
+    leftMs.value = (leftMs.value - lost).clamp(0, double.infinity);
   }
 
   void _enter(RoundPhase phase) {

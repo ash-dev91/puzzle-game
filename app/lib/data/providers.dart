@@ -304,6 +304,12 @@ class Feedback {
     _vibrate(HapticFeedback.selectionClick);
   }
 
+  /// Something heavy that lands.
+  void thud() {
+    play(Sound.thud);
+    _vibrate(HapticFeedback.mediumImpact);
+  }
+
   void right() {
     play(Sound.right);
     _vibrate(HapticFeedback.successNotification);

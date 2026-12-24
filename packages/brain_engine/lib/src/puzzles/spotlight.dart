@@ -244,7 +244,7 @@ class SpotlightQuestion extends Question {
 
   /// The middle of the light at [elapsedMs]. It moves in smooth curves through
   /// the [stops].
-  (double, double) lightAt(int elapsedMs) {
+  (double, double) lightAt(num elapsedMs) {
     final way = elapsedMs / paceMs;
     final leg = way.floor();
     final t = way - leg;

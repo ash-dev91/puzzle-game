@@ -1,7 +1,10 @@
+import 'dart:math';
+
 import 'package:brain_engine/src/classic/exercise.dart';
 import 'package:brain_engine/src/classic/level.dart';
 import 'package:brain_engine/src/classic/round.dart';
 import 'package:brain_engine/src/day.dart';
+import 'package:brain_engine/src/puzzles/area.dart';
 import 'package:brain_engine/src/scoring/growth.dart';
 import 'package:brain_engine/src/scoring/practice.dart';
 import 'package:brain_engine/src/seeded_random.dart';
@@ -15,6 +18,7 @@ class ClassicProgress {
     this.days = const {},
     this.best = const {},
     this.chosen = const {},
+    this.swaps = const {},
   });
 
   /// The rounds of each day, in the order they were played. A day is over
@@ -27,30 +31,126 @@ class ClassicProgress {
   /// The level the player chose, for exercises where that isn't the highest.
   final Map<Exercise, Level> chosen;
 
+  /// The exercise that the player swapped in on a day. There is one for each
+  /// day at most.
+  final Map<Day, Exercise> swaps;
+
+  /// How far the brain rating moves towards the average of a day.
+  static const double _ratingStep = 0.15;
+
   /// How many rounds a day has.
   static int get roundsPerDay => Exercise.areasInOrder.length;
 
-  /// The four exercises of [day], one for each area. The two exercises of an
-  /// area take turns, in a random order every two days. An exercise that was
-  /// already played on that day stays.
+  /// The brain rating after each finished day, from the oldest to the newest.
+  ///
+  /// It starts at 0. Each day it moves a part of the way to the average of the
+  /// four parts of the brain, and it never drops.
+  Map<Day, double> get ratings {
+    var rating = 0.0;
+    return {
+      for (final day in [...finishedDays]..sort())
+        day: rating = max(
+          rating,
+          rating + _ratingStep * (ClassicBrain(roundsOn(day)).average - rating),
+        ),
+    };
+  }
+
+  /// The brain rating now, from 0 to 1000.
+  double get rating => ratings.values.lastOrNull ?? 0;
+
+  /// The brain rating on the morning of [day].
+  double ratingBefore(Day day) =>
+      ratings.entries.where((one) => one.key < day).lastOrNull?.value ?? 0;
+
+  /// Whether [exercise] can be played.
+  bool isUnlocked(Exercise exercise) => rating >= exercise.opensAt;
+
+  /// The exercises that the last round of [day] unlocked.
+  List<Exercise> unlockedOn(Day day) {
+    final after = ratings[day];
+    if (after == null) return const [];
+    final before = ratingBefore(day);
+    return [
+      for (final exercise in Exercise.values)
+        if (before < exercise.opensAt && after >= exercise.opensAt) exercise,
+    ];
+  }
+
+  /// The brain rating that unlocks the next exercises, or null when all of
+  /// them can be played.
+  int? get nextUnlock =>
+      Exercise.steps.where((one) => rating < one).firstOrNull;
+
+  /// The four exercises of [day], one for each area. An exercise that was
+  /// already played on that day stays, and so does one that was swapped in.
   List<Exercise> exercisesOn(Day day) => [
     for (final area in Exercise.areasInOrder)
-      roundsOn(day)
-              .where((round) => round.exercise.area == area)
-              .firstOrNull
-              ?.exercise ??
-          _turnOf(Exercise.of(area), day),
+      _playedOn(day, area) ?? _swappedOn(day, area) ?? _plannedOn(day, area),
   ];
 
-  static Exercise _turnOf(List<Exercise> exercises, Day day) {
-    final number = day - Day(2026, 1, 1);
-    final turn = number % exercises.length;
-    final period = (number - turn) ~/ exercises.length;
-    final order = SeededRandom.fromKey(
-      'classic|${exercises.first.area.key}|$period',
-    ).shuffled(exercises);
-    return order[turn];
+  Exercise? _playedOn(Day day, Area area) => [
+    for (final round in roundsOn(day))
+      if (round.exercise.area == area) round.exercise,
+  ].firstOrNull;
+
+  Exercise? _swappedOn(Day day, Area area) {
+    final swap = swaps[day];
+    return swap?.area == area ? swap : null;
   }
+
+  /// An exercise of [area] that wasn't part of a day for a long time. A new
+  /// one comes first, and the same one never comes on two days in a row.
+  Exercise _plannedOn(Day day, Area area) {
+    final rating = ratingBefore(day);
+    final random = SeededRandom.fromKey('classic|${area.key}|$day');
+    final open = random.shuffled([
+      for (final exercise in Exercise.of(area))
+        if (rating >= exercise.opensAt) exercise,
+    ]);
+    Exercise? longestAgo(Iterable<Exercise> exercises) {
+      Exercise? found;
+      var foundDay = day;
+      for (final exercise in exercises) {
+        final last = _lastDayOf(exercise, before: day);
+        if (last == null) return exercise;
+        if (last < foundDay) (found, foundDay) = (exercise, last);
+      }
+      return found;
+    }
+
+    final first = longestAgo(open)!;
+    // With three or more, the second longest ago is as good. This way the
+    // order isn't always the same.
+    final isNew = _lastDayOf(first, before: day) == null;
+    if (isNew || open.length < 3 || random.coin()) return first;
+    return longestAgo(open.where((one) => one != first))!;
+  }
+
+  Day? _lastDayOf(Exercise exercise, {required Day before}) {
+    Day? last;
+    for (final MapEntry(key: day, value: rounds) in days.entries) {
+      if (day < before &&
+          (last == null || day > last) &&
+          rounds.any((round) => round.exercise == exercise)) {
+        last = day;
+      }
+    }
+    return last;
+  }
+
+  /// What [exercise] can be swapped for on [day]: the other open exercises of
+  /// its area. The list is empty once it was played or a card was swapped.
+  List<Exercise> swapsFor(Exercise exercise, Day day) => [
+    if (!swaps.containsKey(day) && _playedOn(day, exercise.area) == null)
+      for (final other in Exercise.of(exercise.area))
+        if (other != exercise && isUnlocked(other)) other,
+  ];
+
+  /// The progress after the player swapped the exercise of the same area for
+  /// [exercise] on [day].
+  ClassicProgress swapping(Exercise exercise, Day day) =>
+      _copyWith(swaps: {...swaps, day: exercise});
 
   /// The rounds played on [day] so far.
   List<RoundResult> roundsOn(Day day) => days[day] ?? const [];
@@ -88,28 +188,40 @@ class ClassicProgress {
 
   /// The progress after [round]. It counts for [day] unless the exercise was
   /// played by itself. A newly opened level is played next.
-  ClassicProgress afterRound(RoundResult round, {Day? day}) {
-    final key = (round.exercise, round.level);
-    return ClassicProgress(
-      days: day == null
-          ? days
-          : {
-              ...days,
-              day: [...roundsOn(day), round],
-            },
-      best: round.score > bestOf(round.exercise, round.level)
-          ? {...best, key: round.score}
-          : best,
-      chosen: openedBy(round) == null
-          ? chosen
-          : ({...chosen}..remove(round.exercise)),
-    );
-  }
+  ClassicProgress afterRound(RoundResult round, {Day? day}) => _copyWith(
+    days: day == null
+        ? null
+        : {
+            ...days,
+            day: [...roundsOn(day), round],
+          },
+    best: {
+      ...best,
+      (round.exercise, round.level): max(
+        round.score,
+        bestOf(round.exercise, round.level),
+      ),
+    },
+    chosen: {
+      for (final MapEntry(key: exercise, value: level) in chosen.entries)
+        if (exercise != round.exercise || openedBy(round) == null)
+          exercise: level,
+    },
+  );
 
   /// The progress after the player chose [level] for [exercise].
-  ClassicProgress choosing(Exercise exercise, Level level) => ClassicProgress(
-    days: days,
-    best: best,
-    chosen: {...chosen, exercise: level},
+  ClassicProgress choosing(Exercise exercise, Level level) =>
+      _copyWith(chosen: {...chosen, exercise: level});
+
+  ClassicProgress _copyWith({
+    Map<Day, List<RoundResult>>? days,
+    Map<(Exercise, Level), int>? best,
+    Map<Exercise, Level>? chosen,
+    Map<Day, Exercise>? swaps,
+  }) => ClassicProgress(
+    days: days ?? this.days,
+    best: best ?? this.best,
+    chosen: chosen ?? this.chosen,
+    swaps: swaps ?? this.swaps,
   );
 }

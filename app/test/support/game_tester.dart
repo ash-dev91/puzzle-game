@@ -6,6 +6,7 @@ import 'package:brain_crown/app.dart';
 import 'package:brain_crown/data/database.dart';
 import 'package:brain_crown/data/providers.dart';
 import 'package:brain_crown/data/sharing.dart';
+import 'package:brain_crown/drawing/classic/leaves_view.dart';
 import 'package:brain_crown/drawing/number_grid.dart';
 import 'package:brain_crown/drawing/picture_pieces.dart';
 import 'package:brain_crown/drawing/spotlight_view.dart';
@@ -348,7 +349,7 @@ Future<void> answerClassicTask(
     await pause(thenWait);
   }
 
-  Future<void> type(int answer) async {
+  Future<void> type(Object answer) async {
     final typed = right
         ? '$answer'
         : '$answer'.split('').map((one) => one == '1' ? '2' : '1').join();
@@ -400,6 +401,36 @@ Future<void> answerClassicTask(
         );
         now = SliderTask.after(now, place);
       }
+    case LeavesTask(:final kinds, :final answer):
+      final kind = right ? answer : kinds.firstWhere((one) => one != answer);
+      await tap(kind.title, thenWait: 0);
+    case SpotTask(:final question):
+      final object = right
+          ? question.object
+          : question.options.firstWhere((one) => one != question.object);
+      await tap(object.title, thenWait: 0);
+    case PhoneTask(:final digits):
+      await type(digits);
+    case BoxesTask(:final boxes, :final colours):
+      final wrong = [boxes.first, colours.firstWhere((one) => one != boxes[1])];
+      for (final tint in right ? boxes : wrong) {
+        await tap(tint.title, thenWait: 180);
+      }
+    case AliensTask(:final numbers, :final place):
+      final alien = right ? place : (place + 1) % numbers.length;
+      await tap('Alien with ${numbers[alien]}', thenWait: 0);
+    case TrainTask(:final answer):
+      await type(answer);
+    case WeightsTask(:final answer):
+      await tap('${right ? answer : answer % 12 + 1}', thenWait: 0);
+    case OddTask(:final pictures, :final answer):
+      final place = right ? answer : (answer + 1) % pictures.length;
+      final spots = find.byWidgetPredicate(
+        (widget) => widget is TapSpot && widget.child != null,
+      );
+      if (!tester.any(spots)) return;
+      await tester.tap(spots.at(place), warnIfMissed: false);
+      await tester.pump(const Duration(milliseconds: 16));
     default:
       throw ArgumentError.value(task, 'task');
   }

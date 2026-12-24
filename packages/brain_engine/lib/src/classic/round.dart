@@ -32,6 +32,10 @@ class ClassicRound {
   /// sees whether an answer was right.
   static const int lengthMs = 45000;
 
+  /// How much of the time a wrong answer takes away. Without this, tapping
+  /// anything as fast as possible would win medals.
+  static const int wrongCostMs = 2000;
+
   /// The exercise that is played.
   final Exercise exercise;
 
@@ -130,6 +134,9 @@ class ClassicBrain {
 
   /// All points together.
   int get total => scores.values.fold(0, (sum, score) => sum + score);
+
+  /// The average of the four parts.
+  double get average => total / Area.values.length;
 
   /// The areas from the fewest points to the most.
   List<Area> get fromWeakest =>

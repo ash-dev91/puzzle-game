@@ -1,7 +1,8 @@
-import 'package:brain_crown/drawing/classic/clocks_view.dart';
+import 'package:brain_crown/drawing/classic/aliens_view.dart';
 import 'package:brain_crown/drawing/classic/receipt_view.dart';
 import 'package:brain_crown/flow/round_clock.dart';
-import 'package:brain_crown/widgets/keypad.dart';
+import 'package:brain_crown/screens/classic/typed_board.dart';
+import 'package:brain_crown/widgets/tap_spot.dart';
 import 'package:brain_engine/brain_engine.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -51,7 +52,6 @@ class _SumsBoardState extends State<SumsBoard> {
     _wasRight = null;
   }
 
-  /// The answer counts as soon as it has all its digits.
   void _type(String typed) {
     if (_wasRight != null) return;
     setState(() => _typed = typed);
@@ -62,7 +62,8 @@ class _SumsBoardState extends State<SumsBoard> {
   }
 
   @override
-  Widget build(BuildContext context) => _OverKeypad(
+  Widget build(BuildContext context) => OverKeypad(
+    area: Area.calculation,
     typed: () => _typed,
     isOpen: widget.clock.phase == RoundPhase.answer && _wasRight == null,
     onTyped: _type,
@@ -73,9 +74,9 @@ class _SumsBoardState extends State<SumsBoard> {
   );
 }
 
-/// Two clocks over a number pad. The pad stands still from question to
-/// question.
-class ClocksBoard extends StatefulWidget {
+/// Aliens on their way down, each in a lane to tap. The question is lost when
+/// they land.
+class AliensBoard extends StatefulWidget {
   const new({
     required this.task,
     required this.clock,
@@ -83,83 +84,80 @@ class ClocksBoard extends StatefulWidget {
     super.key,
   });
 
-  final ClocksTask task;
+  final AliensTask task;
   final RoundClock clock;
-  final ValueChanged<bool> onAnswer;
+
+  /// Also gets the place on the screen where the right alien is.
+  final void Function(bool right, Offset winner) onAnswer;
 
   @override
-  State<ClocksBoard> createState() => _ClocksBoardState();
+  State<AliensBoard> createState() => _AliensBoardState();
 }
 
-class _ClocksBoardState extends State<ClocksBoard> {
-  String _typed = '';
-  bool? _wasRight;
+class _AliensBoardState extends State<AliensBoard> {
+  int? _chosen;
+  bool _isOver = false;
+
+  double get _now => widget.clock.taskMs.value;
 
   @override
-  void didUpdateWidget(ClocksBoard old) {
-    super.didUpdateWidget(old);
-    if (old.task == widget.task) return;
-    _typed = '';
-    _wasRight = null;
-  }
-
-  /// The answer counts as soon as it has all its digits.
-  void _type(String typed) {
-    if (_wasRight != null) return;
-    setState(() => _typed = typed);
-    final answer = '${widget.task.answer}';
-    if (typed.length < answer.length) return;
-    setState(() => _wasRight = typed == answer);
-    widget.onAnswer(typed == answer);
+  void initState() {
+    super.initState();
+    widget.clock.taskMs.addListener(_land);
   }
 
   @override
-  Widget build(BuildContext context) => _OverKeypad(
-    typed: () => _typed,
-    isOpen: widget.clock.phase == RoundPhase.answer && _wasRight == null,
-    onTyped: _type,
-    child: ClocksView(
-      task: widget.task,
-      taskMs: widget.clock.taskMs,
-      feedbackMs: widget.clock.feedbackMs,
-      typed: _typed,
-      wasRight: _wasRight,
-    ),
-  );
-}
+  void dispose() {
+    widget.clock.taskMs.removeListener(_land);
+    super.dispose();
+  }
 
-/// A picture with a number pad below it, which leaves more room for the
-/// picture on a small phone.
-class _OverKeypad extends StatelessWidget {
-  const new({
-    required this.typed,
-    required this.isOpen,
-    required this.onTyped,
-    required this.child,
-  });
+  void _land() {
+    if (!_isOver && _now >= widget.task.landMs) _end(null);
+  }
 
-  final ValueGetter<String> typed;
-  final bool isOpen;
-  final ValueChanged<String> onTyped;
-  final Widget child;
+  void _end(int? chosen) {
+    setState(() {
+      _chosen = chosen;
+      _isOver = true;
+    });
+    final board = context.findRenderObject()! as RenderBox;
+    widget.onAnswer(
+      chosen == widget.task.place,
+      board.localToGlobal(AliensView.winnerOf(widget.task, board.size, _now)),
+    );
+  }
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, limits) => Column(
-      spacing: 16,
+  Widget build(BuildContext context) {
+    final task = widget.task;
+    final isOpen = widget.clock.phase == RoundPhase.answer && !_isOver;
+    return Stack(
+      fit: StackFit.expand,
       children: [
-        Expanded(child: child),
-        SizedBox(
-          height: (limits.maxHeight * 0.52).clamp(200, 290),
-          child: Keypad(
-            area: Area.calculation,
-            typed: typed,
-            mostDigits: 3,
-            isOpen: isOpen,
-            onTyped: onTyped,
+        Semantics(
+          label: 'The sum is ${task.sum}',
+          child: AliensView(
+            task: task,
+            taskMs: widget.clock.taskMs,
+            feedbackMs: widget.clock.feedbackMs,
+            isOver: _isOver,
+            chosen: _chosen,
           ),
         ),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final (place, number) in task.numbers.indexed)
+              Expanded(
+                child: TapSpot(
+                  label: 'Alien with $number',
+                  onTap: isOpen ? () => _end(place) : null,
+                ),
+              ),
+          ],
+        ),
       ],
-    ),
-  );
+    );
+  }
 }

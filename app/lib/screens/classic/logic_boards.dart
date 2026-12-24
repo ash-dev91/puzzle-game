@@ -1,13 +1,19 @@
 import 'dart:math';
 
 import 'package:brain_crown/data/providers.dart';
+import 'package:brain_crown/drawing/classic/odd_view.dart';
 import 'package:brain_crown/drawing/classic/slider_view.dart';
 import 'package:brain_crown/drawing/classic/web_view.dart';
+import 'package:brain_crown/drawing/scales_view.dart';
 import 'package:brain_crown/drawing/scene_painter.dart';
+import 'package:brain_crown/drawing/shapes.dart';
 import 'package:brain_crown/flow/round_clock.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:brain_crown/widgets/buttons.dart';
 import 'package:brain_crown/widgets/motion.dart';
+import 'package:brain_crown/widgets/number_pad.dart';
+import 'package:brain_crown/widgets/school.dart';
+import 'package:brain_crown/widgets/tap_spot.dart';
 import 'package:brain_engine/brain_engine.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -310,5 +316,290 @@ class _SliderBoardState extends ConsumerState<SliderBoard> {
                 : null,
           ),
     ],
+  );
+}
+
+/// Level scales, the shape that is asked for and its weight to choose.
+class WeightsBoard extends StatefulWidget {
+  const new({
+    required this.task,
+    required this.clock,
+    required this.onAnswer,
+    super.key,
+  });
+
+  final WeightsTask task;
+  final RoundClock clock;
+  final ValueChanged<bool> onAnswer;
+
+  @override
+  State<WeightsBoard> createState() => _WeightsBoardState();
+}
+
+class _WeightsBoardState extends State<WeightsBoard> {
+  bool _isOver = false;
+
+  void _answer(bool right) {
+    setState(() => _isOver = true);
+    widget.onAnswer(right);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final task = widget.task;
+    return Column(
+      spacing: 12,
+      children: [
+        Expanded(
+          child: PictureFrame(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+            child: Column(
+              children: [
+                for (final scales in task.scales)
+                  Expanded(child: Center(child: SwingingScales(scales))),
+              ],
+            ),
+          ),
+        ),
+        _Weight(task, isShown: _isOver),
+        NumberPad(
+          area: Area.logic,
+          answer: task.answer,
+          isOpen: widget.clock.phase == RoundPhase.answer && !_isOver,
+          isOver: _isOver,
+          onAnswer: _answer,
+        ),
+      ],
+    );
+  }
+}
+
+/// The shape that is asked for, with its weight once that is known.
+class _Weight extends StatelessWidget {
+  const new(this.task, {required this.isShown});
+
+  final WeightsTask task;
+  final bool isShown;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = plainStyle(28, Palette.ink);
+    return Semantics(
+      label: isShown
+          ? 'One ${task.asked.name} weighs ${task.answer}'
+          : 'How much does one ${task.asked.name} weigh?',
+      excludeSemantics: true,
+      child: PaperCard(
+        hasCorners: false,
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 5),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          spacing: 12,
+          children: [
+            ShapeIcon(
+              task.asked,
+              size: 46,
+              colour: task.asked.colour,
+              hasEdge: true,
+            ),
+            Text('=', style: style),
+            Pop(
+              trigger: isShown ? true : null,
+              size: 0.3,
+              child: Text(isShown ? '${task.answer}' : '?', style: style),
+            ),
+            ShapeIcon(
+              Shape.square,
+              size: 40,
+              colour: Shape.square.colour,
+              hasEdge: true,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Five pictures, of which one breaks the rule. It jumps out of line after
+/// the answer, with the rule below.
+class OddBoard extends StatefulWidget {
+  const new({
+    required this.task,
+    required this.clock,
+    required this.onAnswer,
+    super.key,
+  });
+
+  final OddTask task;
+  final RoundClock clock;
+  final ValueChanged<bool> onAnswer;
+
+  @override
+  State<OddBoard> createState() => _OddBoardState();
+}
+
+class _OddBoardState extends State<OddBoard> {
+  static const double _gap = 12;
+
+  /// Room for the rule below the pictures.
+  static const double _ruleHeight = 64;
+
+  /// Where the pictures stand on a high board, and on a low one.
+  static const _tall = [
+    [0, 1],
+    [2],
+    [3, 4],
+  ];
+  static const _wide = [
+    [0, 1, 2],
+    [3, 4],
+  ];
+
+  int? _chosen;
+
+  void _choose(int place) {
+    setState(() => _chosen = place);
+    widget.onAnswer(place == widget.task.answer);
+  }
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, limits) {
+      double sideOf(List<List<int>> rows) => min(
+        (limits.maxWidth - _gap * (rows.first.length - 1)) / rows.first.length,
+        (limits.maxHeight - _ruleHeight - _gap * rows.length) / rows.length,
+      );
+      final rows = sideOf(_tall) > sideOf(_wide) ? _tall : _wide;
+      return Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        spacing: _gap,
+        children: [
+          for (final places in rows)
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              spacing: _gap,
+              children: [
+                for (final place in places)
+                  SizedBox.square(dimension: sideOf(rows), child: _card(place)),
+              ],
+            ),
+          SizedBox(
+            height: _ruleHeight,
+            child: _chosen == null
+                ? null
+                : Entrance(
+                    delay: const Duration(milliseconds: 200),
+                    duration: const Duration(milliseconds: 260),
+                    child: Center(child: _Rule(widget.task)),
+                  ),
+          ),
+        ],
+      );
+    },
+  );
+
+  Widget _card(int place) {
+    final task = widget.task;
+    final picture = task.pictures[place];
+    final isOpen = widget.clock.phase == RoundPhase.answer && _chosen == null;
+    final isOver = _chosen != null;
+    final isOdd = place == task.answer;
+    return Entrance(
+      delay: Duration(milliseconds: 60 * place),
+      duration: const Duration(milliseconds: 300),
+      from: Offset.zero,
+      scaleFrom: 0.6,
+      curve: const Springy(8),
+      child: Shake(
+        active: place == _chosen && !isOdd,
+        child: Glide(
+          value: isOver ? 1 : 0,
+          duration: const Duration(milliseconds: 520),
+          curve: Curves.linear,
+          builder: (context, t) => Transform.translate(
+            offset: Offset(0, isOdd ? -14 * const Springy(9).transform(t) : 0),
+            child: Transform.rotate(
+              angle: isOdd ? 0.16 * sin(3 * pi * t) * (1 - t) : 0,
+              child: Opacity(
+                opacity: isOdd || place == _chosen ? 1 : 1 - 0.55 * t,
+                child: TapSpot(
+                  label: OddPictureView.describe(picture),
+                  onTap: isOpen ? () => _choose(place) : null,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: Palette.paper,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color: !isOver
+                            ? Palette.darkMetal
+                            : isOdd
+                            ? Palette.right
+                            : place == _chosen
+                            ? Palette.wrongOnPaper
+                            : Palette.darkMetal,
+                        width: isOver && (isOdd || place == _chosen) ? 5 : 2,
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: const Color(0xFF8E8FA6),
+                          offset: Offset(0, isOdd ? 3 + 9 * t : 3),
+                        ),
+                      ],
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: OddPictureView(picture),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Why the odd picture doesn't belong.
+class _Rule extends StatelessWidget {
+  const new(this.task);
+
+  final OddTask task;
+
+  String get _words {
+    final odd = task.pictures[task.answer];
+    final colour = odd.tint.title.toLowerCase();
+    return switch (task.rule) {
+      OddRule.shape => 'The other four have the same shape',
+      OddRule.colour => 'The other four have the same colour',
+      OddRule.turned => 'It is a mirror picture of the others',
+      OddRule.pairs =>
+        'The other ${odd.form.name}s are '
+            '${_twinOf(odd).tint.title.toLowerCase()}',
+      OddRule.dots => 'It has ${odd.dots} dots and ${odd.form.corners} corners',
+      OddRule.mirrored => 'It is a mirror picture of the other $colour ones',
+    };
+  }
+
+  /// Another picture with the same shape as the [odd] one.
+  OddPicture _twinOf(OddPicture odd) => task.pictures.firstWhere(
+    (one) => one.form == odd.form && one.tint != odd.tint,
+  );
+
+  @override
+  Widget build(BuildContext context) => PaperCard(
+    hasCorners: false,
+    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
+    child: Text(
+      _words,
+      textAlign: TextAlign.center,
+      style: Theme.of(context).textTheme.bodyMedium!.copyWith(
+        color: Palette.ink,
+        fontWeight: FontWeight.w500,
+        height: 1.2,
+      ),
+    ),
   );
 }

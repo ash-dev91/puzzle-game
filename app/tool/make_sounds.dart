@@ -39,6 +39,13 @@ void main() {
       _note(0.32, _e5, 1.1, 0.25),
       _note(0.32, _g5, 1.1, 0.25),
     ],
+    // A box that lands.
+    'thud': [_note(0, _c5 / 4, 0.16, 0.6), _note(0, _g5 / 8, 0.12, 0.4)],
+    // A phone with a small bell.
+    'ring': [
+      for (var i = 0; i < 8; i++)
+        _note(i * 0.045, i.isEven ? _c6 * 1.5 : _c6 * 1.25, 0.1, 0.16),
+    ],
   };
   for (final MapEntry(key: name, value: notes) in sounds.entries) {
     File('assets/sounds/$name.wav')

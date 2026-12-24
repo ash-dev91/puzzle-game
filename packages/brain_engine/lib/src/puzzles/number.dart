@@ -19,7 +19,7 @@ class NumberQuestion extends Question {
     return NumberQuestion(
       step: step,
       limitMs: 3000 + 1000 * rule.length + (rule.backwards ? 2000 : 0),
-      digits: _number(rule.length, random),
+      digits: digitsToRemember(rule.length, random),
       backwards: rule.backwards,
       readMs: rule.readMs,
     );
@@ -76,9 +76,9 @@ class NumberQuestion extends Question {
   String describe() =>
       'number|$step|$digits|${backwards ? 'backwards' : 'forwards'}|$readMs';
 
-  /// No zero at the start, no digit more than twice or twice in a row, and no
-  /// three digits that count up or down.
-  static String _number(int length, SeededRandom random) {
+  /// A random number with no zero at the start, no digit more than twice or
+  /// twice in a row, and no three digits that count up or down.
+  static String digitsToRemember(int length, SeededRandom random) {
     final digits = <int>[];
     while (digits.length < length) {
       final next = random.between(digits.isEmpty ? 1 : 0, 9);

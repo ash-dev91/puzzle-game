@@ -16,7 +16,9 @@ enum Sound {
   tap('tap'),
   right('right'),
   wrong('wrong'),
-  crown('crown');
+  crown('crown'),
+  thud('thud'),
+  ring('ring');
 
   new(this.file);
 

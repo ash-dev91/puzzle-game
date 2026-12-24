@@ -128,7 +128,10 @@ class _RoundViewState extends ConsumerState<RoundView>
       _round = _round.after(right: right);
       _sparksAt = at ?? _finger ?? MediaQuery.sizeOf(context).center(.zero);
     });
-    _clock.finish(lengthMs: ClassicBoard.feedbackMs(_task, right: right));
+    _clock.finish(
+      lengthMs: ClassicBoard.feedbackMs(_task, right: right),
+      lostMs: right ? 0 : ClassicRound.wrongCostMs,
+    );
     final feedback = ref.read(feedbackProvider);
     right ? feedback.right() : feedback.wrong();
     if (right && !lessMotionOf(context)) _burst.forward(from: 0);

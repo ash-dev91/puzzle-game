@@ -1,12 +1,25 @@
+import 'dart:math';
+
+import 'package:brain_crown/drawing/classic/aliens_view.dart';
 import 'package:brain_crown/drawing/classic/balls_view.dart';
+import 'package:brain_crown/drawing/classic/boxes_view.dart';
 import 'package:brain_crown/drawing/classic/cards_view.dart';
 import 'package:brain_crown/drawing/classic/clocks_view.dart';
+import 'package:brain_crown/drawing/classic/leaves_view.dart';
+import 'package:brain_crown/drawing/classic/odd_view.dart';
+import 'package:brain_crown/drawing/classic/phone_view.dart';
 import 'package:brain_crown/drawing/classic/receipt_view.dart';
 import 'package:brain_crown/drawing/classic/slider_view.dart';
 import 'package:brain_crown/drawing/classic/stars_view.dart';
+import 'package:brain_crown/drawing/classic/train_view.dart';
 import 'package:brain_crown/drawing/classic/web_view.dart';
 import 'package:brain_crown/drawing/classic/windows_view.dart';
+import 'package:brain_crown/drawing/scales_view.dart';
+import 'package:brain_crown/drawing/shapes.dart';
+import 'package:brain_crown/drawing/spotlight_view.dart';
+import 'package:brain_crown/theme.dart';
 import 'package:brain_crown/widgets/motion.dart';
+import 'package:brain_crown/widgets/school.dart';
 import 'package:brain_engine/brain_engine.dart';
 import 'package:flutter/widgets.dart';
 
@@ -66,6 +79,77 @@ class _ClassicExampleState extends State<ClassicExample>
     lit: [1, 5, 6],
     holdMs: 900,
   );
+  static const _leaves = LeavesTask(
+    step: 1,
+    kinds: [LeafKind.maple, LeafKind.ginkgo],
+    leaves: [
+      FallingLeaf(
+        kind: LeafKind.ginkgo,
+        x: 250,
+        startMs: 0,
+        fallMs: 1900,
+        swing: 60,
+      ),
+      FallingLeaf(
+        kind: LeafKind.maple,
+        x: 700,
+        startMs: 300,
+        fallMs: 1900,
+        swing: -60,
+      ),
+      FallingLeaf(
+        kind: LeafKind.ginkgo,
+        x: 480,
+        startMs: 650,
+        fallMs: 1800,
+        swing: 50,
+      ),
+      FallingLeaf(
+        kind: LeafKind.ginkgo,
+        x: 820,
+        startMs: 1000,
+        fallMs: 1800,
+        swing: 60,
+      ),
+    ],
+  );
+  static const _spot = SpotlightQuestion(
+    step: 1,
+    limitMs: 0,
+    object: HiddenObject.umbrella,
+    options: [],
+    turn: 0,
+    radius: 24,
+    stops: [(27, 30), (55, 27), (73, 48), (48, 52), (50, 74), (30, 60)],
+    paceMs: 460,
+  );
+  static const _phone = PhoneTask(step: 1, digits: '4827', readMs: 1700);
+  static const _boxes = BoxesTask(
+    step: 1,
+    rows: [2, 1],
+    boxes: [Tint.blue, Tint.red, Tint.yellow],
+    colours: [Tint.red, Tint.yellow, Tint.blue],
+    lookMs: 1300,
+  );
+  static const _aliens = AliensTask(
+    step: 1,
+    sum: '3 + 4',
+    numbers: [6, 7, 9],
+    place: 1,
+    landMs: 5200,
+  );
+  static const _train = TrainTask(step: 1, numbers: [2, 5], eachMs: 1000);
+  static const _weights = Scales(
+    Pan(shapes: [Shape.star], squares: 2),
+    Pan(squares: 5),
+  );
+  static const _odd = [
+    OddPicture(OddForm.star, Tint.blue),
+    OddPicture(OddForm.star, Tint.red),
+    OddPicture(OddForm.star, Tint.purple),
+    OddPicture(OddForm.heart, Tint.yellow),
+    OddPicture(OddForm.star, Tint.green),
+  ];
   static const _web = WebTask(
     step: 1,
     threads: 4,
@@ -79,12 +163,20 @@ class _ClassicExampleState extends State<ClassicExample>
       milliseconds: switch (widget.exercise) {
         Exercise.balls => 4600,
         Exercise.stars => 4600,
+        Exercise.leaves => 5000,
+        Exercise.spot => 4600,
         Exercise.windows => 4400,
         Exercise.shapes => 5400,
+        Exercise.phone => 5200,
+        Exercise.boxes => 5200,
         Exercise.sums => 3600,
         Exercise.clocks => 4200,
+        Exercise.aliens => 4400,
+        Exercise.train => 6000,
         Exercise.web => 3800,
         Exercise.slider => 3600,
+        Exercise.weights => 4200,
+        Exercise.odd => 3800,
       },
     ),
   );
@@ -150,6 +242,23 @@ class _ClassicExampleState extends State<ClassicExample>
           feedbackMs: answered(answer),
           isOver: ms >= answer,
         );
+      case Exercise.leaves:
+        final answer = _leaves.showMs + 500.0;
+        return LeavesView(
+          task: _leaves,
+          taskMs: asked(answer),
+          feedbackMs: answered(answer),
+          isOver: ms >= answer,
+        );
+      case Exercise.spot:
+        return PictureFrame(
+          child: SpotlightView(
+            question: _spot,
+            shownMs: AlwaysStoppedAnimation(ms),
+            lessMotion: lessMotionOf(context),
+            isLit: ms >= 3000,
+          ),
+        );
       case Exercise.windows:
         final taps = {
           for (final (i, place) in _windows.lit.indexed)
@@ -173,6 +282,34 @@ class _ClassicExampleState extends State<ClassicExample>
         ];
         return CardsView(
           task: _shapes,
+          taskMs: asked(found.last),
+          feedbackMs: answered(found.last),
+          found: [
+            for (final at in found)
+              if (ms >= at) at,
+          ],
+          isOver: ms >= found.last,
+        );
+      case Exercise.phone:
+        final first = _phone.showMs + 500.0;
+        final answer = first + 300 * (_phone.digits.length - 1);
+        return PhoneView(
+          task: _phone,
+          taskMs: asked(answer),
+          feedbackMs: answered(answer),
+          typed: _phone.digits.substring(
+            0,
+            ((ms - first) / 300 + 1).floor().clamp(0, _phone.digits.length),
+          ),
+          wasRight: ms < answer ? null : true,
+        );
+      case Exercise.boxes:
+        final found = [
+          for (var i = 1; i <= _boxes.boxes.length; i++)
+            _boxes.showMs + 550.0 * i,
+        ];
+        return BoxesView(
+          task: _boxes,
           taskMs: asked(found.last),
           feedbackMs: answered(found.last),
           found: [
@@ -213,6 +350,30 @@ class _ClassicExampleState extends State<ClassicExample>
           typed: '30'.substring(0, ((ms - 1100) / 400).ceil().clamp(0, 2)),
           wasRight: ms < answer ? null : true,
         );
+      case Exercise.aliens:
+        const answer = 2500.0;
+        return AliensView(
+          task: _aliens,
+          taskMs: asked(answer),
+          feedbackMs: answered(answer),
+          isOver: ms >= answer,
+          chosen: ms >= answer ? _aliens.place : null,
+        );
+      case Exercise.train:
+        final answer = _train.showMs + 900.0;
+        return TrainView(
+          task: _train,
+          taskMs: asked(answer),
+          feedbackMs: answered(answer),
+          typed: ms < answer ? '' : '${_train.answer}',
+          wasRight: ms < answer ? null : true,
+        );
+      case Exercise.weights:
+        return PictureFrame(
+          child: _WeightsExample(_weights, ms: ms, isOver: ms >= 2400),
+        );
+      case Exercise.odd:
+        return _OddExample(_odd, odd: 3, ms: ms);
       case Exercise.slider:
         final done = ((ms - 300) / 700).floor().clamp(0, _taps.length);
         return SliderView(
@@ -230,4 +391,96 @@ class _ClassicExampleState extends State<ClassicExample>
         );
     }
   }
+}
+
+/// Scales that swing until they are level, and the weight that they show.
+class _WeightsExample extends StatelessWidget {
+  const new(this.scales, {required this.ms, required this.isOver});
+
+  final Scales scales;
+  final double ms;
+  final bool isOver;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = plainStyle(30, Palette.ink);
+    // From the left side down to level.
+    final lean = const Springy(13).transform(partOf(ms, 100, 1500)) - 1;
+    final pop = sin(pi * partOf(ms, 2400, 2700));
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      spacing: 10,
+      children: [
+        SizedBox(width: 260, child: ScalesView(scales, lean: lean)),
+        Transform.scale(
+          scale: 1 + 0.2 * pop,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            spacing: 10,
+            children: [
+              ShapeIcon(
+                Shape.star,
+                size: 46,
+                colour: Shape.star.colour,
+                hasEdge: true,
+              ),
+              Text(isOver ? '= 3' : '= ?', style: style),
+              ShapeIcon(
+                Shape.square,
+                size: 40,
+                colour: Shape.square.colour,
+                hasEdge: true,
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Five pictures, of which the [odd] one jumps out of line.
+class _OddExample extends StatelessWidget {
+  const new(this.pictures, {required this.odd, required this.ms});
+
+  final List<OddPicture> pictures;
+  final int odd;
+  final double ms;
+
+  @override
+  Widget build(BuildContext context) => Wrap(
+    alignment: WrapAlignment.center,
+    spacing: 10,
+    runSpacing: 14,
+    children: [
+      for (final (place, picture) in pictures.indexed)
+        Transform.translate(
+          offset: Offset(
+            0,
+            place == odd
+                ? -12 * const Springy(9).transform(partOf(ms, 1900, 2400))
+                : 0,
+          ),
+          child: Opacity(
+            opacity: place == odd ? 1 : 1 - 0.55 * partOf(ms, 1900, 2300),
+            child: Container(
+              width: 92,
+              height: 92,
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: Palette.paper,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: place == odd && ms > 1900
+                      ? Palette.right
+                      : Palette.darkMetal,
+                  width: place == odd && ms > 1900 ? 5 : 2,
+                ),
+              ),
+              child: OddPictureView(picture),
+            ),
+          ),
+        ),
+    ],
+  );
 }

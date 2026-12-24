@@ -34,8 +34,6 @@ class SpotlightBoard extends StatefulWidget {
 }
 
 class _SpotlightBoardState extends State<SpotlightBoard> {
-  static const _perRow = 3;
-
   HiddenObject? _chosen;
 
   void _choose(HiddenObject object) {
@@ -43,57 +41,86 @@ class _SpotlightBoardState extends State<SpotlightBoard> {
     widget.onAnswer(object == widget.question.object);
   }
 
-  KeyMark _markOf(HiddenObject object) {
-    if (widget.phase != QuestionPhase.feedback) return KeyMark.none;
-    if (object == widget.question.object) return KeyMark.right;
-    return object == _chosen ? KeyMark.wrong : KeyMark.none;
-  }
-
   @override
-  Widget build(BuildContext context) {
-    final options = widget.question.options;
-    return Column(
-      spacing: 12,
-      children: [
-        Expanded(
-          child: Center(
-            child: PictureFrame(
-              child: SpotlightView(
-                question: widget.question,
-                shownMs: widget.answeringMs,
-                lessMotion: widget.lessMotion,
-                isLit: widget.phase == QuestionPhase.feedback,
-              ),
+  Widget build(BuildContext context) => Column(
+    spacing: 12,
+    children: [
+      Expanded(
+        child: Center(
+          child: PictureFrame(
+            child: SpotlightView(
+              question: widget.question,
+              shownMs: widget.answeringMs,
+              lessMotion: widget.lessMotion,
+              isLit: widget.phase == QuestionPhase.feedback,
             ),
           ),
         ),
-        widget.ask,
-        Column(
-          spacing: 9,
-          children: [
-            for (var first = 0; first < options.length; first += _perRow)
-              SizedBox(
-                height: 48,
-                child: Row(
-                  spacing: 8,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    for (final object in options.skip(first).take(_perRow))
-                      Expanded(child: _key(object)),
-                  ],
-                ),
-              ),
-          ],
-        ),
-      ],
-    );
+      ),
+      widget.ask,
+      ObjectKeys(
+        question: widget.question,
+        chosen: _chosen,
+        isOver: widget.phase == QuestionPhase.feedback,
+        onChosen: widget.phase == QuestionPhase.answer ? _choose : null,
+      ),
+    ],
+  );
+}
+
+/// A key for each name that the object in the dark could have.
+class ObjectKeys extends StatelessWidget {
+  const new({
+    required this.question,
+    required this.chosen,
+    required this.isOver,
+    required this.onChosen,
+    super.key,
+  });
+
+  static const _perRow = 3;
+
+  final SpotlightQuestion question;
+
+  /// What the player tapped.
+  final HiddenObject? chosen;
+
+  /// Whether the right answer is on show.
+  final bool isOver;
+
+  /// Null while a tap does nothing.
+  final ValueChanged<HiddenObject>? onChosen;
+
+  KeyMark _markOf(HiddenObject object) {
+    if (!isOver) return KeyMark.none;
+    if (object == question.object) return KeyMark.right;
+    return object == chosen ? KeyMark.wrong : KeyMark.none;
   }
 
-  Widget _key(HiddenObject object) => AnswerKey(
+  @override
+  Widget build(BuildContext context) => Column(
+    spacing: 9,
+    children: [
+      for (var first = 0; first < question.options.length; first += _perRow)
+        SizedBox(
+          height: 48,
+          child: Row(
+            spacing: 8,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final object in question.options.skip(first).take(_perRow))
+                Expanded(child: _key(context, object)),
+            ],
+          ),
+        ),
+    ],
+  );
+
+  Widget _key(BuildContext context, HiddenObject object) => AnswerKey(
     label: object.title,
     area: Area.visual,
     mark: _markOf(object),
-    onTap: widget.phase == QuestionPhase.answer ? () => _choose(object) : null,
+    onTap: onChosen == null ? null : () => onChosen!(object),
     child: (ink) => Padding(
       padding: const EdgeInsets.symmetric(horizontal: 6),
       child: FittedBox(

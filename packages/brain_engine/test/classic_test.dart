@@ -34,14 +34,31 @@ int _workOut(String sum) {
   return value;
 }
 
+/// Every way to give each of the [shapes] a weight from 1 to 20.
+Iterable<Map<Shape, int>> _allWeights(List<Shape> shapes) sync* {
+  if (shapes.isEmpty) {
+    yield const {};
+    return;
+  }
+  for (final rest in _allWeights(shapes.sublist(1))) {
+    for (var weight = 1; weight <= 20; weight++) {
+      yield {...rest, shapes.first: weight};
+    }
+  }
+}
+
 void main() {
   final steps = [for (var step = firstStep; step <= lastStep; step++) step];
 
-  test('each area has two exercises', () {
+  test('each area has four exercises, and two of them open later', () {
     expect({...Exercise.areasInOrder}, {...Area.values});
     for (final area in Area.values) {
-      expect(Exercise.of(area), hasLength(2));
+      expect(
+        [for (final exercise in Exercise.of(area)) exercise.opensAt],
+        [0, 0, 200, 400],
+      );
     }
+    expect(Exercise.steps, [200, 400]);
     for (final exercise in Exercise.values) {
       expect(Exercise.fromKey(exercise.key), exercise);
     }
@@ -231,6 +248,214 @@ void main() {
     }
   });
 
+  test('one kind of leaf falls most', () {
+    const gaps = [3, 2, 3, 2, 2, 1, 2, 2, 1, 1, 1, 1];
+    for (final step in steps) {
+      final answers = <LeafKind>{};
+      final first = <bool>{};
+      for (final task in _tasks<LeavesTask>(Exercise.leaves, step)) {
+        final counts = [for (final kind in task.kinds) task.countOf(kind)]
+          ..sort();
+        expect(counts.first, greaterThan(0));
+        expect(
+          counts.last - counts[counts.length - 2],
+          gaps[step - 1],
+          reason: '$task',
+        );
+        expect(task.countOf(task.answer), counts.last);
+        expect(task.showMs, inInclusiveRange(2700, 6700));
+        for (final leaf in task.leaves) {
+          expect(leaf.x - leaf.swing.abs(), greaterThan(-50));
+          expect(leaf.x + leaf.swing.abs(), lessThan(1050));
+        }
+        answers.add(task.answer);
+        first.add(task.leaves.first.kind == task.answer);
+      }
+      expect(answers, hasLength(LeafKind.values.length));
+      expect(first, hasLength(2));
+    }
+  });
+
+  test('phone numbers get longer', () {
+    const lengths = [4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9];
+    for (final step in steps) {
+      for (final task in _tasks<PhoneTask>(Exercise.phone, step)) {
+        expect(task.digits, hasLength(lengths[step - 1]));
+        expect(task.digits, isNot(startsWith('0')));
+      }
+    }
+  });
+
+  test('boxes stand on each other in colours to choose from', () {
+    const counts = [3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9];
+    for (final step in steps) {
+      for (final task in _tasks<BoxesTask>(Exercise.boxes, step)) {
+        expect(task.boxes, hasLength(counts[step - 1]));
+        expect(task.rows.reduce((a, b) => a + b), counts[step - 1]);
+        // No row is wider than the one it stands on.
+        for (var row = 1; row < task.rows.length; row++) {
+          expect(task.rows[row], lessThanOrEqualTo(task.rows[row - 1]));
+        }
+        expect(task.boxes.every(task.colours.contains), isTrue);
+        expect({...task.boxes}.length, greaterThanOrEqualTo(2));
+        for (final tint in Tint.values) {
+          expect(
+            task.boxes.where((box) => box == tint).length,
+            lessThanOrEqualTo(3),
+          );
+        }
+      }
+    }
+  });
+
+  test('one alien has the answer', () {
+    const counts = [3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5];
+    for (final step in steps) {
+      final places = <int>{};
+      for (final task in _tasks<AliensTask>(Exercise.aliens, step)) {
+        expect(task.numbers, hasLength(counts[step - 1]));
+        expect({...task.numbers}, hasLength(counts[step - 1]));
+        expect(task.numbers.every((number) => number > 0), isTrue);
+        expect(task.answer, _workOut(task.sum), reason: '$task');
+        places.add(task.place);
+        // Half a sum isn't enough for a large answer.
+        if (task.answer > 20) {
+          expect(
+            task.numbers.where((one) => one % 10 == task.answer % 10),
+            hasLength(2),
+          );
+        }
+      }
+      expect(places, hasLength(counts[step - 1]));
+    }
+  });
+
+  test('the numbers on a train never add up to less than 1', () {
+    const counts = [3, 3, 3, 4, 4, 5, 5, 5, 6, 6, 7, 7];
+    const minus = [0, 0, 0, 0, 1, 1, 2, 2, 2, 2, 2, 3];
+    for (final step in steps) {
+      for (final task in _tasks<TrainTask>(Exercise.train, step)) {
+        expect(task.numbers, hasLength(counts[step - 1]));
+        expect(
+          task.numbers.where((number) => number < 0),
+          hasLength(minus[step - 1]),
+        );
+        var total = 0;
+        for (final number in task.numbers) {
+          total += number;
+          expect(total, greaterThan(0));
+        }
+        expect(task.answer, total);
+        expect(task.answer, lessThan(1000));
+      }
+    }
+  });
+
+  test('every wagon passes, and the last one stops in the middle', () {
+    const task = TrainTask(step: 1, numbers: [3, 5, 2], eachMs: 1000);
+    const middle = TrainTask.wagonsInSight / 2;
+    for (var wagon = 0; wagon < 3; wagon++) {
+      // From beyond the right edge until it has passed the middle.
+      expect(task.placeOf(wagon, 0), greaterThan(TrainTask.wagonsInSight));
+      expect(task.placeOf(wagon, task.showMs * 1.0), lessThan(middle - 0.9));
+    }
+    expect(task.placeOf(3, task.showMs * 1.0), closeTo(middle, 0.001));
+    expect(task.placeOf(3, task.showMs * 2.0), closeTo(middle, 0.001));
+  });
+
+  test('the scales have one answer', () {
+    const counts = [1, 1, 1, 1, 2, 2, 2, 2, 3, 2, 3, 3];
+    for (final step in steps) {
+      for (final task in _tasks<WeightsTask>(
+        Exercise.weights,
+        step,
+      ).take(300)) {
+        expect(task.scales, hasLength(counts[step - 1]), reason: '$task');
+        expect(task.answer, inInclusiveRange(1, 12));
+        expect(task.scales.every((one) => one.tilt == Tilt.level), isTrue);
+        final shapes = {
+          for (final scales in task.scales)
+            for (final pan in [scales.left, scales.right]) ...pan.shapes,
+        }.toList();
+        final fits = _allWeights(shapes)
+            .where(
+              (weights) => task.scales.every(
+                (one) => one.left.weight(weights) == one.right.weight(weights),
+              ),
+            )
+            .map((weights) => weights[task.asked])
+            .toSet();
+        expect(fits, {task.answer}, reason: '$task');
+      }
+    }
+  });
+
+  test('one picture breaks the rule, and no other one stands out', () {
+    /// How often each value comes, from the rarest.
+    List<int> split(Iterable<Object?> values) {
+      final counts = <Object?, int>{};
+      for (final value in values) {
+        counts[value] = (counts[value] ?? 0) + 1;
+      }
+      return [...counts.values]..sort();
+    }
+
+    for (final step in steps) {
+      final answers = <int>{};
+      final rules = <OddRule>{};
+      for (final task in _tasks<OddTask>(Exercise.odd, step)) {
+        final OddTask(:pictures, :rule, :answer) = task;
+        expect(pictures, hasLength(OddTask.count));
+        answers.add(answer);
+        rules.add(rule);
+        final odd = pictures[answer];
+        // What each rule looks at.
+        final traits = {
+          'shape': [for (final one in pictures) one.form],
+          'colour': [for (final one in pictures) one.tint],
+          'mirror': [for (final one in pictures) one.isMirrored],
+        };
+        final own = switch (rule) {
+          OddRule.shape => 'shape',
+          OddRule.colour => 'colour',
+          OddRule.turned => 'mirror',
+          _ => null,
+        };
+        for (final MapEntry(key: trait, value: values) in traits.entries) {
+          if (trait == own) {
+            expect(split(values), [1, 4], reason: '$task');
+            final [a, b, ...] = [...values]..removeAt(answer);
+            expect(a, b);
+            expect(values[answer], isNot(a));
+          } else {
+            // Nobody could take another picture for the odd one.
+            expect(split(values), isNot([1, 4]), reason: '$task');
+          }
+        }
+        switch (rule) {
+          case OddRule.pairs || OddRule.mirrored:
+            Object pair(OddPicture one) => (one.form, one.tint, one.isMirrored);
+            final pairs = [for (final one in pictures) pair(one)];
+            expect(split(pairs), [1, 2, 2], reason: '$task');
+            expect(pairs.where((one) => one == pair(odd)), hasLength(1));
+          case OddRule.dots:
+            for (final one in pictures) {
+              expect(one.dots == one.form.corners, one != odd);
+            }
+          case _:
+            expect(pictures.every((one) => one.dots == 0), isTrue);
+        }
+        // A picture that looks the same in a mirror can't break that rule.
+        if (rule == OddRule.turned || rule == OddRule.mirrored) {
+          expect(odd.form.hasSides, isTrue);
+          expect({for (final one in pictures) one.turn}.length, greaterThan(3));
+        }
+      }
+      expect(answers, hasLength(OddTask.count));
+      expect(rules, hasLength(step <= 4 ? 2 : 1));
+    }
+  });
+
   group('Sliding tiles', () {
     test('slide in line with the hole', () {
       expect(SliderTask.canSlide(SliderTask.solved, 0), isFalse);
@@ -352,37 +577,131 @@ void main() {
           wrongCount: 1,
         );
 
-    test('a day has one exercise from each area', () {
-      const progress = ClassicProgress();
-      final pairs = <String>{};
+    /// The [progress] after all four rounds of [day], with the same points in
+    /// each.
+    ClassicProgress playDay(ClassicProgress progress, Day day, int score) =>
+        progress
+            .exercisesOn(day)
+            .fold(
+              progress,
+              (progress, exercise) =>
+                  progress.afterRound(round(exercise, score), day: day),
+            );
+
+    test('a day has one exercise from each area, and never the same twice', () {
+      var progress = const ClassicProgress();
+      final firsts = <String>{};
       for (var i = 0; i < 60; i++) {
         final exercises = progress.exercisesOn(day + i);
         expect([for (final one in exercises) one.area], Exercise.areasInOrder);
         expect(progress.exercisesOn(day + i), exercises);
-        pairs.add(exercises.map((one) => one.key).join(' '));
+        // Nobody plays every day.
+        if (i % 7 != 3) {
+          final next = playDay(progress, day + i, 100);
+          expect(next.exercisesOn(day + i), exercises);
+          expect({
+            ...exercises,
+            ...next.exercisesOn(day + (i + 1)),
+          }, hasLength(8));
+          progress = next;
+        }
+        firsts.add(
+          const ClassicProgress()
+              .exercisesOn(day + i)
+              .map((one) => one.key)
+              .join(' '),
+        );
       }
-      // Both exercises of an area come within two days.
-      final first = Day(2027, 1, 1);
-      for (var i = (first - Day(2026, 1, 1)) % 2; i < 60; i += 2) {
-        expect({
-          ...progress.exercisesOn(first + i),
-          ...progress.exercisesOn(first + (i + 1)),
-        }, hasLength(8));
+      // New players don't all start with the same four.
+      expect(firsts.length, greaterThan(8));
+    });
+
+    test('the brain rating grows towards the average of a day', () {
+      var progress = const ClassicProgress();
+      expect(progress.rating, 0);
+      expect(progress.nextUnlock, 200);
+      final unlocked = <int, int>{};
+      for (var i = 0; i < 14; i++) {
+        final before = progress.rating;
+        progress = playDay(progress, day + i, 480);
+        expect(progress.rating, closeTo(before + 0.15 * (480 - before), 1e-9));
+        expect(progress.ratingBefore(day + i), before);
+        expect(progress.ratingBefore(day + (i + 1)), progress.rating);
+        final news = progress.unlockedOn(day + i);
+        if (news.isNotEmpty) {
+          expect({for (final one in news) one.area}, hasLength(4));
+          unlocked[i + 1] = news.first.opensAt;
+          // They are the exercises of the next day.
+          expect({...progress.exercisesOn(day + (i + 1))}, {...news});
+          expect(news.every(progress.isUnlocked), isTrue);
+        }
       }
-      expect(pairs.length, greaterThan(8));
+      expect(unlocked, {4: 200, 12: 400});
+      expect(progress.nextUnlock, isNull);
+      expect(Exercise.values.every(progress.isUnlocked), isTrue);
+      expect(progress.ratings, hasLength(14));
+      // A bad day doesn't take anything away.
+      final rating = progress.rating;
+      progress = playDay(progress, day + 20, 0);
+      expect(progress.rating, rating);
+      expect(progress.unlockedOn(day + 20), isEmpty);
+      // An older day that is saved later still comes in its place.
+      expect(
+        [...playDay(progress, day + 16, 900).ratings.keys],
+        [for (var i = 0; i < 14; i++) day + i, day + 16, day + 20],
+      );
+    });
+
+    test('all four exercises of an area take turns once they are open', () {
+      var progress = const ClassicProgress();
+      for (var i = 0; i < 15; i++) {
+        progress = playDay(progress, day + i, 600);
+      }
+      final gaps = <int>{};
+      final last = <Exercise, int>{};
+      for (var i = 15; i < 215; i++) {
+        progress = playDay(progress, day + i, 600);
+        for (final one in progress.exercisesOn(day + i)) {
+          if (last[one] case final before?) gaps.add(i - before);
+          last[one] = i;
+        }
+      }
+      expect(last, hasLength(16));
+      expect(gaps, everyElement(greaterThan(2)));
+      expect(gaps, everyElement(lessThan(15)));
+      expect(gaps.length, greaterThan(2));
+    });
+
+    test('one card a day can be swapped', () {
+      const empty = ClassicProgress();
+      final planned = empty.exercisesOn(day);
+      final other = empty.swapsFor(planned[1], day).single;
+      expect(other.area, planned[1].area);
+      expect(other, isNot(planned[1]));
+      final swapped = empty.swapping(other, day);
+      expect(swapped.exercisesOn(day), [
+        planned[0],
+        other,
+        planned[2],
+        planned[3],
+      ]);
+      for (final exercise in swapped.exercisesOn(day)) {
+        expect(swapped.swapsFor(exercise, day), isEmpty);
+      }
+      expect(swapped.swapsFor(planned.first, day + 1), hasLength(1));
+      // A card that was played stays, and the others can still be swapped.
+      final played = empty.afterRound(round(planned.first, 100), day: day);
+      expect(played.swapsFor(planned.first, day), isEmpty);
+      expect(played.swapsFor(planned[1], day), hasLength(1));
     });
 
     test('an exercise that was played stays in its day', () {
       const empty = ClassicProgress();
       final planned = empty.exercisesOn(day).first;
-      final other = Exercise.of(planned.area)
-          .firstWhere((one) => one != planned);
+      final other = empty.swapsFor(planned, day).single;
       final progress = empty.afterRound(round(other, 100), day: day);
       expect(progress.exercisesOn(day).first, other);
-      expect(
-        progress.exercisesOn(day + 2).first,
-        empty.exercisesOn(day + 2).first,
-      );
+      expect(progress.exercisesOn(day + 1).first, planned);
     });
 
     test('a day is finished after four rounds', () {

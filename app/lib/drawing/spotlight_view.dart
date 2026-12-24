@@ -67,7 +67,7 @@ class SpotlightView extends StatelessWidget {
   final SpotlightQuestion question;
 
   /// How long the light has been on.
-  final ValueListenable<int> shownMs;
+  final ValueListenable<num> shownMs;
 
   /// Whether the light fades from stop to stop instead of moving.
   final bool lessMotion;
@@ -114,7 +114,7 @@ class _SpotlightPainter extends CustomPainter {
   }) : super(repaint: shownMs);
 
   final SpotlightQuestion question;
-  final ValueListenable<int> shownMs;
+  final ValueListenable<num> shownMs;
   final bool lessMotion;
 
   /// How far the light has opened over the whole picture, from 0 to 1.
@@ -169,7 +169,7 @@ class _SpotlightPainter extends CustomPainter {
     canvas.restore();
   }
 
-  (Offset, double) _lightAt(int ms) {
+  (Offset, double) _lightAt(num ms) {
     if (!lessMotion) {
       final (x, y) = question.lightAt(ms);
       return (Offset(x, y), 1);

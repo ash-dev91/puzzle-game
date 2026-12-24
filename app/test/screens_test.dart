@@ -483,12 +483,8 @@ void main() {
       });
 
       for (final exercise in [
-        Exercise.windows,
-        Exercise.web,
-        Exercise.stars,
-        Exercise.shapes,
-        Exercise.clocks,
-        Exercise.slider,
+        for (final exercise in Exercise.values)
+          if (exercise != Exercise.balls && exercise != Exercise.sums) exercise,
       ]) {
         testWidgets('the hardest Classic ${exercise.key}', (tester) async {
           final app = await open(tester);
@@ -499,21 +495,24 @@ void main() {
           await show(
             tester,
             app,
-            WallTheme(
-              child: Scaffold(
-                body: Ground(
-                  child: SafeArea(
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 170, 16, 16),
-                      child: ListenableBuilder(
-                        listenable: clock,
-                        builder: (context, _) => ClassicBoard(
-                          task: task,
-                          clock: clock,
-                          onAnswer: (right, [_]) {
-                            isRight = right;
-                            clock.finish(lengthMs: 9000);
-                          },
+            MediaQuery.withClampedTextScaling(
+              maxScaleFactor: 1.2,
+              child: WallTheme(
+                child: Scaffold(
+                  body: Ground(
+                    child: SafeArea(
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 170, 16, 16),
+                        child: ListenableBuilder(
+                          listenable: clock,
+                          builder: (context, _) => ClassicBoard(
+                            task: task,
+                            clock: clock,
+                            onAnswer: (right, [_]) {
+                              isRight = right;
+                              clock.finish(lengthMs: 9000);
+                            },
+                          ),
                         ),
                       ),
                     ),
