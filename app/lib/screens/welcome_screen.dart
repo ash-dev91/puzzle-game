@@ -1,4 +1,3 @@
-import 'package:brain_crown/data/providers.dart';
 import 'package:brain_crown/drawing/brain_view.dart';
 import 'package:brain_crown/flow/game.dart';
 import 'package:brain_crown/flow/welcome_game.dart';
@@ -101,7 +100,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
             children: [
               const LanguageButton(),
               TextButton(
-                onPressed: () => _finishWelcome(context, ref),
+                onPressed: () => context.go('/welcome/name'),
                 child: Text(
                   say('Skip', 'تخطٍّ'),
                   style: text.bodyLarge!.copyWith(color: Palette.quietText),
@@ -189,14 +188,6 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
   }
 }
 
-void _finishWelcome(BuildContext context, WidgetRef ref) {
-  final settings = ref.read(settingsProvider);
-  ref
-      .read(settingsProvider.notifier)
-      .change(settings.copyWith(isWelcomed: true));
-  context.go('/');
-}
-
 /// One easy question from each area.
 class WelcomeTryScreen extends ConsumerWidget {
   const new({super.key});
@@ -253,7 +244,7 @@ class _Ready extends ConsumerWidget {
         const PageGap(),
         BigButton(
           label: say('Go to my brain', 'إلى عقلي'),
-          onPressed: () => _finishWelcome(context, ref),
+          onPressed: () => context.go('/welcome/name'),
         ),
       ],
     );

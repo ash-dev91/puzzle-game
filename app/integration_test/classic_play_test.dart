@@ -18,6 +18,7 @@ void main() {
     await game.main();
     await play(tester, const Duration(seconds: 1));
     await press(tester, 'Skip');
+    await press(tester, 'Go on without a name');
     final app = ProviderScope.containerOf(
       tester.element(find.byType(BrainCrownApp)),
     );

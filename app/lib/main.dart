@@ -2,6 +2,9 @@ import 'dart:async';
 import 'dart:ui' as ui;
 
 import 'package:brain_crown/app.dart';
+import 'package:brain_crown/data/account/accounts.dart';
+import 'package:brain_crown/data/account/firebase_accounts.dart';
+import 'package:brain_crown/data/account/sync.dart';
 import 'package:brain_crown/data/database.dart';
 import 'package:brain_crown/data/providers.dart';
 import 'package:brain_crown/data/reminders.dart';
@@ -26,6 +29,7 @@ Future<void> main() async {
     AppDatabase(),
     sounds: sounds,
     reminders: Reminders(),
+    accounts: FirebaseAccounts.open(),
     brainShader: await ui.FragmentProgram.fromAsset(
       'shaders/living_brain.frag',
     ),
@@ -42,6 +46,7 @@ Future<ProviderContainer> openGame(
   AppDatabase database, {
   SoundPlayer? sounds,
   Reminders? reminders,
+  Accounts? accounts,
   ui.FragmentProgram? brainShader,
   DateTime Function() clock = DateTime.now,
   List<Override> extraOverrides = const [],
@@ -55,6 +60,13 @@ Future<ProviderContainer> openGame(
       savedSettingsProvider.overrideWithValue(settings),
       soundPlayerProvider.overrideWithValue(sounds),
       remindersProvider.overrideWithValue(reminders),
+      accountsProvider.overrideWithValue(accounts),
+      isPlayingProvider.overrideWith(
+        (ref) =>
+            () => isGame(
+              ref.read(routerProvider).routerDelegate.currentConfiguration.uri,
+            ),
+      ),
       brainShaderProvider.overrideWithValue(brainShader),
       clockProvider.overrideWithValue(clock),
       ...extraOverrides,
@@ -62,8 +74,24 @@ Future<ProviderContainer> openGame(
   );
   container.read(progressProvider.notifier).settleAfterRestart();
   if (reminders != null) _keepReminders(container, reminders);
+  if (accounts != null) _keepSynced(container);
   return container;
 }
+
+/// Meets the account when the game opens, comes back and goes away, and when a
+/// game ends. Changes in between go out by themselves.
+void _keepSynced(ProviderContainer container) =>
+    container.listen(_syncTimesProvider, (_, _) {});
+
+final _syncTimesProvider = Provider<void>((ref) {
+  final sync = ref.watch(syncProvider.notifier);
+  final lifecycle = AppLifecycleListener(onShow: sync.sync, onHide: sync.sync);
+  final pages = ref.watch(routerProvider).routerDelegate
+    ..addListener(sync.resume);
+  ref
+    ..onDispose(lifecycle.dispose)
+    ..onDispose(() => pages.removeListener(sync.resume));
+});
 
 /// Sets the phone's reminders now and whenever they change. Without this at
 /// every start, they would run out for a player who opens the game but

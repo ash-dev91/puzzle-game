@@ -1,7 +1,7 @@
 
 ## This app: Brain Crown, a brain-training game
 
-It is in English and Arabic, works offline, and has no account, no ads and nothing to
+It is in English and Arabic, works offline and without an account, and has no ads and nothing to
 pay. It has one look for everyone, a classroom with a chalkboard and a moving
 professor, so the light and dark themes change nothing. The spelling is British
 (colour, practise, licence).
@@ -12,7 +12,8 @@ the professor or a metal bar covers something.
 
 The parts of the game:
 
-- Welcome pages for new players, which they can skip.
+- Welcome pages for new players, which they can skip. On the last one the
+  professor asks for a name, which is optional. He uses it on some pages.
 - Today's test: 20 questions in four areas (Logic, Calculation, Memory, Visual).
   It ends with a brain and a crown on the strongest area.
 - Practice: twelve puzzles, 8 questions at a time. Logic and Visual have four

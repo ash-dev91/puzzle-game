@@ -254,7 +254,7 @@ class _ScorePageState extends ConsumerState<ScorePage>
                 spacing: 4,
                 children: [
                   Text(
-                    _praise,
+                    calling(ref.read(progressProvider).name, _praise),
                     textAlign: TextAlign.center,
                     style: text.headlineSmall!.copyWith(
                       color: Palette.background,

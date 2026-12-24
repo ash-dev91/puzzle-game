@@ -256,6 +256,7 @@ void main() {
       await play(tester, const Duration(milliseconds: 2100));
     }
     await press(tester, 'Go to my brain');
+    await press(tester, 'Go on without a name');
     expect(find.text('Start today’s test'), findsOneWidget);
     expect(app.read(progressProvider).growth, 0);
 
@@ -391,7 +392,7 @@ void main() {
     final app = await openApp(tester, newDatabase(), clock: clock.call);
     app.read(routerProvider).go('/settings');
     await play(tester, const Duration(milliseconds: 600));
-    expect(find.text('Licences'), findsOneWidget);
+    expect(find.text('Privacy policy'), findsOneWidget);
     expect(find.text('Send my results'), findsNothing);
   });
 

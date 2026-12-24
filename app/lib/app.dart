@@ -1,6 +1,8 @@
+import 'package:brain_crown/data/account/accounts.dart';
 import 'package:brain_crown/data/providers.dart';
 import 'package:brain_crown/language.dart';
 import 'package:brain_crown/name.dart';
+import 'package:brain_crown/screens/account_screen.dart';
 import 'package:brain_crown/screens/area_screen.dart';
 import 'package:brain_crown/screens/calendar_screen.dart';
 import 'package:brain_crown/screens/challenge_screen.dart';
@@ -11,6 +13,7 @@ import 'package:brain_crown/screens/daily_test_screen.dart';
 import 'package:brain_crown/screens/duel_screen.dart';
 import 'package:brain_crown/screens/home_screen.dart';
 import 'package:brain_crown/screens/medals_screen.dart';
+import 'package:brain_crown/screens/name_screen.dart';
 import 'package:brain_crown/screens/practice_screen.dart';
 import 'package:brain_crown/screens/practise_screen.dart';
 import 'package:brain_crown/screens/privacy_page.dart';
@@ -21,6 +24,7 @@ import 'package:brain_crown/screens/trial_screen.dart';
 import 'package:brain_crown/screens/welcome_screen.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:brain_crown/widgets/british_words.dart';
+import 'package:brain_crown/widgets/busy.dart';
 import 'package:brain_engine/brain_engine.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -36,6 +40,15 @@ Exercise? _exerciseOf(GoRouterState state) =>
 
 ChallengeCode? _friendOf(GoRouterState state) =>
     ChallengeCode.tryParse(state.uri.queryParameters['friend'] ?? '');
+
+/// Whether the page at [address] is a game that is being played, or leads
+/// straight into one.
+bool isGame(Uri address) => switch (address.pathSegments) {
+  ['welcome', 'try'] || ['test' || 'classic', ...] => true,
+  ['practise', _, 'practice' || 'trial', ...] => true,
+  ['challenge', 'play', ...] => true,
+  _ => false,
+};
 
 /// A new language gets a new router, so that every screen is built again.
 final routerProvider = Provider<GoRouter>((ref) {
@@ -54,6 +67,10 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: 'try',
             builder: (context, state) => const WelcomeTryScreen(),
+          ),
+          GoRoute(
+            path: 'name',
+            builder: (context, state) => const NameScreen(),
           ),
         ],
       ),
@@ -199,6 +216,12 @@ final routerProvider = Provider<GoRouter>((ref) {
             builder: (context, state) => const SettingsScreen(),
             routes: [
               GoRoute(
+                path: 'account',
+                redirect: (context, state) =>
+                    ref.read(accountsProvider) == null ? '/settings' : null,
+                builder: (context, state) => const AccountScreen(),
+              ),
+              GoRoute(
                 path: 'privacy',
                 builder: (context, state) => const PrivacyPage(),
               ),
@@ -241,7 +264,10 @@ class BrainCrownApp extends ConsumerWidget {
               lessMotion || MediaQuery.disableAnimationsOf(context),
         ),
         // Screens fade into this colour, not into black.
-        child: ColoredBox(color: Palette.background, child: screen),
+        child: ColoredBox(
+          color: Palette.background,
+          child: BusyCover(child: screen!),
+        ),
       ),
     );
   }

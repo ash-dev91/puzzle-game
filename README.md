@@ -92,6 +92,29 @@ wrong one makes it two steps easier. A round starts at the step that the
 player's earlier rounds have shown. How many right answers fill a round, in
 `exercise.dart`, is a first guess.
 
+## Accounts
+
+A player can sign in with Google in Settings, so that their progress is saved
+online and follows them to another phone. The game works fully without that.
+
+- `app/lib/data/account/sync.dart` decides when the phone and the account meet,
+  and `merge.dart` puts the two together. Nothing that was won on either phone
+  gets lost, and growth never counts twice.
+- Each account has one document in Firestore, `saves/<account id>`. It holds the
+  text from `progress_text.dart`. Raise the version there when the game gets a
+  new puzzle, exercise or badge.
+- `firebase/firestore.rules` lets players reach only their own save. After a
+  change, publish it in the Firebase console, under Firestore > Rules.
+- `firebase_config.dart` names the Firebase project. Its values are in every copy
+  of the game and are not secret.
+- Google sign-in works only in builds whose key has its SHA-1 fingerprint in the
+  Firebase console. That includes the key that Google Play signs with.
+- `store/delete-account.md` is the page that Google Play links to for deleting an
+  account.
+
+There are no accounts on iPhones yet. Apple also asks for "Sign in with Apple"
+there.
+
 ## Run it
 
 You need Flutter 3.50.4.

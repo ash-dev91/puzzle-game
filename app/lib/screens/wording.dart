@@ -86,6 +86,17 @@ String askFor(
   _ => throw ArgumentError.value(question, 'question'),
 };
 
+/// Puts the [name] of the player into [words], such as `Well done, Ada!`.
+/// Arabic calls people with a word of its own.
+String calling(String? name, String words) {
+  if (name == null) return words;
+  // Names in other scripts must not move the marks around them.
+  final apart = '\u2068$name\u2069';
+  final mark = RegExp(r'[!?؟.]$').stringMatch(words) ?? '';
+  final start = words.substring(0, words.length - mark.length);
+  return say('$start, $apart$mark', '$start يا $apart$mark');
+}
+
 /// What a Visual question counts, for example `blue birds`.
 String countedThings(VisualQuestion question) {
   final kinds = [

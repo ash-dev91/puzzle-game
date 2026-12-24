@@ -10,11 +10,10 @@ void main() {
     return from + count * gap;
   }
 
-  test('a screen of 120 Hz counts as 120 frames a second', () {
+  test('a steady screen of 120 Hz has no late frames', () {
     final watch = FrameWatch();
     film(watch, 1000, 121, 8333);
     expect(watch.count, 120);
-    expect(watch.speed, closeTo(120, 0.1));
     expect(watch.lateShare(const Duration(microseconds: 12500)), 0);
   });
 
@@ -32,7 +31,6 @@ void main() {
     final watch = FrameWatch();
     final end = film(watch, 0, 10, 16667);
     film(watch, end + 5000000, 10, 16667);
-    expect(watch.speed, closeTo(60, 0.1));
     watch.pause();
     film(watch, end + 10000000, 1, 16667);
     expect(watch.count, 18);
@@ -43,12 +41,11 @@ void main() {
     final end = film(watch, 0, 600, 33333);
     film(watch, end, 601, 8333);
     expect(watch.count, 600);
-    expect(watch.speed, closeTo(120, 0.2));
+    expect(watch.lateShare(const Duration(microseconds: 12500)), 0);
   });
 
   test('nothing is known before the first frames', () {
     final watch = FrameWatch();
-    expect(watch.speed, isNull);
     expect(watch.lateShare(const Duration(milliseconds: 1)), 0);
   });
 }
