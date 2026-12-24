@@ -100,6 +100,7 @@ void main() {
     '/medals',
     '/challenge',
     '/settings',
+    '/settings/privacy',
     '/classic',
     '/classic/exercises',
     '/classic/exercises/balls',

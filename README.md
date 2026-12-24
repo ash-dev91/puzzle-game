@@ -4,16 +4,13 @@ An offline brain-training game for Android and iPhone, made with Flutter. Each
 day has one short test of logic, calculation, memory and visual puzzles. It ends
 with your brain and a crown on your strongest area.
 
-"Brain Crown" is a placeholder name. `app/lib/name.dart` lists every place to
-change it.
-
 ## Parts
 
 | Folder | What it holds |
 | --- | --- |
 | `packages/brain_engine` | The rules: puzzles, scoring, growth and streaks. No Flutter. |
 | `app` | The screens, drawings, sounds and saved progress. |
-| `store` | Words and pictures for Google Play, and a draft privacy page. |
+| `store` | Words and pictures for Google Play. |
 | `testers` | Who the AI testers are, and what they look for. |
 | `.github/workflows` | Tests and an Android install file for every change. |
 
@@ -129,7 +126,24 @@ Every change builds an install file. Open the Releases page and download
 
 Test builds share the key in `app/android/app/testing.keystore`, so a new one
 installs over the last one and keeps your progress. This key is public to anyone
-with the code. Google Play needs a separate, private key.
+with the code. Google Play has a separate, private key.
+
+## Build the file for Google Play
+
+```sh
+app/tool/build_for_play.sh test
+```
+
+It makes `app/build/app/outputs/bundle/release/app-release.aab`, signed with the
+private upload key. The script says where the key has to be. The closed test on
+Google Play gets `test`, and the shop gets `public`.
+
+Google Play signs the game again with its own key, so it can't install over a
+test build from the Releases page. Remove the test build first.
+
+`app/assets/privacy.md` is both the page in the game and the public
+[privacy policy](https://github.com/ash-dev91/puzzle-game/blob/HEAD/app/assets/privacy.md)
+that Google Play links to.
 
 ## Find out if the areas are equally hard
 

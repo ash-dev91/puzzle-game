@@ -3,6 +3,14 @@
 The first number stays 0 until the game is in the stores. The second goes up
 with every stage or large change.
 
+## 0.8.1
+
+December 24, 2026.
+
+The version for the closed test on Google Play.
+
+- Settings has the privacy policy of the game.
+
 ## 0.8.0
 
 December 24, 2026.

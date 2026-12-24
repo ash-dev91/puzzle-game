@@ -1,8 +1,14 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
+
+// Only the file for Google Play has the private key, see
+// app/tool/build_for_play.sh.
+val signForPlay = providers.gradleProperty("signForPlay").isPresent
 
 android {
     namespace = "com.braincrown.brain_crown"
@@ -18,8 +24,7 @@ android {
     }
 
     defaultConfig {
-        // A placeholder until the game has its final name. It can't change after
-        // the first release on Google Play.
+        // It can't change after the first release on Google Play.
         applicationId = "com.braincrown.brain_crown"
         // Android 11.
         minSdk = 30
@@ -38,6 +43,16 @@ android {
             keyAlias = "testing"
             keyPassword = "android"
         }
+        if (signForPlay) {
+            create("play") {
+                val key = Properties()
+                rootProject.file("key.properties").inputStream().use(key::load)
+                storeFile = file(key.getProperty("storeFile"))
+                storePassword = key.getProperty("storePassword")
+                keyAlias = key.getProperty("keyAlias")
+                keyPassword = key.getProperty("keyPassword")
+            }
+        }
     }
 
     buildTypes {
@@ -45,7 +60,8 @@ android {
             signingConfig = signingConfigs.getByName("testing")
         }
         release {
-            signingConfig = signingConfigs.getByName("testing")
+            signingConfig =
+                signingConfigs.getByName(if (signForPlay) "play" else "testing")
         }
     }
 

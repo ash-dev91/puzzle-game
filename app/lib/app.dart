@@ -12,6 +12,7 @@ import 'package:brain_crown/screens/home_screen.dart';
 import 'package:brain_crown/screens/medals_screen.dart';
 import 'package:brain_crown/screens/practice_screen.dart';
 import 'package:brain_crown/screens/practise_screen.dart';
+import 'package:brain_crown/screens/privacy_page.dart';
 import 'package:brain_crown/screens/report_screen.dart';
 import 'package:brain_crown/screens/result_screen.dart';
 import 'package:brain_crown/screens/settings_screen.dart';
@@ -193,6 +194,12 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: 'settings',
             builder: (context, state) => const SettingsScreen(),
+            routes: [
+              GoRoute(
+                path: 'privacy',
+                builder: (context, state) => const PrivacyPage(),
+              ),
+            ],
           ),
         ],
       ),

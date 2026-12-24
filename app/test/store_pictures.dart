@@ -160,15 +160,17 @@ void main() {
     );
   });
 
-  for (final (size, path) in [
-    (512.0, '${folder.path}/icon.png'),
-    (1024.0, 'ios/Runner/Assets.xcassets/AppIcon.appiconset/icon.png'),
+  for (final (size, path, isSolid) in [
+    // Google Play asks for see-through dots here, even if there are none.
+    (512.0, '${folder.path}/icon.png', false),
+    (1024.0, 'ios/Runner/Assets.xcassets/AppIcon.appiconset/icon.png', true),
   ]) {
     test('icon of ${size.round()}', () async {
       await _draw(
         Size.square(size),
         File(path),
         (canvas) => _paintIcon(canvas, size),
+        isSolid: isSolid,
       );
     });
   }
@@ -230,17 +232,21 @@ const double _shownWidth = 860;
 Future<void> _draw(
   Size size,
   File file,
-  void Function(Canvas canvas) paint,
-) async {
+  void Function(Canvas canvas) paint, {
+  bool isSolid = true,
+}) async {
   final recorder = ui.PictureRecorder();
   paint(Canvas(recorder));
   final drawing = recorder.endRecording();
   final image = await drawing.toImage(size.width.round(), size.height.round());
-  final pixels = await image.toByteData();
+  final data = await image.toByteData(
+    format: isSolid ? ui.ImageByteFormat.rawRgba : ui.ImageByteFormat.png,
+  );
+  final bytes = Uint8List.sublistView(data!);
   file
     ..parent.createSync(recursive: true)
     ..writeAsBytesSync(
-      solidPng(image.width, image.height, Uint8List.sublistView(pixels!)),
+      isSolid ? solidPng(image.width, image.height, bytes) : bytes,
     );
   drawing.dispose();
   image.dispose();

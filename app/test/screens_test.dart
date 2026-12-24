@@ -236,6 +236,11 @@ void main() {
         await expectPicture('erase');
       });
 
+      testWidgets('privacy policy', (tester) async {
+        await open(tester, path: '/settings/privacy');
+        await expectPicture('privacy');
+      });
+
       testWidgets('welcome pages', (tester) async {
         final app = await open(tester, isWelcomed: false);
         await expectPicture('welcome_1');

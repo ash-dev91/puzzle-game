@@ -137,6 +137,11 @@ class SettingsScreen extends ConsumerWidget {
                 const _MotionSpeed(),
               ],
               ListTile(
+                title: Text('Privacy policy', style: text.bodyLarge),
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: () => context.go('/settings/privacy'),
+              ),
+              ListTile(
                 title: Text('Licences', style: text.bodyLarge),
                 trailing: const Icon(Icons.chevron_right_rounded),
                 onTap: () => showLicensePage(

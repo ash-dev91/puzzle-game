@@ -1,6 +1,6 @@
 name: brain_crown
 description: An offline brain-training puzzle game.
-version: 0.8.0+1
+version: 0.8.1+1
 publish_to: none
 resolution: workspace
 
@@ -40,6 +40,7 @@ flutter:
   assets:
     - assets/fonts/OFL.txt
     - assets/fonts/PatrickHand-OFL.txt
+    - assets/privacy.md
     - assets/sounds/
   shaders:
     - shaders/blend.frag
