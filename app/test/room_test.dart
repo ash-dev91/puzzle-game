@@ -18,6 +18,7 @@ void main() {
     WidgetTester tester,
     String path, {
     double textScale = 1.3,
+    bool isAllOpen = false,
   }) async {
     final database = memoryDatabase();
     addTearDown(database.close);
@@ -30,6 +31,7 @@ void main() {
     );
     tester.view.viewPadding = const FakeViewPadding(top: 24, bottom: 24);
     tester.view.padding = const FakeViewPadding(top: 24, bottom: 24);
+    if (isAllOpen) openAllExercises(app);
     app.read(routerProvider).go(path);
     await play(tester, const Duration(milliseconds: 1500));
     return app;
@@ -81,7 +83,11 @@ void main() {
 
   for (final exercise in Exercise.values) {
     testWidgets('the rule of ${exercise.key} is above Go', (tester) async {
-      await open(tester, '/classic/exercises/${exercise.key}');
+      await open(
+        tester,
+        '/classic/exercises/${exercise.key}',
+        isAllOpen: exercise.opensAt > 0,
+      );
       expectAboveGo(tester, exercise.ruleAt(Level.junior));
     });
   }

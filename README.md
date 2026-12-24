@@ -60,17 +60,21 @@ seconds, one for each area, each against the clock. It ends with a brain in four
 parts that fill up with your points. A finished Classic day keeps the streak,
 just as a daily test does, and the two never change each other's results.
 
-| Area | Exercises | |
-| --- | --- | --- |
-| Visual | Highest ball | Star count |
-| Memory | Lit windows | Shape order |
-| Calculation | Quick sums | Clock gap |
-| Logic | Spider web | Picture slider |
+| Area | Open from the start | | Opens at 200 | Opens at 400 |
+| --- | --- | --- | --- | --- |
+| Visual | Highest ball | Star count | Falling leaves | Spotlight |
+| Memory | Lit windows | Shape order | Phone number | Box stack |
+| Calculation | Quick sums | Clock gap | Alien landing | Running total |
+| Logic | Spider web | Picture slider | Balance the scales | Odd one out |
 
-The two exercises of an area take turns in the daily rounds, and "All exercises"
-plays any of them by itself. Each has the levels Junior, Master and Genius, with
-600, 800 and 1,000 points at most. Bronze, silver and gold take 50, 70 and 85% of
-that, and gold opens the next level.
+The exercises of an area take turns in the daily rounds, and a player can swap
+one of them each day. "All exercises" plays any open one by itself. Each has the
+levels Junior, Master and Genius, with 600, 800 and 1,000 points at most. Bronze,
+silver and gold take 50, 70 and 85% of that, and gold opens the next level. A
+wrong answer costs 2 seconds, so that tapping at random wins nothing.
+
+The brain rating opens the other eight. It starts at 0, moves 15% of the way to
+the average of each day's four rounds, and never drops.
 
 The rules are in `packages/brain_engine/lib/src/classic`. A level has four
 difficulty steps. A right answer makes the next question a step harder, and a
@@ -97,7 +101,7 @@ dart analyze
 
 The last command plays every puzzle of the daily test on a phone, in about six
 minutes.
-`classic_play_test.dart` does the same for Classic, in about five. Both need a
+`classic_play_test.dart` does the same for Classic, in about eight. Both need a
 phone without the game on it. GitHub can do the same with the "Virtual phone"
 workflow, which you start by hand, once for each test.
 
@@ -109,7 +113,7 @@ whole game. They need a key: see the top of `.github/workflows/testers.yml`.
 
 An agent needs seconds for each look at the screen, so it plays a copy with a
 slower clock, from `app/tool/tester_game.dart`. In `personas.json`, `copy` says
-which one: `real`, `slow`, or `saved` (slow, with a saved game of ten days).
+which one: `real`, `slow`, or `saved` (slow, with a saved game of two weeks).
 Reports go to the Releases page.
 
 After you change how a screen looks, draw the saved pictures again on Linux:

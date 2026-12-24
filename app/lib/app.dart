@@ -176,9 +176,13 @@ final routerProvider = Provider<GoRouter>((ref) {
                 routes: [
                   GoRoute(
                     path: ':exercise',
-                    redirect: (context, state) => _exerciseOf(state) == null
-                        ? '/classic/exercises'
-                        : null,
+                    redirect: (context, state) {
+                      final exercise = _exerciseOf(state);
+                      final classic = ref.read(progressProvider).classic;
+                      return exercise != null && classic.isUnlocked(exercise)
+                          ? null
+                          : '/classic/exercises';
+                    },
                     builder: (context, state) =>
                         ClassicScreen(single: _exerciseOf(state)),
                   ),

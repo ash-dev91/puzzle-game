@@ -122,3 +122,61 @@ void playSomeClassic(ProviderContainer app) {
     keeper.finishRound(round, day: null);
   }
 }
+
+/// The four rounds of each of [count] days up to [last], with about [score]
+/// points in each round.
+Iterable<(Day, RoundResult)> classicDays(
+  int count, {
+  required Day last,
+  int score = 400,
+}) sync* {
+  var classic = const ClassicProgress();
+  for (var ago = count - 1; ago >= 0; ago--) {
+    final day = last + -ago;
+    for (final (place, exercise) in classic.exercisesOn(day).indexed) {
+      final round = RoundResult(
+        exercise: exercise,
+        level: Level.junior,
+        // Some days are better than others.
+        score: score + (ago * 37 + place * 53) % 90 - 45,
+        rightCount: 12,
+        wrongCount: 1,
+      );
+      yield (day, round);
+      classic = classic.afterRound(round, day: day);
+    }
+  }
+}
+
+/// Plays Classic on [count] days up to yesterday.
+void playClassicDays(ProviderContainer app, int count, {int score = 400}) {
+  final keeper = app.read(progressProvider.notifier);
+  for (final (day, round) in classicDays(
+    count,
+    last: keeper.today + -1,
+    score: score,
+  )) {
+    keeper.finishRound(round, day: day);
+  }
+}
+
+/// Plays days until every exercise is open, always with the first exercise of
+/// each area.
+void openAllExercises(ProviderContainer app) {
+  final keeper = app.read(progressProvider.notifier);
+  for (var day = keeper.today + -30; day < keeper.today; day += 1) {
+    if (app.read(progressProvider).classic.nextUnlock == null) return;
+    for (final area in Exercise.areasInOrder) {
+      keeper.finishRound(
+        RoundResult(
+          exercise: Exercise.of(area).first,
+          level: Level.junior,
+          score: 500,
+          rightCount: 12,
+          wrongCount: 1,
+        ),
+        day: day,
+      );
+    }
+  }
+}

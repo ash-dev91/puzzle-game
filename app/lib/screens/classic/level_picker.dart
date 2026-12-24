@@ -125,7 +125,7 @@ class _LevelKey extends StatelessWidget {
       excludeSemantics: true,
       onTap: tap,
       child: Shake(
-        active: isRefused,
+        trigger: isRefused ? true : null,
         child: Pressable(
           child: Material(
             color: isChosen ? colour : Palette.paper,

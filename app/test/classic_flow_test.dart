@@ -14,8 +14,10 @@ import 'package:brain_crown/screens/classic/round_view.dart';
 import 'package:brain_engine/brain_engine.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart' show Icons;
 
 import 'support/game_tester.dart';
+import 'support/sample_player.dart';
 
 void main() {
   late TestClock clock;
@@ -214,9 +216,14 @@ void main() {
     Exercise.shapes,
     Exercise.clocks,
     Exercise.slider,
+    Exercise.leaves,
+    Exercise.boxes,
+    Exercise.train,
+    Exercise.odd,
   ]) {
     testWidgets('a round of ${exercise.title}', (tester) async {
       final app = await open(tester, newDatabase());
+      if (exercise.opensAt > 0) openAllExercises(app);
       app.read(routerProvider).go('/classic/exercises/${exercise.key}');
       await play(tester, const Duration(milliseconds: 600));
       await press(tester, 'Go');
@@ -228,6 +235,90 @@ void main() {
       expect(find.text(roundCount(round)), findsOneWidget);
     }, timeout: const Timeout(Duration(minutes: 3)));
   }
+
+  testWidgets('exercises open when the brain rating reaches them', (
+    tester,
+  ) async {
+    final app = await open(tester, newDatabase());
+    ClassicProgress classic() => app.read(progressProvider).classic;
+    app.read(routerProvider).go('/classic/exercises');
+    await play(tester, const Duration(milliseconds: 600));
+    expect(find.text('Opens at brain rating 200'), findsNWidgets(4));
+    expect(find.text('Opens at brain rating 400'), findsNWidgets(4));
+    // A locked one doesn't open, not even through its address.
+    await press(tester, 'Falling leaves');
+    expect(find.text('All exercises'), findsOneWidget);
+    app.read(routerProvider).go('/classic/exercises/leaves');
+    await play(tester, const Duration(milliseconds: 600));
+    expect(find.text('All exercises'), findsOneWidget);
+
+    playClassicDays(app, 3, score: 480);
+    expect(classic().nextUnlock, 200);
+    app.read(routerProvider).go('/classic');
+    await play(tester, const Duration(milliseconds: 600));
+    await press(tester, 'Start');
+    final game = app.read(classicGameProvider(null).notifier);
+    for (final exercise in app.read(classicGameProvider(null)).exercises) {
+      game.finish(result(exercise, score: 530));
+    }
+    game.next();
+    await play(tester, const Duration(seconds: 8));
+    expect(classic().rating, greaterThan(200));
+    await press(tester, 'See what you unlocked');
+    await play(tester, const Duration(seconds: 4));
+    for (final name in [
+      'Falling leaves',
+      'Phone number',
+      'Alien landing',
+      'Balance the scales',
+    ]) {
+      expect(find.text(name).hitTestable(), findsOneWidget);
+    }
+    await press(tester, 'Try them now');
+    expect(find.text('Opens at brain rating 200'), findsNothing);
+    expect(find.text('Opens at brain rating 400'), findsNWidgets(4));
+    await press(tester, 'Falling leaves');
+    expect(find.text('Go'), findsOneWidget);
+    // The next day has all the new ones.
+    expect([
+      for (final exercise in classic().exercisesOn(day + 1)) exercise.opensAt,
+    ], everyElement(200));
+  });
+
+  testWidgets('one exercise a day can be swapped', (tester) async {
+    final database = newDatabase();
+    final app = await open(tester, database);
+    List<Exercise> exercises(ProviderContainer app) =>
+        app.read(progressProvider).classic.exercisesOn(day);
+    final before = exercises(app);
+    final other = Exercise.of(before[2].area)
+        .firstWhere((one) => one.opensAt == 0 && one != before[2]);
+    await press(tester, 'Play Classic');
+    expect(find.byIcon(Icons.swap_horiz_rounded), findsNWidgets(4));
+    final button = find.byTooltip('Swap ${before[2].title}');
+    // The player may change their mind.
+    await tester.ensureVisible(button);
+    await tester.tap(button);
+    await play(tester, const Duration(milliseconds: 600));
+    await press(tester, 'Keep ${before[2].title}');
+    expect(exercises(app), before);
+
+    await tester.tap(button);
+    await play(tester, const Duration(milliseconds: 600));
+    await press(tester, other.title);
+    await play(tester, const Duration(milliseconds: 600));
+    final after = [before[0], before[1], other, before[3]];
+    expect(exercises(app), after);
+    expect(app.read(classicGameProvider(null)).exercises, after);
+    expect(find.text(before[2].title), findsNothing);
+    expect(find.text(other.title), findsOneWidget);
+    // That was the swap of the day, also after a restart.
+    expect(find.byIcon(Icons.swap_horiz_rounded), findsNothing);
+    final again = await open(tester, database);
+    expect(exercises(again), after);
+    await press(tester, 'Play Classic');
+    expect(find.byIcon(Icons.swap_horiz_rounded), findsNothing);
+  });
 
   testWidgets('tiles follow the finger', (tester) async {
     final app = await open(tester, newDatabase());

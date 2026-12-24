@@ -15,7 +15,8 @@ import '../test/support/sample_player.dart';
 /// seconds to look at the screen and tap once.
 const _slowness = 5.0;
 
-/// Whether the first start finds the save of a player of ten days.
+/// Whether the first start finds the save of a player of two weeks, with every
+/// Classic exercise open.
 const _hasSavedGame = bool.fromEnvironment('SAVED_GAME');
 
 /// How long the game waits between two frames. The testers only look at still
@@ -54,20 +55,17 @@ Future<void> _saveSampleOnce() async {
   final database = AppDatabase();
   // Today's test is still open.
   final yesterday = Day.of(DateTime.now()) + -1;
-  final sample = weekOfProgress(lastDay: yesterday);
-  final streak = sample.streak;
-  await saveProgress(
-    database,
-    // The best streak has to fit the days that the calendar shows.
-    sample.copyWith(
-      streak: Streak(
-        current: streak.current,
-        best: streak.current,
-        last: streak.last,
-        rest: streak.rest,
-      ),
-    ),
-  );
+  final rounds = [...classicDays(14, last: yesterday, score: 500)];
+  // The streak has to fit the days that the calendar shows.
+  var streak = const Streak();
+  for (final day in {for (final (day, _) in rounds) day}) {
+    streak = streak.afterTest(day);
+  }
+  final sample = weekOfProgress(lastDay: yesterday).copyWith(streak: streak);
+  await saveProgress(database, sample);
+  for (final (day, round) in rounds) {
+    await database.saveRound(round, day: day, ofDay: true, progress: sample);
+  }
   await database.saveSettings(const Settings(isWelcomed: true));
   await database.close();
   isDone.createSync();

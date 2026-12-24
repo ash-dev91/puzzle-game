@@ -26,9 +26,12 @@ The parts of the game:
 - Challenge a friend: two players answer the same questions and compare them
   with a code.
 - Classic: four rounds of 45 seconds, one for each area, then a brain in four
-  parts. There is one such day for each date. "All exercises" plays any of the
-  eight exercises by itself, as often as you like. Every exercise has three
-  levels, and a gold medal opens the next one.
+  parts. There is one such day for each date. "All exercises" plays any open
+  exercise by itself, as often as you like. Every exercise has three levels, and
+  a gold medal opens the next one. There are sixteen exercises. Eight are open
+  from the start, four open at a brain rating of 200 and four at 400. The brain
+  rating moves a part of the way towards the average of each day. One exercise a
+  day can be swapped for another one of its area.
 - Settings.
 
 Other testers cover the parts that your goal doesn't name. Stay with your goal.
@@ -38,7 +41,7 @@ Other testers cover the parts that your goal doesn't name. Stay with your goal.
 Its clock runs at a fifth of the normal speed, so that you have time to look and
 tap. A question that says 12 seconds takes a minute, a round of 45 seconds takes
 almost four minutes, and pages change slowly. Don't report any of that. Some
-testers find a saved game of ten days that was made for this test.
+testers find a saved game of two weeks that was made for this test.
 
 You still answer more slowly than a person, so low scores, wrong answers and
 "Time's up" are not findings by themselves. Points, streaks, medals and

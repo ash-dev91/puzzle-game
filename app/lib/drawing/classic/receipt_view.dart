@@ -133,7 +133,7 @@ class _Line extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 18),
         child: Shake(
-          active: wasRight == false,
+          trigger: wasRight == false ? true : null,
           child: Pop(
             trigger: (wasRight ?? false) ? line : null,
             child: FittedBox(

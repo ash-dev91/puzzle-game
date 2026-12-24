@@ -1,3 +1,4 @@
+import 'package:brain_crown/theme.dart';
 import 'package:brain_engine/brain_engine.dart';
 
 /// What each exercise is called and what it asks for.
@@ -20,6 +21,16 @@ extension ExerciseWords on Exercise {
     Exercise.weights => 'Balance the scales',
     Exercise.odd => 'Odd one out',
   };
+
+  /// When an exercise that is still locked can be played.
+  String get opening => 'Opens at brain rating $opensAt';
+
+  /// The level at which it is played next, with the best points there.
+  String standingIn(ClassicProgress classic) {
+    final level = classic.levelOf(this);
+    final best = classic.bestOf(this, level);
+    return best == 0 ? level.title : '${level.title}, best $best';
+  }
 
   /// The rule in a sentence or two.
   String ruleAt(Level level) => switch (this) {

@@ -157,6 +157,15 @@ class ClassicLevelRows extends Table {
   Set<Column<Object>> get primaryKey => {exercise};
 }
 
+/// The exercise a player swapped in on a day of the Classic mode.
+class ClassicSwapRows extends Table {
+  TextColumn get day => text().map(const _DayConverter())();
+  TextColumn get exercise => text()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {day};
+}
+
 /// Settings and small counters.
 class SavedValues extends Table {
   TextColumn get name => text()();
@@ -178,6 +187,7 @@ class SavedValues extends Table {
     BadgeRows,
     ClassicRoundRows,
     ClassicLevelRows,
+    ClassicSwapRows,
     SavedValues,
   ],
 )
@@ -202,7 +212,7 @@ class AppDatabase extends _$AppDatabase {
   static const _isWelcomed = 'welcomed';
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -212,6 +222,7 @@ class AppDatabase extends _$AppDatabase {
         await migrator.createTable(classicRoundRows);
         await migrator.createTable(classicLevelRows);
       }
+      if (from < 4) await migrator.createTable(classicSwapRows);
     },
   );
 
@@ -291,6 +302,7 @@ class AppDatabase extends _$AppDatabase {
       classicRoundRows,
     )..orderBy([(row) => OrderingTerm.asc(row.id)])).get();
     final chosen = await select(classicLevelRows).get();
+    final swaps = await select(classicSwapRows).get();
     var progress = const ClassicProgress();
     for (final row in rows) {
       final exercise = Exercise.fromKey(row.exercise);
@@ -311,6 +323,9 @@ class AppDatabase extends _$AppDatabase {
       best: progress.best,
       chosen: {
         for (final row in chosen) ?Exercise.fromKey(row.exercise): row.level,
+      },
+      swaps: {
+        for (final row in swaps) row.day: ?Exercise.fromKey(row.exercise),
       },
     );
   }
@@ -466,6 +481,12 @@ class AppDatabase extends _$AppDatabase {
           );
         }
       });
+
+  /// Saves that the player swapped in [exercise] on [day].
+  Future<void> saveSwap(Exercise exercise, Day day) => into(classicSwapRows)
+      .insertOnConflictUpdate(
+        ClassicSwapRowsCompanion.insert(day: day, exercise: exercise.key),
+      );
 
   /// Empties the save file.
   Future<void> eraseAll() => transaction(() async {

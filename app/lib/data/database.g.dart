@@ -3410,6 +3410,218 @@ class ClassicLevelRowsCompanion extends UpdateCompanion<ClassicLevelRow> {
   }
 }
 
+class $ClassicSwapRowsTable extends ClassicSwapRows
+    with TableInfo<$ClassicSwapRowsTable, ClassicSwapRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ClassicSwapRowsTable(this.attachedDatabase, [this._alias]);
+  @override
+  late final GeneratedColumnWithTypeConverter<Day, String> day =
+      GeneratedColumn<String>(
+        'day',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<Day>($ClassicSwapRowsTable.$converterday);
+  static const VerificationMeta _exerciseMeta = const VerificationMeta(
+    'exercise',
+  );
+  @override
+  late final GeneratedColumn<String> exercise = GeneratedColumn<String>(
+    'exercise',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [day, exercise];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'classic_swap_rows';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ClassicSwapRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('exercise')) {
+      context.handle(
+        _exerciseMeta,
+        exercise.isAcceptableOrUnknown(data['exercise']!, _exerciseMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_exerciseMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {day};
+  @override
+  ClassicSwapRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ClassicSwapRow(
+      day: $ClassicSwapRowsTable.$converterday.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}day'],
+        )!,
+      ),
+      exercise: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}exercise'],
+      )!,
+    );
+  }
+
+  @override
+  $ClassicSwapRowsTable createAlias(String alias) {
+    return $ClassicSwapRowsTable(attachedDatabase, alias);
+  }
+
+  static TypeConverter<Day, String> $converterday = const _DayConverter();
+}
+
+class ClassicSwapRow extends DataClass implements Insertable<ClassicSwapRow> {
+  final Day day;
+  final String exercise;
+  const ClassicSwapRow({required this.day, required this.exercise});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    {
+      map['day'] = Variable<String>(
+        $ClassicSwapRowsTable.$converterday.toSql(day),
+      );
+    }
+    map['exercise'] = Variable<String>(exercise);
+    return map;
+  }
+
+  ClassicSwapRowsCompanion toCompanion(bool nullToAbsent) {
+    return ClassicSwapRowsCompanion(day: Value(day), exercise: Value(exercise));
+  }
+
+  factory ClassicSwapRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ClassicSwapRow(
+      day: serializer.fromJson<Day>(json['day']),
+      exercise: serializer.fromJson<String>(json['exercise']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'day': serializer.toJson<Day>(day),
+      'exercise': serializer.toJson<String>(exercise),
+    };
+  }
+
+  ClassicSwapRow copyWith({Day? day, String? exercise}) =>
+      ClassicSwapRow(day: day ?? this.day, exercise: exercise ?? this.exercise);
+  ClassicSwapRow copyWithCompanion(ClassicSwapRowsCompanion data) {
+    return ClassicSwapRow(
+      day: data.day.present ? data.day.value : this.day,
+      exercise: data.exercise.present ? data.exercise.value : this.exercise,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ClassicSwapRow(')
+          ..write('day: $day, ')
+          ..write('exercise: $exercise')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(day, exercise);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ClassicSwapRow &&
+          other.day == this.day &&
+          other.exercise == this.exercise);
+}
+
+class ClassicSwapRowsCompanion extends UpdateCompanion<ClassicSwapRow> {
+  final Value<Day> day;
+  final Value<String> exercise;
+  final Value<int> rowid;
+  const ClassicSwapRowsCompanion({
+    this.day = const Value.absent(),
+    this.exercise = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ClassicSwapRowsCompanion.insert({
+    required Day day,
+    required String exercise,
+    this.rowid = const Value.absent(),
+  }) : day = Value(day),
+       exercise = Value(exercise);
+  static Insertable<ClassicSwapRow> custom({
+    Expression<String>? day,
+    Expression<String>? exercise,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (day != null) 'day': day,
+      if (exercise != null) 'exercise': exercise,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ClassicSwapRowsCompanion copyWith({
+    Value<Day>? day,
+    Value<String>? exercise,
+    Value<int>? rowid,
+  }) {
+    return ClassicSwapRowsCompanion(
+      day: day ?? this.day,
+      exercise: exercise ?? this.exercise,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (day.present) {
+      map['day'] = Variable<String>(
+        $ClassicSwapRowsTable.$converterday.toSql(day.value),
+      );
+    }
+    if (exercise.present) {
+      map['exercise'] = Variable<String>(exercise.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ClassicSwapRowsCompanion(')
+          ..write('day: $day, ')
+          ..write('exercise: $exercise, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $SavedValuesTable extends SavedValues
     with TableInfo<$SavedValuesTable, SavedValue> {
   @override
@@ -3637,6 +3849,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $ClassicLevelRowsTable classicLevelRows = $ClassicLevelRowsTable(
     this,
   );
+  late final $ClassicSwapRowsTable classicSwapRows = $ClassicSwapRowsTable(
+    this,
+  );
   late final $SavedValuesTable savedValues = $SavedValuesTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
@@ -3653,6 +3868,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     badgeRows,
     classicRoundRows,
     classicLevelRows,
+    classicSwapRows,
     savedValues,
   ];
 }
@@ -5657,6 +5873,165 @@ typedef $$ClassicLevelRowsTableProcessedTableManager =
       ClassicLevelRow,
       PrefetchHooks Function()
     >;
+typedef $$ClassicSwapRowsTableCreateCompanionBuilder =
+    ClassicSwapRowsCompanion Function({
+      required Day day,
+      required String exercise,
+      Value<int> rowid,
+    });
+typedef $$ClassicSwapRowsTableUpdateCompanionBuilder =
+    ClassicSwapRowsCompanion Function({
+      Value<Day> day,
+      Value<String> exercise,
+      Value<int> rowid,
+    });
+
+class $$ClassicSwapRowsTableFilterComposer
+    extends Composer<_$AppDatabase, $ClassicSwapRowsTable> {
+  $$ClassicSwapRowsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnWithTypeConverterFilters<Day, Day, String> get day =>
+      $composableBuilder(
+        column: $table.day,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<String> get exercise => $composableBuilder(
+    column: $table.exercise,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$ClassicSwapRowsTableOrderingComposer
+    extends Composer<_$AppDatabase, $ClassicSwapRowsTable> {
+  $$ClassicSwapRowsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get day => $composableBuilder(
+    column: $table.day,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get exercise => $composableBuilder(
+    column: $table.exercise,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$ClassicSwapRowsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ClassicSwapRowsTable> {
+  $$ClassicSwapRowsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumnWithTypeConverter<Day, String> get day =>
+      $composableBuilder(column: $table.day, builder: (column) => column);
+
+  GeneratedColumn<String> get exercise =>
+      $composableBuilder(column: $table.exercise, builder: (column) => column);
+}
+
+class $$ClassicSwapRowsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ClassicSwapRowsTable,
+          ClassicSwapRow,
+          $$ClassicSwapRowsTableFilterComposer,
+          $$ClassicSwapRowsTableOrderingComposer,
+          $$ClassicSwapRowsTableAnnotationComposer,
+          $$ClassicSwapRowsTableCreateCompanionBuilder,
+          $$ClassicSwapRowsTableUpdateCompanionBuilder,
+          (
+            ClassicSwapRow,
+            BaseReferences<
+              _$AppDatabase,
+              $ClassicSwapRowsTable,
+              ClassicSwapRow
+            >,
+          ),
+          ClassicSwapRow,
+          PrefetchHooks Function()
+        > {
+  $$ClassicSwapRowsTableTableManager(
+    _$AppDatabase db,
+    $ClassicSwapRowsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ClassicSwapRowsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ClassicSwapRowsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ClassicSwapRowsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<Day> day = const Value.absent(),
+                Value<String> exercise = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ClassicSwapRowsCompanion(
+                day: day,
+                exercise: exercise,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required Day day,
+                required String exercise,
+                Value<int> rowid = const Value.absent(),
+              }) => ClassicSwapRowsCompanion.insert(
+                day: day,
+                exercise: exercise,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ClassicSwapRowsTable, ClassicSwapRow>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $ClassicSwapRowsTable,
+                    ClassicSwapRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$ClassicSwapRowsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ClassicSwapRowsTable,
+      ClassicSwapRow,
+      $$ClassicSwapRowsTableFilterComposer,
+      $$ClassicSwapRowsTableOrderingComposer,
+      $$ClassicSwapRowsTableAnnotationComposer,
+      $$ClassicSwapRowsTableCreateCompanionBuilder,
+      $$ClassicSwapRowsTableUpdateCompanionBuilder,
+      (
+        ClassicSwapRow,
+        BaseReferences<_$AppDatabase, $ClassicSwapRowsTable, ClassicSwapRow>,
+      ),
+      ClassicSwapRow,
+      PrefetchHooks Function()
+    >;
 typedef $$SavedValuesTableCreateCompanionBuilder =
     SavedValuesCompanion Function({
       required String name,
@@ -5828,6 +6203,8 @@ class $AppDatabaseManager {
       $$ClassicRoundRowsTableTableManager(_db, _db.classicRoundRows);
   $$ClassicLevelRowsTableTableManager get classicLevelRows =>
       $$ClassicLevelRowsTableTableManager(_db, _db.classicLevelRows);
+  $$ClassicSwapRowsTableTableManager get classicSwapRows =>
+      $$ClassicSwapRowsTableTableManager(_db, _db.classicSwapRows);
   $$SavedValuesTableTableManager get savedValues =>
       $$SavedValuesTableTableManager(_db, _db.savedValues);
 }

@@ -5,6 +5,7 @@ import 'package:brain_crown/drawing/burst.dart';
 import 'package:brain_crown/drawing/classic/four_part_brain.dart';
 import 'package:brain_crown/drawing/coach.dart';
 import 'package:brain_crown/screens/classic/exercise_words.dart';
+import 'package:brain_crown/screens/classic/rating_card.dart';
 import 'package:brain_crown/screens/dates.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:brain_crown/widgets/buttons.dart';
@@ -24,6 +25,7 @@ class BrainPage extends ConsumerStatefulWidget {
     required this.onQuit,
     this.day,
     this.onExercises,
+    this.onUnlocked,
     super.key,
   });
 
@@ -34,6 +36,9 @@ class BrainPage extends ConsumerStatefulWidget {
 
   /// Opens the page with all exercises. An older day has no button for it.
   final VoidCallback? onExercises;
+
+  /// Shows the exercises that the day unlocked, or null without any.
+  final VoidCallback? onUnlocked;
   final VoidCallback onQuit;
 
   @override
@@ -44,7 +49,11 @@ class _BrainPageState extends ConsumerState<BrainPage>
     with TickerProviderStateMixin {
   static const _confettiLength = Duration(milliseconds: 2200);
 
-  static final String _mostPerLevel =
+  /// For how many days the points are explained.
+  static const _newDays = 3;
+
+  static final String _whatPointsMean =
+      'A full part is 1,000 points. '
       '${Level.junior.title} gives up to ${Level.junior.mostPoints}, '
       '${Level.master.title} ${Level.master.mostPoints} and '
       '${Level.genius.title} ${withComma(Level.genius.mostPoints)}.';
@@ -123,25 +132,34 @@ class _BrainPageState extends ConsumerState<BrainPage>
     final brain = widget.brain;
     final BrainPage(:day) = widget;
     final strongest = _strongest;
-    final streak = ref
-        .read(progressProvider)
-        .streak
-        .shownOn(ref.read(progressProvider.notifier).today);
+    final progress = ref.read(progressProvider);
+    final isNew = progress.classic.finishedDays.length <= _newDays;
+    final streak = progress.streak.shownOn(
+      ref.read(progressProvider.notifier).today,
+    );
     return GestureDetector(
       behavior: HitTestBehavior.translucent,
       onTap: _isOver ? null : _skip,
       child: PageBody(
         arrives: false,
+        hasArrow: _isOver,
         footer: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: 10,
           children: [
-            if (widget.onExercises case final onExercises?)
+            if (widget.onUnlocked case final onUnlocked?)
+              _afterShow(
+                260,
+                BigButton(
+                  label: 'See what you unlocked',
+                  onPressed: onUnlocked,
+                ),
+              )
+            else if (widget.onExercises case final onExercises?)
               _afterShow(
                 260,
                 BigButton(label: 'Play more', onPressed: onExercises),
               ),
-
             _afterShow(
               340,
               BigButton.quiet(
@@ -158,7 +176,7 @@ class _BrainPageState extends ConsumerState<BrainPage>
             textAlign: TextAlign.center,
             style: text.titleLarge!.copyWith(color: Palette.quietText),
           ),
-          const PageGap(),
+          const PageGap(least: 10),
           Entrance(
             duration: const Duration(milliseconds: 620),
             from: const Offset(0, 60),
@@ -205,7 +223,7 @@ class _BrainPageState extends ConsumerState<BrainPage>
           ),
           const SizedBox(height: 14),
           const _Names(),
-          const PageGap(),
+          const PageGap(least: 10),
           _afterShow(
             0,
             ProfessorSays(
@@ -233,7 +251,7 @@ class _BrainPageState extends ConsumerState<BrainPage>
                   ),
                   Text(
                     [
-                      'A full part is 1,000 points. $_mostPerLevel',
+                      if (isNew) _whatPointsMean,
                       if (day == null && streak > 0) '$streak-day streak',
                     ].join('\n'),
                     textAlign: TextAlign.center,
@@ -244,7 +262,9 @@ class _BrainPageState extends ConsumerState<BrainPage>
             ),
             pops: true,
           ),
-          const PageGap(),
+          const SizedBox(height: 14),
+          _afterShow(180, RatingCard(day: day, isShort: true)),
+          const PageGap(least: 10),
         ],
       ),
     );

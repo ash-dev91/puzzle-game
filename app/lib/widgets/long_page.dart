@@ -7,10 +7,18 @@ import 'package:material_ui/material_ui.dart';
 /// Scrolls [child] when it is too high, and shows an arrow for as long as
 /// there is more below.
 class LongPage extends StatefulWidget {
-  const new({required this.child, this.padding, super.key});
+  const new({
+    required this.child,
+    this.padding,
+    this.hasArrow = true,
+    super.key,
+  });
 
   final Widget child;
   final EdgeInsets? padding;
+
+  /// Whether the arrow may show.
+  final bool hasArrow;
 
   @override
   State<LongPage> createState() => _LongPageState();
@@ -22,6 +30,8 @@ class _LongPageState extends State<LongPage> {
 
   final ScrollController _scroll = ScrollController();
   bool _hasMore = false;
+
+  bool get _showsArrow => _hasMore && widget.hasArrow;
 
   bool _look(ScrollMetrics page) {
     final hasMore = page.extentAfter > _edge;
@@ -71,9 +81,9 @@ class _LongPageState extends State<LongPage> {
         // A screen reader finds what is below by itself.
         child: ExcludeSemantics(
           child: IgnorePointer(
-            ignoring: !_hasMore,
+            ignoring: !_showsArrow,
             child: AnimatedOpacity(
-              opacity: _hasMore ? 1 : 0,
+              opacity: _showsArrow ? 1 : 0,
               duration: const Duration(milliseconds: 160),
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,

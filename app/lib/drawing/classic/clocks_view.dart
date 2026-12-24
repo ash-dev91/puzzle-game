@@ -239,7 +239,7 @@ class _Answer extends StatelessWidget {
     return SizedBox(
       height: 46,
       child: Shake(
-        active: wasRight == false,
+        trigger: wasRight == false ? true : null,
         child: Pop(
           trigger: wasRight,
           child: FittedBox(

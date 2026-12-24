@@ -14,6 +14,7 @@ import 'package:brain_crown/flow/practice_game.dart';
 import 'package:brain_crown/flow/round_clock.dart';
 import 'package:brain_crown/name.dart';
 import 'package:brain_crown/screens/classic/classic_board.dart';
+import 'package:brain_crown/screens/classic/exercise_words.dart';
 import 'package:brain_crown/screens/dates.dart';
 import 'package:brain_crown/screens/practice_screen.dart';
 import 'package:brain_crown/screens/puzzle/question_view.dart';
@@ -442,15 +443,66 @@ void main() {
       testWidgets('all Classic exercises', (tester) async {
         final app = await open(tester);
         playSomeClassic(app);
+        playClassicDays(app, 6);
         app.read(routerProvider).go('/classic/exercises');
         await settle(tester);
         await expectPicture('classic_exercises');
+        await tester.scrollUntilVisible(
+          find.text('Falling leaves'),
+          200,
+          scrollable: find.byType(Scrollable).first,
+        );
+        await settle(tester);
+        await expectPicture('classic_exercises_locked');
+      });
+
+      testWidgets('swapping a Classic exercise', (tester) async {
+        final app = await open(tester);
+        playClassicDays(app, 9);
+        app.read(routerProvider).go('/classic');
+        await settle(tester);
+        await expectPicture('classic_swap');
+        final exercise = app
+            .read(progressProvider)
+            .classic
+            .exercisesOn(app.read(progressProvider.notifier).today)[1];
+        final button = find.byTooltip('Swap ${exercise.title}');
+        await tester.ensureVisible(button);
+        await tester.tap(button);
+        await settle(tester);
+        await expectPicture('classic_swap_choice');
+        await tester.tap(find.text('Shape order'));
+        await settle(tester);
+        await expectPicture('classic_swapped');
+      });
+
+      testWidgets('new Classic exercises', (tester) async {
+        final app = await open(tester);
+        playClassicDays(app, 4, score: 425);
+        final provider = classicGameProvider(null);
+        final game = app.listen(provider.notifier, (_, _) {}).read()..start();
+        app.read(routerProvider).go('/classic');
+        await settle(tester);
+        for (final exercise in app.read(provider).exercises) {
+          game.finish(classicRound(exercise, 30));
+        }
+        game.next();
+        await play(tester, const Duration(seconds: 8));
+        await expectPicture('classic_brain_unlocks');
+        await tester.tap(find.text('See what you unlocked'));
+        await play(tester, const Duration(milliseconds: 320 + 1000));
+        await expectPicture('classic_unlocking');
+        await play(tester, const Duration(milliseconds: 380));
+        await expectPicture('classic_unlocking_later');
+        await play(tester, const Duration(seconds: 3));
+        await expectPicture('classic_unlocked');
       });
 
       for (final exercise in Exercise.values) {
         testWidgets('Classic ${exercise.key}', (tester) async {
           final app = await open(tester, random: Random(12));
           playSomeClassic(app);
+          if (exercise.opensAt > 0) openAllExercises(app);
           final provider = classicGameProvider(exercise);
           final game = app.listen(provider.notifier, (_, _) {}).read();
           app.read(routerProvider).go('/classic/exercises/${exercise.key}');

@@ -220,7 +220,7 @@ class _QuestionViewState extends ConsumerState<QuestionView>
       duration: const Duration(milliseconds: 300),
       from: Offset(widget.isFirst ? 0 : 40, widget.isFirst ? 30 : 0),
       child: Shake(
-        active: _isOver && !_clock.wasRight,
+        trigger: _isOver && !_clock.wasRight ? true : null,
         child: SafeArea(
           top: false,
           bottom: false,

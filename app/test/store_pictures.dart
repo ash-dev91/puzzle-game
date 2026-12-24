@@ -147,7 +147,7 @@ void main() {
   );
   picture(
     '8_classic',
-    'Eight quick\nClassic rounds',
+    'Sixteen quick\nClassic rounds',
     path: '/classic/exercises/web',
     startsRound: true,
   );

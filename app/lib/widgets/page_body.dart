@@ -14,6 +14,7 @@ class PageBody extends StatelessWidget {
     this.footerGap = 10,
     this.padding = const EdgeInsets.fromLTRB(24, 20, 24, 24),
     this.arrives = true,
+    this.hasArrow = true,
     super.key,
   });
 
@@ -28,6 +29,10 @@ class PageBody extends StatelessWidget {
   /// Whether the parts come in one after another. A page with its own show
   /// turns this off.
   final bool arrives;
+
+  /// Whether an arrow shows when there is more below. A page turns this off
+  /// until the rest of it can be seen.
+  final bool hasArrow;
 
   static const _step = Duration(milliseconds: 28);
 
@@ -53,6 +58,7 @@ class PageBody extends StatelessWidget {
               Expanded(
                 child: LayoutBuilder(
                   builder: (context, limits) => LongPage(
+                    hasArrow: hasArrow,
                     child: Center(
                       child: ConstrainedBox(
                         constraints: BoxConstraints(

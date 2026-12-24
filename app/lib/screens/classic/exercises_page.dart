@@ -2,6 +2,8 @@ import 'package:brain_crown/data/providers.dart';
 import 'package:brain_crown/drawing/area_icon.dart';
 import 'package:brain_crown/drawing/classic/medal_view.dart';
 import 'package:brain_crown/screens/classic/exercise_card.dart';
+import 'package:brain_crown/screens/classic/exercise_words.dart';
+import 'package:brain_crown/screens/classic/rating_card.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:brain_crown/widgets/simple_page.dart';
 import 'package:brain_engine/brain_engine.dart';
@@ -26,6 +28,7 @@ class ExercisesPage extends ConsumerWidget {
           'Junior, Master and Genius. Gold opens the next one.',
           style: text.bodyMedium!.copyWith(color: Palette.quietText),
         ),
+        const Padding(padding: EdgeInsets.only(top: 6), child: RatingCard()),
         for (final area in Exercise.areasInOrder) ...[
           Padding(
             padding: const EdgeInsets.only(top: 12),
@@ -43,21 +46,18 @@ class ExercisesPage extends ConsumerWidget {
             ),
           ),
           for (final exercise in Exercise.of(area))
-            ExerciseCard(
-              exercise,
-              detail: _detail(classic, exercise),
-              trailing: _Medals(classic, exercise),
-              onTap: () => context.go('/classic/exercises/${exercise.key}'),
-            ),
+            if (classic.isUnlocked(exercise))
+              ExerciseCard(
+                exercise,
+                detail: exercise.standingIn(classic),
+                trailing: _Medals(classic, exercise),
+                onTap: () => context.go('/classic/exercises/${exercise.key}'),
+              )
+            else
+              LockedExercise(exercise),
         ],
       ],
     );
-  }
-
-  static String _detail(ClassicProgress classic, Exercise exercise) {
-    final level = classic.levelOf(exercise);
-    final best = classic.bestOf(exercise, level);
-    return best == 0 ? level.title : '${level.title}, best $best';
   }
 }
 

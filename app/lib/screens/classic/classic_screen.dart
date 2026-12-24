@@ -9,9 +9,12 @@ import 'package:brain_crown/screens/classic/exercise_words.dart';
 import 'package:brain_crown/screens/classic/level_picker.dart';
 import 'package:brain_crown/screens/classic/round_view.dart';
 import 'package:brain_crown/screens/classic/score_page.dart';
+import 'package:brain_crown/screens/classic/swap_sheet.dart';
+import 'package:brain_crown/screens/classic/unlocked_page.dart';
 import 'package:brain_crown/screens/lesson_page.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:brain_crown/widgets/buttons.dart';
+import 'package:brain_crown/widgets/motion.dart';
 import 'package:brain_crown/widgets/page_body.dart';
 import 'package:brain_crown/widgets/professor_says.dart';
 import 'package:brain_crown/widgets/quit_sheet.dart';
@@ -78,6 +81,8 @@ class _ClassicScreenState extends ConsumerState<ClassicScreen> {
             ClassicStage.start => ClassicStart(
               state: state,
               onStart: game.start,
+              swapsFor: game.swapsFor,
+              onSwap: game.swapIn,
               onExercises: showExercises,
               onQuit: quit,
             ),
@@ -103,6 +108,14 @@ class _ClassicScreenState extends ConsumerState<ClassicScreen> {
             ),
             ClassicStage.brain => BrainPage(
               brain: ClassicBrain(state.finished),
+              onExercises: showExercises,
+              onUnlocked: state.news.unlocked.isEmpty
+                  ? null
+                  : game.showUnlocked,
+              onQuit: quit,
+            ),
+            ClassicStage.unlocked => UnlockedPage(
+              exercises: state.news.unlocked,
               onExercises: showExercises,
               onQuit: quit,
             ),
@@ -138,6 +151,8 @@ class ClassicStart extends ConsumerWidget {
   const new({
     required this.state,
     required this.onStart,
+    required this.swapsFor,
+    required this.onSwap,
     required this.onExercises,
     required this.onQuit,
     super.key,
@@ -145,8 +160,23 @@ class ClassicStart extends ConsumerWidget {
 
   final ClassicState state;
   final VoidCallback onStart;
+
+  /// What an exercise can be swapped for today.
+  final List<Exercise> Function(Exercise exercise) swapsFor;
+
+  /// Plays another exercise of the same area today.
+  final ValueChanged<Exercise> onSwap;
   final VoidCallback onExercises;
   final VoidCallback onQuit;
+
+  Future<void> _swap(BuildContext context, Exercise exercise) async {
+    final choice = await askToSwap(
+      context,
+      exercise: exercise,
+      choices: swapsFor(exercise),
+    );
+    if (choice != null) onSwap(choice);
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -171,6 +201,7 @@ class ClassicStart extends ConsumerWidget {
               ),
               Text(
                 'Four rounds of 45 seconds, one for each part of your brain. '
+                'A wrong answer costs 2 seconds. '
                 'Finish all four to keep your streak.',
                 style: text.bodySmall!.copyWith(color: Palette.ink),
               ),
@@ -184,14 +215,32 @@ class ClassicStart extends ConsumerWidget {
             spacing: 16,
             children: [
               for (final (place, exercise) in state.exercises.indexed)
-                ExerciseLine(
-                  exercise,
-                  detail:
-                      '${exercise.area.title}, '
-                      '${classic.levelOf(exercise).title}',
-                  trailing: place < finished.length
-                      ? _Done(finished[place].score)
-                      : null,
+                AnimatedSwitcher(
+                  duration: lessMotionOf(context)
+                      ? Duration.zero
+                      : const Duration(milliseconds: 320),
+                  child: ExerciseLine(
+                    key: ValueKey(exercise),
+                    exercise,
+                    detail:
+                        '${exercise.area.title}, '
+                        '${classic.levelOf(exercise).title}',
+                    trailing: place < finished.length
+                        ? _Done(finished[place].score)
+                        : swapsFor(exercise).isEmpty
+                        ? null
+                        : IconButton.filled(
+                            onPressed: () =>
+                                unawaited(_swap(context, exercise)),
+                            tooltip: 'Swap ${exercise.title}',
+                            icon: const Icon(Icons.swap_horiz_rounded),
+                            style: IconButton.styleFrom(
+                              backgroundColor: Palette.wall,
+                              foregroundColor: Palette.background,
+                              iconSize: 26,
+                            ),
+                          ),
+                  ),
                 ),
             ],
           ),

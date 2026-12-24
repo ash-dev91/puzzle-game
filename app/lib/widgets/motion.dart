@@ -191,11 +191,12 @@ class _PopState extends State<Pop> with SingleTickerProviderStateMixin {
   );
 }
 
-/// Shakes its child from side to side when [active] turns true.
+/// Shakes its child from side to side whenever [trigger] changes to something
+/// other than null.
 class Shake extends StatefulWidget {
-  const new({required this.active, required this.child, super.key});
+  const new({required this.trigger, required this.child, super.key});
 
-  final bool active;
+  final Object? trigger;
   final Widget child;
 
   @override
@@ -214,7 +215,8 @@ class _ShakeState extends State<Shake> with SingleTickerProviderStateMixin {
   @override
   void didUpdateWidget(Shake old) {
     super.didUpdateWidget(old);
-    if (!widget.active || old.active || lessMotionOf(context)) return;
+    if (widget.trigger == old.trigger || widget.trigger == null) return;
+    if (lessMotionOf(context)) return;
     _time.forward(from: 0);
   }
 

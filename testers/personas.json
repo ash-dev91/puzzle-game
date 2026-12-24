@@ -24,7 +24,7 @@
     "platform": "android",
     "copy": "slow",
     "profile": "Student, 21, skips every text and taps fast. Loved brain games on an old Nokia phone.",
-    "goal": "Skip the welcome pages and play a whole Classic day of four rounds. In the second round press Back, choose to go on, and stop in the third. Go back to the home page, and check that Classic goes on where you stopped. Look at the points after each round and at the brain at the end. Then check that the home page, the calendar and the medals page show what you did.",
+    "goal": "Skip the welcome pages and open Classic. Swap one of the four exercises, and then play the whole day of four rounds. In the second round press Back, choose to go on, and stop in the third. Go back to the home page, and check that Classic goes on where you stopped. Look at the points after each round and at the brain at the end. Find out what the brain rating is, and how the locked exercises open. Then check that the home page, the calendar and the medals page show what you did.",
     "locale": "en-US",
     "geo": [40.7128, -74.006],
     "device": {"name": "Pixel 7, Android 14", "profile": "pixel_7", "android_api": 34, "font_scale": 1.0, "theme": "dark"}
@@ -32,9 +32,19 @@
   {
     "id": "june",
     "platform": "android",
-    "copy": "slow",
+    "copy": "saved",
     "profile": "Shop assistant, 26, plays puzzle games on the train and wants to see everything that is new.",
-    "goal": "Skip the welcome pages, open Classic and then All exercises. Play one round each of Star count, Shape order, Clock gap and Picture slider. Try to win a medal, and give one wrong answer on purpose in each. In Picture slider, drag some tiles and tap others, and skip one picture. Tap a level that is locked, and find out how to open it.",
+    "goal": "You already have a saved game with every exercise open. Open Classic and then All exercises. Play one round each of Falling leaves, Spotlight, Phone number and Box stack. Try to win a medal, and give one wrong answer on purpose in each. Say for each one whether you knew what to do from its rule and its example.",
+    "locale": "en-US",
+    "geo": [40.7128, -74.006],
+    "device": {"name": "Pixel 7, Android 14", "profile": "pixel_7", "android_api": 34, "font_scale": 1.0, "theme": "dark"}
+  },
+  {
+    "id": "pia",
+    "platform": "android",
+    "copy": "saved",
+    "profile": "Bookkeeper, 41, is quick with numbers and wants to know exactly why an answer was wrong.",
+    "goal": "You already have a saved game with every exercise open. Open Classic and then All exercises. Play one round each of Alien landing, Running total, Balance the scales and Odd one out. Try to win a medal, and give one wrong answer on purpose in each. Say for each one whether you knew what to do from its rule and its example.",
     "locale": "en-US",
     "geo": [40.7128, -74.006],
     "device": {"name": "Pixel 7, Android 14", "profile": "pixel_7", "android_api": 34, "font_scale": 1.0, "theme": "dark"}
@@ -73,8 +83,8 @@
     "id": "ines",
     "platform": "android",
     "copy": "saved",
-    "profile": "Engineer, 52, has played every day for ten days and wants to reach the next level.",
-    "goal": "You already have a saved game with a 6-day streak. Open the streak calendar, last week's report, the medals, and the pages of all four areas. Take the trial that is open in Calculation. Then play today's test to the end, and check that the streak, the medals and the brain changed as the game promised.",
+    "profile": "Engineer, 52, has played every day for two weeks and wants to reach the next level.",
+    "goal": "You already have a saved game with a 14-day streak. Open the streak calendar, last week's report, the medals, and the pages of all four areas. Take the trial that is open in Calculation. Then play today's test to the end, and check that the streak, the medals and the brain changed as the game promised.",
     "locale": "en-US",
     "geo": [40.7128, -74.006],
     "device": {"name": "Pixel 7, Android 14", "profile": "pixel_7", "android_api": 34, "font_scale": 1.0, "theme": "dark"}

@@ -512,7 +512,7 @@ class _OddBoardState extends State<OddBoard> {
       scaleFrom: 0.6,
       curve: const Springy(8),
       child: Shake(
-        active: place == _chosen && !isOdd,
+        trigger: place == _chosen && !isOdd ? true : null,
         child: Glide(
           value: isOver ? 1 : 0,
           duration: const Duration(milliseconds: 520),

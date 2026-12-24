@@ -83,6 +83,14 @@ class _ExerciseRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (!classic.isUnlocked(exercise)) {
+      return _AwardRow(
+        icon: Icons.lock_rounded,
+        colour: null,
+        title: exercise.title,
+        detail: '${exercise.opening}.',
+      );
+    }
     // The medal at the hardest level that has one.
     final won = Level.values.reversed
         .where((level) => classic.medalOf(exercise, level) != null)

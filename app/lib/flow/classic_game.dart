@@ -25,6 +25,9 @@ enum ClassicStage {
 
   /// The brain after the last round.
   brain,
+
+  /// The exercises that the day unlocked.
+  unlocked,
 }
 
 /// One moment of a game in the Classic mode.
@@ -49,8 +52,10 @@ class ClassicState {
 
   /// The exercise on screen, counted from 0.
   int get place => switch (stage) {
-    ClassicStage.score || ClassicStage.brain => finished.length - 1,
-    _ => finished.length,
+    ClassicStage.start ||
+    ClassicStage.intro ||
+    ClassicStage.round => finished.length,
+    _ => finished.length - 1,
   };
 
   Exercise get exercise => exercises[place];
@@ -66,16 +71,19 @@ class ClassicState {
   );
 }
 
-/// What a round changed for the exercise.
+/// What a round changed.
 @immutable
 class RoundNews {
-  const new({this.bestBefore = 0, this.opened});
+  const new({this.bestBefore = 0, this.opened, this.unlocked = const []});
 
   /// The most points at that level before the round.
   final int bestBefore;
 
   /// The level that the round opened.
   final Level? opened;
+
+  /// The exercises that can be played from now on.
+  final List<Exercise> unlocked;
 }
 
 /// Four rounds, one for each area, and then the brain. Every round is saved
@@ -120,19 +128,19 @@ class ClassicGame extends Notifier<ClassicState> {
 
   /// The time is up, and [round] is saved.
   void finish(RoundResult round) {
-    final classic = ref.read(progressProvider).classic;
-    final news = RoundNews(
-      bestBefore: classic.bestOf(round.exercise, round.level),
-      opened: classic.openedBy(round),
-    );
-    ref
-        .read(progressProvider.notifier)
-        .finishRound(round, day: single == null ? _day : null);
+    final before = ref.read(progressProvider).classic;
+    final day = single == null ? _day : null;
+    ref.read(progressProvider.notifier).finishRound(round, day: day);
+    final after = ref.read(progressProvider).classic;
     state = ClassicState(
       exercises: state.exercises,
       stage: ClassicStage.score,
       finished: [...state.finished, round],
-      news: news,
+      news: RoundNews(
+        bestBefore: before.bestOf(round.exercise, round.level),
+        opened: before.openedBy(round),
+        unlocked: day == null ? const [] : after.unlockedOn(day),
+      ),
     );
   }
 
@@ -140,4 +148,17 @@ class ClassicGame extends Notifier<ClassicState> {
   void next() => state = single != null
       ? _open()
       : state._at(state.next == null ? .brain : .intro);
+
+  /// Goes on from the brain to the exercises that it unlocked.
+  void showUnlocked() => state = state._at(ClassicStage.unlocked);
+
+  /// What [exercise] can be swapped for today.
+  List<Exercise> swapsFor(Exercise exercise) =>
+      ref.read(progressProvider).classic.swapsFor(exercise, _day);
+
+  /// Plays [exercise] today, in place of the other one of its area.
+  void swapIn(Exercise exercise) {
+    ref.read(progressProvider.notifier).swapIn(exercise, _day);
+    state = _open();
+  }
 }

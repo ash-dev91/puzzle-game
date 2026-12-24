@@ -232,6 +232,12 @@ class ProgressKeeper extends Notifier<Progress> {
     unawaited(_database.saveClassicLevels(state.classic));
   }
 
+  /// Plays [exercise] on [day] in place of the other one of its area.
+  void swapIn(Exercise exercise, Day day) {
+    state = state.copyWith(classic: state.classic.swapping(exercise, day));
+    unawaited(_database.saveSwap(exercise, day));
+  }
+
   /// Marks the open trial of [area] as started. From now on it counts as
   /// failed until it is passed.
   void startTrial(Area area) => _setArea(state.areas[area]!.afterTrialStart());
