@@ -3,6 +3,25 @@
 The first number stays 0 until the game is in the stores. The second goes up
 with every stage or large change.
 
+## 0.8.0
+
+December 24, 2026.
+
+Classic has all of its 16 exercises now, four for each part of the brain.
+
+- Eight new ones: Falling leaves, Spotlight, Phone number, Box stack, Alien landing, Running total, Balance the scales and Odd one out.
+- Your brain rating shows how you do over time. It grows with every finished Classic day and never drops, and you see it as a line after your four rounds.
+- The new exercises open as your brain rating grows: four at 200 and four at 400. The days that you already played count.
+- You can swap one of the four daily exercises for another one of the same area, once a day.
+- A wrong answer now costs 2 seconds. Before, fast tapping without looking could win a medal.
+
+Three AI testers played it. These are the things they found.
+
+- After a worse round, the page no longer offers a medal that you already have.
+- Balance the scales shows the weight of every shape after your answer.
+- A phone number can be typed with zeros at the start.
+- The page with your brain fits on ordinary phones, and pages that go on below end in a shade, so that the arrow doesn't cover words.
+
 ## 0.7.0
 
 December 24, 2026.
