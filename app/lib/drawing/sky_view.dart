@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:brain_crown/drawing/blend.dart';
 import 'package:brain_crown/drawing/outline.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:brain_engine/brain_engine.dart';
@@ -200,11 +201,10 @@ class _SkyPainter extends CustomPainter {
       ..drawRect(
         Offset.zero & size,
         Paint()
-          ..shader = const LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [Color(0xFF172C49), Color(0xFF2B527F)],
-          ).createShader(Offset.zero & size),
+          ..shader = Blend.linear(Offset.zero, Offset(0, size.height), const [
+            Color(0xFF172C49),
+            Color(0xFF2B527F),
+          ]),
       )
       ..translate(0, size.height)
       ..scale(size.width / 342)

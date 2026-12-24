@@ -1,6 +1,6 @@
 import 'dart:math';
-import 'dart:ui' as ui;
 
+import 'package:brain_crown/drawing/blend.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:brain_crown/widgets/motion.dart';
 import 'package:brain_crown/widgets/school.dart';
@@ -93,9 +93,7 @@ class ReceiptView extends StatelessWidget {
                 child: const IgnorePointer(
                   child: DecoratedBox(
                     decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
+                      gradient: LinearBlend(
                         colors: [Color(0xFF2E2620), Color(0x002E2620)],
                       ),
                     ),
@@ -219,7 +217,7 @@ class _PaperPainter extends CustomPainter {
     canvas.drawRect(
       paper,
       Paint()
-        ..shader = ui.Gradient.linear(
+        ..shader = Blend.linear(
           paper.centerLeft,
           paper.centerRight,
           const [
@@ -257,11 +255,10 @@ class _TillPainter extends CustomPainter {
       ..drawRect(
         till,
         Paint()
-          ..shader = ui.Gradient.linear(
-            till.topCenter,
-            till.bottomCenter,
-            const [Color(0xFF6E5A45), Color(0xFF453729)],
-          ),
+          ..shader = Blend.linear(till.topCenter, till.bottomCenter, const [
+            Color(0xFF6E5A45),
+            Color(0xFF453729),
+          ]),
       )
       ..drawRect(
         Rect.fromLTWH(0, 0, size.width, 5),

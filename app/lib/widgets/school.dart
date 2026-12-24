@@ -116,9 +116,7 @@ class ChalkBar extends StatelessWidget {
     children: [
       DecoratedBox(
         decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
+          gradient: LinearBlend(
             colors: [Palette.deepBoard, Palette.background],
             stops: [0, 0.6],
           ),
@@ -180,11 +178,7 @@ class _Metal extends StatelessWidget {
     width: double.infinity,
     child: const DecoratedBox(
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [Palette.lightMetal, Color(0xFFB0B0C6)],
-        ),
+        gradient: LinearBlend(colors: [Palette.lightMetal, Color(0xFFB0B0C6)]),
         border: Border(bottom: BorderSide(color: Palette.darkMetal, width: 2)),
       ),
     ),
@@ -200,11 +194,7 @@ class MetalTray extends StatelessWidget {
   @override
   Widget build(BuildContext context) => DecoratedBox(
     decoration: const BoxDecoration(
-      gradient: LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-        colors: [Color(0xFFD2D2E0), Color(0xFFB0B0C6)],
-      ),
+      gradient: LinearBlend(colors: [Color(0xFFD2D2E0), Color(0xFFB0B0C6)]),
       border: Border(bottom: BorderSide(color: Palette.darkMetal, width: 2)),
     ),
     child: Center(
@@ -234,11 +224,7 @@ class MetalFooter extends StatelessWidget {
   @override
   Widget build(BuildContext context) => DecoratedBox(
     decoration: const BoxDecoration(
-      gradient: LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-        colors: [Palette.lightMetal, Color(0xFFB0B0C6)],
-      ),
+      gradient: LinearBlend(colors: [Palette.lightMetal, Color(0xFFB0B0C6)]),
       border: Border(top: BorderSide(color: Palette.darkMetal, width: 2)),
     ),
     child: SafeArea(
@@ -436,9 +422,7 @@ class Calculator extends StatelessWidget {
   @override
   Widget build(BuildContext context) => DecoratedBox(
     decoration: BoxDecoration(
-      gradient: const LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
+      gradient: const LinearBlend(
         colors: [Color(0xFFB9E1F4), Color(0xFF7DBCDD)],
       ),
       border: Border.all(color: _edge, width: 3),

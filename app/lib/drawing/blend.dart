@@ -2,13 +2,12 @@ import 'dart:ui' as ui;
 
 import 'package:material_ui/material_ui.dart';
 
-/// Colours that run into each other.
+/// Colours that run into each other. Every drawing uses this and never
+/// Flutter's own gradients.
 ///
-/// On phones with older graphics, Flutter's own gradients send room for 256
-/// colours to the graphics chip for every shape in every frame. The virtual
-/// phone crashed on that within a minute on the home page. This sends four
-/// colours. A gradient that runs straight down a whole shape has a fast way of
-/// its own, and doesn't need this.
+/// On phones with older graphics, those send room for 256 colours to the
+/// graphics chip for every shape in every frame. The virtual phone crashed on
+/// that within a minute on the home page. This sends four colours.
 abstract final class Blend {
   static const _most = 4;
   static ui.FragmentProgram? _program;
@@ -80,6 +79,25 @@ abstract final class Blend {
     }
     return shader;
   }
+}
+
+/// A [LinearGradient] for decorations that is drawn as a [Blend].
+class LinearBlend extends LinearGradient {
+  const new({
+    required super.colors,
+    super.begin = Alignment.topCenter,
+    super.end = Alignment.bottomCenter,
+    super.stops,
+  });
+
+  @override
+  ui.Shader createShader(Rect rect, {TextDirection? textDirection}) =>
+      Blend.linear(
+        begin.resolve(textDirection).withinRect(rect),
+        end.resolve(textDirection).withinRect(rect),
+        colors,
+        stops,
+      );
 }
 
 /// A [RadialGradient] for decorations that is drawn as a [Blend].

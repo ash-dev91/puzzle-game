@@ -1,6 +1,6 @@
 import 'dart:math';
-import 'dart:ui' as ui;
 
+import 'package:brain_crown/drawing/blend.dart';
 import 'package:brain_crown/drawing/label.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:brain_crown/widgets/motion.dart';
@@ -40,11 +40,7 @@ class ClocksView extends StatelessWidget {
       borderRadius: BorderRadius.circular(MetalRim.radius),
       child: DecoratedBox(
         decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [Color(0xFF4A3526), Color(0xFF2F241C)],
-          ),
+          gradient: LinearBlend(colors: [Color(0xFF4A3526), Color(0xFF2F241C)]),
         ),
         child: Column(
           children: [
@@ -151,11 +147,10 @@ class _ClocksPainter extends CustomPainter {
         Offset.zero,
         radius,
         Paint()
-          ..shader = ui.Gradient.linear(
-            Offset(0, -radius),
-            Offset(0, radius),
-            const [Color(0xFFFFCB66), Color(0xFFE2891B)],
-          ),
+          ..shader = Blend.linear(Offset(0, -radius), Offset(0, radius), const [
+            Color(0xFFFFCB66),
+            Color(0xFFE2891B),
+          ]),
       )
       ..drawCircle(
         Offset.zero,

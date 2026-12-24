@@ -207,14 +207,15 @@ class _FourPartPainter extends CustomPainter {
       ..save()
       ..translate(shift.dx, shift.dy);
     if (isLifted && now.lift > 0) {
-      canvas
-        ..scale(1 + 0.05 * now.lift)
-        ..drawPath(
-          part,
-          Paint()
-            ..color = tint.withValues(alpha: (0.4 * now.lift).clamp(0, 1))
-            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 16),
-        );
+      canvas.scale(1 + 0.05 * now.lift);
+      final glow = Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeJoin = StrokeJoin.round
+        ..color = tint.withValues(alpha: (0.05 * now.lift).clamp(0, 1));
+      // Thin layers on top of each other look soft, and cost less than a blur.
+      for (final width in const [52.0, 42.0, 33.0, 25.0, 17.0, 9.0]) {
+        canvas.drawPath(part, glow..strokeWidth = width);
+      }
     }
     canvas
       ..drawPath(

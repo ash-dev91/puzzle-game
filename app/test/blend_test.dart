@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:math';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
@@ -16,6 +17,19 @@ const _colours = [
 
 void main() {
   tearDown(Blend.unload);
+
+  test('every drawing uses our blends', () {
+    final others = RegExp(r'(ui\.Gradient|(Linear|Radial|Sweep)Gradient)\b');
+    final files = Directory('lib')
+        .listSync(recursive: true)
+        .whereType<File>()
+        .where((file) => file.path.endsWith('.dart'))
+        .where((file) => !file.path.endsWith('drawing/blend.dart'));
+    expect([
+      for (final file in files)
+        if (others.hasMatch(file.readAsStringSync())) file.path,
+    ], isEmpty);
+  });
 
   for (final (name, shader) in [
     (
@@ -54,7 +68,14 @@ void main() {
       ]),
     ),
     (
-      'a decoration',
+      'a decoration from top to bottom',
+      () => LinearBlend(
+        colors: _colours.sublist(0, 2),
+        stops: const [0, 0.6],
+      ).createShader(Offset.zero & _size),
+    ),
+    (
+      'a round decoration',
       () => RadialBlend(
         center: const Alignment(-0.2, -0.6),
         radius: 1.1,

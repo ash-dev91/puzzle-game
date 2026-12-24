@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:brain_crown/drawing/blend.dart';
 import 'package:brain_crown/drawing/picture_pieces.dart';
 import 'package:brain_crown/drawing/scene_painter.dart';
 import 'package:brain_crown/theme.dart';
@@ -47,9 +48,7 @@ class SliderView extends StatelessWidget {
         return DecoratedBox(
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(10),
-            gradient: const LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
+            gradient: const LinearBlend(
               colors: [Color(0xFF9A6A3F), Color(0xFF6E4526)],
             ),
           ),

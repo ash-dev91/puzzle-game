@@ -77,9 +77,7 @@ class BigButton extends ConsumerWidget {
               Palette.background,
               edge: Palette.metal,
               shade: const Color(0xFF7F809A),
-              gradient: const LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
+              gradient: const LinearBlend(
                 colors: [Color(0xFF3A6E60), Palette.background],
               ),
             );

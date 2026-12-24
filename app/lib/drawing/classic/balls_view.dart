@@ -1,6 +1,7 @@
 import 'dart:math';
 import 'dart:ui' as ui;
 
+import 'package:brain_crown/drawing/blend.dart';
 import 'package:brain_crown/drawing/label.dart';
 import 'package:brain_crown/drawing/shaded_ball.dart';
 import 'package:brain_crown/theme.dart';
@@ -113,11 +114,10 @@ class _BallsPainter extends CustomPainter {
       ..drawRect(
         room,
         Paint()
-          ..shader = ui.Gradient.linear(
-            room.topCenter,
-            room.bottomCenter,
-            const [Color(0xFF263C66), Color(0xFF1D2040)],
-          ),
+          ..shader = Blend.linear(room.topCenter, room.bottomCenter, const [
+            Color(0xFF263C66),
+            Color(0xFF1D2040),
+          ]),
       );
     final lane = size.width / task.balls.length;
     final floor = size.height - _floorHeight;

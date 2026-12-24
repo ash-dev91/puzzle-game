@@ -1,5 +1,4 @@
 import 'dart:math';
-import 'dart:ui' as ui;
 
 import 'package:brain_crown/drawing/blend.dart';
 import 'package:brain_crown/theme.dart';
@@ -156,7 +155,7 @@ class _WindowsPainter extends CustomPainter {
     canvas.drawRect(
       sky,
       Paint()
-        ..shader = ui.Gradient.linear(sky.topCenter, sky.bottomCenter, const [
+        ..shader = Blend.linear(sky.topCenter, sky.bottomCenter, const [
           Color(0xFF1B2146),
           Color(0xFF47305E),
         ]),

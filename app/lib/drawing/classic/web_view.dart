@@ -1,6 +1,7 @@
 import 'dart:math';
 import 'dart:ui' as ui;
 
+import 'package:brain_crown/drawing/blend.dart';
 import 'package:brain_crown/drawing/shaded_ball.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:brain_crown/widgets/motion.dart';
@@ -138,11 +139,10 @@ class _WebPainter extends CustomPainter {
       ..drawRect(
         room,
         Paint()
-          ..shader = ui.Gradient.linear(
-            room.topCenter,
-            room.bottomCenter,
-            const [Color(0xFF16352F), Color(0xFF1A1D2B)],
-          ),
+          ..shader = Blend.linear(room.topCenter, room.bottomCenter, const [
+            Color(0xFF16352F),
+            Color(0xFF1A1D2B),
+          ]),
       );
     _paintOldWeb(canvas, room.topRight, 0.75 * pi);
     _paintOldWeb(canvas, room.bottomLeft, -0.25 * pi);

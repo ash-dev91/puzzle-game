@@ -1,5 +1,4 @@
 import 'dart:math';
-import 'dart:ui' as ui;
 
 import 'package:brain_crown/drawing/blend.dart';
 import 'package:brain_crown/drawing/label.dart';
@@ -95,11 +94,10 @@ class _StarsPainter extends CustomPainter {
       ..drawRect(
         room,
         Paint()
-          ..shader = ui.Gradient.linear(
-            room.topCenter,
-            room.bottomCenter,
-            const [Color(0xFF131A40), Color(0xFF2C3E7A)],
-          ),
+          ..shader = Blend.linear(room.topCenter, room.bottomCenter, const [
+            Color(0xFF131A40),
+            Color(0xFF2C3E7A),
+          ]),
       );
     _paintLand(canvas, size);
     final sky = Rect.fromLTRB(
