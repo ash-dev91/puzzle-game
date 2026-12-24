@@ -46,7 +46,9 @@ class Keypad extends ConsumerWidget {
       onTyped(next(typed()));
     }
 
-    final isEmpty = typed().isEmpty;
+    // The keys that need something typed are off without it, and once the
+    // answer shows.
+    final isOff = !isOpen || typed().isEmpty;
     Widget digit(String digit) => _key(
       context,
       label: digit,
@@ -71,7 +73,7 @@ class Keypad extends ConsumerWidget {
               context,
               label: 'Clear',
               size: 18,
-              onTap: isEmpty ? null : () => change((_) => ''),
+              onTap: isOff ? null : () => change((_) => ''),
             ),
             digit('0'),
             if (onSubmit != null)
@@ -79,8 +81,8 @@ class Keypad extends ConsumerWidget {
                 context,
                 label: 'OK',
                 size: 22,
-                lit: !isEmpty,
-                onTap: isEmpty ? null : onSubmit,
+                lit: !isOff,
+                onTap: isOff ? null : onSubmit,
               )
             else
               _key(
@@ -88,7 +90,7 @@ class Keypad extends ConsumerWidget {
                 label: 'Erase',
                 icon: Icons.backspace_rounded,
                 size: 24,
-                onTap: isEmpty
+                onTap: isOff
                     ? null
                     : () => change(
                         (typed) => typed.substring(0, max(0, typed.length - 1)),

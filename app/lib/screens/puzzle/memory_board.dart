@@ -35,6 +35,13 @@ class MemoryBoard extends ConsumerStatefulWidget {
 }
 
 class _MemoryBoardState extends ConsumerState<MemoryBoard> {
+  /// The shapes after a mistake. White ones would look like the empty dots.
+  static final Color _stillToCome = Color.lerp(
+    Palette.memory,
+    Palette.paper,
+    0.55,
+  )!;
+
   int? _litIndex;
   int _tapped = 0;
   Shape? _mistake;
@@ -102,9 +109,7 @@ class _MemoryBoardState extends ConsumerState<MemoryBoard> {
                           child: ShapeIcon(
                             shape,
                             size: 32,
-                            colour: i < _tapped
-                                ? Palette.memory
-                                : Palette.paper,
+                            colour: i < _tapped ? Palette.memory : _stillToCome,
                             hasEdge: true,
                           ),
                         ),

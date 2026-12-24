@@ -170,21 +170,27 @@ class ProgressKeeper extends Notifier<Progress> {
     unawaited(_database.saveResult(day, result, state));
   }
 
+  /// Whether a practice in [area] still adds light today. Only the first one
+  /// with a right answer does.
+  bool growsToday(Area area) => state.lastPractice[area] != today;
+
   /// Works out everything a finished practice changes.
   void finishPractice(Puzzle puzzle, PracticeRun run) {
     final day = today;
     final area = puzzle.area;
     final best = state.bestPractice[puzzle] ?? 0;
+    final grows = growsToday(area);
     final areas = {
       ...state.areas,
-      area: state.areas[area]!.afterPractice(
-        run,
-        grows: state.lastPractice[area] != day,
-      ),
+      area: state.areas[area]!.afterPractice(run, grows: grows),
     };
     state = state.copyWith(
       areas: areas,
-      lastPractice: {...state.lastPractice, area: day},
+      // Without a right answer nothing grew, so the next one still can.
+      lastPractice: {
+        ...state.lastPractice,
+        if (grows && run.rightCount > 0) area: day,
+      },
       bestPractice: {
         ...state.bestPractice,
         puzzle: run.score > best ? run.score : best,

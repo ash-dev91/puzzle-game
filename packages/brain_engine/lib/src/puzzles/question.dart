@@ -25,6 +25,11 @@ abstract class Question {
   /// fly past. Zero for puzzles that have nothing to show first.
   int get showMs => 0;
 
+  /// The picture in it that a player remembers, or null when every question
+  /// looks alike. A game with many questions doesn't show the same one again
+  /// soon.
+  Enum? get subject => null;
+
   /// The whole question and its answer as text.
   ///
   /// Two questions with the same text are the same question. The daily test

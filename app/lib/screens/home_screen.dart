@@ -66,9 +66,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       ),
     };
     final growth = MediaQuery.textScalerOf(context).scale(10) / 10;
+    final isShort =
+        MediaQuery.heightOf(context) -
+            MediaQuery.viewPaddingOf(context).vertical <
+        800;
     return PageBody(
       padding: const EdgeInsets.fromLTRB(20, 14, 20, 0),
       footer: const _Tray(),
+      // The professor stands right behind it.
+      footerGap: 0,
       children: [
         Row(
           children: [
@@ -93,14 +99,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             ),
           ],
         ),
-        const SizedBox(height: 12),
+        SizedBox(height: isShort ? 4 : 12),
         _BrainRow(progress: progress, streak: streak),
-        const SizedBox(height: 14),
-        const PageGap(),
+        PageGap(least: isShort ? 12 : 38),
         _TestButton(progress: progress, today: today),
-        const SizedBox(height: 20),
+        SizedBox(height: isShort ? 12 : 20),
         _LastSevenDays(progress: progress, today: today),
-        const PageGap(),
+        PageGap(least: isShort ? 6 : 24),
         Row(
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
@@ -109,7 +114,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 padding: const EdgeInsets.only(bottom: 34),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: 4,
+                  spacing: isShort ? 0 : 4,
                   children: [
                     _MenuLine(
                       label: classicLabel,
@@ -117,6 +122,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       icon: Icons.timer_outlined,
                       colour: const Color(0xFFC09AE6),
                       route: '/classic',
+                      height: isShort ? 48 : 54,
                     ),
                     _MenuLine(
                       label: 'Practise',
@@ -124,27 +130,31 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       icon: Icons.extension_rounded,
                       colour: Palette.logic,
                       route: '/practise',
+                      height: isShort ? 48 : 54,
                     ),
-                    const _MenuLine(
+                    _MenuLine(
                       label: 'Challenge',
                       detail: 'Play a friend',
                       icon: Icons.people_alt_rounded,
                       colour: Palette.memory,
                       route: '/challenge',
+                      height: isShort ? 48 : 54,
                     ),
-                    const _MenuLine(
+                    _MenuLine(
                       label: 'Calendar',
                       detail: 'Streak and report',
                       icon: Icons.calendar_month_rounded,
                       colour: Palette.calculation,
                       route: '/calendar',
+                      height: isShort ? 48 : 54,
                     ),
-                    const _MenuLine(
+                    _MenuLine(
                       label: 'Medals',
                       detail: 'What you have won',
                       icon: Icons.workspace_premium_rounded,
                       colour: Palette.visual,
                       route: '/medals',
+                      height: isShort ? 48 : 54,
                     ),
                   ],
                 ),
@@ -260,6 +270,7 @@ class _MenuLine extends ConsumerWidget {
     required this.icon,
     required this.colour,
     required this.route,
+    required this.height,
   });
 
   final String label;
@@ -267,6 +278,7 @@ class _MenuLine extends ConsumerWidget {
   final IconData icon;
   final Color colour;
   final String route;
+  final double height;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -280,7 +292,7 @@ class _MenuLine extends ConsumerWidget {
             context.go(route);
           },
           child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 54),
+            constraints: BoxConstraints(minHeight: height),
             child: Row(
               spacing: 11,
               children: [

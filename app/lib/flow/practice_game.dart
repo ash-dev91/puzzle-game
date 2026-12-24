@@ -18,6 +18,7 @@ class PracticeSummary {
     required this.before,
     required this.after,
     required this.bestBefore,
+    required this.couldGrow,
   });
 
   final PracticeRun run;
@@ -26,6 +27,10 @@ class PracticeSummary {
 
   /// The best points before this practice.
   final double bestBefore;
+
+  /// Whether it was the first practice in the area that day. A later one adds
+  /// no light.
+  final bool couldGrow;
 
   bool get isNewBest => run.score.floor() > bestBefore.floor();
 }
@@ -80,12 +85,14 @@ class PracticeGame extends RandomGame {
 
   void _finish() {
     final before = ref.read(progressProvider);
+    final couldGrow = _progress.growsToday(_area);
     _progress.finishPractice(puzzle, _run);
     summary = PracticeSummary(
       run: _run,
       before: before.areas[_area]!,
       after: ref.read(progressProvider).areas[_area]!,
       bestBefore: before.bestPractice[puzzle] ?? 0,
+      couldGrow: couldGrow,
     );
   }
 }

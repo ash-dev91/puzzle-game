@@ -3,6 +3,7 @@ import 'package:brain_crown/flow/game.dart';
 import 'package:brain_crown/flow/practice_game.dart';
 import 'package:brain_crown/screens/practice_screen.dart';
 import 'package:brain_crown/screens/puzzle/logic_board.dart';
+import 'package:brain_crown/screens/wording.dart';
 import 'package:brain_engine/brain_engine.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -47,9 +48,15 @@ void main() {
     expect(area().step, 6);
     expect(area().growth, 1.5);
 
+    expect(find.text('Calculation is now 1% lit'), findsOneWidget);
+
     await tester.tap(find.text('Play again'));
     await tester.pump();
     await playEight(right: false);
+    expect(
+      find.text('Only the first practice in Calculation each day adds light'),
+      findsOneWidget,
+    );
     expect(find.text('0 of 8 right'), findsOneWidget);
     expect(area().step, 1);
     expect(area().highestStep, 6);
@@ -68,6 +75,73 @@ void main() {
     expect(saved.areas[Area.calculation]!.step, 1);
     expect(saved.areas[Area.calculation]!.highestStep, 6);
     expect(saved.lastPractice[Area.calculation], Day(2027, 1, 5));
+  });
+
+  testWidgets('a practice without a right answer leaves the light of the day', (
+    tester,
+  ) async {
+    final database = memoryDatabase();
+    addTearDown(database.close);
+    final app = await openApp(
+      tester,
+      database,
+      clock: () => DateTime(2027, 1, 5, 20),
+    );
+    final keeper = app.read(progressProvider.notifier);
+    Outcome outcome({required bool right}) => Outcome(
+      puzzle: Puzzle.shapes,
+      step: 2,
+      right: right,
+      usedMs: 4000,
+      limitMs: 10000,
+    );
+    PracticeRun run(int rightCount) =>
+        [for (var i = 0; i < PracticeRun.length; i++) i < rightCount].fold(
+          const PracticeRun.start(2),
+          (run, right) => run.after(outcome(right: right)),
+        );
+    double growth() => app.read(progressProvider).areas[Area.memory]!.growth;
+
+    keeper.finishPractice(Puzzle.shapes, run(0));
+    expect(growth(), 0);
+    expect(bestPractice(0), 'Best 0 points');
+    keeper.finishPractice(Puzzle.shapes, run(4));
+    expect(growth(), 0.75);
+    keeper.finishPractice(Puzzle.shapes, run(8));
+    expect(growth(), 0.75);
+  });
+
+  testWidgets('scrambled pictures change from one to the next', (tester) async {
+    final database = memoryDatabase();
+    addTearDown(database.close);
+    final app = await openApp(
+      tester,
+      database,
+      clock: () => DateTime(2027, 1, 5, 20),
+    );
+    final provider = practiceGameProvider(Puzzle.picture);
+    final keep = app.listen(provider, (_, _) {});
+    addTearDown(keep.close);
+    final game = app.read(provider.notifier)..begin();
+    final scenes = <Enum>[];
+    for (var i = 0; i < PracticeRun.length; i++) {
+      final question = app.read(provider).question;
+      scenes.add(question.subject!);
+      game
+        ..answer(
+          Outcome(
+            puzzle: question.puzzle,
+            step: question.step,
+            right: true,
+            usedMs: 4000,
+            limitMs: question.limitMs,
+          ),
+        )
+        ..next();
+    }
+    for (var i = 0; i + 5 <= scenes.length; i++) {
+      expect(scenes.skip(i).take(5).toSet(), hasLength(5));
+    }
   });
 
   testWidgets('the question waits, unseen, while the player is asked to stop', (
@@ -136,6 +210,7 @@ void main() {
             before: before,
             after: before.afterPractice(run, grows: true),
             bestBefore: 0,
+            couldGrow: true,
           ),
           onPlayAgain: () {},
         ),

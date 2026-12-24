@@ -405,6 +405,7 @@ void main() {
               before: before,
               after: before.afterPractice(run, grows: true),
               bestBefore: 212,
+              couldGrow: true,
             ),
             onPlayAgain: () {},
           ),

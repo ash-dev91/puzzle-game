@@ -57,13 +57,16 @@ String countedThings(VisualQuestion question) {
 }
 
 /// What the player sees after a wrong answer, or when time ran out.
-String correction(Question question) => switch (question) {
+/// [pathTotal] is what a wrong path adds up to.
+String correction(Question question, {int? pathTotal}) => switch (question) {
   OrderQuestion() => 'This is the right order',
   WeighQuestion(:final answer) => 'The ${question.asked.name} weighs $answer',
   CalculationQuestion(:final answer) => 'The answer is $answer',
   MemoryQuestion() => 'This was the order',
   VisualQuestion(:final answer) => 'There were $answer',
   PictureQuestion() => 'This is the picture',
+  PathQuestion(:final target) when pathTotal != null =>
+    'Yours made $pathTotal, this makes $target',
   PathQuestion(:final target) => 'This path adds up to $target',
   NumberQuestion(backwards: true) => 'This was it, backwards',
   NumberQuestion() => 'This was the number',
@@ -118,7 +121,7 @@ String practiceRoute(Puzzle puzzle) =>
 
 /// The best points in a puzzle, and the medal they win.
 String bestPractice(double? points) => switch (points) {
-  null || 0 => 'Not practised yet',
+  null => 'Not practised yet',
   final points => [
     'Best ${points.floor()} points',
     ?Medal.of(points)?.name,

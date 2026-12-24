@@ -56,6 +56,20 @@ class PracticeResult extends StatelessWidget {
 
   static const _countUp = Duration(milliseconds: 1000);
 
+  /// What the practice did for the brain, or null when there is nothing to
+  /// say.
+  String? get _light {
+    final PracticeSummary(:before, :after, :couldGrow) = summary;
+    final title = puzzle.area.title;
+    if (after.growth.floor() > before.growth.floor()) {
+      return '$title is now ${after.growth.floor()}% lit';
+    }
+    if (after.growth > before.growth) return '$title got a little brighter';
+    return couldGrow || before.growth >= before.level.ceiling
+        ? null
+        : 'Only the first practice in $title each day adds light';
+  }
+
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
@@ -69,7 +83,6 @@ class PracticeResult extends StatelessWidget {
     final hasWonMedal = medal != null && medal != Medal.of(summary.bestBefore);
     final next = Medal.nextAfter(best);
     final stepChange = summary.after.step - summary.before.step;
-    final grew = summary.after.growth.floor() > summary.before.growth.floor();
     return PageBody(
       children: [
         const SizedBox(height: 8),
@@ -147,13 +160,9 @@ class PracticeResult extends StatelessWidget {
           textAlign: TextAlign.center,
           style: text.bodyLarge,
         ),
-        if (grew) ...[
+        if (_light case final light?) ...[
           const SizedBox(height: 6),
-          Text(
-            '${area.title} is now ${summary.after.growth.floor()}% lit',
-            textAlign: TextAlign.center,
-            style: text.bodyLarge,
-          ),
+          Text(light, textAlign: TextAlign.center, style: text.bodyLarge),
         ],
         const PageGap(),
         if (summary.after.openTrial case final trial?)

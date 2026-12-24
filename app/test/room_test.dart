@@ -8,9 +8,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'support/game_tester.dart';
+import 'support/sample_player.dart';
 
 /// What has to fit on a small phone.
 void main() {
+  setUpAll(loadFonts);
+
   Future<ProviderContainer> open(
     WidgetTester tester,
     String path, {
@@ -45,6 +48,29 @@ void main() {
           .dy,
     ),
   );
+
+  // Ordinary phones: with three buttons below, and with a thin line.
+  for (final (size, bars) in const [
+    (Size(393, 851), FakeViewPadding(top: 24, bottom: 48)),
+    (Size(360, 780), FakeViewPadding(top: 28, bottom: 16)),
+  ]) {
+    testWidgets('the home page fits on $size', (tester) async {
+      final database = memoryDatabase();
+      addTearDown(database.close);
+      tester.view.viewPadding = bars;
+      tester.view.padding = bars;
+      await openApp(
+        tester,
+        database,
+        clock: TestClock(DateTime(2027, 1, 5, 20)).call,
+        size: size,
+      );
+      final page = tester
+          .state<ScrollableState>(find.byType(Scrollable).first)
+          .position;
+      expect(page.extentAfter, 0);
+    });
+  }
 
   for (final puzzle in Puzzle.values) {
     testWidgets('the rule of ${puzzle.key} is above Go', (tester) async {

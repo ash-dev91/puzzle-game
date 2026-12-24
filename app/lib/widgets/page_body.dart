@@ -11,6 +11,7 @@ class PageBody extends StatelessWidget {
   const new({
     required this.children,
     this.footer,
+    this.footerGap = 10,
     this.padding = const EdgeInsets.fromLTRB(24, 20, 24, 24),
     this.arrives = true,
     super.key,
@@ -21,6 +22,7 @@ class PageBody extends StatelessWidget {
 
   /// The main button, which stays in sight below a page that scrolls.
   final Widget? footer;
+  final double footerGap;
   final EdgeInsets padding;
 
   /// Whether the parts come in one after another. A page with its own show
@@ -76,7 +78,7 @@ class PageBody extends StatelessWidget {
               if (footer case final footer?)
                 Container(
                   constraints: const BoxConstraints(maxWidth: maxContentWidth),
-                  padding: padding.copyWith(top: 10),
+                  padding: padding.copyWith(top: footerGap),
                   width: double.infinity,
                   child: arrives
                       ? Entrance(
@@ -93,14 +95,17 @@ class PageBody extends StatelessWidget {
   }
 }
 
-/// Free space between parts of a [PageBody]. A little of it stays when the
+/// Free space between parts of a [PageBody]. The [least] of it stays when the
 /// page has to scroll.
 class PageGap extends StatelessWidget {
-  const new({this.flex = 1, super.key});
+  const new({this.flex = 1, this.least = 24, super.key});
 
   final int flex;
+  final double least;
 
   @override
-  Widget build(BuildContext context) =>
-      Expanded(flex: flex, child: const SizedBox(height: 24));
+  Widget build(BuildContext context) => Expanded(
+    flex: flex,
+    child: SizedBox(height: least),
+  );
 }

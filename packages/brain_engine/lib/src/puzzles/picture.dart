@@ -96,6 +96,9 @@ class PictureQuestion extends Question {
   @override
   Puzzle get puzzle => Puzzle.picture;
 
+  @override
+  Scene get subject => scene;
+
   /// Whether the pieces at places [a] and [b] can swap.
   bool canSwap(int a, int b) =>
       a != b && (!neighboursOnly || _areNeighbours(a, b, columns));

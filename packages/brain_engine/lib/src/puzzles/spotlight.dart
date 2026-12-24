@@ -239,6 +239,9 @@ class SpotlightQuestion extends Question {
   @override
   Puzzle get puzzle => Puzzle.spotlight;
 
+  @override
+  HiddenObject get subject => object;
+
   /// The middle of the light at [elapsedMs]. It moves in smooth curves through
   /// the [stops].
   (double, double) lightAt(int elapsedMs) {

@@ -11,7 +11,12 @@ final randomProvider = Provider<Random>((ref) => Random.secure());
 
 /// Plays questions that are different every time.
 abstract class RandomGame extends Game {
+  /// This many questions in a row show something different. There are only six
+  /// pictures to scramble.
+  static const _freshSubjects = 5;
+
   final Set<String> _seen = {};
+  final List<Enum> _subjects = [];
   int _attempt = 0;
   bool _swapUsed = false;
   bool _isOpen = false;
@@ -50,11 +55,13 @@ abstract class RandomGame extends Game {
   @protected
   void restart() {
     _seen.clear();
+    _subjects.clear();
     _swapUsed = false;
     _show();
   }
 
-  /// A question that hasn't come up in this game.
+  /// A question that hasn't come up in this game, about something that the
+  /// last ones didn't show.
   Question _newQuestion() {
     final random = ref.read(randomProvider);
     final (puzzle, step) = nextKind;
@@ -62,7 +69,12 @@ abstract class RandomGame extends Game {
       final key =
           'random|${random.nextInt(1 << 32)}|${random.nextInt(1 << 32)}';
       final question = makeQuestion(puzzle, step, key);
-      if (_seen.add(question.describe())) return question;
+      final subject = question.subject;
+      final recent = _subjects.reversed.take(_freshSubjects - 1);
+      if (recent.contains(subject)) continue;
+      if (!_seen.add(question.describe())) continue;
+      if (subject != null) _subjects.add(subject);
+      return question;
     }
   }
 

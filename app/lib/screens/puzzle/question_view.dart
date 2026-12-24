@@ -69,6 +69,9 @@ class _QuestionViewState extends ConsumerState<QuestionView>
   late final AppLifecycleListener _lifecycle;
   bool _ranOut = false;
 
+  /// What the player's path adds up to, once it reached the corner.
+  int? _pathTotal;
+
   /// Where the last finger touched the screen.
   Offset? _finger;
 
@@ -143,7 +146,7 @@ class _QuestionViewState extends ConsumerState<QuestionView>
     QuestionPhase.feedback when _clock.wasRight => 'Right!',
     QuestionPhase.feedback when _ranOut =>
       'Time’s up. ${correction(_question)}',
-    QuestionPhase.feedback => correction(_question),
+    QuestionPhase.feedback => correction(_question, pathTotal: _pathTotal),
   };
 
   bool get _isOver => _clock.phase == QuestionPhase.feedback;
@@ -288,7 +291,10 @@ class _QuestionViewState extends ConsumerState<QuestionView>
       final PathQuestion question => PathBoard(
         question: question,
         phase: _clock.phase,
-        onAnswer: answer,
+        onAnswer: (total) {
+          _pathTotal = total;
+          answer(total == question.target);
+        },
         ask: ask,
       ),
       final NumberQuestion question => NumberBoard(

@@ -18,7 +18,9 @@ class PathBoard extends ConsumerStatefulWidget {
 
   final PathQuestion question;
   final QuestionPhase phase;
-  final ValueChanged<bool> onAnswer;
+
+  /// Gets what the numbers of the player's path add up to.
+  final ValueChanged<int> onAnswer;
 
   /// What to do now.
   final Widget ask;
@@ -41,7 +43,7 @@ class _PathBoardState extends ConsumerState<PathBoard> {
     ref.read(feedbackProvider).tap();
     setState(() => _path = path);
     if (path.last == _question.numbers.length - 1) {
-      widget.onAnswer(_question.totalOf(path) == _question.target);
+      widget.onAnswer(_question.totalOf(path));
     }
   }
 
