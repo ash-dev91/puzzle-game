@@ -146,7 +146,11 @@ class _QuestionViewState extends ConsumerState<QuestionView>
     QuestionPhase.feedback when _clock.wasRight => 'Right!',
     QuestionPhase.feedback when _ranOut =>
       'Time’s up. ${correction(_question)}',
-    QuestionPhase.feedback => correction(_question, pathTotal: _pathTotal),
+    QuestionPhase.feedback => switch (_question) {
+      FloodQuestion(:final answer) =>
+        'No moves left. It takes ${answer.length}',
+      final question => correction(question, pathTotal: _pathTotal),
+    },
   };
 
   bool get _isOver => _clock.phase == QuestionPhase.feedback;
@@ -162,7 +166,10 @@ class _QuestionViewState extends ConsumerState<QuestionView>
         child: Scaffold(
           body: Ground(
             child: Listener(
-              onPointerDown: (finger) => _finger = finger.localPosition,
+              onPointerDown: (finger) {
+                _finger = finger.localPosition;
+                _clock.goOn();
+              },
               onPointerMove: (finger) => _finger = finger.localPosition,
               child: Stack(
                 fit: StackFit.expand,

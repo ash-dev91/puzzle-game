@@ -233,6 +233,20 @@ void main() {
       expect(LampsQuestion.turned(5, 4), 5);
     });
 
+    test('is solved once every lamp is lit, even with a spare wire', () {
+      const question = LampsQuestion(
+        step: 1,
+        limitMs: 1000,
+        columns: 3,
+        battery: 1,
+        // A lamp, the battery and a lamp, above three wires.
+        start: [4, 10, 8, 5, 5, 5],
+        answer: [2, 10, 8, 5, 5, 5],
+      );
+      expect(question.isSolved(question.start), isFalse);
+      expect(question.isSolved(question.answer), isTrue);
+    });
+
     test('power needs both ends of a wire, and stops at the edge', () {
       // Right of the battery is a piece that doesn't reach back.
       expect(LampsQuestion.lit([2, 2, 8], 3, 0), {0});

@@ -37,6 +37,9 @@ class _CandyBoardState extends ConsumerState<CandyBoard> {
   late List<List<int>> _jars = _start;
   int? _selected;
 
+  /// The jars before each move.
+  final List<List<List<int>>> _before = [];
+
   CandyQuestion get _question => widget.question;
 
   bool get _isOpen => widget.phase == QuestionPhase.answer;
@@ -89,6 +92,7 @@ class _CandyBoardState extends ConsumerState<CandyBoard> {
     ref.read(feedbackProvider).tap();
     final left = _jars[from].length - count;
     setState(() {
+      _before.add(_jars);
       _jars = [..._jars]
         ..[jar] = [..._jars[jar], ..._jars[from].sublist(left)]
         ..[from] = _jars[from].sublist(0, left);
@@ -97,10 +101,17 @@ class _CandyBoardState extends ConsumerState<CandyBoard> {
     if (_question.isSolved(_colours)) widget.onAnswer(true);
   }
 
-  void _startOver() {
-    if (!_isOpen) return;
+  void _undo() => _goBack(() => _jars = _before.removeLast());
+
+  void _startOver() => _goBack(() {
+    _jars = _before.first;
+    _before.clear();
+  });
+
+  void _goBack(VoidCallback change) {
+    if (!_isOpen || _before.isEmpty) return;
     setState(() {
-      _jars = _start;
+      change();
       _selected = null;
     });
   }
@@ -143,16 +154,33 @@ class _CandyBoardState extends ConsumerState<CandyBoard> {
         ),
         widget.ask,
         AnimatedOpacity(
-          opacity: isOver ? 0 : 1,
+          opacity: isOver
+              ? 0
+              : _before.isEmpty
+              ? 0.5
+              : 1,
           duration: const Duration(milliseconds: 160),
-          child: isStuck
-              ? BigButton(
+          child: Row(
+            spacing: 12,
+            children: [
+              Expanded(
+                child: isStuck
+                    ? BigButton(
+                        label: 'Undo',
+                        minHeight: 56,
+                        colour: Palette.logic,
+                        onPressed: _undo,
+                      )
+                    : BigButton.quiet(label: 'Undo', onPressed: _undo),
+              ),
+              Expanded(
+                child: BigButton.quiet(
                   label: 'Start over',
-                  minHeight: 52,
-                  colour: Palette.logic,
                   onPressed: _startOver,
-                )
-              : BigButton.quiet(label: 'Start over', onPressed: _startOver),
+                ),
+              ),
+            ],
+          ),
         ),
       ],
     );

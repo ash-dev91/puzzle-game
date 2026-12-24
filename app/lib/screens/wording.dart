@@ -34,7 +34,7 @@ String askFor(
   FloodQuestion() => 'Fill the board with one colour',
   CandyQuestion() => 'Sort the candies by colour',
   UntangleQuestion() => 'Drag stars to untangle the lines',
-  LampsQuestion() => 'Turn the wires to light every lamp',
+  LampsQuestion() => 'Turn pieces to light every lamp',
   _ => throw ArgumentError.value(question, 'question'),
 };
 
@@ -95,7 +95,7 @@ String ruleOf(Puzzle puzzle) => switch (puzzle) {
   Puzzle.candy =>
     'Move the top candies onto the same colour, or into an empty jar.',
   Puzzle.untangle => 'Drag the stars until none of their lines cross.',
-  Puzzle.lamps => 'Tap a wire to turn it. Join every lamp to the battery.',
+  Puzzle.lamps => 'Tap a piece to turn it. Join every lamp to the battery.',
 };
 
 extension PuzzleName on Puzzle {

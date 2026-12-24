@@ -41,7 +41,9 @@ void main() {
     int waitMs = 1000,
     DateTime? time,
     bool startsRound = false,
+    double roomier = 1,
   }) => testWidgets(name, (tester) async {
+    final size = _screen * roomier;
     final shader = await tester.runAsync(
       () => ui.FragmentProgram.fromAsset('shaders/living_brain.frag'),
     );
@@ -52,7 +54,7 @@ void main() {
       tester,
       database,
       clock: () => time ?? DateTime(2027, 1, 5, 20),
-      size: _screen,
+      size: size,
       brainShader: shader,
     );
     if (path != null) app.read(routerProvider).go(path);
@@ -88,8 +90,8 @@ void main() {
         page.debugLayer ?? tester.binding.renderViews.first.debugLayer;
     await tester.runAsync(() async {
       final screen = await (layer! as OffsetLayer).toImage(
-        Offset.zero & _screen,
-        pixelRatio: _shownWidth / _screen.width,
+        Offset.zero & size,
+        pixelRatio: _shownWidth / size.width,
       );
       await _draw(
         const Size(1080, 1920),
@@ -105,6 +107,8 @@ void main() {
     'Which part of your\nbrain is strongest?',
     path: '/result/2027-01-05',
     waitMs: 6000,
+    // The whole page, down to its buttons.
+    roomier: 1.36,
   );
   picture(
     '2_home',

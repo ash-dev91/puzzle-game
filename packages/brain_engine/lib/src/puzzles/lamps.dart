@@ -39,8 +39,8 @@ class LampsQuestion extends Question {
           else
             piece,
       ];
-      // The turned pieces can happen to light everything in another way.
-      if (lit(start, rule.columns, battery).length == count) continue;
+      // The turned pieces can happen to light every lamp in another way.
+      if (_allLit(start, rule.columns, battery)) continue;
       return LampsQuestion(
         step: step,
         limitMs: rule.seconds * 1000,
@@ -53,14 +53,14 @@ class LampsQuestion extends Question {
   }
 
   static const List<_LampsRule> _rules = [
-    _LampsRule(3, 3, turned: 3, seconds: 12),
-    _LampsRule(3, 3, turned: 5, seconds: 15),
-    _LampsRule(3, 4, turned: 6, seconds: 20),
-    _LampsRule(3, 4, turned: 9, seconds: 27),
-    _LampsRule(4, 4, turned: 10, seconds: 32),
-    _LampsRule(4, 4, turned: 14, seconds: 38),
-    _LampsRule(4, 5, turned: 15, seconds: 44),
-    _LampsRule(4, 5, turned: 19, seconds: 50),
+    _LampsRule(3, 3, turned: 3, seconds: 16),
+    _LampsRule(3, 3, turned: 5, seconds: 20),
+    _LampsRule(3, 4, turned: 6, seconds: 25),
+    _LampsRule(3, 4, turned: 9, seconds: 31),
+    _LampsRule(4, 4, turned: 10, seconds: 36),
+    _LampsRule(4, 4, turned: 14, seconds: 42),
+    _LampsRule(4, 5, turned: 15, seconds: 47),
+    _LampsRule(4, 5, turned: 19, seconds: 52),
     _LampsRule(5, 5, turned: 20, seconds: 58),
     _LampsRule(5, 5, turned: 25, seconds: 66),
     _LampsRule(5, 6, turned: 27, seconds: 74),
@@ -110,9 +110,17 @@ class LampsQuestion extends Question {
     return seen;
   }
 
-  /// Whether every one of the [pieces] has power.
-  bool isSolved(List<int> pieces) =>
-      lit(pieces, columns, battery).length == pieces.length;
+  /// Whether every lamp among the [pieces] has power. A spare wire may stay
+  /// dark.
+  bool isSolved(List<int> pieces) => _allLit(pieces, columns, battery);
+
+  static bool _allLit(List<int> pieces, int columns, int battery) {
+    final powered = lit(pieces, columns, battery);
+    return pieces.indexed.every((one) {
+      final (place, piece) = one;
+      return powered.contains(place) || !isEnd(piece);
+    });
+  }
 
   @override
   String describe() =>

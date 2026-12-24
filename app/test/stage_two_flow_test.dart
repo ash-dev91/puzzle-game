@@ -132,8 +132,9 @@ void main() {
         state().question.describe(),
         DailyTest.questionFor(seed, i).describe(),
       );
-      await giveAnswer(tester, state().question, right: right(i));
-      await play(tester, const Duration(milliseconds: 2100));
+      final question = state().question;
+      await giveAnswer(tester, question, right: right(i));
+      await seeFeedback(tester, question, state);
     }
     await play(tester, const Duration(seconds: 5));
   }

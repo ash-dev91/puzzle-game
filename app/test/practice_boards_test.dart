@@ -69,6 +69,7 @@ void main() {
     WidgetTester tester,
     Question question, {
     Size size = const Size(390, 844),
+    VoidCallback? onDone,
   }) async {
     final database = memoryDatabase();
     addTearDown(database.close);
@@ -93,7 +94,7 @@ void main() {
               count: 8,
             ),
             onAnswer: outcomes.add,
-            onDone: () {},
+            onDone: onDone ?? () {},
             onInterrupted: () {},
             onQuit: () {},
           ),
@@ -169,7 +170,7 @@ void main() {
     }
     expect(outcomes.single.right, isFalse);
     // Then it plays the shortest answer, and shows its colours in order.
-    expect(find.text('It takes 3 moves'), findsOneWidget);
+    expect(find.text('No moves left. It takes 3'), findsOneWidget);
     expect(
       find.bySemanticsLabel('The colours in order: blue, green, red'),
       findsOneWidget,
@@ -178,7 +179,7 @@ void main() {
     expect(FloodQuestion.isSolved(tiles()), isTrue);
   });
 
-  testWidgets('candies only go where they fit, and can start over', (
+  testWidgets('candies only go where they fit, and can go back', (
     tester,
   ) async {
     final outcomes = await ask(tester, _candy);
@@ -199,13 +200,24 @@ void main() {
       [3, 4, 5],
       [1, 2],
     ]);
-    await tester.tap(find.text('Start over'));
+    // Undo takes back one move, and Start over all of them.
+    await tapSpot(tester, 'Jar 1,');
+    await tapSpot(tester, 'Jar 3,');
+    expect(view().jars.first, [0]);
+    await tester.tap(find.text('Undo'));
     await tester.pump();
-    expect(view().jars, [
+    final start = [
       [0, 1, 2],
       [3, 4, 5],
       <int>[],
-    ]);
+    ];
+    expect(view().jars, start);
+    await tapSpot(tester, 'Jar 1,');
+    await tapSpot(tester, 'Jar 3,');
+    expect(view().jars, isNot(start));
+    await tester.tap(find.text('Start over'));
+    await tester.pump();
+    expect(view().jars, start);
     await giveAnswer(tester, _candy);
     expect(outcomes.single.right, isTrue);
   });
@@ -261,6 +273,18 @@ void main() {
     expect(outcomes.single.right, isFalse);
     expect(tester.widget<LampsView>(find.byType(LampsView)).turns, [0, 0, 1]);
     expect(find.textContaining('This lights every lamp'), findsOneWidget);
+  });
+
+  testWidgets('a tap leaves the right answer, but not at once', (tester) async {
+    var doneCount = 0;
+    await ask(tester, _lamps, onDone: () => doneCount++);
+    await giveAnswer(tester, _lamps, right: false);
+    await tester.tapAt(const Offset(200, 400));
+    await play(tester, const Duration(milliseconds: 1500));
+    expect(doneCount, 0);
+    await tester.tapAt(const Offset(200, 400));
+    await play(tester, const Duration(milliseconds: 300));
+    expect(doneCount, 1);
   });
 
   test('every colour has its own mark', () {

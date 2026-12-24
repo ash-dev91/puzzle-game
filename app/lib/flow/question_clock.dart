@@ -69,7 +69,14 @@ class QuestionClock extends ChangeNotifier {
   /// How long the right answer stays after a wrong one.
   static int wrongMs(Question question) => switch (question) {
     // Its moves play one by one.
-    FloodQuestion(:final answer) => 1100 + answer.length * floodMoveMs,
+    FloodQuestion(:final answer) => 1900 + answer.length * floodMoveMs,
+    // There is more to look at.
+    LogicQuestion() ||
+    PathQuestion() ||
+    PictureQuestion() ||
+    CandyQuestion() ||
+    UntangleQuestion() ||
+    LampsQuestion() => 3600,
     _ => 2000,
   };
 
@@ -108,6 +115,15 @@ class QuestionClock extends ChangeNotifier {
     _phase = phase;
     _inPhase = Duration.zero;
     notifyListeners();
+  }
+
+  /// Leaves the right answer as soon as the player taps. A tap that was meant
+  /// for the question itself comes too early to count.
+  void goOn() {
+    if (_phase != QuestionPhase.feedback || _wasRight) return;
+    final leave = Duration(milliseconds: wrongMs(question) - _leaveMs);
+    final isEarly = _inPhase < const Duration(milliseconds: 700);
+    if (!isEarly && _inPhase < leave) _inPhase = leave;
   }
 
   /// Stops the answering time and shows the feedback.
