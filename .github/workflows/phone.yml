@@ -62,10 +62,12 @@ jobs:
             | grep -v '%' || test "${PIPESTATUS[1]}" = 0
           echo no | "$tools/avdmanager" create avd --name phone --package "$IMAGE" --device pixel_5
           echo disk.dataPartition.size=3G >> "$ANDROID_AVD_HOME/phone.avd/config.ini"
-          # Long runs are split in two, because the emulator sometimes stops by
-          # itself after about six minutes of play. With "-gpu software" it
-          # stopped as soon as the game opened.
+          # Long runs are split in two, because the emulator's own graphics
+          # program sometimes crashes. It then leaves a file that says where.
+          mkdir -p /tmp/cores
+          sudo sysctl -w kernel.core_pattern=/tmp/cores/core.%p
           nohup bash -c '
+            ulimit -c unlimited
             "$ANDROID_HOME/emulator/emulator" -avd phone -no-window -no-audio \
               -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 2048
             echo "The emulator ended with code $? at $(date +%T)"
@@ -79,13 +81,6 @@ jobs:
             sleep 5
           done
           exit 1
-
-      # This phone has no graphics chip. With a quarter of the dots, it draws
-      # the same screens fast enough to play, and its graphics program crashes less.
-      - name: Give the phone fewer dots
-        run: |
-          adb shell wm size 540x1170
-          adb shell wm density 220
 
       - name: Open the release version
         run: |
@@ -101,7 +96,7 @@ jobs:
         run: |
           exec > >(tee "$OUT/backup.log") 2>&1
           app=com.braincrown.brain_crown
-          adb shell input tap 462 134
+          adb shell input tap 924 268
           sleep 5
           adb exec-out screencap -p > "$OUT/before-backup.png"
           adb shell input keyevent HOME
@@ -139,7 +134,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           sudo dmesg | tail -100 > "$OUT/computer.log"
-          # If the virtual phone itself crashed, these files say where.
-          cp -r /tmp/android-*/emu-crash-*.db "$OUT/" || true
+          for core in /tmp/cores/core.*; do
+            [ -s "$core" ] || continue
+            sudo apt-get install -y -qq gdb > /dev/null
+            program=$(find "$ANDROID_HOME/emulator" -name qemu-system-x86_64-headless | head -1)
+            sudo timeout 300 gdb -batch -ex 'bt 12' -ex 'info registers' \
+              -ex 'x/60i $pc-120' "$program" "$core" > "$OUT/where.txt" 2>&1 || true
+          done
           zip -qr "virtual-phone-$PLAY.zip" virtual-phone
           gh release upload test-build "virtual-phone-$PLAY.zip" --clobber
