@@ -6,6 +6,7 @@ import 'package:brain_crown/drawing/classic/phone_view.dart';
 import 'package:brain_crown/drawing/classic/windows_view.dart';
 import 'package:brain_crown/drawing/shapes.dart';
 import 'package:brain_crown/flow/round_clock.dart';
+import 'package:brain_crown/language.dart';
 import 'package:brain_crown/screens/classic/typed_board.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:brain_crown/widgets/buttons.dart';
@@ -75,9 +76,12 @@ class _WindowsBoardState extends ConsumerState<WindowsBoard> {
                 limits.biggest,
               ).inflate(3),
               child: TapSpot(
-                label:
-                    'Window ${place % task.side + 1} '
-                    'on floor ${task.side - place ~/ task.side}',
+                label: say(
+                  'Window ${place % task.side + 1} '
+                      'on floor ${task.side - place ~/ task.side}',
+                  'النافذة ${place % task.side + 1} '
+                      'في الطابق ${task.side - place ~/ task.side}',
+                ),
                 onTap: isOpen && !_found.containsKey(place)
                     ? () => _tap(place)
                     : null,
@@ -188,7 +192,7 @@ class _ShapesBoardState extends ConsumerState<ShapesBoard> {
         ? KeyMark.right
         : KeyMark.none;
     return AnswerKey(
-      label: shape.name,
+      label: shape.title,
       area: Area.memory,
       mark: mark,
       onTap: isOpen ? () => _tap(shape) : null,

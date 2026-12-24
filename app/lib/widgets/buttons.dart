@@ -1,6 +1,7 @@
 import 'package:brain_crown/data/providers.dart';
 import 'package:brain_crown/drawing/blend.dart';
 import 'package:brain_crown/drawing/coach.dart';
+import 'package:brain_crown/language.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:brain_crown/widgets/motion.dart';
 import 'package:brain_crown/widgets/school.dart';
@@ -220,8 +221,8 @@ class AnswerKey extends StatelessWidget {
       enabled: onTap != null,
       label: switch (mark) {
         KeyMark.none => label,
-        KeyMark.right => '$label, right',
-        KeyMark.wrong => '$label, wrong',
+        KeyMark.right => say('$label, right', '$label، صحيح'),
+        KeyMark.wrong => say('$label, wrong', '$label، خطأ'),
       },
       excludeSemantics: true,
       onTap: onTap,

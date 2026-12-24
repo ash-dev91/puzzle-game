@@ -1,5 +1,6 @@
 import 'package:brain_crown/data/providers.dart';
 import 'package:brain_crown/drawing/brain_view.dart';
+import 'package:brain_crown/language.dart';
 import 'package:brain_crown/screens/wording.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:brain_crown/widgets/buttons.dart';
@@ -35,23 +36,32 @@ class AreaScreen extends ConsumerWidget {
                   one: one == area ? 0.15 + 0.85 * own.growth / 100 : 0,
               },
               lessMotion: lessMotionOf(context),
-              label: '${area.title}, ${own.growth.floor()} percent lit',
+              label: say(
+                '${area.title}, ${own.growth.floor()} percent lit',
+                '${area.title}، مضاء بنسبة ${own.growth.floor()} بالمئة',
+              ),
             ),
           ),
         ),
         Text(
-          '${own.level.title} level, ${own.growth.floor()}% lit',
+          levelAndLight(own),
           textAlign: TextAlign.center,
           style: text.titleMedium,
         ),
         GrowthBar(own),
         const SizedBox(height: 6),
         Text(
-          'Practise at step ${own.step} of $lastStep',
+          say(
+            'Practise at step ${own.step} of $lastStep',
+            'تدرّب عند الدرجة ${own.step} من $lastStep',
+          ),
           style: text.titleMedium,
         ),
         Text(
-          'Each step is a little harder. Right answers move you up.',
+          say(
+            'Each step is a little harder. Right answers move you up.',
+            'كل درجة أصعب قليلًا. الإجابات الصحيحة ترفعك.',
+          ),
           style: text.bodyMedium!.copyWith(color: Palette.quietText),
         ),
         for (final puzzle in Puzzle.of(area))
@@ -79,7 +89,10 @@ class _TrialPart extends StatelessWidget {
     final trial = Trial.from(own.level);
     if (trial != null && own.openTrial == trial) {
       return BigButton(
-        label: 'Take the ${trial.target.title} trial',
+        label: say(
+          'Take the ${trial.target.title} trial',
+          'ابدأ ${trialName(trial)}',
+        ),
         detail: trialRule(trial),
         onPressed: () => context.go('/practise/${own.area.key}/trial'),
       );

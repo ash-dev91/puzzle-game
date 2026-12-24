@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:brain_crown/flow/practice_game.dart';
+import 'package:brain_crown/language.dart';
 import 'package:brain_crown/screens/game_screen.dart';
 import 'package:brain_crown/screens/wording.dart';
 import 'package:brain_crown/theme.dart';
@@ -26,8 +27,14 @@ class PracticeScreen extends ConsumerWidget {
     return GameScreen(
       state: state,
       game: game,
-      introDetail: '${state.count} questions that follow your level',
-      quitWarning: 'The points from this practice won’t be saved.',
+      introDetail: say(
+        '${state.count} questions that follow your level',
+        '${Arabic.questions(state.count)} تناسب مستواك',
+      ),
+      quitWarning: say(
+        'The points from this practice won’t be saved.',
+        'لن تُحفظ نقاط هذا التدريب.',
+      ),
       usesUpQuestion: false,
       exit: '/practise/${puzzle.area.key}',
       finished: summary == null
@@ -62,12 +69,21 @@ class PracticeResult extends StatelessWidget {
     final PracticeSummary(:before, :after, :couldGrow) = summary;
     final title = puzzle.area.title;
     if (after.growth.floor() > before.growth.floor()) {
-      return '$title is now ${after.growth.floor()}% lit';
+      final lit = after.growth.floor();
+      return say(
+        '$title is now $lit% lit',
+        '$title: مضاء الآن ${percent(lit)}',
+      );
     }
-    if (after.growth > before.growth) return '$title got a little brighter';
+    if (after.growth > before.growth) {
+      return say('$title got a little brighter', 'ازداد نور $title قليلًا');
+    }
     return couldGrow || before.growth >= before.level.ceiling
         ? null
-        : 'Only the first practice in $title each day adds light';
+        : say(
+            'Only the first practice in $title each day adds light',
+            'أول تدريب كل يوم في $title هو وحده الذي يضيف نورًا',
+          );
   }
 
   @override
@@ -104,13 +120,21 @@ class PracticeResult extends StatelessWidget {
           ),
         ),
         Text(
-          summary.isNewBest ? 'points, your best yet' : 'points',
+          summary.isNewBest
+              ? say(
+                  'points, your best yet',
+                  '${Arabic.pointWord(points)}، أفضل نتيجة لك',
+                )
+              : say('points', Arabic.pointWord(points)),
           textAlign: TextAlign.center,
           style: text.titleLarge,
         ),
         const SizedBox(height: 8),
         Text(
-          '${run.rightCount} of ${PracticeRun.length} right',
+          say(
+            '${run.rightCount} of ${PracticeRun.length} right',
+            '${run.rightCount} من ${PracticeRun.length} صحيحة',
+          ),
           textAlign: TextAlign.center,
           style: quiet,
         ),
@@ -133,18 +157,23 @@ class PracticeResult extends StatelessWidget {
             builder: (context, shown) => Bar(
               value: shown,
               colour: area.colour,
-              label:
-                  'Best ${best.floor()} of ${next.points} points for '
-                  '${next.name}',
+              label: say(
+                'Best ${best.floor()} of ${next.points} points for '
+                    '${next.name}',
+                'أفضل نتيجة ${best.floor()} من ${next.points} نقطة '
+                    'للميدالية ال${next.title}',
+              ),
             ),
           ),
           const SizedBox(height: 10),
         ],
         Text(
           switch ((medal, next)) {
-            (_, final next?) =>
-              '${next.points - best.floor()} more points for ${next.name}',
-            (final medal?, _) => 'You have the ${medal.name} medal',
+            (_, final next?) => morePoints(next.points - best.floor(), next),
+            (final medal?, _) => say(
+              'You have the ${medal.name} medal',
+              'لديك الميدالية ال${medal.title}',
+            ),
             _ => '',
           },
           textAlign: TextAlign.center,
@@ -153,9 +182,18 @@ class PracticeResult extends StatelessWidget {
         const SizedBox(height: 28),
         Text(
           switch (stepChange) {
-            > 0 => 'Next time starts harder, at step ${summary.after.step}',
-            < 0 => 'Next time starts easier, at step ${summary.after.step}',
-            _ => 'You stay at step ${summary.after.step} of $lastStep',
+            > 0 => say(
+              'Next time starts harder, at step ${summary.after.step}',
+              'تبدأ المرة القادمة أصعب، عند الدرجة ${summary.after.step}',
+            ),
+            < 0 => say(
+              'Next time starts easier, at step ${summary.after.step}',
+              'تبدأ المرة القادمة أسهل، عند الدرجة ${summary.after.step}',
+            ),
+            _ => say(
+              'You stay at step ${summary.after.step} of $lastStep',
+              'تبقى عند الدرجة ${summary.after.step} من $lastStep',
+            ),
           },
           textAlign: TextAlign.center,
           style: text.bodyLarge,
@@ -167,19 +205,19 @@ class PracticeResult extends StatelessWidget {
         const PageGap(),
         if (summary.after.openTrial case final trial?)
           BigButton(
-            label: '${trial.target.title} trial is open',
+            label: trialIsOpen(trial),
             detail: trialRule(trial),
             onPressed: () => context.go('/practise/${area.key}'),
           )
         else
           BigButton(
-            label: 'Play again',
+            label: say('Play again', 'العب مجددًا'),
             colour: area.colour,
             onPressed: onPlayAgain,
           ),
         const SizedBox(height: 10),
         BigButton.quiet(
-          label: 'Back to home',
+          label: say('Back to home', 'العودة إلى الرئيسية'),
           onPressed: () => context.go('/'),
         ),
       ],
@@ -200,7 +238,10 @@ class _MedalWon extends StatelessWidget {
       Icon(Icons.workspace_premium_rounded, size: 30, color: medal.colour),
       Flexible(
         child: Text(
-          'You won the ${medal.name} medal!',
+          say(
+            'You won the ${medal.name} medal!',
+            'فزت بالميدالية ال${medal.title}!',
+          ),
           style: Theme.of(context).textTheme.titleMedium!
               .copyWith(color: medal.colour),
         ),

@@ -1,3 +1,4 @@
+import 'package:brain_crown/widgets/direction.dart';
 import 'package:brain_crown/widgets/motion.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -60,7 +61,11 @@ class _Passing extends StatelessWidget {
         child: Transform.translate(
           offset: lessMotionOf(context)
               ? Offset.zero
-              : Offset((isBelow ? -_slide : _slide) * (1 - shift), 0),
+              : Offset(
+                  (isBelow == isRightToLeft(context) ? _slide : -_slide) *
+                      (1 - shift),
+                  0,
+                ),
           child: child,
         ),
       );
@@ -101,7 +106,11 @@ class PartSwitcher extends StatelessWidget {
                 child: Transform.translate(
                   offset: lessMotionOf(context)
                       ? Offset.zero
-                      : Offset(-_slide * Curves.easeInCubic.transform(gone), 0),
+                      : Offset(
+                          (isRightToLeft(context) ? _slide : -_slide) *
+                              Curves.easeInCubic.transform(gone),
+                          0,
+                        ),
                   child: child,
                 ),
               ),

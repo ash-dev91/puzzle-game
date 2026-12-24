@@ -1,4 +1,5 @@
 import 'package:brain_crown/data/providers.dart';
+import 'package:brain_crown/language.dart';
 import 'package:brain_crown/screens/classic/exercise_card.dart';
 import 'package:brain_crown/screens/classic/exercise_words.dart';
 import 'package:brain_crown/theme.dart';
@@ -17,7 +18,7 @@ Future<Exercise?> askToSwap(
   context: context,
   backgroundColor: Palette.background,
   isScrollControlled: true,
-  barrierLabel: 'Keep ${exercise.title}',
+  barrierLabel: say('Keep ${exercise.title}', 'أبقِ ${exercise.title}'),
   builder: (context) => _SwapSheet(exercise, choices),
 );
 
@@ -39,9 +40,16 @@ class _SwapSheet extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: 10,
           children: [
-            Text('Swap ${exercise.title}?', style: text.headlineMedium),
             Text(
-              'You can swap one exercise a day. Which one do you want instead?',
+              say('Swap ${exercise.title}?', 'استبدال ${exercise.title}؟'),
+              style: text.headlineMedium,
+            ),
+            Text(
+              say(
+                'You can swap one exercise a day. '
+                    'Which one do you want instead?',
+                'يمكنك استبدال تمرين واحد كل يوم. أيها تريد بدلًا منه؟',
+              ),
               style: text.bodyLarge!.copyWith(color: Palette.quietText),
             ),
             const SizedBox(height: 4),
@@ -53,7 +61,7 @@ class _SwapSheet extends ConsumerWidget {
               ),
             const SizedBox(height: 4),
             BigButton.quiet(
-              label: 'Keep ${exercise.title}',
+              label: say('Keep ${exercise.title}', 'أبقِ ${exercise.title}'),
               onPressed: () => Navigator.pop(context),
             ),
           ],

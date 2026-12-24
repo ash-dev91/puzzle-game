@@ -5,7 +5,9 @@ import 'package:brain_crown/drawing/classic/four_part_brain.dart';
 import 'package:brain_crown/drawing/classic/medal_view.dart';
 import 'package:brain_crown/drawing/coach.dart';
 import 'package:brain_crown/flow/classic_game.dart';
+import 'package:brain_crown/language.dart';
 import 'package:brain_crown/screens/classic/exercise_words.dart';
+import 'package:brain_crown/screens/wording.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:brain_crown/widgets/buttons.dart';
 import 'package:brain_crown/widgets/motion.dart';
@@ -125,11 +127,14 @@ class _ScorePageState extends ConsumerState<ScorePage>
   }
 
   String get _praise => switch (_round.medal) {
-    Medal.gold => 'Superb!',
-    Medal.silver => 'Great round!',
-    Medal.bronze => 'Well done!',
-    null when _round.score * 4 >= _round.level.mostPoints => 'Good start!',
-    null => 'It gets easier with practice',
+    Medal.gold => say('Superb!', 'مذهل!'),
+    Medal.silver => say('Great round!', 'جولة رائعة!'),
+    Medal.bronze => say('Well done!', 'أحسنت!'),
+    null when _round.score * 4 >= _round.level.mostPoints => say(
+      'Good start!',
+      'بداية جيدة!',
+    ),
+    null => say('It gets easier with practice', 'يصبح أسهل مع التدريب'),
   };
 
   /// What the points mean, on a few short lines.
@@ -140,17 +145,29 @@ class _ScorePageState extends ConsumerState<ScorePage>
     final next = level.medalAfter(max(score, best));
     final total = ClassicBrain(widget.state.finished).total;
     return [
-      if (score > best && best > 0) 'Your new best! Before it was $best.',
-      if (score < best) 'Your best is $best.',
+      if (score > best && best > 0)
+        say(
+          'Your new best! Before it was $best.',
+          'أفضل نتيجة جديدة لك! كانت $best.',
+        ),
+      if (score < best) say('Your best is $best.', 'أفضل نتيجة لك $best.'),
       switch (next) {
-        null when score < best => 'You have gold here.',
-        null => 'That is gold, the highest medal.',
-        _ when score < best =>
-          '${next.title} takes ${level.pointsFor(next)} points.',
-        _ => '${level.pointsFor(next) - score} more points for ${next.name}.',
+        null when score < best => say(
+          'You have gold here.',
+          'لديك الذهبية هنا.',
+        ),
+        null => say(
+          'That is gold, the highest medal.',
+          'هذه الذهبية، أعلى ميدالية.',
+        ),
+        _ when score < best => '${medalTakes(next, level.pointsFor(next))}.',
+        _ => '${morePoints(level.pointsFor(next) - score, next)}.',
       },
       if (!widget.isSingle && widget.state.finished.length > 1)
-        'You have ${withComma(total)} so far today.',
+        say(
+          'You have ${withComma(total)} so far today.',
+          'لديك ${Arabic.points(total)} حتى الآن اليوم.',
+        ),
     ].join('\n');
   }
 
@@ -169,15 +186,20 @@ class _ScorePageState extends ConsumerState<ScorePage>
         children: [
           if (widget.isSingle) ...[
             BigButton(
-              label: 'Play again',
+              label: say('Play again', 'العب مجددًا'),
               colour: area.colour,
               onPressed: widget.onNext,
             ),
 
-            BigButton.quiet(label: 'All exercises', onPressed: widget.onQuit),
+            BigButton.quiet(
+              label: say('All exercises', 'كل التمارين'),
+              onPressed: widget.onQuit,
+            ),
           ] else
             BigButton(
-              label: next == null ? 'See your brain' : 'Next: ${next.title}',
+              label: next == null
+                  ? say('See your brain', 'شاهد عقلك')
+                  : say('Next: ${next.title}', 'التالي: ${next.title}'),
               colour: next?.area.colour,
               onPressed: widget.onNext,
             ),
@@ -188,7 +210,7 @@ class _ScorePageState extends ConsumerState<ScorePage>
         if (!widget.isSingle) _RoundDots(state),
         const PageGap(least: 12),
         Text(
-          '${exercise.title}, ${_round.level.title}',
+          [exercise.title, _round.level.title].join(comma),
           textAlign: TextAlign.center,
           style: text.headlineSmall!.copyWith(color: area.chalk),
         ),
@@ -200,7 +222,10 @@ class _ScorePageState extends ConsumerState<ScorePage>
               moments: _ms,
               moment: _moment,
               colour: area.colour,
-              label: '${_round.score} of ${_round.level.mostPoints} points',
+              label: say(
+                '${_round.score} of ${_round.level.mostPoints} points',
+                '${_round.score} من ${_round.level.mostPoints} نقطة',
+              ),
             ),
             if (medal != null) _medal(medal),
           ],
@@ -277,9 +302,15 @@ class _OpenedLevel extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('${level.title} is open', style: text.titleMedium),
                 Text(
-                  'It gives up to ${withComma(level.mostPoints)} points.',
+                  say('${level.title} is open', 'فُتح مستوى ${level.title}'),
+                  style: text.titleMedium,
+                ),
+                Text(
+                  say(
+                    'It gives up to ${withComma(level.mostPoints)} points.',
+                    'يمنحك حتى ${withComma(level.mostPoints)} نقطة.',
+                  ),
                   style: text.bodyMedium!.copyWith(color: Palette.quietText),
                 ),
               ],
@@ -299,7 +330,10 @@ class _RoundDots extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
-    label: '${state.finished.length} of ${state.exercises.length} rounds done',
+    label: say(
+      '${state.finished.length} of ${state.exercises.length} rounds done',
+      'أنهيت ${state.finished.length} من ${state.exercises.length} جولات',
+    ),
     child: Row(
       mainAxisAlignment: MainAxisAlignment.center,
       spacing: 8,

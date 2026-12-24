@@ -30,7 +30,7 @@ class Bar extends StatelessWidget {
         ),
         borderRadius: BorderRadius.circular(5),
       ),
-      alignment: Alignment.centerLeft,
+      alignment: AlignmentDirectional.centerStart,
       child: FractionallySizedBox(
         widthFactor: value.clamp(0, 1),
         heightFactor: 1,

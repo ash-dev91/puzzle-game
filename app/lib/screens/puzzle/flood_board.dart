@@ -2,6 +2,7 @@ import 'package:brain_crown/data/providers.dart';
 import 'package:brain_crown/drawing/flood_view.dart';
 import 'package:brain_crown/drawing/shapes.dart';
 import 'package:brain_crown/flow/question_clock.dart';
+import 'package:brain_crown/language.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:brain_crown/widgets/motion.dart';
 import 'package:brain_crown/widgets/school.dart';
@@ -137,9 +138,10 @@ class _FloodBoardState extends ConsumerState<FloodBoard> {
     return [
       for (var row = 0; row < side; row++)
         [
-          'Row ${row + 1}',
-          for (final tint in _tiles.skip(row * side).take(side)) tint.name,
-        ].join(', '),
+          say('Row ${row + 1}', 'الصف ${row + 1}'),
+          for (final tint in _tiles.skip(row * side).take(side))
+            tint.title.toLowerCase(),
+        ].join(comma),
     ].join('. ');
   }
 
@@ -168,8 +170,10 @@ class _AnswerRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Semantics(
     container: true,
-    label:
-        'The colours in order: ${answer.map((tint) => tint.name).join(', ')}',
+    label: [
+      say('The colours in order', 'الألوان بالترتيب'),
+      answer.map((tint) => tint.title.toLowerCase()).join(comma),
+    ].join(': '),
     child: ExcludeSemantics(
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -214,7 +218,7 @@ class _MovesLeft extends StatelessWidget {
             child: Text('$count', style: plainStyle(26, Palette.ink)),
           ),
           Text(
-            count == 1 ? 'move left' : 'moves left',
+            say(count == 1 ? 'move left' : 'moves left', 'الحركات المتبقية'),
             style: text.bodyLarge!.copyWith(color: context.quietColour),
           ),
         ],

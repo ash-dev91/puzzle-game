@@ -4,6 +4,7 @@ import 'package:brain_crown/data/providers.dart';
 import 'package:brain_crown/drawing/burst.dart';
 import 'package:brain_crown/drawing/classic/exercise_icon.dart';
 import 'package:brain_crown/drawing/coach.dart';
+import 'package:brain_crown/language.dart';
 import 'package:brain_crown/screens/classic/exercise_words.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:brain_crown/widgets/buttons.dart';
@@ -105,14 +106,20 @@ class _UnlockedPageState extends ConsumerState<UnlockedPage>
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 10,
         children: [
-          BigButton(label: 'Try them now', onPressed: widget.onExercises),
-          BigButton.quiet(label: 'Back to home', onPressed: widget.onQuit),
+          BigButton(
+            label: say('Try them now', 'جرّبها الآن'),
+            onPressed: widget.onExercises,
+          ),
+          BigButton.quiet(
+            label: say('Back to home', 'العودة إلى الرئيسية'),
+            onPressed: widget.onQuit,
+          ),
         ],
       ),
       children: [
         const SizedBox(height: 8),
         Text(
-          'New exercises!',
+          say('New exercises!', 'تمارين جديدة!'),
           textAlign: TextAlign.center,
           style: text.headlineLarge,
         ),
@@ -173,7 +180,10 @@ class _UnlockedPageState extends ConsumerState<UnlockedPage>
             spacing: 4,
             children: [
               Text(
-                'Your brain rating is over ${exercises.first.opensAt}',
+                say(
+                  'Your brain rating is over ${exercises.first.opensAt}',
+                  'تجاوز تقييم عقلك ${exercises.first.opensAt}',
+                ),
                 textAlign: TextAlign.center,
                 style: text.titleLarge!.copyWith(
                   color: Palette.background,
@@ -181,7 +191,10 @@ class _UnlockedPageState extends ConsumerState<UnlockedPage>
                 ),
               ),
               Text(
-                'These join your four daily rounds from tomorrow.',
+                say(
+                  'These join your four daily rounds from tomorrow.',
+                  'تنضم هذه إلى جولاتك اليومية الأربع ابتداءً من الغد.',
+                ),
                 textAlign: TextAlign.center,
                 style: text.bodyMedium!.copyWith(color: Palette.ink),
               ),

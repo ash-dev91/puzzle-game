@@ -1,6 +1,7 @@
 import 'package:brain_crown/data/providers.dart';
 import 'package:brain_crown/drawing/lamps_view.dart';
 import 'package:brain_crown/flow/question_clock.dart';
+import 'package:brain_crown/language.dart';
 import 'package:brain_crown/widgets/motion.dart';
 import 'package:brain_crown/widgets/school.dart';
 import 'package:brain_crown/widgets/tap_spot.dart';
@@ -124,20 +125,39 @@ class _LampsBoardState extends ConsumerState<LampsBoard> {
 
   Widget _spot(int place, Set<int> lit) {
     final piece = _piece(place);
-    const sides = ['top', 'right', 'bottom', 'left'];
+    final sides = [
+      say('top', 'أعلى'),
+      say('right', 'يمين'),
+      say('bottom', 'أسفل'),
+      say('left', 'يسار'),
+    ];
     return TapSpot(
       label: [
-        'Row ${place ~/ _question.columns + 1}',
-        'column ${place % _question.columns + 1}',
+        say(
+          'Row ${place ~/ _question.columns + 1}',
+          'الصف ${place ~/ _question.columns + 1}',
+        ),
+        say(
+          'column ${place % _question.columns + 1}',
+          'العمود ${place % _question.columns + 1}',
+        ),
         if (place == _question.battery)
-          'battery'
+          say('battery', 'بطارية')
         else ...[
-          if (LampsQuestion.isEnd(piece)) 'lamp' else 'wire',
-          if (lit.contains(place)) 'lit' else 'dark',
+          if (LampsQuestion.isEnd(piece))
+            say('lamp', 'مصباح')
+          else
+            say('wire', 'سلك'),
+          if (lit.contains(place)) say('lit', 'مضاء') else say('dark', 'مطفأ'),
         ],
-        'open to the ${[for (final (side, name) in sides.indexed)
-          if (piece & 1 << side != 0) name].join(' and ')}',
-      ].join(', '),
+        [
+          say('open to the', 'مفتوح إلى'),
+          [
+            for (final (side, name) in sides.indexed)
+              if (piece & 1 << side != 0) name,
+          ].join(say(' and ', ' و')),
+        ].join(' '),
+      ].join(comma),
       onTap: _isOpen ? () => _tap(place) : null,
     );
   }

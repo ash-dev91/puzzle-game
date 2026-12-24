@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:brain_crown/data/providers.dart';
 import 'package:brain_crown/flow/classic_game.dart';
+import 'package:brain_crown/language.dart';
 import 'package:brain_crown/screens/classic/brain_page.dart';
 import 'package:brain_crown/screens/classic/classic_example.dart';
 import 'package:brain_crown/screens/classic/exercise_card.dart';
@@ -14,6 +15,7 @@ import 'package:brain_crown/screens/classic/unlocked_page.dart';
 import 'package:brain_crown/screens/lesson_page.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:brain_crown/widgets/buttons.dart';
+import 'package:brain_crown/widgets/direction.dart';
 import 'package:brain_crown/widgets/motion.dart';
 import 'package:brain_crown/widgets/page_body.dart';
 import 'package:brain_crown/widgets/professor_says.dart';
@@ -54,8 +56,11 @@ class _ClassicScreenState extends ConsumerState<ClassicScreen> {
     final wantsToStop = await askToStop(
       context,
       widget.single == null && ref.read(_game).finished.isNotEmpty
-          ? 'You will lose this round. The rounds before it are saved.'
-          : 'You will lose this round.',
+          ? say(
+              'You will lose this round. The rounds before it are saved.',
+              'ستخسر هذه الجولة. الجولات السابقة محفوظة.',
+            )
+          : say('You will lose this round.', 'ستخسر هذه الجولة.'),
     );
     if (!mounted) return;
     if (wantsToStop) return _leave();
@@ -133,12 +138,12 @@ class _CloseButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Align(
-    alignment: Alignment.centerLeft,
+    alignment: AlignmentDirectional.centerStart,
     child: Transform.translate(
-      offset: const Offset(-12, 0),
+      offset: Offset(isRightToLeft(context) ? 12 : -12, 0),
       child: IconButton(
         onPressed: onPressed,
-        tooltip: 'Back',
+        tooltip: say('Back', 'رجوع'),
         iconSize: 30,
         icon: const Icon(Icons.close_rounded),
       ),
@@ -185,7 +190,7 @@ class ClassicStart extends ConsumerWidget {
     final finished = state.finished;
     return PageBody(
       footer: BigButton(
-        label: finished.isEmpty ? 'Start' : 'Go on',
+        label: finished.isEmpty ? say('Start', 'ابدأ') : say('Go on', 'تابع'),
         onPressed: onStart,
       ),
       children: [
@@ -196,13 +201,18 @@ class ClassicStart extends ConsumerWidget {
             spacing: 4,
             children: [
               Text(
-                'Classic',
+                say('Classic', 'الكلاسيكي'),
                 style: text.headlineMedium!.copyWith(color: Palette.ink),
               ),
               Text(
-                'Four rounds of 45 seconds, one for each part of your brain. '
-                'A wrong answer costs 2 seconds. '
-                'Finish all four to keep your streak.',
+                say(
+                  'Four rounds of 45 seconds, one for each part of your brain. '
+                      'A wrong answer costs 2 seconds. '
+                      'Finish all four to keep your streak.',
+                  'أربع جولات، كل منها 45 ثانية، واحدة لكل جزء من عقلك. '
+                      'الإجابة الخاطئة تكلّفك ثانيتين. '
+                      'أكمل الأربع لتحافظ على أيامك المتتالية.',
+                ),
                 style: text.bodySmall!.copyWith(color: Palette.ink),
               ),
             ],
@@ -222,9 +232,10 @@ class ClassicStart extends ConsumerWidget {
                   child: ExerciseLine(
                     key: ValueKey(exercise),
                     exercise,
-                    detail:
-                        '${exercise.area.title}, '
-                        '${classic.levelOf(exercise).title}',
+                    detail: [
+                      exercise.area.title,
+                      classic.levelOf(exercise).title,
+                    ].join(comma),
                     trailing: place < finished.length
                         ? _Done(finished[place].score)
                         : swapsFor(exercise).isEmpty
@@ -232,7 +243,10 @@ class ClassicStart extends ConsumerWidget {
                         : IconButton.filled(
                             onPressed: () =>
                                 unawaited(_swap(context, exercise)),
-                            tooltip: 'Swap ${exercise.title}',
+                            tooltip: say(
+                              'Swap ${exercise.title}',
+                              'استبدل ${exercise.title}',
+                            ),
                             icon: const Icon(Icons.swap_horiz_rounded),
                             style: IconButton.styleFrom(
                               backgroundColor: Palette.wall,
@@ -246,7 +260,10 @@ class ClassicStart extends ConsumerWidget {
           ),
         ),
         const PageGap(),
-        BigButton.quiet(label: 'All exercises', onPressed: onExercises),
+        BigButton.quiet(
+          label: say('All exercises', 'كل التمارين'),
+          onPressed: onExercises,
+        ),
       ],
     );
   }
@@ -264,7 +281,10 @@ class _Done extends StatelessWidget {
     children: [
       Text(
         '$score',
-        semanticsLabel: 'Done, $score points',
+        semanticsLabel: say(
+          'Done, $score points',
+          'انتهت، ${Arabic.points(score)}',
+        ),
         style: plainStyle(18, Palette.ink),
       ),
       const Icon(
@@ -304,8 +324,11 @@ class ExerciseIntro extends ConsumerWidget {
       title: exercise.title,
       rule: exercise.ruleAt(level),
       note: switch (place) {
-        final place? => 'Round ${place + 1} of ${ClassicProgress.roundsPerDay}',
-        null => '45 seconds',
+        final place? => say(
+          'Round ${place + 1} of ${ClassicProgress.roundsPerDay}',
+          'الجولة ${place + 1} من ${ClassicProgress.roundsPerDay}',
+        ),
+        null => say('45 seconds', '45 ثانية'),
       },
       example: ClassicExample(exercise),
       mostExampleHeight: 200,

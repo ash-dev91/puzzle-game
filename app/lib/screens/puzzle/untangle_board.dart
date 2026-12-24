@@ -1,6 +1,7 @@
 import 'package:brain_crown/data/providers.dart';
 import 'package:brain_crown/drawing/untangle_view.dart';
 import 'package:brain_crown/flow/question_clock.dart';
+import 'package:brain_crown/language.dart';
 import 'package:brain_crown/widgets/motion.dart';
 import 'package:brain_crown/widgets/school.dart';
 import 'package:brain_engine/brain_engine.dart';
@@ -173,18 +174,28 @@ class _UntangleBoardState extends ConsumerState<UntangleBoard> {
       ),
       child: Semantics(
         container: true,
-        label:
-            'Star ${star + 1}, '
-            '${count == 1 ? '1 crossed line' : '$count crossed lines'}',
+        label: say(
+          'Star ${star + 1}, '
+              '${count == 1 ? '1 crossed line' : '$count crossed lines'}',
+          'النجمة ${star + 1}، الخطوط المتقاطعة: $count',
+        ),
         customSemanticsActions: _isOpen
             ? {
-                const CustomSemanticsAction(label: 'Move up'): () =>
+                CustomSemanticsAction(
+                  label: say('Move up', 'حرّك لأعلى'),
+                ): () =>
                     by(0, -_stride),
-                const CustomSemanticsAction(label: 'Move down'): () =>
+                CustomSemanticsAction(
+                  label: say('Move down', 'حرّك لأسفل'),
+                ): () =>
                     by(0, _stride),
-                const CustomSemanticsAction(label: 'Move left'): () =>
+                CustomSemanticsAction(
+                  label: say('Move left', 'حرّك يسارًا'),
+                ): () =>
                     by(-_stride, 0),
-                const CustomSemanticsAction(label: 'Move right'): () =>
+                CustomSemanticsAction(
+                  label: say('Move right', 'حرّك يمينًا'),
+                ): () =>
                     by(_stride, 0),
               }
             : null,

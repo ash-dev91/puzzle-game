@@ -1,3 +1,4 @@
+import 'package:brain_crown/language.dart';
 import 'package:flutter/foundation.dart';
 
 /// The player's choices.
@@ -10,6 +11,7 @@ class Settings {
     this.reminder,
     this.lastReminder = suggestedReminder,
     this.isWelcomed = false,
+    this.language = Language.english,
   });
 
   /// The hour that the settings screen suggests for a reminder.
@@ -32,6 +34,9 @@ class Settings {
   /// Whether the player has seen the welcome pages.
   final bool isWelcomed;
 
+  /// The language of every text in the game.
+  final Language language;
+
   Settings copyWith({
     bool? sound,
     bool? vibration,
@@ -39,6 +44,7 @@ class Settings {
     int? Function()? reminder,
     int? lastReminder,
     bool? isWelcomed,
+    Language? language,
   }) => Settings(
     sound: sound ?? this.sound,
     vibration: vibration ?? this.vibration,
@@ -46,5 +52,6 @@ class Settings {
     reminder: reminder == null ? this.reminder : reminder(),
     lastReminder: lastReminder ?? this.lastReminder,
     isWelcomed: isWelcomed ?? this.isWelcomed,
+    language: language ?? this.language,
   );
 }

@@ -2,7 +2,9 @@ import 'dart:math';
 
 import 'package:brain_crown/drawing/blend.dart';
 import 'package:brain_crown/drawing/label.dart';
+import 'package:brain_crown/language.dart';
 import 'package:brain_crown/theme.dart';
+import 'package:brain_crown/widgets/direction.dart';
 import 'package:brain_crown/widgets/motion.dart';
 import 'package:brain_crown/widgets/school.dart';
 import 'package:brain_engine/brain_engine.dart';
@@ -242,44 +244,49 @@ class _Answer extends StatelessWidget {
         trigger: wasRight == false ? true : null,
         child: Pop(
           trigger: wasRight,
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Row(
-              spacing: 10,
-              children: [
-                if (wasRight == false)
-                  Text(
-                    typed,
-                    style: style.copyWith(
-                      color: Palette.wrong,
-                      decoration: TextDecoration.lineThrough,
-                      decorationColor: Palette.wrong,
-                      decorationThickness: 2,
+          child: InWords(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Row(
+                spacing: 10,
+                children: [
+                  if (wasRight == false)
+                    Text(
+                      typed,
+                      style: style.copyWith(
+                        color: Palette.wrong,
+                        decoration: TextDecoration.lineThrough,
+                        decorationColor: Palette.wrong,
+                        decorationThickness: 2,
+                      ),
+                    ),
+                  Container(
+                    height: 46,
+                    constraints: BoxConstraints(
+                      minWidth: 36 + 20.0 * '$answer'.length,
+                    ),
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: wasRight == null
+                          ? Palette.calculation.withValues(alpha: 0.2)
+                          : Palette.calculation,
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: Palette.calculation, width: 3),
+                    ),
+                    child: Text(
+                      wasRight == null ? typed : '$answer',
+                      style: wasRight == null
+                          ? style
+                          : style.copyWith(color: Palette.ink),
                     ),
                   ),
-                Container(
-                  height: 46,
-                  constraints: BoxConstraints(
-                    minWidth: 36 + 20.0 * '$answer'.length,
+                  Text(
+                    say('minutes', 'دقيقة'),
+                    style: style.copyWith(fontSize: 21),
                   ),
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: wasRight == null
-                        ? Palette.calculation.withValues(alpha: 0.2)
-                        : Palette.calculation,
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: Palette.calculation, width: 3),
-                  ),
-                  child: Text(
-                    wasRight == null ? typed : '$answer',
-                    style: wasRight == null
-                        ? style
-                        : style.copyWith(color: Palette.ink),
-                  ),
-                ),
-                Text('minutes', style: style.copyWith(fontSize: 21)),
-              ],
+                ],
+              ),
             ),
           ),
         ),

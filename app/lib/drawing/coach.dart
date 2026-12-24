@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:brain_crown/drawing/blend.dart';
 import 'package:brain_crown/drawing/outline.dart';
+import 'package:brain_crown/widgets/direction.dart';
 import 'package:brain_crown/widgets/motion.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
@@ -80,10 +81,13 @@ class _CoachState extends State<Coach> with SingleTickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) => ExcludeSemantics(
-    child: AspectRatio(
-      aspectRatio: Coach.aspectRatio,
-      child: RepaintBoundary(
-        child: CustomPaint(painter: _CoachPainter(_seconds, widget.mood)),
+    // He points at the words beside him.
+    child: Mirrored(
+      child: AspectRatio(
+        aspectRatio: Coach.aspectRatio,
+        child: RepaintBoundary(
+          child: CustomPaint(painter: _CoachPainter(_seconds, widget.mood)),
+        ),
       ),
     ),
   );

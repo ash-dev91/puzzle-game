@@ -4,6 +4,7 @@ import 'package:brain_crown/data/providers.dart';
 import 'package:brain_crown/drawing/scales_view.dart';
 import 'package:brain_crown/drawing/shapes.dart';
 import 'package:brain_crown/flow/question_clock.dart';
+import 'package:brain_crown/language.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:brain_crown/widgets/buttons.dart';
 import 'package:brain_crown/widgets/motion.dart';
@@ -111,8 +112,11 @@ class _OrderKeysState extends ConsumerState<_OrderKeys> {
             Expanded(
               child: AnswerKey(
                 label: numbered.contains(shape)
-                    ? '${shape.name}, number ${numbered.indexOf(shape) + 1}'
-                    : shape.name,
+                    ? say(
+                        '${shape.title}, number ${numbered.indexOf(shape) + 1}',
+                        '${shape.title}، رقم ${numbered.indexOf(shape) + 1}',
+                      )
+                    : shape.title,
                 area: Area.logic,
                 radius: 14,
                 lit: !isOver && _tapped.contains(shape),

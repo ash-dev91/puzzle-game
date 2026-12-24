@@ -8,6 +8,7 @@ import 'package:brain_crown/data/reminders.dart';
 import 'package:brain_crown/data/sounds.dart';
 import 'package:brain_crown/drawing/blend.dart';
 import 'package:brain_crown/drawing/brain_view.dart';
+import 'package:brain_crown/language.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -45,11 +46,13 @@ Future<ProviderContainer> openGame(
   DateTime Function() clock = DateTime.now,
   List<Override> extraOverrides = const [],
 }) async {
+  final settings = await database.loadSettings();
+  spokenLanguage = settings.language;
   final container = ProviderContainer(
     overrides: [
       databaseProvider.overrideWithValue(database),
       savedProgressProvider.overrideWithValue(await database.loadProgress()),
-      savedSettingsProvider.overrideWithValue(await database.loadSettings()),
+      savedSettingsProvider.overrideWithValue(settings),
       soundPlayerProvider.overrideWithValue(sounds),
       remindersProvider.overrideWithValue(reminders),
       brainShaderProvider.overrideWithValue(brainShader),
@@ -66,16 +69,23 @@ Future<ProviderContainer> openGame(
 /// every start, they would run out for a player who opens the game but
 /// doesn't finish the test.
 void _keepReminders(ProviderContainer container, Reminders reminders) {
-  container.listen(reminderTimesProvider, (before, times) {
-    if (before == null && times.isEmpty) return;
-    unawaited(reminders.set(times));
-  }, fireImmediately: true);
+  container
+    ..listen(reminderTimesProvider, (before, times) {
+      if (before == null && times.isEmpty) return;
+      unawaited(reminders.set(times));
+    }, fireImmediately: true)
+    // The reminders that are already set speak the old language.
+    ..listen(settingsProvider.select((one) => one.language), (_, _) {
+      unawaited(reminders.set(container.read(reminderTimesProvider)));
+    });
 }
 
 Stream<LicenseEntry> _fontLicence() async* {
   for (final (font, file) in const [
     ('Lexend', 'OFL.txt'),
     ('Patrick Hand', 'PatrickHand-OFL.txt'),
+    ('Playpen Sans Arabic', 'PlaypenSansArabic-OFL.txt'),
+    ('Readex Pro', 'ReadexPro-OFL.txt'),
   ]) {
     yield LicenseEntryWithLineBreaks([
       font,

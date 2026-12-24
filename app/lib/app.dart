@@ -1,4 +1,5 @@
 import 'package:brain_crown/data/providers.dart';
+import 'package:brain_crown/language.dart';
 import 'package:brain_crown/name.dart';
 import 'package:brain_crown/screens/area_screen.dart';
 import 'package:brain_crown/screens/calendar_screen.dart';
@@ -36,7 +37,9 @@ Exercise? _exerciseOf(GoRouterState state) =>
 ChallengeCode? _friendOf(GoRouterState state) =>
     ChallengeCode.tryParse(state.uri.queryParameters['friend'] ?? '');
 
+/// A new language gets a new router, so that every screen is built again.
 final routerProvider = Provider<GoRouter>((ref) {
+  ref.watch(settingsProvider.select((settings) => settings.language));
   final router = GoRouter(
     redirect: (context, state) {
       final isWelcomed = ref.read(settingsProvider).isWelcomed;
@@ -214,6 +217,9 @@ class BrainCrownApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final language = ref.watch(
+      settingsProvider.select((settings) => settings.language),
+    );
     final lessMotion = ref.watch(
       settingsProvider.select((settings) => settings.lessMotion),
     );
@@ -221,7 +227,12 @@ class BrainCrownApp extends ConsumerWidget {
       title: gameName,
       debugShowCheckedModeBanner: false,
       theme: buildTheme(),
-      localizationsDelegates: const [BritishWords.delegate],
+      locale: language.locale,
+      supportedLocales: [for (final one in Language.values) one.locale],
+      localizationsDelegates: const [
+        BritishWords.delegate,
+        ...GlobalMaterialLocalizations.delegates,
+      ],
       routerConfig: ref.watch(routerProvider),
       // The player's own choice works like the phone's setting.
       builder: (context, screen) => MediaQuery(

@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:brain_crown/drawing/blend.dart';
 import 'package:brain_crown/drawing/outline.dart';
+import 'package:brain_crown/language.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:brain_engine/brain_engine.dart';
 import 'package:flutter/foundation.dart';
@@ -169,7 +170,7 @@ class SkyView extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Semantics(
     image: true,
-    label: 'The sky',
+    label: say('The sky', 'السماء'),
     child: ClipRRect(
       borderRadius: BorderRadius.circular(4),
       child: Stack(

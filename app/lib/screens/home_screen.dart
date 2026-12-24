@@ -4,11 +4,14 @@ import 'package:brain_crown/data/reminders.dart';
 import 'package:brain_crown/drawing/blend.dart';
 import 'package:brain_crown/drawing/brain_view.dart';
 import 'package:brain_crown/drawing/coach.dart';
+import 'package:brain_crown/language.dart';
 import 'package:brain_crown/name.dart';
 import 'package:brain_crown/screens/classic/exercise_words.dart';
 import 'package:brain_crown/screens/dates.dart';
+import 'package:brain_crown/screens/wording.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:brain_crown/widgets/buttons.dart';
+import 'package:brain_crown/widgets/direction.dart';
 import 'package:brain_crown/widgets/motion.dart';
 import 'package:brain_crown/widgets/one_line.dart';
 import 'package:brain_crown/widgets/page_body.dart';
@@ -55,14 +58,23 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     ].firstOrNull;
     final rounds = progress.classic.roundsOn(today);
     final (classicLabel, classicDetail) = switch (rounds.length) {
-      0 => ('Play Classic', 'Four quick rounds'),
+      0 => (
+        say('Play Classic', 'العب الكلاسيكي'),
+        say('Four quick rounds', 'أربع جولات سريعة'),
+      ),
       _ when progress.classic.isFinished(today) => (
-        'Classic brain',
-        '${withComma(ClassicBrain(rounds).total)} points today',
+        say('Classic brain', 'العقل الكلاسيكي'),
+        say(
+          '${withComma(ClassicBrain(rounds).total)} points today',
+          '${Arabic.points(ClassicBrain(rounds).total)} اليوم',
+        ),
       ),
       final done => (
-        'Go on with Classic',
-        '$done of ${ClassicProgress.roundsPerDay} rounds done',
+        say('Go on with Classic', 'تابع الكلاسيكي'),
+        say(
+          '$done of ${ClassicProgress.roundsPerDay} rounds done',
+          'أنهيت $done من ${ClassicProgress.roundsPerDay} جولات',
+        ),
       ),
     };
     final growth = MediaQuery.textScalerOf(context).scale(10) / 10;
@@ -86,13 +98,18 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     gameName,
                     style: text.headlineLarge!.copyWith(fontSize: 44),
                   ),
-                  const CustomPaint(size: Size(200, 8), painter: _Underline()),
+                  const Mirrored(
+                    child: CustomPaint(
+                      size: Size(200, 8),
+                      painter: _Underline(),
+                    ),
+                  ),
                 ],
               ),
             ),
             IconButton(
               onPressed: () => context.go('/settings'),
-              tooltip: 'Settings',
+              tooltip: say('Settings', 'الإعدادات'),
               iconSize: 30,
               color: Palette.text,
               icon: const Icon(Icons.settings_rounded),
@@ -125,32 +142,37 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       height: isShort ? 48 : 54,
                     ),
                     _MenuLine(
-                      label: 'Practise',
-                      detail: trial == null ? 'Pick one area' : 'Trial open',
+                      label: say('Practise', 'تدرّب'),
+                      detail: trial == null
+                          ? say('Pick one area', 'اختر مجالًا واحدًا')
+                          : say('Trial open', 'اختبار الترقية مفتوح'),
                       icon: Icons.extension_rounded,
                       colour: Palette.logic,
                       route: '/practise',
                       height: isShort ? 48 : 54,
                     ),
                     _MenuLine(
-                      label: 'Challenge',
-                      detail: 'Play a friend',
+                      label: say('Challenge', 'تحدَّ'),
+                      detail: say('Play a friend', 'العب مع صديق'),
                       icon: Icons.people_alt_rounded,
                       colour: Palette.memory,
                       route: '/challenge',
                       height: isShort ? 48 : 54,
                     ),
                     _MenuLine(
-                      label: 'Calendar',
-                      detail: 'Streak and report',
+                      label: say('Calendar', 'التقويم'),
+                      detail: say(
+                        'Streak and report',
+                        'أيامك المتتالية والتقرير',
+                      ),
                       icon: Icons.calendar_month_rounded,
                       colour: Palette.calculation,
                       route: '/calendar',
                       height: isShort ? 48 : 54,
                     ),
                     _MenuLine(
-                      label: 'Medals',
-                      detail: 'What you have won',
+                      label: say('Medals', 'الميداليات'),
+                      detail: say('What you have won', 'ما فزت به'),
                       icon: Icons.workspace_premium_rounded,
                       colour: Palette.visual,
                       route: '/medals',
@@ -194,7 +216,10 @@ class _BrainRow extends StatelessWidget {
               light: light,
               leader: progress.strongest,
               lessMotion: lessMotionOf(context),
-              label: 'Your brain, $lit percent lit',
+              label: say(
+                'Your brain, $lit percent lit',
+                'عقلك، مضاء بنسبة $lit بالمئة',
+              ),
             ),
           ),
         ),
@@ -210,21 +235,33 @@ class _BrainRow extends StatelessWidget {
                   duration: const Duration(milliseconds: 1300),
                   curve: const Interval(0.25, 1, curve: Curves.easeInOutCubic),
                   builder: (context, shown) => OneLine(
-                    '${shown.round()}% lit',
+                    say(
+                      '${shown.round()}% lit',
+                      'مضاء ${percent(shown.round())}',
+                    ),
                     style: text.headlineLarge,
                   ),
                 ),
               ),
-              OneLine('${progress.level.title} level', style: text.titleMedium),
+              OneLine(
+                say(
+                  '${progress.level.title} level',
+                  'مستوى ${progress.level.title}',
+                ),
+                style: text.titleMedium,
+              ),
               if (streak > 0)
                 OneLine(
-                  '$streak-day streak',
+                  streakInWords(streak),
                   style: text.titleMedium!.copyWith(color: Area.visual.chalk),
                 )
               // A streak that ended doesn't go without a word.
               else if (progress.streak.best > 1)
                 OneLine(
-                  'Best streak: ${progress.streak.best} days',
+                  say(
+                    'Best streak: ${progress.streak.best} days',
+                    'أفضل سلسلة: ${Arabic.streak(progress.streak.best)}',
+                  ),
                   style: text.titleMedium!.copyWith(color: Palette.quietText),
                 ),
             ],
@@ -329,9 +366,11 @@ class _Tray extends StatelessWidget {
   const new();
 
   @override
-  Widget build(BuildContext context) => const CustomPaint(
-    size: Size(double.infinity, 26),
-    painter: _TrayPainter(),
+  Widget build(BuildContext context) => const Mirrored(
+    child: CustomPaint(
+      size: Size(double.infinity, 26),
+      painter: _TrayPainter(),
+    ),
   );
 }
 
@@ -386,18 +425,26 @@ class _TestButton extends StatelessWidget {
   Widget build(BuildContext context) {
     if (progress.results[today] case final result?) {
       return BigButton(
-        label: 'See today’s brain',
-        detail: '${result.overall.round()}% overall. New test tomorrow',
+        label: say('See today’s brain', 'شاهد عقلك اليوم'),
+        detail: say(
+          '${result.overall.round()}% overall. New test tomorrow',
+          '${overallScore(result.overall)}. اختبار جديد غدًا',
+        ),
         minHeight: 80,
         onPressed: () => context.go('/result/$today'),
       );
     }
     final answered = progress.runOn(today)?.outcomes.length ?? 0;
     return BigButton(
-      label: answered == 0 ? 'Start today’s test' : 'Continue today’s test',
+      label: answered == 0
+          ? say('Start today’s test', 'ابدأ اختبار اليوم')
+          : say('Continue today’s test', 'تابع اختبار اليوم'),
       detail: answered == 0
-          ? '4 puzzles, about 3 minutes'
-          : '$answered of ${DailyTest.length} questions done',
+          ? say('4 puzzles, about 3 minutes', '4 ألغاز، نحو 3 دقائق')
+          : say(
+              '$answered of ${DailyTest.length} questions done',
+              'أجبت عن $answered من ${DailyTest.length} سؤالًا',
+            ),
       minHeight: 80,
       onPressed: () => context.go('/test'),
     );
@@ -424,11 +471,11 @@ class _LastSevenDays extends StatelessWidget {
               label: [
                 weekdayNames[day.weekday - 1],
                 if (day == rest)
-                  'rest day'
-                else ...[
-                  if (!progress.isPlayedOn(day)) 'not',
-                  'played',
-                ],
+                  say('rest day', 'يوم راحة')
+                else if (progress.isPlayedOn(day))
+                  say('played', 'لعبت')
+                else
+                  say('not played', 'لم تلعب'),
               ].join(' '),
               excludeSemantics: true,
               child: Column(

@@ -1,5 +1,6 @@
 import 'package:brain_crown/data/providers.dart';
 import 'package:brain_crown/drawing/classic/rating_chart.dart';
+import 'package:brain_crown/language.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:brain_crown/widgets/simple_page.dart';
 import 'package:brain_engine/brain_engine.dart';
@@ -16,9 +17,11 @@ class RatingCard extends ConsumerWidget {
   /// Leaves out what the next step opens.
   final bool isShort;
 
-  static const _howItGrows =
-      'Every finished day moves it a part of the way to the average of that '
-      'day. It never drops.';
+  static String get _howItGrows => say(
+    'Every finished day moves it a part of the way to the average of that '
+        'day. It never drops.',
+    'كل يوم تكمله يقرّبه من متوسط ذلك اليوم. ولا ينخفض أبدًا.',
+  );
 
   /// How many days the line shows at most.
   static const _mostDays = 30;
@@ -41,14 +44,18 @@ class RatingCard extends ConsumerWidget {
     final news = [
       if (ratings.containsKey(day))
         if (now == before)
-          'No change'
+          say('No change', 'بلا تغيير')
         else
-          '+${now - before} ${day == today ? 'today' : 'that day'}',
+          say(
+            '+${now - before} ${day == today ? 'today' : 'that day'}',
+            '${leftToRight('+${now - before}')} '
+                '${day == today ? 'اليوم' : 'ذلك اليوم'}',
+          ),
     ].join();
     final words = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Brain rating', style: quiet),
+        Text(say('Brain rating', 'تقييم العقل'), style: quiet),
         Text('$now', style: plainStyle(32, Palette.text)),
         if (news.isNotEmpty) Text(news, style: quiet),
       ],
@@ -90,9 +97,15 @@ class RatingCard extends ConsumerWidget {
                 [
                   _howItGrows,
                   if (next == null)
-                    'All exercises are open. Higher levels still lift it.'
+                    say(
+                      'All exercises are open. Higher levels still lift it.',
+                      'كل التمارين مفتوحة. المستويات الأعلى ما زالت ترفعه.',
+                    )
                   else
-                    'Four new exercises open at $next.',
+                    say(
+                      'Four new exercises open at $next.',
+                      'تُفتح أربعة تمارين جديدة عند $next.',
+                    ),
                 ].join('\n'),
                 style: quiet,
               ),

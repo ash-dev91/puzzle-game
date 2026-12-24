@@ -1,3 +1,4 @@
+import 'package:brain_crown/theme.dart';
 import 'package:material_ui/material_ui.dart';
 
 typedef _Look = ({String text, double size, Color colour});
@@ -27,6 +28,7 @@ Size paintLabel(
       text: text,
       style: TextStyle(
         fontFamily: 'Lexend',
+        fontFamilyFallback: plainFallback,
         fontWeight: FontWeight.w700,
         fontSize: size,
         color: colour,

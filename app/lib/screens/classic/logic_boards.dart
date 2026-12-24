@@ -8,8 +8,11 @@ import 'package:brain_crown/drawing/scales_view.dart';
 import 'package:brain_crown/drawing/scene_painter.dart';
 import 'package:brain_crown/drawing/shapes.dart';
 import 'package:brain_crown/flow/round_clock.dart';
+import 'package:brain_crown/language.dart';
+import 'package:brain_crown/screens/wording.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:brain_crown/widgets/buttons.dart';
+import 'package:brain_crown/widgets/direction.dart';
 import 'package:brain_crown/widgets/motion.dart';
 import 'package:brain_crown/widgets/number_pad.dart';
 import 'package:brain_crown/widgets/school.dart';
@@ -237,7 +240,7 @@ class _SliderBoardState extends ConsumerState<SliderBoard> {
     children: [
       Semantics(
         image: true,
-        label: 'The finished picture, ${widget.task.scene.name}',
+        label: finishedPicture(widget.task.scene),
         child: AspectRatio(
           aspectRatio: 1,
           child: ClipRRect(
@@ -250,7 +253,7 @@ class _SliderBoardState extends ConsumerState<SliderBoard> {
         width: 130,
         height: 56,
         child: AnswerKey(
-          label: 'Skip',
+          label: say('Skip', 'تخطٍّ'),
           area: Area.logic,
           onTap: _isOpen ? _skip : null,
           child: (ink) => Row(
@@ -258,7 +261,7 @@ class _SliderBoardState extends ConsumerState<SliderBoard> {
             spacing: 6,
             children: [
               Text(
-                'Skip',
+                say('Skip', 'تخطٍّ'),
                 style: Theme.of(context).textTheme.titleMedium!
                     .copyWith(color: ink),
               ),
@@ -305,12 +308,20 @@ class _SliderBoardState extends ConsumerState<SliderBoard> {
     children: [
       for (final (place, tile) in _tiles.indexed)
         if (tile == SliderTask.hole)
-          Semantics(label: 'Place ${place + 1} is empty')
+          Semantics(
+            label: say(
+              'Place ${place + 1} is empty',
+              'المكان ${place + 1} فارغ',
+            ),
+          )
         else
           Semantics(
             button: true,
             enabled: _isOpen && SliderTask.canSlide(_tiles, place),
-            label: 'Place ${place + 1} has tile ${tile + 1}',
+            label: say(
+              'Place ${place + 1} has tile ${tile + 1}',
+              'في المكان ${place + 1} القطعة ${tile + 1}',
+            ),
             onTap: _isOpen && SliderTask.canSlide(_tiles, place)
                 ? () => _slide(place)
                 : null,
@@ -390,9 +401,15 @@ class _Weight extends StatelessWidget {
           ? [
               for (final MapEntry(key: shape, value: weight)
                   in task.weights.entries)
-                'One ${shape.name} weighs $weight',
-            ].join(', ')
-          : 'How much does one ${task.asked.name} weigh?',
+                say(
+                  'One ${shape.name} weighs $weight',
+                  'وزن ال${shape.title} $weight',
+                ),
+            ].join(comma)
+          : say(
+              'How much does one ${task.asked.name} weigh?',
+              'كم وزن ال${task.asked.title}؟',
+            ),
       excludeSemantics: true,
       child: PaperCard(
         hasCorners: false,
@@ -597,16 +614,31 @@ class _Rule extends StatelessWidget {
 
   String get _words {
     final odd = task.pictures[task.answer];
-    final colour = odd.tint.title.toLowerCase();
     return switch (task.rule) {
-      OddRule.shape => 'The other four have the same shape',
-      OddRule.colour => 'The other four have the same colour',
-      OddRule.turned => 'It is a mirror picture of the others',
-      OddRule.pairs =>
-        'The other ${odd.form.name}s are '
-            '${_twinOf(odd).tint.title.toLowerCase()}',
-      OddRule.dots => 'It has ${odd.dots} dots and ${odd.form.corners} corners',
-      OddRule.mirrored => 'It is a mirror picture of the other $colour ones',
+      OddRule.shape => say(
+        'The other four have the same shape',
+        'للأربعة الأخرى الشكل نفسه',
+      ),
+      OddRule.colour => say(
+        'The other four have the same colour',
+        'للأربعة الأخرى اللون نفسه',
+      ),
+      OddRule.turned => say(
+        'It is a mirror picture of the others',
+        'هو صورة معكوسة للأشكال الأخرى',
+      ),
+      OddRule.pairs => say(
+        'The other ${odd.form.name}s are ${_twinOf(odd).tint.name}',
+        '${odd.form.plural} الأخرى ${_twinOf(odd).tint.ofMany}',
+      ),
+      OddRule.dots => say(
+        'It has ${odd.dots} dots and ${odd.form.corners} corners',
+        'عدد نقاطه ${odd.dots} وعدد زواياه ${odd.form.corners}',
+      ),
+      OddRule.mirrored => say(
+        'It is a mirror picture of the other ${odd.tint.name} ones',
+        'هو صورة معكوسة للأشكال ال${odd.tint.ofMany} الأخرى',
+      ),
     };
   }
 
@@ -619,13 +651,15 @@ class _Rule extends StatelessWidget {
   Widget build(BuildContext context) => PaperCard(
     hasCorners: false,
     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
-    child: Text(
-      _words,
-      textAlign: TextAlign.center,
-      style: Theme.of(context).textTheme.bodyMedium!.copyWith(
-        color: Palette.ink,
-        fontWeight: FontWeight.w500,
-        height: 1.2,
+    child: InWords(
+      child: Text(
+        _words,
+        textAlign: TextAlign.center,
+        style: Theme.of(context).textTheme.bodyMedium!.copyWith(
+          color: Palette.ink,
+          fontWeight: FontWeight.w500,
+          height: 1.2,
+        ),
       ),
     ),
   );

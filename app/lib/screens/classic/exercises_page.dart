@@ -1,6 +1,7 @@
 import 'package:brain_crown/data/providers.dart';
 import 'package:brain_crown/drawing/area_icon.dart';
 import 'package:brain_crown/drawing/classic/medal_view.dart';
+import 'package:brain_crown/language.dart';
 import 'package:brain_crown/screens/classic/exercise_card.dart';
 import 'package:brain_crown/screens/classic/exercise_words.dart';
 import 'package:brain_crown/screens/classic/rating_card.dart';
@@ -20,12 +21,16 @@ class ExercisesPage extends ConsumerWidget {
     final text = Theme.of(context).textTheme;
     final classic = ref.watch(progressProvider.select((one) => one.classic));
     return SimplePage(
-      title: 'All exercises',
+      title: say('All exercises', 'كل التمارين'),
       spacing: 10,
       children: [
         Text(
-          'Play one round as often as you like. Each has three levels: '
-          'Junior, Master and Genius. Gold opens the next one.',
+          say(
+            'Play one round as often as you like. Each has three levels: '
+                'Junior, Master and Genius. Gold opens the next one.',
+            'العب أي جولة متى شئت. لكل تمرين ثلاثة مستويات: '
+                'مبتدئ وخبير وعبقري. الميدالية الذهبية تفتح المستوى التالي.',
+          ),
           style: text.bodyMedium!.copyWith(color: Palette.quietText),
         ),
         const Padding(padding: EdgeInsets.only(top: 6), child: RatingCard()),
@@ -73,10 +78,13 @@ class _Medals extends StatelessWidget {
     label: [
       for (final level in Level.values)
         if (classic.medalOf(exercise, level) case final medal?)
-          '${medal.name} in ${level.title}'
+          say(
+            '${medal.name} in ${level.title}',
+            '${medal.title} في ${level.title}',
+          )
         else if (!classic.isOpen(exercise, level))
-          '${level.title} locked',
-    ].join(', '),
+          say('${level.title} locked', '${level.title} مقفل'),
+    ].join(comma),
     excludeSemantics: true,
     child: Row(
       spacing: 4,
