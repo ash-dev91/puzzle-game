@@ -219,6 +219,46 @@ void main() {
     expect(classic.isOpen(Exercise.stars, Level.master), isTrue);
   });
 
+  testWidgets('a level that is too hard gives way to an easier one', (
+    tester,
+  ) async {
+    final database = newDatabase();
+    final app = await open(tester, database);
+    app.read(progressProvider.notifier)
+      ..finishRound(result(Exercise.stars, score: 510), day: null)
+      ..finishRound(
+        result(Exercise.stars, score: 200, level: Level.master),
+        day: null,
+      );
+    app.read(routerProvider).go('/classic/exercises/stars');
+    await play(tester, const Duration(milliseconds: 600));
+    await press(tester, 'Go');
+    app
+        .read(classicGameProvider(Exercise.stars).notifier)
+        .finish(result(Exercise.stars, score: 0, level: Level.master));
+    await play(tester, const Duration(seconds: 3));
+    expect(
+      find.textContaining('Next time starts easier, in Junior.'),
+      findsOneWidget,
+    );
+    await press(tester, 'Play again');
+    expect(
+      find.text(
+        'Junior fits your last rounds best. You can still choose Master.',
+      ),
+      findsOneWidget,
+    );
+    await press(tester, 'Go');
+    expect(classicTask(tester).step, greaterThan(1));
+    expect(classicTask(tester).step, lessThan(5));
+
+    final again = await open(tester, database);
+    expect(
+      again.read(progressProvider).classic.levelOf(Exercise.stars),
+      Level.junior,
+    );
+  });
+
   for (final exercise in [
     Exercise.stars,
     Exercise.shapes,

@@ -9,13 +9,15 @@ import 'package:meta/meta.dart';
 class PracticeRun {
   /// Starts a practice at a difficulty [step].
   const new start(this.step)
-    : highestStep = step,
+    : startStep = step,
+      highestStep = step,
       answered = 0,
       rightCount = 0,
       score = 0,
       _rightInARow = 0;
 
   const new _({
+    required this.startStep,
     required this.step,
     required this.highestStep,
     required this.answered,
@@ -29,6 +31,9 @@ class PracticeRun {
 
   /// Points for a question, for each difficulty step.
   static const int pointsPerStep = 10;
+
+  /// The step of the first question.
+  final int startStep;
 
   /// The step of the next question.
   final int step;
@@ -52,14 +57,20 @@ class PracticeRun {
 
   /// The practice after one more answer. Two right answers in a row move the
   /// step up, and one wrong answer moves it down.
+  ///
+  /// Until the first mistake, one quick answer is enough to move up, so that a
+  /// strong player soon gets questions that fit.
   PracticeRun after(Outcome outcome) {
     assert(!isFinished, 'The practice is already finished');
-    final movesUp = outcome.right && _rightInARow == 1;
+    final isFlawless = rightCount == answered;
+    final movesUp =
+        outcome.right && (_rightInARow == 1 || (isFlawless && outcome.isQuick));
     final next = switch (outcome.right) {
       true => movesUp ? min(lastStep, step + 1) : step,
       false => max(firstStep, step - 1),
     };
     return PracticeRun._(
+      startStep: startStep,
       step: next,
       highestStep: max(highestStep, next),
       answered: answered + 1,

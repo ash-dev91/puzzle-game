@@ -526,6 +526,24 @@ void main() {
         });
       }
 
+      testWidgets('a Classic level that gives way', (tester) async {
+        final app = await open(tester);
+        final provider = classicGameProvider(Exercise.stars);
+        final game = app.listen(provider.notifier, (_, _) {}).read();
+        app.read(progressProvider.notifier)
+          ..finishRound(classicRound(Exercise.stars, 30), day: null)
+          ..finishRound(classicRound(Exercise.stars, 1, .master), day: null);
+        app.read(routerProvider).go('/classic/exercises/stars');
+        await settle(tester);
+        game.finish(classicRound(Exercise.stars, 0, .master));
+        await settle(tester);
+        await expectPicture('classic_level_eases');
+        game.next();
+        await settle(tester);
+        await play(tester, const Duration(milliseconds: 1500));
+        await expectPicture('classic_level_eased');
+      });
+
       testWidgets('the score that opens a level', (tester) async {
         final app = await open(tester);
         final provider = classicGameProvider(null);

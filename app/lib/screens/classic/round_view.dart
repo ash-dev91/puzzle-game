@@ -60,7 +60,10 @@ class _RoundViewState extends ConsumerState<RoundView>
   );
   late final AppLifecycleListener _lifecycle;
   final List<String> _recent = [];
-  late ClassicRound _round = ClassicRound.start(widget.exercise, widget.level);
+  late ClassicRound _round = ref
+      .read(progressProvider)
+      .classic
+      .startRound(widget.exercise, widget.level);
   late ClassicTask _task;
   int _number = 0;
   int _lastSecond = ClassicRound.lengthMs ~/ 1000;

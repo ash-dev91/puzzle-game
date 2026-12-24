@@ -336,6 +336,15 @@ void main() {
     expect(logic(app).growth, 4);
     expect(progress.bestPractice[Puzzle.sky], closeTo(311, 1));
     expect(progress.challenges, isEmpty);
+    // Practice goes on at the step of the last answer.
+    final last = (await database.loadLog()).answers
+        .lastWhere(
+          (one) => one.mode == 'practice' && one.outcome.puzzle == Puzzle.sky,
+        )
+        .outcome;
+    expect(progress.steps, {
+      Puzzle.sky: last.right ? last.step : last.step - 1,
+    });
 
     // The newer tables work too.
     const seed = TestSeed.random(7);
@@ -349,6 +358,11 @@ void main() {
         .finishRound(round, day: Day(2026, 12, 23));
     final saved = await database.loadProgress();
     expect(saved.classic.bestOf(Exercise.web, Level.junior), round.score);
+    expect(saved.classic.skills, app.read(progressProvider).classic.skills);
+    // Rounds from before skills were saved count too.
+    await database.delete(database.classicSkillRows).go();
+    final replayed = await database.loadProgress();
+    expect(replayed.classic.skills, saved.classic.skills);
   });
 
   testWidgets('a test player can send every answer', (tester) async {

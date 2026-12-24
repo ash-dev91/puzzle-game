@@ -393,6 +393,24 @@ void main() {
         });
       }
 
+      testWidgets('a Classic level that gives way', (tester) async {
+        final app = await open(tester);
+        final provider = classicGameProvider(Exercise.stars);
+        final game = app.listen(provider.notifier, (_, _) {}).read();
+        app.read(progressProvider.notifier)
+          ..finishRound(classicRound(Exercise.stars, 30), day: null)
+          ..finishRound(classicRound(Exercise.stars, 1, .master), day: null);
+        app.read(routerProvider).go('/classic/exercises/stars');
+        await play(tester, const Duration(seconds: 3));
+        game.finish(classicRound(Exercise.stars, 0, .master));
+        await play(tester, const Duration(seconds: 3));
+        await look(tester, 'classic_level_eases');
+        game.next();
+        await play(tester, const Duration(seconds: 3));
+        await play(tester, const Duration(milliseconds: 1500));
+        await look(tester, 'classic_level_eased');
+      });
+
       testWidgets('new Classic exercises', (tester) async {
         final app = await open(tester);
         playClassicDays(app, 4, score: 425);

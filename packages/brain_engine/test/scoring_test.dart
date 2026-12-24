@@ -167,10 +167,11 @@ void main() {
   });
 
   group('practice', () {
-    PracticeRun play(int step, List<bool> answers) {
+    // The slowest answer that still counts.
+    PracticeRun play(int step, List<bool> answers, {int usedMs = 10000}) {
       var run = PracticeRun.start(step);
       for (final right in answers) {
-        run = run.after(_outcome(step: run.step, right: right));
+        run = run.after(_outcome(step: run.step, right: right, usedMs: usedMs));
       }
       return run;
     }
@@ -182,6 +183,26 @@ void main() {
       expect(play(2, [true, true, true, true]).step, 4);
       expect(play(4, [true, false, true]).step, 3);
       expect(play(4, [false]).step, 3);
+    });
+
+    test('quick answers climb faster until the first mistake', () {
+      PracticeRun quick(int step, List<bool> answers) =>
+          play(step, answers, usedMs: 2500);
+      expect(quick(2, [true]).step, 3);
+      expect(quick(2, List.filled(8, true)).step, 10);
+      expect(quick(2, [true, true, false]).step, 3);
+      expect(quick(2, [true, true, false, true]).step, 3);
+      expect(quick(2, [true, true, false, true, true]).step, 4);
+      expect(quick(12, [true, true]).step, 12);
+      expect(quick(5, [true, false]).startStep, 5);
+      // Just too slow.
+      expect(play(2, [true], usedMs: 2501).step, 2);
+    });
+
+    test('a new puzzle starts between a new player and the area', () {
+      int start(int step) =>
+          AreaProgress(area: Area.logic, step: step).stepOfNewPuzzle;
+      expect([1, 2, 3, 4, 8, 12].map(start), [1, 2, 2, 3, 5, 7]);
     });
 
     test('stays between steps 1 and 12', () {
@@ -198,7 +219,12 @@ void main() {
     test('scores ten points a step', () {
       final run = play(2, List.filled(8, true));
       expect(run.isFinished, isTrue);
-      expect(run.score, closeTo(10.0 * (2 + 2 + 3 + 3 + 4 + 4 + 5 + 5), 1e-9));
+      // Without any speed, a right answer earns 70%.
+      expect(run.score, closeTo(7.0 * (2 + 2 + 3 + 3 + 4 + 4 + 5 + 5), 1e-9));
+      expect(
+        play(2, List.filled(8, true), usedMs: 0).score,
+        closeTo(10.0 * (2 + 3 + 4 + 5 + 6 + 7 + 8 + 9), 1e-9),
+      );
     });
 
     test('grows the brain only the first time each day', () {

@@ -50,6 +50,19 @@ Such puzzles are old ideas that many games share. The code, levels, words and
 drawings here are our own. The time limits are first guesses. To take one into
 the daily test, remove its `isOnlyPractice` and add new `Rules`.
 
+## How the game follows each player
+
+- **Practice**: every puzzle remembers the step at which it ended, and goes on
+  there. Two right answers in a row move it up, and a wrong one moves it down.
+  Until the first mistake, one quick answer is enough to move up. A right answer
+  above that step in the daily test moves it up too.
+- **Classic**: every exercise has a skill from 1 to 12, worked out from the
+  points of its rounds. It sets the first step of a round. If an open level is
+  too hard, the game goes back to the one below until it fits again. A level
+  that the player chooses stays. See `classic/skill.dart`.
+- **The daily test, challenges and trials** never follow the player, because
+  friends compare them and everyone gets the same questions.
+
 ## Classic
 
 "Play Classic" on the home page is another way to play: four rounds of 45
@@ -75,7 +88,8 @@ the average of each day's four rounds, and never drops.
 
 The rules are in `packages/brain_engine/lib/src/classic`. A level has four
 difficulty steps. A right answer makes the next question a step harder, and a
-wrong one makes it two steps easier. How many right answers fill a round, in
+wrong one makes it two steps easier. A round starts at the step that the
+player's earlier rounds have shown. How many right answers fill a round, in
 `exercise.dart`, is a first guess.
 
 ## Run it

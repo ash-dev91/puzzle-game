@@ -1,3 +1,4 @@
+import 'package:brain_crown/app.dart';
 import 'package:brain_crown/data/providers.dart';
 import 'package:brain_crown/flow/game.dart';
 import 'package:brain_crown/flow/practice_game.dart';
@@ -11,7 +12,7 @@ import 'package:material_ui/material_ui.dart';
 import 'support/game_tester.dart';
 
 void main() {
-  testWidgets('eight right answers climb four steps and fill the area once', (
+  testWidgets('eight quick answers climb eight steps and fill the area once', (
     tester,
   ) async {
     final database = memoryDatabase();
@@ -43,9 +44,10 @@ void main() {
     await playEight(right: true);
     // The points count up.
     await play(tester, const Duration(milliseconds: 1100));
-    expect(find.text('280'), findsOneWidget);
-    expect(find.text('120 more points for silver'), findsOneWidget);
-    expect(area().step, 6);
+    expect(find.text('440'), findsOneWidget);
+    expect(find.text('160 more points for gold'), findsOneWidget);
+    expect(find.text('Next time starts harder, at step 10'), findsOneWidget);
+    expect(area().step, 10);
     expect(area().growth, 1.5);
 
     expect(find.text('Calculation is now 1% lit'), findsOneWidget);
@@ -58,12 +60,13 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('0 of 8 right'), findsOneWidget);
-    expect(area().step, 1);
-    expect(area().highestStep, 6);
+    expect(find.text('Next time starts easier, at step 2'), findsOneWidget);
+    expect(area().step, 2);
+    expect(area().highestStep, 10);
     expect(area().growth, 1.5);
     expect(
       app.read(progressProvider).bestPractice[Puzzle.missing],
-      closeTo(280, 1),
+      closeTo(440, 1),
     );
 
     await closeApp(tester);
@@ -72,9 +75,49 @@ void main() {
       database,
       clock: clock.call,
     )).read(progressProvider);
-    expect(saved.areas[Area.calculation]!.step, 1);
-    expect(saved.areas[Area.calculation]!.highestStep, 6);
+    expect(saved.areas[Area.calculation]!.step, 2);
+    expect(saved.areas[Area.calculation]!.highestStep, 10);
+    expect(saved.steps, {Puzzle.missing: 2});
     expect(saved.lastPractice[Area.calculation], Day(2027, 1, 5));
+  });
+
+  testWidgets('each puzzle follows the player by itself', (tester) async {
+    final database = memoryDatabase();
+    addTearDown(database.close);
+    final app = await openApp(
+      tester,
+      database,
+      clock: () => DateTime(2027, 1, 5, 20),
+    );
+    Future<int> start(Puzzle puzzle) async {
+      final open = app.listen(practiceGameProvider(puzzle), (_, _) {});
+      final step = open.read().question.step;
+      open.close();
+      await tester.pump();
+      return step;
+    }
+
+    final keeper = app.read(progressProvider.notifier);
+    expect(await start(Puzzle.scales), 2);
+    keeper
+      ..finishPractice(Puzzle.scales, const PracticeRun.start(8))
+      ..finishPractice(Puzzle.sky, const PracticeRun.start(1));
+    expect(await start(Puzzle.scales), 8);
+    expect(await start(Puzzle.sky), 1);
+    // A puzzle that is new to a good player starts in between.
+    expect(await start(Puzzle.candy), 5);
+    keeper.finishPractice(Puzzle.candy, const PracticeRun.start(3));
+    expect(await start(Puzzle.candy), 3);
+    expect(await start(Puzzle.scales), 8);
+    app.read(routerProvider).go('/practise/logic');
+    await play(tester, const Duration(seconds: 1));
+    expect(find.textContaining('Step 8. Best'), findsOneWidget);
+    expect(find.textContaining('Step 3. Best'), findsOneWidget);
+    expect((await database.loadProgress()).steps, {
+      Puzzle.scales: 8,
+      Puzzle.candy: 3,
+      Puzzle.sky: 1,
+    });
   });
 
   testWidgets('a practice without a right answer leaves the light of the day', (

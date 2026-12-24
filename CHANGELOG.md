@@ -3,6 +3,18 @@
 The first number stays 0 until the game is in the stores. The second goes up
 with every stage or large change.
 
+## 0.10.0
+
+December 24, 2026.
+
+The game gets harder or easier for each player, from how they played before.
+
+- Each practice puzzle has its own step and goes on where you stopped. Before, all puzzles of an area shared one.
+- Quick right answers at the start of a practice move you up faster, so strong players don't have to wait for hard questions.
+- Classic rounds start at the difficulty that your last rounds have shown, not always at the easiest one.
+- When a Classic level is too hard, the game goes back to the one below for a while. You can still choose the harder one yourself.
+- Everything you played before counts. The daily test and challenges stay the same for everyone.
+
 ## 0.9.0
 
 December 24, 2026.

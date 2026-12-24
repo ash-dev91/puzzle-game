@@ -14,6 +14,7 @@ export 'src/classic/odd.dart';
 export 'src/classic/phone.dart';
 export 'src/classic/round.dart';
 export 'src/classic/shapes.dart';
+export 'src/classic/skill.dart';
 export 'src/classic/slider.dart';
 export 'src/classic/spot.dart';
 export 'src/classic/stars.dart';

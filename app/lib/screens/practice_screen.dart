@@ -98,7 +98,7 @@ class PracticeResult extends StatelessWidget {
     final medal = Medal.of(best);
     final hasWonMedal = medal != null && medal != Medal.of(summary.bestBefore);
     final next = Medal.nextAfter(best);
-    final stepChange = summary.after.step - summary.before.step;
+    final stepChange = run.step - run.startStep;
     return PageBody(
       children: [
         const SizedBox(height: 8),
@@ -183,16 +183,16 @@ class PracticeResult extends StatelessWidget {
         Text(
           switch (stepChange) {
             > 0 => say(
-              'Next time starts harder, at step ${summary.after.step}',
-              'تبدأ المرة القادمة أصعب، عند الدرجة ${summary.after.step}',
+              'Next time starts harder, at step ${run.step}',
+              'تبدأ المرة القادمة أصعب، عند الدرجة ${run.step}',
             ),
             < 0 => say(
-              'Next time starts easier, at step ${summary.after.step}',
-              'تبدأ المرة القادمة أسهل، عند الدرجة ${summary.after.step}',
+              'Next time starts easier, at step ${run.step}',
+              'تبدأ المرة القادمة أسهل، عند الدرجة ${run.step}',
             ),
             _ => say(
-              'You stay at step ${summary.after.step} of $lastStep',
-              'تبقى عند الدرجة ${summary.after.step} من $lastStep',
+              'You stay at step ${run.step} of $lastStep',
+              'تبقى عند الدرجة ${run.step} من $lastStep',
             ),
           },
           textAlign: TextAlign.center,

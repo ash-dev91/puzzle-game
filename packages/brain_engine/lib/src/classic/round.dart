@@ -10,9 +10,10 @@ import 'package:meta/meta.dart';
 /// One round of a Classic exercise: as many questions as fit in the time.
 @immutable
 class ClassicRound {
-  /// Starts a round at the easiest step of [level].
-  new start(this.exercise, [this.level = Level.junior])
-    : step = level.firstTaskStep,
+  /// Starts a round at the step of [level] that is nearest to the [skill] of
+  /// the player, or at the easiest one.
+  new start(this.exercise, [this.level = Level.junior, double skill = 0])
+    : step = skill.floor().clamp(level.firstTaskStep, level.lastTaskStep),
       rightCount = 0,
       wrongCount = 0,
       rightInARow = 0,

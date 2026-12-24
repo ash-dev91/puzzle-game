@@ -96,7 +96,8 @@ class AreaProgress {
   /// How far the area is filled, from 0 to 100, kept as a decimal.
   final double growth;
 
-  /// The difficulty step where the next practice starts.
+  /// The difficulty step that the last practice in the area reached. Each
+  /// puzzle has its own step too, and a new puzzle starts at [stepOfNewPuzzle].
   final int step;
 
   /// The highest step ever reached. A bad practice never lowers it.
@@ -108,6 +109,17 @@ class AreaProgress {
   /// Whether a trial that was started and not passed is waiting for one more
   /// test or practice.
   final bool trialResting;
+
+  /// Where a puzzle starts that the player never practised: halfway between a
+  /// new player's step and the player's own in this area.
+  int get stepOfNewPuzzle => (startStep + step) ~/ 2;
+
+  /// The step that follows [step] after a daily test with [outcomes]. A right
+  /// answer above it moves it up by one, and nothing moves it down.
+  static int stepAfterTest(int step, Iterable<Outcome> outcomes) =>
+      outcomes.any((outcome) => outcome.right && outcome.step > step)
+      ? min(lastStep, step + 1)
+      : step;
 
   /// The trial that is open now, or null.
   Trial? get openTrial {
@@ -123,10 +135,7 @@ class AreaProgress {
     required double score,
     required Iterable<Outcome> outcomes,
   }) {
-    final beatsStep = outcomes.any(
-      (outcome) => outcome.right && outcome.step > step,
-    );
-    final newStep = beatsStep ? min(lastStep, step + 1) : step;
+    final newStep = stepAfterTest(step, outcomes);
     return _copy(
       growth: _grown(level.perfectTest * score / 100),
       step: newStep,

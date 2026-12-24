@@ -742,5 +742,93 @@ void main() {
       expect(progress.medalOf(web, Level.junior), Medal.gold);
       expect(progress.medalOf(web, Level.master), isNull);
     });
+
+    test('a round starts at the step that the last ones showed', () {
+      const web = Exercise.web;
+      int start(ClassicProgress progress) =>
+          progress.startRound(web, progress.levelOf(web)).step;
+      var progress = const ClassicProgress();
+      expect(start(progress), 1);
+      progress = progress.afterRound(round(web, 0));
+      expect(progress.skills[web], 1);
+      expect(start(progress), 1);
+      // Every good round moves it up, and bad ones move it down again.
+      for (var i = 0; i < 4; i++) {
+        progress = progress.afterRound(round(web, 450));
+      }
+      expect(start(progress), 4);
+      for (var i = 0; i < 4; i++) {
+        progress = progress.afterRound(round(web, 100));
+      }
+      expect(start(progress), 1);
+      // Another exercise has its own.
+      expect(progress.skills.keys, [web]);
+      // Gold is the start of the next level, whatever came before it.
+      progress = progress.afterRound(round(web, 510));
+      expect(progress.skills[web], 5);
+      expect(progress.startRound(web, Level.junior).step, 4);
+      expect(progress.startRound(web, Level.master).step, 5);
+      expect(progress.startRound(web, Level.genius).step, 9);
+      // A strong player loses nothing with gold in an easy level.
+      progress = progress.afterRound(round(web, 1000, Level.genius));
+      expect(progress.skills[web], 12);
+      expect(progress.afterRound(round(web, 520)).skills[web], 12);
+    });
+
+    test('a level that is too hard gives way until it fits again', () {
+      const web = Exercise.web;
+      var progress = const ClassicProgress().afterRound(round(web, 510));
+      expect(progress.levelOf(web), Level.master);
+      progress = progress.afterRound(round(web, 240, Level.master));
+      expect(progress.levelOf(web), Level.master);
+      progress = progress.afterRound(round(web, 0, Level.master));
+      expect(progress.levelOf(web), Level.junior);
+      expect(progress.highestOpen(web), Level.master);
+      // The player can still choose it, and then it stays.
+      final chosen = progress
+          .choosing(web, Level.master)
+          .afterRound(round(web, 0, Level.master));
+      expect(chosen.levelOf(web), Level.master);
+      // Going back to the level that fits frees the choice again.
+      expect(chosen.choosing(web, Level.junior).chosen, isEmpty);
+      // Gold in the lower level leads up again.
+      progress = progress.afterRound(round(web, 510));
+      expect(progress.levelOf(web), Level.master);
+    });
+
+    test('players end up at questions that fit them', () {
+      /// Plays 20 rounds. The player gets every question up to step [ability]
+      /// right and all others wrong.
+      ClassicProgress play(Exercise exercise, int ability) {
+        var progress = const ClassicProgress();
+        for (var i = 0; i < 20; i++) {
+          final level = progress.levelOf(exercise);
+          var one = progress.startRound(exercise, level);
+          for (var n = 0; n < exercise.fullRound(level); n++) {
+            one = one.after(right: one.step <= ability);
+          }
+          progress = progress.afterRound(one.result);
+        }
+        return progress;
+      }
+
+      for (final exercise in Exercise.values) {
+        final starts = [
+          for (final ability in [1, 3, 6, 12])
+            switch (play(exercise, ability)) {
+              final progress =>
+                progress.startRound(exercise, progress.levelOf(exercise)).step,
+            },
+        ];
+        expect(starts, [...starts]..sort(), reason: exercise.key);
+        for (final (i, ability) in [1, 3, 6, 12].indexed) {
+          expect(
+            starts[i],
+            inInclusiveRange(ability - 3, ability + 1),
+            reason: '${exercise.key} $ability: $starts',
+          );
+        }
+      }
+    });
   });
 }

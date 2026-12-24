@@ -2127,6 +2127,214 @@ class PuzzleRowsCompanion extends UpdateCompanion<PuzzleRow> {
   }
 }
 
+class $PuzzleStepRowsTable extends PuzzleStepRows
+    with TableInfo<$PuzzleStepRowsTable, PuzzleStepRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PuzzleStepRowsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _puzzleMeta = const VerificationMeta('puzzle');
+  @override
+  late final GeneratedColumn<String> puzzle = GeneratedColumn<String>(
+    'puzzle',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _stepMeta = const VerificationMeta('step');
+  @override
+  late final GeneratedColumn<int> step = GeneratedColumn<int>(
+    'step',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [puzzle, step];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'puzzle_step_rows';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<PuzzleStepRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('puzzle')) {
+      context.handle(
+        _puzzleMeta,
+        puzzle.isAcceptableOrUnknown(data['puzzle']!, _puzzleMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_puzzleMeta);
+    }
+    if (data.containsKey('step')) {
+      context.handle(
+        _stepMeta,
+        step.isAcceptableOrUnknown(data['step']!, _stepMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_stepMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {puzzle};
+  @override
+  PuzzleStepRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PuzzleStepRow(
+      puzzle: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}puzzle'],
+      )!,
+      step: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}step'],
+      )!,
+    );
+  }
+
+  @override
+  $PuzzleStepRowsTable createAlias(String alias) {
+    return $PuzzleStepRowsTable(attachedDatabase, alias);
+  }
+}
+
+class PuzzleStepRow extends DataClass implements Insertable<PuzzleStepRow> {
+  final String puzzle;
+  final int step;
+  const PuzzleStepRow({required this.puzzle, required this.step});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['puzzle'] = Variable<String>(puzzle);
+    map['step'] = Variable<int>(step);
+    return map;
+  }
+
+  PuzzleStepRowsCompanion toCompanion(bool nullToAbsent) {
+    return PuzzleStepRowsCompanion(puzzle: Value(puzzle), step: Value(step));
+  }
+
+  factory PuzzleStepRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PuzzleStepRow(
+      puzzle: serializer.fromJson<String>(json['puzzle']),
+      step: serializer.fromJson<int>(json['step']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'puzzle': serializer.toJson<String>(puzzle),
+      'step': serializer.toJson<int>(step),
+    };
+  }
+
+  PuzzleStepRow copyWith({String? puzzle, int? step}) =>
+      PuzzleStepRow(puzzle: puzzle ?? this.puzzle, step: step ?? this.step);
+  PuzzleStepRow copyWithCompanion(PuzzleStepRowsCompanion data) {
+    return PuzzleStepRow(
+      puzzle: data.puzzle.present ? data.puzzle.value : this.puzzle,
+      step: data.step.present ? data.step.value : this.step,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PuzzleStepRow(')
+          ..write('puzzle: $puzzle, ')
+          ..write('step: $step')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(puzzle, step);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PuzzleStepRow &&
+          other.puzzle == this.puzzle &&
+          other.step == this.step);
+}
+
+class PuzzleStepRowsCompanion extends UpdateCompanion<PuzzleStepRow> {
+  final Value<String> puzzle;
+  final Value<int> step;
+  final Value<int> rowid;
+  const PuzzleStepRowsCompanion({
+    this.puzzle = const Value.absent(),
+    this.step = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  PuzzleStepRowsCompanion.insert({
+    required String puzzle,
+    required int step,
+    this.rowid = const Value.absent(),
+  }) : puzzle = Value(puzzle),
+       step = Value(step);
+  static Insertable<PuzzleStepRow> custom({
+    Expression<String>? puzzle,
+    Expression<int>? step,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (puzzle != null) 'puzzle': puzzle,
+      if (step != null) 'step': step,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  PuzzleStepRowsCompanion copyWith({
+    Value<String>? puzzle,
+    Value<int>? step,
+    Value<int>? rowid,
+  }) {
+    return PuzzleStepRowsCompanion(
+      puzzle: puzzle ?? this.puzzle,
+      step: step ?? this.step,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (puzzle.present) {
+      map['puzzle'] = Variable<String>(puzzle.value);
+    }
+    if (step.present) {
+      map['step'] = Variable<int>(step.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PuzzleStepRowsCompanion(')
+          ..write('puzzle: $puzzle, ')
+          ..write('step: $step, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $StreakRowsTable extends StreakRows
     with TableInfo<$StreakRowsTable, StreakRow> {
   @override
@@ -3410,6 +3618,222 @@ class ClassicLevelRowsCompanion extends UpdateCompanion<ClassicLevelRow> {
   }
 }
 
+class $ClassicSkillRowsTable extends ClassicSkillRows
+    with TableInfo<$ClassicSkillRowsTable, ClassicSkillRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ClassicSkillRowsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _exerciseMeta = const VerificationMeta(
+    'exercise',
+  );
+  @override
+  late final GeneratedColumn<String> exercise = GeneratedColumn<String>(
+    'exercise',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _skillMeta = const VerificationMeta('skill');
+  @override
+  late final GeneratedColumn<double> skill = GeneratedColumn<double>(
+    'skill',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [exercise, skill];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'classic_skill_rows';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ClassicSkillRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('exercise')) {
+      context.handle(
+        _exerciseMeta,
+        exercise.isAcceptableOrUnknown(data['exercise']!, _exerciseMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_exerciseMeta);
+    }
+    if (data.containsKey('skill')) {
+      context.handle(
+        _skillMeta,
+        skill.isAcceptableOrUnknown(data['skill']!, _skillMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_skillMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {exercise};
+  @override
+  ClassicSkillRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ClassicSkillRow(
+      exercise: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}exercise'],
+      )!,
+      skill: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}skill'],
+      )!,
+    );
+  }
+
+  @override
+  $ClassicSkillRowsTable createAlias(String alias) {
+    return $ClassicSkillRowsTable(attachedDatabase, alias);
+  }
+}
+
+class ClassicSkillRow extends DataClass implements Insertable<ClassicSkillRow> {
+  final String exercise;
+  final double skill;
+  const ClassicSkillRow({required this.exercise, required this.skill});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['exercise'] = Variable<String>(exercise);
+    map['skill'] = Variable<double>(skill);
+    return map;
+  }
+
+  ClassicSkillRowsCompanion toCompanion(bool nullToAbsent) {
+    return ClassicSkillRowsCompanion(
+      exercise: Value(exercise),
+      skill: Value(skill),
+    );
+  }
+
+  factory ClassicSkillRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ClassicSkillRow(
+      exercise: serializer.fromJson<String>(json['exercise']),
+      skill: serializer.fromJson<double>(json['skill']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'exercise': serializer.toJson<String>(exercise),
+      'skill': serializer.toJson<double>(skill),
+    };
+  }
+
+  ClassicSkillRow copyWith({String? exercise, double? skill}) =>
+      ClassicSkillRow(
+        exercise: exercise ?? this.exercise,
+        skill: skill ?? this.skill,
+      );
+  ClassicSkillRow copyWithCompanion(ClassicSkillRowsCompanion data) {
+    return ClassicSkillRow(
+      exercise: data.exercise.present ? data.exercise.value : this.exercise,
+      skill: data.skill.present ? data.skill.value : this.skill,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ClassicSkillRow(')
+          ..write('exercise: $exercise, ')
+          ..write('skill: $skill')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(exercise, skill);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ClassicSkillRow &&
+          other.exercise == this.exercise &&
+          other.skill == this.skill);
+}
+
+class ClassicSkillRowsCompanion extends UpdateCompanion<ClassicSkillRow> {
+  final Value<String> exercise;
+  final Value<double> skill;
+  final Value<int> rowid;
+  const ClassicSkillRowsCompanion({
+    this.exercise = const Value.absent(),
+    this.skill = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ClassicSkillRowsCompanion.insert({
+    required String exercise,
+    required double skill,
+    this.rowid = const Value.absent(),
+  }) : exercise = Value(exercise),
+       skill = Value(skill);
+  static Insertable<ClassicSkillRow> custom({
+    Expression<String>? exercise,
+    Expression<double>? skill,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (exercise != null) 'exercise': exercise,
+      if (skill != null) 'skill': skill,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ClassicSkillRowsCompanion copyWith({
+    Value<String>? exercise,
+    Value<double>? skill,
+    Value<int>? rowid,
+  }) {
+    return ClassicSkillRowsCompanion(
+      exercise: exercise ?? this.exercise,
+      skill: skill ?? this.skill,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (exercise.present) {
+      map['exercise'] = Variable<String>(exercise.value);
+    }
+    if (skill.present) {
+      map['skill'] = Variable<double>(skill.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ClassicSkillRowsCompanion(')
+          ..write('exercise: $exercise, ')
+          ..write('skill: $skill, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $ClassicSwapRowsTable extends ClassicSwapRows
     with TableInfo<$ClassicSwapRowsTable, ClassicSwapRow> {
   @override
@@ -3841,12 +4265,16 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $AnswersTable answers = $AnswersTable(this);
   late final $AreaRowsTable areaRows = $AreaRowsTable(this);
   late final $PuzzleRowsTable puzzleRows = $PuzzleRowsTable(this);
+  late final $PuzzleStepRowsTable puzzleStepRows = $PuzzleStepRowsTable(this);
   late final $StreakRowsTable streakRows = $StreakRowsTable(this);
   late final $BadgeRowsTable badgeRows = $BadgeRowsTable(this);
   late final $ClassicRoundRowsTable classicRoundRows = $ClassicRoundRowsTable(
     this,
   );
   late final $ClassicLevelRowsTable classicLevelRows = $ClassicLevelRowsTable(
+    this,
+  );
+  late final $ClassicSkillRowsTable classicSkillRows = $ClassicSkillRowsTable(
     this,
   );
   late final $ClassicSwapRowsTable classicSwapRows = $ClassicSwapRowsTable(
@@ -3864,10 +4292,12 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     answers,
     areaRows,
     puzzleRows,
+    puzzleStepRows,
     streakRows,
     badgeRows,
     classicRoundRows,
     classicLevelRows,
+    classicSkillRows,
     classicSwapRows,
     savedValues,
   ];
@@ -5107,6 +5537,160 @@ typedef $$PuzzleRowsTableProcessedTableManager =
       PuzzleRow,
       PrefetchHooks Function()
     >;
+typedef $$PuzzleStepRowsTableCreateCompanionBuilder =
+    PuzzleStepRowsCompanion Function({
+      required String puzzle,
+      required int step,
+      Value<int> rowid,
+    });
+typedef $$PuzzleStepRowsTableUpdateCompanionBuilder =
+    PuzzleStepRowsCompanion Function({
+      Value<String> puzzle,
+      Value<int> step,
+      Value<int> rowid,
+    });
+
+class $$PuzzleStepRowsTableFilterComposer
+    extends Composer<_$AppDatabase, $PuzzleStepRowsTable> {
+  $$PuzzleStepRowsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get puzzle => $composableBuilder(
+    column: $table.puzzle,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get step => $composableBuilder(
+    column: $table.step,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$PuzzleStepRowsTableOrderingComposer
+    extends Composer<_$AppDatabase, $PuzzleStepRowsTable> {
+  $$PuzzleStepRowsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get puzzle => $composableBuilder(
+    column: $table.puzzle,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get step => $composableBuilder(
+    column: $table.step,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$PuzzleStepRowsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $PuzzleStepRowsTable> {
+  $$PuzzleStepRowsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get puzzle =>
+      $composableBuilder(column: $table.puzzle, builder: (column) => column);
+
+  GeneratedColumn<int> get step =>
+      $composableBuilder(column: $table.step, builder: (column) => column);
+}
+
+class $$PuzzleStepRowsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $PuzzleStepRowsTable,
+          PuzzleStepRow,
+          $$PuzzleStepRowsTableFilterComposer,
+          $$PuzzleStepRowsTableOrderingComposer,
+          $$PuzzleStepRowsTableAnnotationComposer,
+          $$PuzzleStepRowsTableCreateCompanionBuilder,
+          $$PuzzleStepRowsTableUpdateCompanionBuilder,
+          (
+            PuzzleStepRow,
+            BaseReferences<_$AppDatabase, $PuzzleStepRowsTable, PuzzleStepRow>,
+          ),
+          PuzzleStepRow,
+          PrefetchHooks Function()
+        > {
+  $$PuzzleStepRowsTableTableManager(
+    _$AppDatabase db,
+    $PuzzleStepRowsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PuzzleStepRowsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$PuzzleStepRowsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$PuzzleStepRowsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> puzzle = const Value.absent(),
+                Value<int> step = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => PuzzleStepRowsCompanion(
+                puzzle: puzzle,
+                step: step,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String puzzle,
+                required int step,
+                Value<int> rowid = const Value.absent(),
+              }) => PuzzleStepRowsCompanion.insert(
+                puzzle: puzzle,
+                step: step,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$PuzzleStepRowsTable, PuzzleStepRow>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $PuzzleStepRowsTable,
+                    PuzzleStepRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$PuzzleStepRowsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $PuzzleStepRowsTable,
+      PuzzleStepRow,
+      $$PuzzleStepRowsTableFilterComposer,
+      $$PuzzleStepRowsTableOrderingComposer,
+      $$PuzzleStepRowsTableAnnotationComposer,
+      $$PuzzleStepRowsTableCreateCompanionBuilder,
+      $$PuzzleStepRowsTableUpdateCompanionBuilder,
+      (
+        PuzzleStepRow,
+        BaseReferences<_$AppDatabase, $PuzzleStepRowsTable, PuzzleStepRow>,
+      ),
+      PuzzleStepRow,
+      PrefetchHooks Function()
+    >;
 typedef $$StreakRowsTableCreateCompanionBuilder = StreakRowsCompanion Function({
   Value<int> id,
   required int current,
@@ -5873,6 +6457,164 @@ typedef $$ClassicLevelRowsTableProcessedTableManager =
       ClassicLevelRow,
       PrefetchHooks Function()
     >;
+typedef $$ClassicSkillRowsTableCreateCompanionBuilder =
+    ClassicSkillRowsCompanion Function({
+      required String exercise,
+      required double skill,
+      Value<int> rowid,
+    });
+typedef $$ClassicSkillRowsTableUpdateCompanionBuilder =
+    ClassicSkillRowsCompanion Function({
+      Value<String> exercise,
+      Value<double> skill,
+      Value<int> rowid,
+    });
+
+class $$ClassicSkillRowsTableFilterComposer
+    extends Composer<_$AppDatabase, $ClassicSkillRowsTable> {
+  $$ClassicSkillRowsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get exercise => $composableBuilder(
+    column: $table.exercise,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get skill => $composableBuilder(
+    column: $table.skill,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$ClassicSkillRowsTableOrderingComposer
+    extends Composer<_$AppDatabase, $ClassicSkillRowsTable> {
+  $$ClassicSkillRowsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get exercise => $composableBuilder(
+    column: $table.exercise,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get skill => $composableBuilder(
+    column: $table.skill,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$ClassicSkillRowsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ClassicSkillRowsTable> {
+  $$ClassicSkillRowsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get exercise =>
+      $composableBuilder(column: $table.exercise, builder: (column) => column);
+
+  GeneratedColumn<double> get skill =>
+      $composableBuilder(column: $table.skill, builder: (column) => column);
+}
+
+class $$ClassicSkillRowsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ClassicSkillRowsTable,
+          ClassicSkillRow,
+          $$ClassicSkillRowsTableFilterComposer,
+          $$ClassicSkillRowsTableOrderingComposer,
+          $$ClassicSkillRowsTableAnnotationComposer,
+          $$ClassicSkillRowsTableCreateCompanionBuilder,
+          $$ClassicSkillRowsTableUpdateCompanionBuilder,
+          (
+            ClassicSkillRow,
+            BaseReferences<
+              _$AppDatabase,
+              $ClassicSkillRowsTable,
+              ClassicSkillRow
+            >,
+          ),
+          ClassicSkillRow,
+          PrefetchHooks Function()
+        > {
+  $$ClassicSkillRowsTableTableManager(
+    _$AppDatabase db,
+    $ClassicSkillRowsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ClassicSkillRowsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ClassicSkillRowsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ClassicSkillRowsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> exercise = const Value.absent(),
+                Value<double> skill = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ClassicSkillRowsCompanion(
+                exercise: exercise,
+                skill: skill,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String exercise,
+                required double skill,
+                Value<int> rowid = const Value.absent(),
+              }) => ClassicSkillRowsCompanion.insert(
+                exercise: exercise,
+                skill: skill,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ClassicSkillRowsTable, ClassicSkillRow>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $ClassicSkillRowsTable,
+                    ClassicSkillRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$ClassicSkillRowsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ClassicSkillRowsTable,
+      ClassicSkillRow,
+      $$ClassicSkillRowsTableFilterComposer,
+      $$ClassicSkillRowsTableOrderingComposer,
+      $$ClassicSkillRowsTableAnnotationComposer,
+      $$ClassicSkillRowsTableCreateCompanionBuilder,
+      $$ClassicSkillRowsTableUpdateCompanionBuilder,
+      (
+        ClassicSkillRow,
+        BaseReferences<_$AppDatabase, $ClassicSkillRowsTable, ClassicSkillRow>,
+      ),
+      ClassicSkillRow,
+      PrefetchHooks Function()
+    >;
 typedef $$ClassicSwapRowsTableCreateCompanionBuilder =
     ClassicSwapRowsCompanion Function({
       required Day day,
@@ -6195,6 +6937,8 @@ class $AppDatabaseManager {
       $$AreaRowsTableTableManager(_db, _db.areaRows);
   $$PuzzleRowsTableTableManager get puzzleRows =>
       $$PuzzleRowsTableTableManager(_db, _db.puzzleRows);
+  $$PuzzleStepRowsTableTableManager get puzzleStepRows =>
+      $$PuzzleStepRowsTableTableManager(_db, _db.puzzleStepRows);
   $$StreakRowsTableTableManager get streakRows =>
       $$StreakRowsTableTableManager(_db, _db.streakRows);
   $$BadgeRowsTableTableManager get badgeRows =>
@@ -6203,6 +6947,8 @@ class $AppDatabaseManager {
       $$ClassicRoundRowsTableTableManager(_db, _db.classicRoundRows);
   $$ClassicLevelRowsTableTableManager get classicLevelRows =>
       $$ClassicLevelRowsTableTableManager(_db, _db.classicLevelRows);
+  $$ClassicSkillRowsTableTableManager get classicSkillRows =>
+      $$ClassicSkillRowsTableTableManager(_db, _db.classicSkillRows);
   $$ClassicSwapRowsTableTableManager get classicSwapRows =>
       $$ClassicSwapRowsTableTableManager(_db, _db.classicSwapRows);
   $$SavedValuesTableTableManager get savedValues =>
