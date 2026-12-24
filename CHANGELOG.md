@@ -3,6 +3,31 @@
 The first number stays 0 until the game is in the stores. The second goes up
 with every stage or large change.
 
+## 0.7.0
+
+December 24, 2026.
+
+The game has a new look: a classroom from the old days.
+
+- Home and practice are a green chalkboard, and the puzzles hang on the classroom wall. Each part of the brain has its own bright colour.
+- A professor welcomes you, explains every puzzle and looks at your result with you.
+- The home page has a clear menu, and "Practise" shows your four areas on one page.
+- New app icon, start screen and letters.
+- Colours are drawn in a lighter way. The first version of this look crashed a test phone.
+
+Six AI testers and a robot played it. These are the things they found.
+
+- An arrow shows when a page goes on below.
+- "Back" on an area takes you to the four areas, and "Back to home" stays in sight on the result page.
+- Answer keys are larger on small phones, and the home page fits without scrolling on ordinary phones.
+- After a practice you read what it did for your brain. A practice without a right answer no longer uses up the light of the day.
+- Scrambled pictures and hidden objects don't come back so soon.
+- A wrong number path shows what your numbers made.
+- Light the lamps is solved as soon as every lamp is lit, and gives more time. Before, spare wires had to be joined too, but nothing said so.
+- Candy jars has an Undo.
+- After a wrong answer, the right one stays longer on the harder boards. Tap to go on sooner.
+- The home page shows your best streak after a streak ends, and marks your rest day.
+
 ## 0.6.1
 
 December 23, 2026.
