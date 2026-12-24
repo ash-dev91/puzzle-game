@@ -115,6 +115,15 @@ class PuzzleRows extends Table {
   Set<Column<Object>> get primaryKey => {puzzle};
 }
 
+/// The difficulty step at which the next practice of a puzzle starts.
+class PuzzleStepRows extends Table {
+  TextColumn get puzzle => text()();
+  IntColumn get step => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {puzzle};
+}
+
 /// The streak, in a single row.
 class StreakRows extends Table {
   IntColumn get id => integer().withDefault(const Constant(1))();
@@ -160,6 +169,15 @@ class ClassicLevelRows extends Table {
   Set<Column<Object>> get primaryKey => {exercise};
 }
 
+/// How good a player is at each Classic exercise.
+class ClassicSkillRows extends Table {
+  TextColumn get exercise => text()();
+  RealColumn get skill => real()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {exercise};
+}
+
 /// The exercise a player swapped in on a day of the Classic mode.
 class ClassicSwapRows extends Table {
   TextColumn get day => text().map(const _DayConverter())();
@@ -186,10 +204,12 @@ class SavedValues extends Table {
     Answers,
     AreaRows,
     PuzzleRows,
+    PuzzleStepRows,
     StreakRows,
     BadgeRows,
     ClassicRoundRows,
     ClassicLevelRows,
+    ClassicSkillRows,
     ClassicSwapRows,
     SavedValues,
   ],
@@ -218,7 +238,7 @@ class AppDatabase extends _$AppDatabase {
   static const _language = 'language';
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -229,8 +249,40 @@ class AppDatabase extends _$AppDatabase {
         await migrator.createTable(classicLevelRows);
       }
       if (from < 4) await migrator.createTable(classicSwapRows);
+      if (from < 5) {
+        // Classic skills are worked out from the saved rounds when they load.
+        await migrator.createTable(classicSkillRows);
+        await migrator.createTable(puzzleStepRows);
+        await _findPuzzleSteps();
+      }
     },
   );
+
+  /// Works out the step of each puzzle that was practised before steps were
+  /// saved, from the last answer.
+  Future<void> _findPuzzleSteps() async {
+    for (final row in await select(puzzleRows).get()) {
+      final last =
+          await (select(answers)
+                ..where(
+                  (one) =>
+                      one.mode.equalsValue(AnswerMode.practice) &
+                      one.puzzle.equals(row.puzzle),
+                )
+                ..orderBy([(one) => OrderingTerm.desc(one.id)])
+                ..limit(1))
+              .getSingleOrNull();
+      if (last == null) continue;
+      await into(puzzleStepRows).insert(
+        PuzzleStepRowsCompanion.insert(
+          puzzle: row.puzzle,
+          step: last.right || last.step == firstStep
+              ? last.step
+              : last.step - 1,
+        ),
+      );
+    }
+  }
 
   Future<Progress> loadProgress() async {
     final savedAreas = {
@@ -239,6 +291,10 @@ class AppDatabase extends _$AppDatabase {
     final bestScores = {
       for (final row in await select(puzzleRows).get())
         row.puzzle: row.bestScore,
+    };
+    final steps = {
+      for (final row in await select(puzzleStepRows).get())
+        row.puzzle: row.step,
     };
     final scores = <Day, List<DailyScore>>{};
     for (final row in await select(dailyScores).get()) {
@@ -273,6 +329,7 @@ class AppDatabase extends _$AppDatabase {
       lastPractice: {
         for (final area in Area.values) area: ?savedAreas[area]?.lastPractice,
       },
+      steps: {for (final puzzle in Puzzle.values) puzzle: ?steps[puzzle.key]},
       results: {
         for (final MapEntry(key: day, value: rows) in scores.entries)
           day: TestResult(
@@ -309,6 +366,7 @@ class AppDatabase extends _$AppDatabase {
       classicRoundRows,
     )..orderBy([(row) => OrderingTerm.asc(row.id)])).get();
     final chosen = await select(classicLevelRows).get();
+    final skills = await select(classicSkillRows).get();
     final swaps = await select(classicSwapRows).get();
     var progress = const ClassicProgress();
     for (final row in rows) {
@@ -333,6 +391,10 @@ class AppDatabase extends _$AppDatabase {
       },
       swaps: {
         for (final row in swaps) row.day: ?Exercise.fromKey(row.exercise),
+      },
+      skills: {
+        ...progress.skills,
+        for (final row in skills) ?Exercise.fromKey(row.exercise): row.skill,
       },
     );
   }
@@ -482,20 +544,25 @@ class AppDatabase extends _$AppDatabase {
     wrongCount: round.wrongCount,
   );
 
-  /// Saves which level the player chose for each Classic exercise.
-  Future<void> saveClassicLevels(ClassicProgress classic) =>
-      transaction(() async {
-        await delete(classicLevelRows).go();
-        for (final MapEntry(key: exercise, value: level)
-            in classic.chosen.entries) {
-          await into(classicLevelRows).insert(
-            ClassicLevelRowsCompanion.insert(
-              exercise: exercise.key,
-              level: level,
-            ),
-          );
-        }
-      });
+  /// Saves which level the player chose for each Classic exercise, and how
+  /// good they are at it.
+  Future<void> saveClassicLevels(
+    ClassicProgress classic,
+  ) => transaction(() async {
+    await delete(classicLevelRows).go();
+    for (final MapEntry(key: exercise, value: level)
+        in classic.chosen.entries) {
+      await into(classicLevelRows).insert(
+        ClassicLevelRowsCompanion.insert(exercise: exercise.key, level: level),
+      );
+    }
+    for (final MapEntry(key: exercise, value: skill)
+        in classic.skills.entries) {
+      await into(classicSkillRows).insertOnConflictUpdate(
+        ClassicSkillRowsCompanion.insert(exercise: exercise.key, skill: skill),
+      );
+    }
+  });
 
   /// Saves that the player swapped in [exercise] on [day].
   Future<void> saveSwap(Exercise exercise, Day day) => into(classicSwapRows)
@@ -601,7 +668,7 @@ class AppDatabase extends _$AppDatabase {
       ? (delete(savedValues)..where((row) => row.name.equals(name))).go()
       : _saveValue(name, value);
 
-  /// Saves areas, best points, streak and badges.
+  /// Saves areas, best points, steps, streak and badges.
   Future<void> saveProgress(Progress progress) => transaction(() async {
     for (final area in progress.areas.values) {
       await into(areaRows).insertOnConflictUpdate(
@@ -620,6 +687,11 @@ class AppDatabase extends _$AppDatabase {
         in progress.bestPractice.entries) {
       await into(puzzleRows).insertOnConflictUpdate(
         PuzzleRowsCompanion.insert(puzzle: puzzle.key, bestScore: score),
+      );
+    }
+    for (final MapEntry(key: puzzle, value: step) in progress.steps.entries) {
+      await into(puzzleStepRows).insertOnConflictUpdate(
+        PuzzleStepRowsCompanion.insert(puzzle: puzzle.key, step: step),
       );
     }
     final streak = progress.streak;

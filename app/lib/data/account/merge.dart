@@ -35,6 +35,7 @@ Progress mergeProgress({
     },
     bestPractice: _union(local.bestPractice, online.bestPractice, max),
     lastPractice: _union(local.lastPractice, online.lastPractice, _later),
+    steps: _mergeSkills(base?.steps, local.steps, online.steps),
     results: results,
     challenges: {...local.challenges, ...online.challenges},
     badges: _union(
@@ -96,7 +97,26 @@ ClassicProgress _mergeClassic(
       ),
   },
   swaps: {...local.swaps, ...online.swaps},
+  skills: _mergeSkills(base?.skills, local.skills, online.skills),
 );
+
+/// How hard each puzzle or exercise is played. It can go down as well as up,
+/// so the side that played counts, and the better one if both did.
+Map<K, V> _mergeSkills<K, V extends num>(
+  Map<K, V>? base,
+  Map<K, V> local,
+  Map<K, V> online,
+) => {
+  for (final key in {...local.keys, ...online.keys})
+    key: ?_changed(
+      base?[key],
+      local[key],
+      online[key],
+      (local, online) => local == null || online == null
+          ? local ?? online
+          : max(local, online),
+    ),
+};
 
 /// One round for each area. They are played in a fixed order, so a day that
 /// goes on after this has no gaps.

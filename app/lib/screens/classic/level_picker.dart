@@ -44,6 +44,18 @@ class _LevelPickerState extends ConsumerState<LevelPicker> {
             '${before.title}. تتطلب الذهبية $points نقطة.',
       );
     }
+    // Says why the game doesn't go on at the highest level by itself.
+    final highest = classic.highestOpen(widget.exercise);
+    if (level != highest &&
+        classic.chosen[widget.exercise] == null &&
+        level == classic.fittingLevel(widget.exercise)) {
+      return say(
+        '${level.title} fits your last rounds best. '
+            'You can still choose ${highest.title}.',
+        'مستوى ${level.title} هو الأنسب لجولاتك الأخيرة. '
+            'ما زال بإمكانك اختيار ${highest.title}.',
+      );
+    }
     final best = classic.bestOf(widget.exercise, level);
     final next = level.medalAfter(best);
     return [

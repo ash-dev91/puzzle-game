@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:brain_crown/app.dart';
 import 'package:brain_crown/data/account/accounts.dart';
 import 'package:brain_crown/data/account/firebase_accounts.dart';
@@ -103,6 +105,7 @@ void main() {
       classic = classic.afterRound(round, day: day);
     }
     return weekOfProgress().copyWith(
+      steps: {Puzzle.scales: 7, Puzzle.sky: 1},
       classic: classic
           .afterRound(classicRound(Exercise.balls, 30))
           .choosing(Exercise.balls, Level.junior)
@@ -123,10 +126,25 @@ void main() {
       );
     });
 
+    test('of version 1 has no steps or skills, and still opens', () {
+      final text = ProgressText.write(rich());
+      final all = jsonDecode(text) as Map<String, dynamic>..remove('steps');
+      (all['classic'] as Map<String, dynamic>).remove('skills');
+      final old = ProgressText.read(jsonEncode(all));
+      expect(old.steps, isEmpty);
+      expect(old.classic.skills, isEmpty);
+      expect(old.classic.days.keys, rich().classic.days.keys);
+      // The phone's own ones stay when it meets such a save.
+      for (final base in [null, old]) {
+        final merged = mergeProgress(base: base, local: rich(), online: old);
+        expect(ProgressText.write(merged), text);
+      }
+    });
+
     test('needs a new version when the game gets new names', () {
       // If this fails, raise ProgressText.version, keep reading the older
       // text, and only then change this list.
-      expect(ProgressText.version, 1);
+      expect(ProgressText.version, 2);
       expect(
         [
           ...Area.values.map((one) => one.key),
@@ -135,7 +153,7 @@ void main() {
           ...Exercise.values.map((one) => one.key),
           ...Puzzle.values.map((one) => one.key),
         ].join(' '),
-        _namesOfVersion1,
+        _namesOfVersion2,
       );
     });
 
@@ -209,6 +227,37 @@ void main() {
       );
       expect(merged.streak.current, 7);
       expect(merged.streak.best, 7);
+    });
+
+    test('the difficulty follows the phone that was played on', () {
+      Map<Puzzle, int> merge(int? base, int? local, int? online) {
+        Progress at(int? step) =>
+            Progress.fresh().copyWith(steps: {Puzzle.candy: ?step});
+        return mergeProgress(
+          base: at(base),
+          local: at(local),
+          online: at(online),
+        ).steps;
+      }
+
+      expect(merge(5, 5, 3), {Puzzle.candy: 3});
+      expect(merge(5, 4, 5), {Puzzle.candy: 4});
+      expect(merge(5, 4, 7), {Puzzle.candy: 7});
+      expect(merge(null, null, 6), {Puzzle.candy: 6});
+      expect(merge(null, 6, null), {Puzzle.candy: 6});
+      expect(merge(null, null, null), isEmpty);
+      const web = Exercise.web;
+      Progress skilled(double skill) => Progress.fresh().copyWith(
+        classic: ClassicProgress(skills: {web: skill}),
+      );
+      expect(
+        mergeProgress(
+          base: skilled(5),
+          local: skilled(5),
+          online: skilled(3.5),
+        ).classic.skills,
+        {web: 3.5},
+      );
     });
 
     test('a level that was chosen on one phone reaches the other', () {
@@ -667,7 +716,7 @@ void main() {
   });
 }
 
-const _namesOfVersion1 =
+const _namesOfVersion2 =
     'logic calc memory visual junior master genius first_light full_week '
     'full_month quick_thinker all_rounder comeback four_crowns full_colour '
     'balls stars leaves spot windows shapes phone boxes sums clocks aliens '

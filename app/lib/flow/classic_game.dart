@@ -74,13 +74,22 @@ class ClassicState {
 /// What a round changed.
 @immutable
 class RoundNews {
-  const new({this.bestBefore = 0, this.opened, this.unlocked = const []});
+  const new({
+    this.bestBefore = 0,
+    this.opened,
+    this.movedTo,
+    this.unlocked = const [],
+  });
 
   /// The most points at that level before the round.
   final int bestBefore;
 
   /// The level that the round opened.
   final Level? opened;
+
+  /// The easier or harder level at which the exercise goes on, because it fits
+  /// the player better now. Null when the round [opened] it.
+  final Level? movedTo;
 
   /// The exercises that can be played from now on.
   final List<Exercise> unlocked;
@@ -132,13 +141,18 @@ class ClassicGame extends Notifier<ClassicState> {
     final day = single == null ? _day : null;
     ref.read(progressProvider.notifier).finishRound(round, day: day);
     final after = ref.read(progressProvider).classic;
+    final opened = before.openedBy(round);
+    final level = after.levelOf(round.exercise);
     state = ClassicState(
       exercises: state.exercises,
       stage: ClassicStage.score,
       finished: [...state.finished, round],
       news: RoundNews(
         bestBefore: before.bestOf(round.exercise, round.level),
-        opened: before.openedBy(round),
+        opened: opened,
+        movedTo: opened == null && level != before.levelOf(round.exercise)
+            ? level
+            : null,
         unlocked: day == null ? const [] : after.unlockedOn(day),
       ),
     );

@@ -66,7 +66,7 @@ class PracticeGame extends RandomGame {
   }
 
   void _reset() {
-    _run = PracticeRun.start(ref.read(progressProvider).areas[_area]!.step);
+    _run = PracticeRun.start(ref.read(progressProvider).stepOf(puzzle));
     summary = null;
   }
 

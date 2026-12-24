@@ -163,6 +163,17 @@ class _ScorePageState extends ConsumerState<ScorePage>
         _ when score < best => '${medalTakes(next, level.pointsFor(next))}.',
         _ => '${morePoints(level.pointsFor(next) - score, next)}.',
       },
+      if (widget.state.news.movedTo case final next?)
+        if (next.index < level.index)
+          say(
+            'Next time starts easier, in ${next.title}.',
+            'تبدأ المرة القادمة أسهل، في مستوى ${next.title}.',
+          )
+        else
+          say(
+            'Next time starts harder, in ${next.title}.',
+            'تبدأ المرة القادمة أصعب، في مستوى ${next.title}.',
+          ),
       if (!widget.isSingle && widget.state.finished.length > 1)
         say(
           'You have ${withComma(total)} so far today.',

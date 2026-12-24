@@ -173,6 +173,7 @@ class _Reckoning {
   final Map<Area, int> highest = {for (final area in Area.values) area: 2};
   final Map<Area, int> levels = {for (final area in Area.values) area: 0};
   final Map<Area, bool> resting = {for (final area in Area.values) area: false};
+  final puzzleSteps = <Puzzle, int>{};
   final best = <Puzzle, double>{};
   final practised = <Area, Day>{};
   final scores = <Day, Map<Area, double>>{};
@@ -212,6 +213,11 @@ class _Reckoning {
       }
       today[area] = total;
       _grow(area, _testGains[levels[area]!] * total / 100);
+      final puzzle = own.first.puzzle;
+      final start = _startOf(puzzle);
+      if (own.any((one) => one.right && one.step > start)) {
+        puzzleSteps[puzzle] = start + 1;
+      }
       if (own.any((one) => one.right && one.step > steps[area]!)) {
         steps[area] = steps[area]! + 1;
         highest[area] = max(highest[area]!, steps[area]!);
@@ -243,6 +249,10 @@ class _Reckoning {
     }
     _checkFull();
   }
+
+  /// A new puzzle starts halfway between step 2 and the step of its area.
+  int _startOf(Puzzle puzzle) =>
+      puzzleSteps[puzzle] ?? ((2 + steps[puzzle.area]!) / 2).floor();
 
   void _checkFull() {
     if (growth.values.every((one) => one >= 100)) badges.add('full_colour');
@@ -276,7 +286,9 @@ class _Reckoning {
     expect(answers, hasLength(8));
     _countQuick(answers);
     var points = 0.0;
-    var step = steps[area]!;
+    var step = _startOf(puzzle);
+    var isFlawless = true;
+    highest[area] = max(highest[area]!, step);
     var row = 0;
     for (final one in answers) {
       expect(one.step, step, reason: 'the step that practice follows');
@@ -284,13 +296,15 @@ class _Reckoning {
       if (!one.right) {
         step = max(1, step - 1);
         row = 0;
-      } else if (++row == 2) {
+        isFlawless = false;
+      } else if (++row == 2 || (isFlawless && one.usedMs <= one.limitMs / 4)) {
         step = min(12, step + 1);
         row = 0;
       }
       highest[area] = max(highest[area]!, step);
     }
     steps[area] = step;
+    puzzleSteps[puzzle] = step;
     if (practised[area] != day) {
       final rights = answers.where((one) => one.right).length;
       _grow(area, _practiceGains[levels[area]!] * rights / 8);
@@ -328,6 +342,7 @@ class _Reckoning {
       expect(own.level.index, levels[area], reason: '$day $area');
       expect(own.trialResting, resting[area], reason: '$day $area');
     }
+    expect(saved.steps, puzzleSteps, reason: '$day');
     for (final puzzle in Puzzle.values) {
       final points = best[puzzle] ?? 0;
       expect(

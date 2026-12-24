@@ -11,7 +11,9 @@ abstract final class ProgressText {
   /// Raise this whenever the text changes, and also when a new area, puzzle,
   /// exercise, level or badge is added. A game that knows only an older version
   /// then leaves the save alone, and can't drop what it doesn't know.
-  static const int version = 1;
+  ///
+  /// Version 2 added the steps of the puzzles and the skills in Classic.
+  static const int version = 2;
 
   static String write(Progress progress) => jsonEncode({
     'name': ?progress.name,
@@ -31,6 +33,10 @@ abstract final class ProgressText {
       for (final MapEntry(key: puzzle, value: score)
           in progress.bestPractice.entries)
         puzzle.key: score,
+    }.sorted,
+    'steps': {
+      for (final MapEntry(key: puzzle, value: step) in progress.steps.entries)
+        puzzle.key: step,
     }.sorted,
     'results': _writeResults(progress.results),
     'challenges': _writeResults(progress.challenges),
@@ -83,6 +89,11 @@ abstract final class ProgressText {
       for (final MapEntry(key: day, value: exercise) in classic.swaps.entries)
         '$day': exercise.key,
     }.sorted,
+    'skills': {
+      for (final MapEntry(key: exercise, value: skill)
+          in classic.skills.entries)
+        exercise.key: skill,
+    }.sorted,
   };
 
   static Progress read(String text) {
@@ -113,6 +124,11 @@ abstract final class ProgressText {
       bestPractice: {
         for (final MapEntry(:key, :value) in part('practice').entries)
           Puzzle.fromKey(key): (value as num).toDouble(),
+      },
+      steps: {
+        if (all['steps'] case final Map<String, dynamic> steps)
+          for (final MapEntry(:key, :value) in steps.entries)
+            Puzzle.fromKey(key): value as int,
       },
       results: {
         for (final MapEntry(:key, :value) in part('results').entries)
@@ -179,6 +195,11 @@ abstract final class ProgressText {
       swaps: {
         for (final MapEntry(:key, :value) in part('swaps'))
           Day.parse(key): Exercise.fromKey(value as String)!,
+      },
+      skills: {
+        if (all['skills'] case final Map<String, dynamic> skills)
+          for (final MapEntry(:key, :value) in skills.entries)
+            Exercise.fromKey(key)!: (value as num).toDouble(),
       },
     );
   }

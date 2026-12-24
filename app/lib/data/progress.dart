@@ -68,6 +68,7 @@ class Progress {
     this.name,
     this.bestPractice = const {},
     this.lastPractice = const {},
+    this.steps = const {},
     this.results = const {},
     this.challenges = const {},
     this.badges = const {},
@@ -92,6 +93,10 @@ class Progress {
 
   /// The last day a practice was finished in each area.
   final Map<Area, Day> lastPractice;
+
+  /// The difficulty step at which the next practice starts, for the puzzles
+  /// where the player has shown one.
+  final Map<Puzzle, int> steps;
 
   /// Every finished daily test.
   final Map<Day, TestResult> results;
@@ -119,6 +124,10 @@ class Progress {
 
   bool isPlayedOn(Day day) =>
       results.containsKey(day) || classic.isFinished(day);
+
+  /// The difficulty step at which the next practice of [puzzle] starts.
+  int stepOf(Puzzle puzzle) =>
+      steps[puzzle] ?? areas[puzzle.area]!.stepOfNewPuzzle;
 
   /// How much of the whole brain is lit, from 0 to 100.
   double get growth {
@@ -152,6 +161,7 @@ class Progress {
     Map<Area, AreaProgress>? areas,
     Map<Puzzle, double>? bestPractice,
     Map<Area, Day>? lastPractice,
+    Map<Puzzle, int>? steps,
     Map<Day, TestResult>? results,
     Map<TestSeed, TestResult>? challenges,
     Map<Badge, Day>? badges,
@@ -164,6 +174,7 @@ class Progress {
     areas: areas ?? this.areas,
     bestPractice: bestPractice ?? this.bestPractice,
     lastPractice: lastPractice ?? this.lastPractice,
+    steps: steps ?? this.steps,
     results: results ?? this.results,
     challenges: challenges ?? this.challenges,
     badges: badges ?? this.badges,

@@ -160,6 +160,15 @@ class ProgressKeeper extends Notifier<Progress> {
           outcomes: run.outcomes.where((one) => one.area == area.area),
         ),
     };
+    final steps = {...state.steps};
+    for (final puzzle in {for (final one in run.outcomes) one.puzzle}) {
+      final before = state.stepOf(puzzle);
+      final after = AreaProgress.stepAfterTest(
+        before,
+        run.outcomes.where((one) => one.puzzle == puzzle),
+      );
+      if (after != before) steps[puzzle] = after;
+    }
     final streak = state.streak.afterTest(day);
     final earned = Badge.afterTest(
       today: result,
@@ -171,6 +180,7 @@ class ProgressKeeper extends Notifier<Progress> {
     state = state.copyWith(
       results: results,
       areas: areas,
+      steps: steps,
       streak: streak,
       badges: _withBadges(state.badges, earned, day),
       run: () => null,
@@ -194,6 +204,7 @@ class ProgressKeeper extends Notifier<Progress> {
     };
     state = state.copyWith(
       areas: areas,
+      steps: {...state.steps, puzzle: run.step},
       // Without a right answer nothing grew, so the next one still can.
       lastPractice: {
         ...state.lastPractice,

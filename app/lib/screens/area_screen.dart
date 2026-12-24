@@ -51,23 +51,28 @@ class AreaScreen extends ConsumerWidget {
         GrowthBar(own),
         const SizedBox(height: 6),
         Text(
-          say(
-            'Practise at step ${own.step} of $lastStep',
-            'تدرّب عند الدرجة ${own.step} من $lastStep',
-          ),
+          say('Practise at your own step', 'تدرّب عند الدرجة التي تناسبك'),
           style: text.titleMedium,
         ),
         Text(
           say(
-            'Each step is a little harder. Right answers move you up.',
-            'كل درجة أصعب قليلًا. الإجابات الصحيحة ترفعك.',
+            'Each puzzle follows you over $lastStep steps. '
+                'Right answers make it harder, and mistakes make it easier.',
+            'كل لغز يتبع مستواك عبر $lastStep درجة. '
+                'الإجابات الصحيحة تجعله أصعب، والأخطاء تجعله أسهل.',
           ),
           style: text.bodyMedium!.copyWith(color: Palette.quietText),
         ),
         for (final puzzle in Puzzle.of(area))
           BigButton(
             label: puzzle.title,
-            detail: bestPractice(progress.bestPractice[puzzle]),
+            detail: [
+              say(
+                'Step ${progress.stepOf(puzzle)}',
+                'الدرجة ${progress.stepOf(puzzle)}',
+              ),
+              bestPractice(progress.bestPractice[puzzle]),
+            ].join('. '),
             colour: area.colour,
             onPressed: () => context.go(practiceRoute(puzzle)),
           ),

@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:brain_engine/src/classic/exercise.dart';
 import 'package:brain_engine/src/classic/level.dart';
 import 'package:brain_engine/src/classic/round.dart';
+import 'package:brain_engine/src/classic/skill.dart';
 import 'package:brain_engine/src/day.dart';
 import 'package:brain_engine/src/puzzles/area.dart';
 import 'package:brain_engine/src/scoring/growth.dart';
@@ -19,6 +20,7 @@ class ClassicProgress {
     this.best = const {},
     this.chosen = const {},
     this.swaps = const {},
+    this.skills = const {},
   });
 
   /// The rounds of each day, in the order they were played. A day is over
@@ -34,6 +36,10 @@ class ClassicProgress {
   /// The exercise that the player swapped in on a day. There is one for each
   /// day at most.
   final Map<Day, Exercise> swaps;
+
+  /// How good the player is at each exercise they have played, as a difficulty
+  /// step from 1 to 12 with decimals. See [ClassicSkill].
+  final Map<Exercise, double> skills;
 
   /// How far the brain rating moves towards the average of a day.
   static const double _ratingStep = 0.15;
@@ -173,11 +179,31 @@ class ClassicProgress {
       level == Level.junior ||
       medalOf(exercise, Level.values[level.index - 1]) == Medal.gold;
 
-  /// The level at which [exercise] is played next: the one the player chose, or
-  /// else the highest that is open.
-  Level levelOf(Exercise exercise) =>
-      chosen[exercise] ??
+  /// The highest level of [exercise] that can be played.
+  Level highestOpen(Exercise exercise) =>
       Level.values.lastWhere((level) => isOpen(exercise, level));
+
+  /// The level of [exercise] that fits the player: the highest that is open,
+  /// or a lower one while that is too hard.
+  Level fittingLevel(Exercise exercise) {
+    final skill = skills[exercise];
+    return Level.values.lastWhere(
+      (level) =>
+          isOpen(exercise, level) &&
+          (skill == null || ClassicSkill.fits(skill, level)),
+      orElse: () => Level.junior,
+    );
+  }
+
+  /// The level at which [exercise] is played next: the one the player chose, or
+  /// else the one that fits.
+  Level levelOf(Exercise exercise) =>
+      chosen[exercise] ?? fittingLevel(exercise);
+
+  /// A new round of [exercise] at [level]. It starts at the step that the
+  /// player's rounds so far have shown to fit.
+  ClassicRound startRound(Exercise exercise, Level level) =>
+      ClassicRound.start(exercise, level, skills[exercise] ?? 0);
 
   /// The level that [round] opens for the first time, or null.
   Level? openedBy(RoundResult round) {
@@ -207,21 +233,33 @@ class ClassicProgress {
         if (exercise != round.exercise || openedBy(round) == null)
           exercise: level,
     },
+    skills: {
+      ...skills,
+      round.exercise: ClassicSkill.after(skills[round.exercise], round),
+    },
   );
 
-  /// The progress after the player chose [level] for [exercise].
-  ClassicProgress choosing(Exercise exercise, Level level) =>
-      _copyWith(chosen: {...chosen, exercise: level});
+  /// The progress after the player chose [level] for [exercise]. Choosing the
+  /// one that fits lets the level follow the player again.
+  ClassicProgress choosing(Exercise exercise, Level level) => _copyWith(
+    chosen: {
+      for (final MapEntry(key: other, value: own) in chosen.entries)
+        if (other != exercise) other: own,
+      if (level != fittingLevel(exercise)) exercise: level,
+    },
+  );
 
   ClassicProgress _copyWith({
     Map<Day, List<RoundResult>>? days,
     Map<(Exercise, Level), int>? best,
     Map<Exercise, Level>? chosen,
     Map<Day, Exercise>? swaps,
+    Map<Exercise, double>? skills,
   }) => ClassicProgress(
     days: days ?? this.days,
     best: best ?? this.best,
     chosen: chosen ?? this.chosen,
     swaps: swaps ?? this.swaps,
+    skills: skills ?? this.skills,
   );
 }
