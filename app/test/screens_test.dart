@@ -13,7 +13,6 @@ import 'package:brain_crown/flow/classic_game.dart';
 import 'package:brain_crown/flow/game.dart';
 import 'package:brain_crown/flow/practice_game.dart';
 import 'package:brain_crown/flow/round_clock.dart';
-import 'package:brain_crown/name.dart';
 import 'package:brain_crown/screens/classic/classic_board.dart';
 import 'package:brain_crown/screens/classic/exercise_words.dart';
 import 'package:brain_crown/screens/dates.dart';
@@ -28,7 +27,6 @@ import 'package:brain_engine/brain_engine.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' hide Badge;
-import 'package:package_info_plus/package_info_plus.dart';
 
 import 'support/fake_accounts.dart';
 import 'support/game_tester.dart';
@@ -41,13 +39,7 @@ import 'support/sample_player.dart';
 void main() {
   setUpAll(() async {
     await loadFonts();
-    PackageInfo.setMockInitialValues(
-      appName: gameName,
-      packageName: '',
-      version: '1.2.3',
-      buildNumber: '45',
-      buildSignature: '',
-    );
+    pretendVersion();
   });
 
   /// Lets every part of a screen arrive.

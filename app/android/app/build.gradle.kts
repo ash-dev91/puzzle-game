@@ -30,7 +30,8 @@ android {
         minSdk = 30
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
-        versionName = flutter.versionName
+        // Players see 1.0 where pubspec.yaml has to say 1.0.0.
+        versionName = flutter.versionName.removeSuffix(".0")
     }
 
     signingConfigs {

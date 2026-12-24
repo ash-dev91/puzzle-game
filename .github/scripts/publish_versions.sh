@@ -62,7 +62,7 @@ for version in $(sed -n 's/^## //p' CHANGELOG.md | tac); do
   mv "$folder/brain-crown.apk" "$file"
   gh release create "v$version" "$file" \
     --target "$target" \
-    --title "Brain Crown $version (build $build)" \
+    --title "Brain Crown ${version%.0} (build $build)" \
     --notes "$notes
 
 For testing only. Needs Android 11 or newer. Installs over an older version and keeps your progress. Built from $commit."

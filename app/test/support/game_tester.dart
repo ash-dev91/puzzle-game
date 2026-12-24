@@ -19,6 +19,7 @@ import 'package:brain_crown/flow/game.dart';
 import 'package:brain_crown/flow/random_game.dart';
 import 'package:brain_crown/language.dart';
 import 'package:brain_crown/main.dart';
+import 'package:brain_crown/name.dart';
 import 'package:brain_crown/screens/classic/classic_board.dart';
 import 'package:brain_crown/screens/classic/exercise_words.dart';
 import 'package:brain_crown/screens/classic/round_view.dart';
@@ -31,6 +32,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 
 /// A clock that tests can move.
 class TestClock {
@@ -60,6 +62,15 @@ class TestSharer implements Sharer {
   @override
   Future<void> shareAnswers(PlayerLog log) async => logs.add(log);
 }
+
+/// Gives the settings a version to show, which only a phone knows.
+void pretendVersion() => PackageInfo.setMockInitialValues(
+  appName: gameName,
+  packageName: '',
+  version: '1.2.3',
+  buildNumber: '45',
+  buildSignature: '',
+);
 
 /// A database that lives only as long as the test.
 AppDatabase memoryDatabase() => AppDatabase(NativeDatabase.memory());

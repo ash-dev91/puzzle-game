@@ -54,7 +54,10 @@ void _expectArabic(WidgetTester tester) {
 }
 
 void main() {
-  setUpAll(loadFonts);
+  setUpAll(() async {
+    await loadFonts();
+    pretendVersion();
+  });
   tearDown(() => spokenLanguage = Language.english);
 
   test('counts in Arabic', () {

@@ -1,7 +1,15 @@
 # Versions
 
-The first number stays 0 until the game is in the stores. The second goes up
-with every stage or large change.
+1.0 is the first version for Google Play. The second number goes up with every
+large change, and the third with every small one.
+
+## 1.0.0
+
+December 24, 2026.
+
+The first version for Google Play.
+
+- It plays the same as 0.11.0. Settings show the version as 1.0, in English and in Arabic.
 
 ## 0.11.0
 

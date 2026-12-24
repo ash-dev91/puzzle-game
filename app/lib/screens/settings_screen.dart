@@ -247,7 +247,7 @@ class SettingsScreen extends ConsumerWidget {
               ),
               if (ref.watch(versionProvider).value case final version?)
                 ListTile(
-                  title: Text('Version', style: text.bodyLarge),
+                  title: Text(say('Version', 'الإصدار'), style: text.bodyLarge),
                   subtitle: Text(
                     version,
                     style: text.bodySmall!.copyWith(color: Palette.quietText),

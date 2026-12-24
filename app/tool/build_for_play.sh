@@ -20,7 +20,7 @@ case "${1:-}" in
   *) echo "Say which one: test or public." >&2; exit 2 ;;
 esac
 
-# Google Play wants a higher number each time: 0.8.1 becomes 801.
+# Google Play wants a higher number each time: 1.0.2 becomes 10002.
 version=$(sed -n 's/^version: \([0-9.]*\).*/\1/p' pubspec.yaml)
 build=$(echo "$version" | awk -F. '{ print $1 * 10000 + $2 * 100 + $3 }')
 
