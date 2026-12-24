@@ -114,7 +114,7 @@ extension PuzzleName on Puzzle {
 
 /// Where a puzzle is practised.
 String practiceRoute(Puzzle puzzle) =>
-    '/area/${puzzle.area.key}/practice/${puzzle.key}';
+    '/practise/${puzzle.area.key}/practice/${puzzle.key}';
 
 /// The best points in a puzzle, and the medal they win.
 String bestPractice(double? points) => switch (points) {

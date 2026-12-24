@@ -78,7 +78,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
           children: [
             _Count(progress.streak.shownOn(_today), 'Now'),
             _Count(progress.streak.best, 'Best'),
-            _Count(played.length, 'Days'),
+            _Count(played.length, 'Played'),
           ],
         ),
         InfoCard(

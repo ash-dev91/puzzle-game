@@ -4,6 +4,7 @@ import 'package:brain_crown/drawing/coach.dart';
 import 'package:brain_crown/screens/puzzle/puzzle_header.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:brain_crown/widgets/buttons.dart';
+import 'package:brain_crown/widgets/long_page.dart';
 import 'package:brain_crown/widgets/motion.dart';
 import 'package:brain_crown/widgets/one_line.dart';
 import 'package:brain_crown/widgets/school.dart';
@@ -58,7 +59,7 @@ class LessonPage extends StatelessWidget {
             ),
             Expanded(
               child: LayoutBuilder(
-                builder: (context, limits) => SingleChildScrollView(
+                builder: (context, limits) => LongPage(
                   child: Center(
                     child: ConstrainedBox(
                       constraints: BoxConstraints(

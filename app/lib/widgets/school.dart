@@ -3,7 +3,16 @@ import 'package:brain_crown/drawing/outline.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:brain_crown/widgets/one_line.dart';
 import 'package:brain_engine/brain_engine.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+
+final SystemUiOverlayStyle _onBoard = SystemUiOverlayStyle.light.copyWith(
+  statusBarColor: Colors.transparent,
+);
+final SystemUiOverlayStyle _onWall = _onBoard.copyWith(
+  statusBarIconBrightness: Brightness.dark,
+  statusBarBrightness: Brightness.light,
+);
 
 /// The board or the wall behind a whole screen.
 class Ground extends StatelessWidget {
@@ -12,10 +21,14 @@ class Ground extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => CustomPaint(
-    painter: context.isOnWall ? const _WallPainter() : const _BoardPainter(),
-    // What moves in front doesn't paint the wall again.
-    child: RepaintBoundary(child: SizedBox.expand(child: child)),
+  Widget build(BuildContext context) => AnnotatedRegion(
+    // The clock at the top of the phone.
+    value: context.isOnWall ? _onWall : _onBoard,
+    child: CustomPaint(
+      painter: context.isOnWall ? const _WallPainter() : const _BoardPainter(),
+      // What moves in front doesn't paint the wall again.
+      child: RepaintBoundary(child: SizedBox.expand(child: child)),
+    ),
   );
 }
 
@@ -114,56 +127,53 @@ class ChalkBar extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     mainAxisSize: MainAxisSize.min,
     children: [
-      DecoratedBox(
-        decoration: const BoxDecoration(
-          gradient: LinearBlend(
-            colors: [Palette.deepBoard, Palette.background],
-            stops: [0, 0.6],
-          ),
-          border: Border(
-            bottom: BorderSide(color: Color(0xFF17332B), width: 3),
-          ),
-        ),
-        child: SafeArea(
-          bottom: false,
-          child: SizedBox(
-            height: 62,
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: maxContentWidth),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
-                  child: Row(
-                    children: [
-                      SizedBox(
-                        width: sideWidth,
-                        child: Align(
-                          alignment: Alignment.centerLeft,
-                          child: left,
-                        ),
-                      ),
-                      Expanded(
-                        child: OneLine(
-                          title,
-                          alignment: Alignment.center,
-                          style: Theme.of(context).textTheme.headlineMedium!
-                              .copyWith(color: Palette.text),
-                        ),
-                      ),
-                      SizedBox(
-                        width: sideWidth,
-                        child: right == null ? null : Center(child: right),
-                      ),
-                    ],
+      AnnotatedRegion(value: _onBoard, child: _bar(context)),
+      const _Metal(height: 9),
+    ],
+  );
+
+  Widget _bar(BuildContext context) => DecoratedBox(
+    decoration: const BoxDecoration(
+      gradient: LinearBlend(
+        colors: [Palette.deepBoard, Palette.background],
+        stops: [0, 0.6],
+      ),
+      border: Border(bottom: BorderSide(color: Color(0xFF17332B), width: 3)),
+    ),
+    child: SafeArea(
+      bottom: false,
+      child: SizedBox(
+        height: 62,
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: maxContentWidth),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              child: Row(
+                children: [
+                  SizedBox(
+                    width: sideWidth,
+                    child: Align(alignment: Alignment.centerLeft, child: left),
                   ),
-                ),
+                  Expanded(
+                    child: OneLine(
+                      title,
+                      alignment: Alignment.center,
+                      style: Theme.of(context).textTheme.headlineMedium!
+                          .copyWith(color: Palette.text),
+                    ),
+                  ),
+                  SizedBox(
+                    width: sideWidth,
+                    child: right == null ? null : Center(child: right),
+                  ),
+                ],
               ),
             ),
           ),
         ),
       ),
-      const _Metal(height: 9),
-    ],
+    ),
   );
 }
 

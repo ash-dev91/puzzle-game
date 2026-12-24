@@ -37,7 +37,7 @@ class _AreaCard extends ConsumerWidget {
       child: GestureDetector(
         onTap: () {
           ref.read(feedbackProvider).tap();
-          context.go('/area/${progress.area.key}');
+          context.go('/practise/${progress.area.key}');
         },
         child: PaperCard(
           hasCorners: false,

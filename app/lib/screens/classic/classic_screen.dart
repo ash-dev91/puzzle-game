@@ -15,6 +15,7 @@ import 'package:brain_crown/widgets/buttons.dart';
 import 'package:brain_crown/widgets/page_body.dart';
 import 'package:brain_crown/widgets/professor_says.dart';
 import 'package:brain_crown/widgets/quit_sheet.dart';
+import 'package:brain_crown/widgets/school.dart';
 import 'package:brain_crown/widgets/transitions.dart';
 import 'package:brain_engine/brain_engine.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -177,18 +178,24 @@ class ClassicStart extends ConsumerWidget {
           ),
         ),
         const PageGap(),
-        for (final (place, exercise) in state.exercises.indexed) ...[
-          if (place > 0) const SizedBox(height: 10),
-          ExerciseCard(
-            exercise,
-            detail:
-                '${exercise.area.title}, '
-                '${classic.levelOf(exercise).title}',
-            trailing: place < finished.length
-                ? _Done(finished[place].score)
-                : null,
+        // One sheet, because single cards look like buttons.
+        PaperCard(
+          child: Column(
+            spacing: 16,
+            children: [
+              for (final (place, exercise) in state.exercises.indexed)
+                ExerciseLine(
+                  exercise,
+                  detail:
+                      '${exercise.area.title}, '
+                      '${classic.levelOf(exercise).title}',
+                  trailing: place < finished.length
+                      ? _Done(finished[place].score)
+                      : null,
+                ),
+            ],
           ),
-        ],
+        ),
         const PageGap(),
         BigButton.quiet(label: 'All exercises', onPressed: onExercises),
       ],

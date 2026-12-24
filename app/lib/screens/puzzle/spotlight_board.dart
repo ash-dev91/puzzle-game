@@ -69,11 +69,11 @@ class _SpotlightBoardState extends State<SpotlightBoard> {
         ),
         widget.ask,
         Column(
-          spacing: 10,
+          spacing: 9,
           children: [
             for (var first = 0; first < options.length; first += _perRow)
               SizedBox(
-                height: 46,
+                height: 48,
                 child: Row(
                   spacing: 8,
                   crossAxisAlignment: CrossAxisAlignment.stretch,

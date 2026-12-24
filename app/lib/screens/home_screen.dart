@@ -65,6 +65,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         '$done of ${ClassicProgress.roundsPerDay} rounds done',
       ),
     };
+    final growth = MediaQuery.textScalerOf(context).scale(10) / 10;
     return PageBody(
       padding: const EdgeInsets.fromLTRB(20, 14, 20, 0),
       footer: const _Tray(),
@@ -149,7 +150,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 ),
               ),
             ),
-            const SizedBox(width: 160, child: Coach()),
+            // Large words need more of his room.
+            SizedBox(width: growth > 1.1 ? 118 : 160, child: const Coach()),
           ],
         ),
       ],
@@ -208,6 +210,12 @@ class _BrainRow extends StatelessWidget {
                 OneLine(
                   '$streak-day streak',
                   style: text.titleMedium!.copyWith(color: Area.visual.chalk),
+                )
+              // A streak that ended doesn't go without a word.
+              else if (progress.streak.best > 1)
+                OneLine(
+                  'Best streak: ${progress.streak.best} days',
+                  style: text.titleMedium!.copyWith(color: Palette.quietText),
                 ),
             ],
           ),
@@ -394,6 +402,8 @@ class _LastSevenDays extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final style = Theme.of(context).textTheme.bodySmall!;
+    final streak = progress.streak;
+    final rest = streak.shownOn(today) > 0 ? streak.rest : null;
     return Row(
       children: [
         for (var day = today + -6; !(day > today); day += 1)
@@ -401,8 +411,12 @@ class _LastSevenDays extends StatelessWidget {
             child: Semantics(
               label: [
                 weekdayNames[day.weekday - 1],
-                if (!progress.isPlayedOn(day)) 'not',
-                'played',
+                if (day == rest)
+                  'rest day'
+                else ...[
+                  if (!progress.isPlayedOn(day)) 'not',
+                  'played',
+                ],
               ].join(' '),
               excludeSemantics: true,
               child: Column(
@@ -411,6 +425,7 @@ class _LastSevenDays extends StatelessWidget {
                   _DayDot(
                     isPlayed: progress.isPlayedOn(day),
                     isToday: day == today,
+                    isRest: day == rest,
                   ),
                   FittedBox(
                     fit: BoxFit.scaleDown,
@@ -431,10 +446,15 @@ class _LastSevenDays extends StatelessWidget {
 }
 
 class _DayDot extends StatelessWidget {
-  const new({required this.isPlayed, required this.isToday});
+  const new({
+    required this.isPlayed,
+    required this.isToday,
+    required this.isRest,
+  });
 
   final bool isPlayed;
   final bool isToday;
+  final bool isRest;
 
   @override
   Widget build(BuildContext context) => Pop(
@@ -443,17 +463,27 @@ class _DayDot extends StatelessWidget {
     size: 0.35,
     child: CustomPaint(
       size: const Size.square(30),
-      painter: _DayPainter(isPlayed: isPlayed, isToday: isToday),
+      painter: _DayPainter(
+        isPlayed: isPlayed,
+        isToday: isToday,
+        isRest: isRest,
+      ),
     ),
   );
 }
 
-/// A ring of chalk, with a red tick when the day was played.
+/// A ring of chalk, with a red tick when the day was played. A rest day is
+/// filled, as in the calendar.
 class _DayPainter extends CustomPainter {
-  const new({required this.isPlayed, required this.isToday});
+  const new({
+    required this.isPlayed,
+    required this.isToday,
+    required this.isRest,
+  });
 
   final bool isPlayed;
   final bool isToday;
+  final bool isRest;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -463,6 +493,13 @@ class _DayPainter extends CustomPainter {
       ..strokeJoin = StrokeJoin.round
       ..strokeWidth = isToday ? 3 : 1.8
       ..color = isToday ? Palette.text : const Color(0xFF8DB0A3);
+    if (isRest) {
+      canvas.drawCircle(
+        const Offset(15, 15),
+        11.5,
+        Paint()..color = Palette.unlit,
+      );
+    }
     canvas.drawArc(
       Rect.fromCircle(center: const Offset(15, 15), radius: 11.5),
       -1.2,
@@ -484,5 +521,7 @@ class _DayPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_DayPainter old) =>
-      old.isPlayed != isPlayed || old.isToday != isToday;
+      old.isPlayed != isPlayed ||
+      old.isToday != isToday ||
+      old.isRest != isRest;
 }

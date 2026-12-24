@@ -45,7 +45,7 @@ class ReportScreen extends ConsumerWidget {
           ),
         const SizedBox(height: 4),
         Text(
-          '${weakest.title} was your lowest area this week. A practice there '
+          '${weakest.title} was your lowest area that week. A practice there '
           'helps the most.',
           textAlign: TextAlign.center,
           style: text.bodyLarge,
@@ -53,7 +53,7 @@ class ReportScreen extends ConsumerWidget {
         BigButton(
           label: 'Practise ${weakest.title}',
           colour: weakest.colour,
-          onPressed: () => context.go('/area/${weakest.key}'),
+          onPressed: () => context.go('/practise/${weakest.key}'),
         ),
       ],
     );

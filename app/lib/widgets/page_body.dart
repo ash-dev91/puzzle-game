@@ -1,4 +1,5 @@
 import 'package:brain_crown/theme.dart';
+import 'package:brain_crown/widgets/long_page.dart';
 import 'package:brain_crown/widgets/motion.dart';
 import 'package:brain_crown/widgets/school.dart';
 import 'package:material_ui/material_ui.dart';
@@ -49,7 +50,7 @@ class PageBody extends StatelessWidget {
             children: [
               Expanded(
                 child: LayoutBuilder(
-                  builder: (context, limits) => SingleChildScrollView(
+                  builder: (context, limits) => LongPage(
                     child: Center(
                       child: ConstrainedBox(
                         constraints: BoxConstraints(

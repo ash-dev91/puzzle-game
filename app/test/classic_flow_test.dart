@@ -176,7 +176,10 @@ void main() {
     await play(tester, const Duration(milliseconds: 600));
     await press(tester, 'Star count');
     await press(tester, 'Master');
-    expect(find.text('Win gold in Junior to open Master'), findsOneWidget);
+    expect(
+      find.textContaining('Win gold in Junior to open Master'),
+      findsOneWidget,
+    );
     final game = app.read(classicGameProvider(Exercise.stars).notifier)
       ..finish(result(Exercise.stars, score: 540));
     await play(tester, const Duration(seconds: 3));

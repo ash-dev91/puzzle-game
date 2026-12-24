@@ -29,7 +29,7 @@ class PracticeScreen extends ConsumerWidget {
       introDetail: '${state.count} questions that follow your level',
       quitWarning: 'The points from this practice won’t be saved.',
       usesUpQuestion: false,
-      exit: '/area/${puzzle.area.key}',
+      exit: '/practise/${puzzle.area.key}',
       finished: summary == null
           ? const SizedBox.shrink()
           : PracticeResult(
@@ -160,7 +160,7 @@ class PracticeResult extends StatelessWidget {
           BigButton(
             label: '${trial.target.title} trial is open',
             detail: trialRule(trial),
-            onPressed: () => context.go('/area/${area.key}'),
+            onPressed: () => context.go('/practise/${area.key}'),
           )
         else
           BigButton(

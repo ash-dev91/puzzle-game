@@ -160,9 +160,29 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
       for (final (place, area) in _order.indexed) area: _lightAt(place),
     };
     final wordsIn = _afterLanding(0, 560);
+    final trialArea = widget.reveal && widget.seed.day != null
+        ? ref.watch(
+            progressProvider.select(
+              (progress) => progress.areas.values
+                  .where((area) => area.openTrial != null)
+                  .firstOrNull,
+            ),
+          )
+        : null;
+    Widget arriving(Widget child) => Arriving(
+      amount: Curves.easeOutCubic.transform(_afterLanding(480, 520)),
+      from: const Offset(0, 40),
+      child: child,
+    );
+    void goHome() => context.go('/');
     return PageBody(
       padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
       arrives: !widget.reveal,
+      footer: arriving(
+        widget.friend != null || trialArea != null
+            ? BigButton.quiet(label: 'Back to home', onPressed: goHome)
+            : BigButton(label: 'Back to home', onPressed: goHome),
+      ),
       children: [
         Row(
           children: [
@@ -189,7 +209,7 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
             ),
           ],
         ),
-        const SizedBox(height: 26),
+        const SizedBox(height: 10),
         _brain(context, shown),
         const PageGap(),
         PaperCard(
@@ -213,19 +233,20 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
         ),
         const SizedBox(height: 8),
         Text(
-          'Each right answer counts, and a quick one counts more.',
+          widget.seed.day == null
+              ? 'Quick right answers count more.'
+              : 'Quick right answers count more. Every test adds a little '
+                    'light to your brain at home.',
           textAlign: TextAlign.center,
           style: text.bodySmall!.copyWith(color: Palette.quietInk),
         ),
         const PageGap(),
-        Arriving(
-          amount: Curves.easeOutCubic.transform(_afterLanding(480, 520)),
-          from: const Offset(0, 40),
-          child: _Actions(
+        arriving(
+          _Actions(
             seed: widget.seed,
             result: _result,
             friend: widget.friend,
-            isNew: widget.reveal,
+            trialArea: trialArea,
           ),
         ),
       ],
@@ -314,15 +335,15 @@ class _Actions extends ConsumerWidget {
     required this.seed,
     required this.result,
     required this.friend,
-    required this.isNew,
+    required this.trialArea,
   });
 
   final TestSeed seed;
   final TestResult result;
   final ChallengeCode? friend;
 
-  /// Whether the test was finished just now.
-  final bool isNew;
+  /// An area whose trial this test opened.
+  final AreaProgress? trialArea;
 
   Future<void> _sharePicture(WidgetRef ref) async {
     final today = ref.read(progressProvider.notifier).today;
@@ -339,15 +360,7 @@ class _Actions extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final friend = this.friend;
-    final trialArea = isNew && seed.day != null
-        ? ref.watch(
-            progressProvider.select(
-              (progress) => progress.areas.values
-                  .where((area) => area.openTrial != null)
-                  .firstOrNull,
-            ),
-          )
-        : null;
+    final trialArea = this.trialArea;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 10,
@@ -362,7 +375,7 @@ class _Actions extends ConsumerWidget {
             label: '${trialArea.area.title} trial is open',
             detail: 'Pass it to become a ${trialArea.openTrial!.target.title}',
             colour: trialArea.area.colour,
-            onPressed: () => context.go('/area/${trialArea.area.key}'),
+            onPressed: () => context.go('/practise/${trialArea.area.key}'),
           ),
         // With a friend, the next page has a button that sends the code.
         if (friend == null)
@@ -392,13 +405,6 @@ class _Actions extends ConsumerWidget {
               ],
             ),
           ),
-        if (friend != null || trialArea != null)
-          BigButton.quiet(
-            label: 'Back to home',
-            onPressed: () => context.go('/'),
-          )
-        else
-          BigButton(label: 'Back to home', onPressed: () => context.go('/')),
       ],
     );
   }

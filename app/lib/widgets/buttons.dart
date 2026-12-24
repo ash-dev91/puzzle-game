@@ -1,5 +1,6 @@
 import 'package:brain_crown/data/providers.dart';
 import 'package:brain_crown/drawing/blend.dart';
+import 'package:brain_crown/drawing/coach.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:brain_crown/widgets/motion.dart';
 import 'package:brain_crown/widgets/school.dart';
@@ -213,6 +214,7 @@ class AnswerKey extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final filled = lit || mark == KeyMark.right;
+    final isLow = kind == KeyKind.slate && CoachSpot.isTight(context);
     return Semantics(
       button: true,
       enabled: onTap != null,
@@ -233,15 +235,16 @@ class AnswerKey extends StatelessWidget {
             value: filled ? 1 : 0,
             // Filling is faster than emptying, like a lamp.
             duration: Duration(milliseconds: filled ? 70 : 160),
-            builder: (context, fill) => _face(fill),
+            builder: (context, fill) => _face(fill, isLow: isLow),
           ),
         ),
       ),
     );
   }
 
-  /// The key while it is filled with its colour from 0 to 1.
-  Widget _face(double fill) {
+  /// The key while it is filled with its colour from 0 to 1. A low key has
+  /// straight sides, which leave more room for its digit.
+  Widget _face(double fill, {required bool isLow}) {
     final shine = glows || mark == KeyMark.right ? fill : 0.0;
     final isSlate = kind == KeyKind.slate;
     final full = mark == KeyMark.right || isSlate ? Palette.right : area.colour;
@@ -256,7 +259,9 @@ class AnswerKey extends StatelessWidget {
     final side = isWrong
         ? const BorderSide(color: Palette.wrongOnPaper, width: 4)
         : BorderSide(color: edge, width: 2);
-    final shape = isSlate
+    final shape = isLow
+        ? StadiumBorder(side: side)
+        : isSlate
         ? OvalBorder(side: side)
         : RoundedRectangleBorder(
             side: side,

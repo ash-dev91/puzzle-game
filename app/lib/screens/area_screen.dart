@@ -81,7 +81,7 @@ class _TrialPart extends StatelessWidget {
       return BigButton(
         label: 'Take the ${trial.target.title} trial',
         detail: trialRule(trial),
-        onPressed: () => context.go('/area/${own.area.key}/trial'),
+        onPressed: () => context.go('/practise/${own.area.key}/trial'),
       );
     }
     return Text(

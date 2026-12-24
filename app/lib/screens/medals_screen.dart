@@ -70,7 +70,7 @@ class _MedalRow extends StatelessWidget {
         else
           'That is the highest medal.',
       ].join(' '),
-      onTap: () => context.go('/area/${puzzle.area.key}'),
+      onTap: () => context.go('/practise/${puzzle.area.key}'),
     );
   }
 }

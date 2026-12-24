@@ -63,7 +63,7 @@ void main() {
   for (final path in [
     '/',
     '/practise',
-    '/area/logic',
+    '/practise/logic',
     '/calendar',
     '/medals',
     '/challenge',

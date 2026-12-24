@@ -34,7 +34,7 @@ class TrialScreen extends ConsumerWidget {
       introDetail: '${game.trial.target.title} trial: ${trialRule(game.trial)}',
       quitWarning: 'A trial that you stop counts as failed.',
       usesUpQuestion: false,
-      exit: '/area/${area.key}',
+      exit: '/practise/${area.key}',
       finished: state.stage != GameStage.finished
           ? const SizedBox.shrink()
           : game.isPassed
@@ -181,7 +181,7 @@ class _LevelUpState extends ConsumerState<LevelUp>
           BigButton(
             label: 'Continue',
             colour: area.colour,
-            onPressed: () => context.go('/area/${area.key}'),
+            onPressed: () => context.go('/practise/${area.key}'),
           ),
         ),
       ],
@@ -250,7 +250,7 @@ class TrialFailed extends StatelessWidget {
       footer: BigButton(
         label: 'Back to ${area.title}',
         colour: area.colour,
-        onPressed: () => context.go('/area/${area.key}'),
+        onPressed: () => context.go('/practise/${area.key}'),
       ),
       children: [
         const PageGap(),

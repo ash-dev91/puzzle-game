@@ -52,9 +52,11 @@ extension ExerciseWords on Exercise {
   };
 }
 
-/// Such as `12 right, 1 wrong`.
-String roundCount(RoundResult round) =>
-    '${round.rightCount} right, ${round.wrongCount} wrong';
+/// Such as `12 right, 1 wrong`. A picture can only be skipped.
+String roundCount(RoundResult round) => switch (round.exercise) {
+  Exercise.slider => '${round.rightCount} solved, ${round.wrongCount} skipped',
+  _ => '${round.rightCount} right, ${round.wrongCount} wrong',
+};
 
 /// 1234 as `1,234`.
 String withComma(int number) => number < 1000

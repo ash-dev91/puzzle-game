@@ -74,27 +74,29 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: 'practise',
             builder: (context, state) => const PractiseScreen(),
-          ),
-          GoRoute(
-            path: 'area/:area',
-            builder: (context, state) => AreaScreen(_areaOf(state)),
             routes: [
               GoRoute(
-                path: 'practice/:puzzle',
-                builder: (context, state) => PracticeScreen(
-                  Puzzle.fromKey(state.pathParameters['puzzle']!),
-                ),
-              ),
-              GoRoute(
-                path: 'trial',
-                redirect: (context, state) {
-                  final area = _areaOf(state);
-                  final progress = ref.read(progressProvider);
-                  return progress.areas[area]!.openTrial == null
-                      ? '/area/${area.key}'
-                      : null;
-                },
-                builder: (context, state) => TrialScreen(_areaOf(state)),
+                path: ':area',
+                builder: (context, state) => AreaScreen(_areaOf(state)),
+                routes: [
+                  GoRoute(
+                    path: 'practice/:puzzle',
+                    builder: (context, state) => PracticeScreen(
+                      Puzzle.fromKey(state.pathParameters['puzzle']!),
+                    ),
+                  ),
+                  GoRoute(
+                    path: 'trial',
+                    redirect: (context, state) {
+                      final area = _areaOf(state);
+                      final progress = ref.read(progressProvider);
+                      return progress.areas[area]!.openTrial == null
+                          ? '/practise/${area.key}'
+                          : null;
+                    },
+                    builder: (context, state) => TrialScreen(_areaOf(state)),
+                  ),
+                ],
               ),
             ],
           ),

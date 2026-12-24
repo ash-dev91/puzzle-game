@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:brain_crown/data/providers.dart';
+import 'package:brain_crown/drawing/coach.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:brain_crown/widgets/buttons.dart';
 import 'package:brain_engine/brain_engine.dart';
@@ -61,7 +62,7 @@ class Keypad extends ConsumerWidget {
     return ConstrainedBox(
       constraints: const BoxConstraints(maxHeight: 330),
       child: Column(
-        spacing: 12,
+        spacing: CoachSpot.isTight(context) ? 8 : 12,
         children: [
           for (final digits in const ['123', '456', '789'])
             _row([for (final one in digits.split('')) digit(one)]),
@@ -123,7 +124,17 @@ class Keypad extends ConsumerWidget {
     child: (ink) {
       final colour = onTap == null ? ink.withValues(alpha: 0.6) : ink;
       if (icon != null) return Icon(icon, size: size, color: colour);
-      return Text(label, style: plainStyle(size, colour));
+      // Digits stand in the middle of a low key only without extra height.
+      return FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Text(
+          label,
+          style: plainStyle(size, colour).copyWith(
+            height: 1.05,
+            leadingDistribution: TextLeadingDistribution.even,
+          ),
+        ),
+      );
     },
   );
 }

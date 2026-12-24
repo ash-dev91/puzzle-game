@@ -119,7 +119,7 @@ void main() {
     Puzzle.spotlight,
   ]) {
     scene(puzzle.key, (tester, camera) async {
-      final route = '/area/${puzzle.area.key}/practice/${puzzle.key}';
+      final route = '/practise/${puzzle.area.key}/practice/${puzzle.key}';
       camera.app.read(routerProvider).go(route);
       await play(tester, const Duration(milliseconds: 900));
       await tester.tap(find.text('Go'));
@@ -198,7 +198,9 @@ void main() {
   scene('practice', (tester, camera) async {
     camera.app
         .read(routerProvider)
-        .go('/area/${Puzzle.scales.area.key}/practice/${Puzzle.scales.key}');
+        .go(
+          '/practise/${Puzzle.scales.area.key}/practice/${Puzzle.scales.key}',
+        );
     await play(tester, const Duration(milliseconds: 900));
     await tapSoon(tester, find.text('Go'));
     for (var i = 0; i < PracticeRun.length; i++) {
@@ -214,7 +216,7 @@ void main() {
   });
 
   scene('levelup', (tester, camera) async {
-    camera.app.read(routerProvider).go('/area/logic/trial');
+    camera.app.read(routerProvider).go('/practise/logic/trial');
     await play(tester, const Duration(milliseconds: 900));
     for (var i = 0; i < Trial.length; i++) {
       // Three questions from one puzzle of the area, and two from the other.

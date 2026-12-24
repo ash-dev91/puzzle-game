@@ -1,5 +1,6 @@
 import 'package:brain_crown/data/providers.dart';
 import 'package:brain_crown/drawing/classic/medal_view.dart';
+import 'package:brain_crown/screens/classic/exercise_words.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:brain_crown/widgets/motion.dart';
 import 'package:brain_crown/widgets/one_line.dart';
@@ -33,7 +34,9 @@ class _LevelPickerState extends ConsumerState<LevelPicker> {
   String _words(ClassicProgress classic, Level level) {
     if (_refused case final refused?) {
       final before = Level.values[refused.index - 1];
-      return 'Win gold in ${before.title} to open ${refused.title}';
+      final points = withComma(before.pointsFor(Medal.gold));
+      return 'Win gold in ${before.title} to open ${refused.title}. '
+          'Gold takes $points points.';
     }
     final best = classic.bestOf(widget.exercise, level);
     final next = level.medalAfter(best);
@@ -136,10 +139,11 @@ class _LevelKey extends StatelessWidget {
             clipBehavior: Clip.antiAlias,
             child: InkWell(
               onTap: tap,
-              child: Padding(
+              child: Container(
+                constraints: const BoxConstraints(minHeight: 48),
                 padding: const EdgeInsets.symmetric(
                   horizontal: 8,
-                  vertical: 14,
+                  vertical: 12,
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,

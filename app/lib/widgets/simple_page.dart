@@ -1,4 +1,5 @@
 import 'package:brain_crown/theme.dart';
+import 'package:brain_crown/widgets/long_page.dart';
 import 'package:brain_crown/widgets/one_line.dart';
 import 'package:brain_crown/widgets/school.dart';
 import 'package:material_ui/material_ui.dart';
@@ -27,7 +28,7 @@ class SimplePage extends StatelessWidget {
     body: Ground(
       child: SafeArea(
         top: false,
-        child: SingleChildScrollView(
+        child: LongPage(
           padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
           child: Center(
             child: ConstrainedBox(

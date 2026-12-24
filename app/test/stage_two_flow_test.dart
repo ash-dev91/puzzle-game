@@ -91,7 +91,7 @@ void main() {
     final database = newDatabase();
     await saveTrialReady(database);
     final app = await openApp(tester, database, clock: clock.call);
-    app.read(routerProvider).go('/area/logic/trial');
+    app.read(routerProvider).go('/practise/logic/trial');
     await play(tester, const Duration(milliseconds: 500));
     await playTrial(tester, app, rightCount: 3);
     expect(find.text('Not this time'), findsOneWidget);
@@ -110,7 +110,7 @@ void main() {
     final database = newDatabase();
     await saveTrialReady(database);
     final app = await openApp(tester, database, clock: clock.call);
-    app.read(routerProvider).go('/area/logic/trial');
+    app.read(routerProvider).go('/practise/logic/trial');
     await play(tester, const Duration(milliseconds: 500));
     await press(tester, 'Go');
     await closeApp(tester);
