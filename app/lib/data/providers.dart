@@ -4,6 +4,7 @@ import 'package:brain_crown/data/database.dart';
 import 'package:brain_crown/data/progress.dart';
 import 'package:brain_crown/data/settings.dart';
 import 'package:brain_crown/data/sounds.dart';
+import 'package:brain_crown/language.dart';
 import 'package:brain_engine/brain_engine.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -33,9 +34,14 @@ final settingsProvider = NotifierProvider<SettingsKeeper, Settings>(
 
 class SettingsKeeper extends Notifier<Settings> {
   @override
-  Settings build() => ref.watch(savedSettingsProvider);
+  Settings build() {
+    final saved = ref.watch(savedSettingsProvider);
+    spokenLanguage = saved.language;
+    return saved;
+  }
 
   void change(Settings settings) {
+    spokenLanguage = settings.language;
     state = settings;
     unawaited(ref.read(databaseProvider).saveSettings(settings));
   }
@@ -261,7 +267,8 @@ class ProgressKeeper extends Notifier<Progress> {
   Future<void> eraseAll() async {
     await _database.eraseAll();
     state = Progress.fresh();
-    ref.read(settingsProvider.notifier).change(const Settings());
+    final language = ref.read(settingsProvider).language;
+    ref.read(settingsProvider.notifier).change(Settings(language: language));
   }
 
   /// Adds new badges, keeping the day the old ones were won.

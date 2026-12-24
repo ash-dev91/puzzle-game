@@ -1,5 +1,6 @@
 import 'package:brain_crown/data/providers.dart';
 import 'package:brain_crown/drawing/classic/exercise_icon.dart';
+import 'package:brain_crown/language.dart';
 import 'package:brain_crown/screens/classic/exercise_words.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:brain_crown/widgets/motion.dart';
@@ -81,11 +82,11 @@ class _LockedExerciseState extends ConsumerState<LockedExercise> {
                 widget.exercise,
                 detail: widget.exercise.opening,
                 isLocked: true,
-                trailing: const Icon(
+                trailing: Icon(
                   Icons.lock_rounded,
                   size: 24,
                   color: Palette.quietText,
-                  semanticLabel: 'Locked',
+                  semanticLabel: say('Locked', 'مقفل'),
                 ),
               ),
             ),

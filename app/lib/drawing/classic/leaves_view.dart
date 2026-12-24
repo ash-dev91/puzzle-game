@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:brain_crown/drawing/blend.dart';
 import 'package:brain_crown/drawing/label.dart';
 import 'package:brain_crown/drawing/outline.dart';
+import 'package:brain_crown/language.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:brain_crown/widgets/motion.dart';
 import 'package:brain_crown/widgets/school.dart';
@@ -59,10 +60,10 @@ extension LeafLook on LeafKind {
 
   /// What a screen reader says.
   String get title => switch (this) {
-    LeafKind.maple => 'Red maple leaf',
-    LeafKind.oak => 'Brown oak leaf',
-    LeafKind.beech => 'Green beech leaf',
-    LeafKind.ginkgo => 'Yellow ginkgo leaf',
+    LeafKind.maple => say('Red maple leaf', 'ورقة قيقب حمراء'),
+    LeafKind.oak => say('Brown oak leaf', 'ورقة بلوط بنية'),
+    LeafKind.beech => say('Green beech leaf', 'ورقة زان خضراء'),
+    LeafKind.ginkgo => say('Yellow ginkgo leaf', 'ورقة جنكة صفراء'),
   };
 }
 

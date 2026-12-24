@@ -1,4 +1,5 @@
 import 'package:brain_crown/drawing/outline.dart';
+import 'package:brain_crown/language.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:brain_engine/brain_engine.dart';
 import 'package:material_ui/material_ui.dart';
@@ -35,6 +36,15 @@ extension ShapeLook on Shape {
     Shape.heart => const Color(0xFFFF8A65),
     Shape.moon => const Color(0xFFC9A7FF),
   };
+
+  String get title => say(name, switch (this) {
+    Shape.circle => 'دائرة',
+    Shape.triangle => 'مثلث',
+    Shape.square => 'مربع',
+    Shape.star => 'نجمة',
+    Shape.heart => 'قلب',
+    Shape.moon => 'هلال',
+  });
 }
 
 /// Draws [shape] in the square at [topLeft] with sides of [size].

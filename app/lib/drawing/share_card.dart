@@ -2,7 +2,9 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:brain_crown/drawing/brain_view.dart';
+import 'package:brain_crown/language.dart';
 import 'package:brain_crown/name.dart';
+import 'package:brain_crown/screens/wording.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:brain_engine/brain_engine.dart';
 import 'package:material_ui/material_ui.dart';
@@ -32,14 +34,16 @@ void _paint(Canvas canvas, TestResult result, Level level, String date) {
   final crown = result.crown;
   _write(
     canvas,
-    crown == null ? 'My brain today' : 'I’m a ${crown.title} brain',
+    crown == null
+        ? say('My brain today', 'عقلي اليوم')
+        : say('I’m a ${crown.title} brain', 'أنا بطل ${crown.title}'),
     top: 76,
     size: 104,
     weight: FontWeight.w700,
   );
   _write(
     canvas,
-    '${result.overall.round()}% overall, ${level.title} level',
+    overallAndLevel(result.overall, level),
     top: 210,
     size: 42,
     colour: Palette.quietText,
@@ -90,12 +94,15 @@ void _write(
       text: words,
       style: TextStyle(
         fontFamily: weight == FontWeight.w700 ? 'Patrick Hand' : 'Lexend',
+        fontFamilyFallback: weight == FontWeight.w700
+            ? handFallback
+            : plainFallback,
         fontSize: size,
         color: colour,
       ),
     ),
     textAlign: TextAlign.center,
-    textDirection: TextDirection.ltr,
+    textDirection: spokenLanguage.direction,
     maxLines: 1,
   )..layout(maxWidth: maxWidth);
   text

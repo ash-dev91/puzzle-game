@@ -5,10 +5,12 @@ import 'package:brain_crown/data/sounds.dart';
 import 'package:brain_crown/drawing/burst.dart';
 import 'package:brain_crown/flow/random_game.dart';
 import 'package:brain_crown/flow/round_clock.dart';
+import 'package:brain_crown/language.dart';
 import 'package:brain_crown/screens/classic/classic_board.dart';
 import 'package:brain_crown/screens/classic/exercise_words.dart';
 import 'package:brain_crown/screens/classic/round_header.dart';
 import 'package:brain_crown/theme.dart';
+import 'package:brain_crown/widgets/direction.dart';
 import 'package:brain_crown/widgets/motion.dart';
 import 'package:brain_crown/widgets/school.dart';
 import 'package:brain_engine/brain_engine.dart';
@@ -174,7 +176,7 @@ class _RoundViewState extends ConsumerState<RoundView>
                           round: _round,
                           leftMs: _clock.leftMs,
                           request: _isOver
-                              ? 'Time’s up!'
+                              ? say('Time’s up!', 'انتهى الوقت!')
                               : widget.exercise.ask(
                                   answering: _clock.phase != RoundPhase.show,
                                 ),
@@ -197,7 +199,7 @@ class _RoundViewState extends ConsumerState<RoundView>
                                   // Nobody can think on behind the sheet.
                                   child: Visibility.maintain(
                                     visible: !widget.isPaused,
-                                    child: _board(),
+                                    child: LeftToRight(child: _board()),
                                   ),
                                 ),
                               ),
@@ -298,7 +300,7 @@ class _TimeUp extends StatelessWidget {
             ],
           ),
           child: Text(
-            'Time’s up!',
+            say('Time’s up!', 'انتهى الوقت!'),
             style: Theme.of(context).textTheme.headlineLarge!
                 .copyWith(color: Palette.text, fontSize: 42),
           ),

@@ -1,4 +1,5 @@
 import 'package:brain_crown/flow/question_clock.dart';
+import 'package:brain_crown/language.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:brain_crown/widgets/keypad.dart';
 import 'package:brain_crown/widgets/motion.dart';
@@ -119,7 +120,7 @@ class NumberLine extends StatelessWidget {
         ),
         style: style,
         semanticsLabel: digits.isEmpty
-            ? 'Nothing typed yet'
+            ? say('Nothing typed yet', 'لم تكتب شيئًا بعد')
             : digits.split('').join(' '),
       ),
     );

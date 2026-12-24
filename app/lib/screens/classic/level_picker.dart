@@ -1,6 +1,8 @@
 import 'package:brain_crown/data/providers.dart';
 import 'package:brain_crown/drawing/classic/medal_view.dart';
+import 'package:brain_crown/language.dart';
 import 'package:brain_crown/screens/classic/exercise_words.dart';
+import 'package:brain_crown/screens/wording.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:brain_crown/widgets/motion.dart';
 import 'package:brain_crown/widgets/one_line.dart';
@@ -35,17 +37,21 @@ class _LevelPickerState extends ConsumerState<LevelPicker> {
     if (_refused case final refused?) {
       final before = Level.values[refused.index - 1];
       final points = withComma(before.pointsFor(Medal.gold));
-      return 'Win gold in ${before.title} to open ${refused.title}. '
-          'Gold takes $points points.';
+      return say(
+        'Win gold in ${before.title} to open ${refused.title}. '
+            'Gold takes $points points.',
+        'افتح مستوى ${refused.title} بالميدالية الذهبية في مستوى '
+            '${before.title}. تتطلب الذهبية $points نقطة.',
+      );
     }
     final best = classic.bestOf(widget.exercise, level);
     final next = level.medalAfter(best);
     return [
-      if (best > 0) 'Your best is $best. ',
+      if (best > 0) say('Your best is $best. ', 'أفضل نتيجة لك $best. '),
       if (next == null)
-        'You have gold here'
+        say('You have gold here', 'لديك الذهبية هنا')
       else
-        '${next.title} takes ${level.pointsFor(next)} points',
+        medalTakes(next, level.pointsFor(next)),
     ].join();
   }
 
@@ -119,9 +125,10 @@ class _LevelKey extends StatelessWidget {
       selected: isChosen,
       label: [
         level.title,
-        if (!isOpen) 'locked',
-        if (medal case final medal?) '${medal.name} medal',
-      ].join(', '),
+        if (!isOpen) say('locked', 'مقفل'),
+        if (medal case final medal?)
+          say('${medal.name} medal', 'الميدالية ال${medal.title}'),
+      ].join(comma),
       excludeSemantics: true,
       onTap: tap,
       child: Shake(

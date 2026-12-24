@@ -1,6 +1,7 @@
 import 'package:brain_crown/data/providers.dart';
 import 'package:brain_crown/drawing/number_grid.dart';
 import 'package:brain_crown/flow/question_clock.dart';
+import 'package:brain_crown/language.dart';
 import 'package:brain_crown/widgets/school.dart';
 import 'package:brain_engine/brain_engine.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -140,8 +141,8 @@ class _PathBoardState extends ConsumerState<PathBoard> {
     selected: _path.contains(place),
     label:
         '${NumberGrid.signed(_question.numbers[place])}, '
-        'row ${place ~/ _question.columns + 1}, '
-        'column ${place % _question.columns + 1}',
+        '${say('row', 'الصف')} ${place ~/ _question.columns + 1}, '
+        '${say('column', 'العمود')} ${place % _question.columns + 1}',
     onTap: _isOpen ? () => _touch(place) : null,
     child: const SizedBox.expand(),
   );

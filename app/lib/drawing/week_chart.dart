@@ -1,5 +1,7 @@
+import 'package:brain_crown/language.dart';
 import 'package:brain_crown/screens/dates.dart';
 import 'package:brain_crown/theme.dart';
+import 'package:brain_crown/widgets/direction.dart';
 import 'package:brain_engine/brain_engine.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
@@ -14,7 +16,7 @@ class WeekChart extends StatelessWidget {
   /// Seven scores, with null for a missed day.
   final List<double?> scores;
 
-  /// Room for the numbers on the left.
+  /// Room for the numbers before Monday.
   static const double _axisWidth = 32;
   static const double _gap = 4;
 
@@ -26,10 +28,13 @@ class WeekChart extends StatelessWidget {
       label: [
         for (final (i, score) in scores.indexed)
           if (score == null)
-            '${weekdayNames[i]} missed'
+            say('${weekdayNames[i]} missed', '${weekdayNames[i]} فائت')
           else
-            '${weekdayNames[i]} ${score.round()} percent',
-      ].join(', '),
+            say(
+              '${weekdayNames[i]} ${score.round()} percent',
+              '${weekdayNames[i]} ${score.round()} بالمئة',
+            ),
+      ].join(comma),
       excludeSemantics: true,
       child: MediaQuery.withClampedTextScaling(
         maxScaleFactor: 1.4,
@@ -52,9 +57,11 @@ class WeekChart extends StatelessWidget {
                     ),
                   ),
                   Expanded(
-                    child: CustomPaint(
-                      size: Size.infinite,
-                      painter: _WeekPainter(area.colour, scores),
+                    child: Mirrored(
+                      child: CustomPaint(
+                        size: Size.infinite,
+                        painter: _WeekPainter(area.colour, scores),
+                      ),
                     ),
                   ),
                 ],
@@ -63,10 +70,10 @@ class WeekChart extends StatelessWidget {
             Row(
               children: [
                 const SizedBox(width: _axisWidth + _gap),
-                for (final name in weekdayNames)
+                for (final letter in weekdayLetters)
                   Expanded(
                     child: Text(
-                      name.substring(0, 1),
+                      letter,
                       textAlign: TextAlign.center,
                       style: style,
                     ),

@@ -1,3 +1,4 @@
+import 'package:brain_crown/language.dart';
 import 'package:brain_crown/widgets/transitions.dart';
 import 'package:brain_engine/brain_engine.dart';
 import 'package:material_ui/material_ui.dart';
@@ -66,10 +67,10 @@ extension AreaLook on Area {
   Color get chalk => Color.lerp(colour, Colors.white, 0.42)!;
 
   String get title => switch (this) {
-    Area.logic => 'Logic',
-    Area.calculation => 'Calculation',
-    Area.memory => 'Memory',
-    Area.visual => 'Visual',
+    Area.logic => say('Logic', 'المنطق'),
+    Area.calculation => say('Calculation', 'الحساب'),
+    Area.memory => say('Memory', 'الذاكرة'),
+    Area.visual => say('Visual', 'الملاحظة'),
   };
 }
 
@@ -94,20 +95,33 @@ extension TintLook on Tint {
   };
 
   String get title => switch (this) {
-    Tint.red => 'Red',
-    Tint.orange => 'Orange',
-    Tint.yellow => 'Yellow',
-    Tint.green => 'Green',
-    Tint.blue => 'Blue',
-    Tint.purple => 'Purple',
+    Tint.red => say('Red', 'أحمر'),
+    Tint.orange => say('Orange', 'برتقالي'),
+    Tint.yellow => say('Yellow', 'أصفر'),
+    Tint.green => say('Green', 'أخضر'),
+    Tint.blue => say('Blue', 'أزرق'),
+    Tint.purple => say('Purple', 'بنفسجي'),
+  };
+}
+
+/// The colours in Arabic when they describe several things, such as in `red
+/// circles`.
+extension TintOfMany on Tint {
+  String get ofMany => switch (this) {
+    Tint.red => 'حمراء',
+    Tint.orange => 'برتقالية',
+    Tint.yellow => 'صفراء',
+    Tint.green => 'خضراء',
+    Tint.blue => 'زرقاء',
+    Tint.purple => 'بنفسجية',
   };
 }
 
 extension LevelName on Level {
   String get title => switch (this) {
-    Level.junior => 'Junior',
-    Level.master => 'Master',
-    Level.genius => 'Genius',
+    Level.junior => say('Junior', 'مبتدئ'),
+    Level.master => say('Master', 'خبير'),
+    Level.genius => say('Genius', 'عبقري'),
   };
 }
 
@@ -120,11 +134,16 @@ extension MedalLook on Medal {
   };
 
   String get title => switch (this) {
-    Medal.bronze => 'Bronze',
-    Medal.silver => 'Silver',
-    Medal.gold => 'Gold',
+    Medal.bronze => say('Bronze', 'برونزية'),
+    Medal.silver => say('Silver', 'فضية'),
+    Medal.gold => say('Gold', 'ذهبية'),
   };
 }
+
+/// Letters that the fonts of the game don't have. The first belongs to Lexend,
+/// and the second looks written by hand, like Patrick Hand.
+const List<String> plainFallback = ['Readex Pro'];
+const List<String> handFallback = ['Playpen Sans Arabic'];
 
 /// Screens never grow wider than this, so tablets keep a phone layout.
 const double maxContentWidth = 520;
@@ -152,6 +171,7 @@ extension SurfaceLook on BuildContext {
 /// Digits and other words that must be easy to read fast.
 TextStyle plainStyle(double size, Color colour) => TextStyle(
   fontFamily: 'Lexend',
+  fontFamilyFallback: plainFallback,
   fontSize: size,
   fontWeight: FontWeight.w700,
   color: colour,
@@ -188,6 +208,7 @@ ThemeData buildTheme({bool onWall = false}) {
         );
   final base = TextStyle(
     fontFamily: 'Lexend',
+    fontFamilyFallback: plainFallback,
     color: colours.onSurface,
     height: 1.35,
     leadingDistribution: TextLeadingDistribution.even,
@@ -195,6 +216,7 @@ ThemeData buildTheme({bool onWall = false}) {
   // Titles look written by hand. This font has one weight.
   final hand = base.copyWith(
     fontFamily: 'Patrick Hand',
+    fontFamilyFallback: handFallback,
     color: onWall ? Palette.deepBoard : Palette.text,
     height: 1.15,
   );
@@ -202,6 +224,7 @@ ThemeData buildTheme({bool onWall = false}) {
     colorScheme: colours,
     scaffoldBackgroundColor: colours.surface,
     fontFamily: 'Lexend',
+    fontFamilyFallback: plainFallback,
     // Buttons sink under the finger, so they need no ripple as well.
     splashFactory: NoSplash.splashFactory,
     pageTransitionsTheme: PageTransitionsTheme(

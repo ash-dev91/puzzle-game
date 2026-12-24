@@ -153,7 +153,10 @@ class ChalkBar extends StatelessWidget {
                 children: [
                   SizedBox(
                     width: sideWidth,
-                    child: Align(alignment: Alignment.centerLeft, child: left),
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: left,
+                    ),
                   ),
                   Expanded(
                     child: OneLine(

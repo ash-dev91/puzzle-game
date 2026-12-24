@@ -2,6 +2,8 @@ import 'package:brain_crown/data/providers.dart';
 import 'package:brain_crown/drawing/picture_pieces.dart';
 import 'package:brain_crown/drawing/scene_painter.dart';
 import 'package:brain_crown/flow/question_clock.dart';
+import 'package:brain_crown/language.dart';
+import 'package:brain_crown/screens/wording.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:brain_crown/widgets/motion.dart';
 import 'package:brain_engine/brain_engine.dart';
@@ -205,7 +207,10 @@ class _PictureBoardState extends ConsumerState<PictureBoard> {
     button: true,
     enabled: _isOpen,
     selected: place == _selected,
-    label: 'Place ${place + 1} has piece ${_pieces[place] + 1}',
+    label: say(
+      'Place ${place + 1} has piece ${_pieces[place] + 1}',
+      'في المكان ${place + 1} القطعة ${_pieces[place] + 1}',
+    ),
     onTap: _isOpen ? () => _tap(place) : null,
     child: const SizedBox.expand(),
   );
@@ -229,7 +234,7 @@ class _Goal extends StatelessWidget {
         children: [
           Semantics(
             image: true,
-            label: 'The finished picture, ${question.scene.name}',
+            label: finishedPicture(question.scene),
             child: AspectRatio(
               aspectRatio: question.columns / question.rows,
               child: ClipRRect(
@@ -250,7 +255,10 @@ class _Goal extends StatelessWidget {
                     child: Text('$left', style: plainStyle(34, Palette.ink)),
                   ),
                   Text(
-                    left == 1 ? 'swap left' : 'swaps left',
+                    say(
+                      left == 1 ? 'swap left' : 'swaps left',
+                      'التبديلات المتبقية',
+                    ),
                     style: text.bodyMedium!.copyWith(color: Palette.quietInk),
                   ),
                 ],

@@ -4,10 +4,12 @@ import 'package:brain_crown/data/sharing.dart';
 import 'package:brain_crown/data/version.dart';
 import 'package:brain_crown/drawing/brain_view.dart';
 import 'package:brain_crown/drawing/frame_watch.dart';
+import 'package:brain_crown/language.dart';
 import 'package:brain_crown/name.dart';
 import 'package:brain_crown/screens/dates.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:brain_crown/widgets/buttons.dart';
+import 'package:brain_crown/widgets/language_choice.dart';
 import 'package:brain_crown/widgets/one_line.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -30,10 +32,14 @@ class SettingsScreen extends ConsumerWidget {
     }
     if (!context.mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
+      SnackBar(
         content: Text(
-          'Your phone blocks notifications from this game. You can allow them '
-          'in the phone’s settings.',
+          say(
+            'Your phone blocks notifications from this game. You can allow '
+                'them in the phone’s settings.',
+            'يحظر هاتفك إشعارات هذه اللعبة. '
+                'يمكنك السماح بها من إعدادات الهاتف.',
+          ),
         ),
       ),
     );
@@ -43,7 +49,7 @@ class SettingsScreen extends ConsumerWidget {
     final picked = await showTimePicker(
       context: context,
       initialTime: TimeOfDay(hour: now ~/ 60, minute: now % 60),
-      helpText: 'Remind me at',
+      helpText: say('Remind me at', 'ذكّرني في'),
     );
     if (picked == null) return;
     ref
@@ -74,7 +80,7 @@ class SettingsScreen extends ConsumerWidget {
     final reminder = settings.reminder;
     return Scaffold(
       appBar: AppBar(
-        title: Text('Settings', style: text.titleLarge),
+        title: Text(say('Settings', 'الإعدادات'), style: text.titleLarge),
         backgroundColor: Palette.deepBoard,
         shape: const Border(bottom: BorderSide(color: Palette.metal, width: 4)),
         scrolledUnderElevation: 0,
@@ -85,37 +91,46 @@ class SettingsScreen extends ConsumerWidget {
           child: ListView(
             padding: const EdgeInsets.all(16),
             children: [
+              const LanguageChoice(),
               _Choice(
-                title: 'Sound',
+                title: say('Sound', 'الصوت'),
                 value: settings.sound,
                 onChanged: (on) => keeper.change(settings.copyWith(sound: on)),
               ),
               _Choice(
-                title: 'Vibration',
+                title: say('Vibration', 'الاهتزاز'),
                 value: settings.vibration,
                 onChanged: (on) =>
                     keeper.change(settings.copyWith(vibration: on)),
               ),
               _Choice(
-                title: 'Less motion',
-                detail:
-                    'The brain glows without moving, and birds fade in and out '
-                    'instead of flying.',
+                title: say('Less motion', 'حركة أقل'),
+                detail: say(
+                  'The brain glows without moving, and birds fade in and out '
+                      'instead of flying.',
+                  'يتوهّج العقل دون حركة، '
+                      'وتظهر الطيور وتختفي بدلًا من الطيران.',
+                ),
                 value: settings.lessMotion,
                 onChanged: (on) =>
                     keeper.change(settings.copyWith(lessMotion: on)),
               ),
               _Choice(
-                title: 'Daily reminder',
-                detail:
-                    'Only on days when you haven’t finished the test or '
-                    'Classic.',
+                title: say('Daily reminder', 'التذكير اليومي'),
+                detail: say(
+                  'Only on days when you haven’t finished the test or '
+                      'Classic.',
+                  'فقط في الأيام التي لم تكمل فيها الاختبار أو الكلاسيكي.',
+                ),
                 value: reminder != null,
                 onChanged: (on) => _turnReminder(context, ref, on: on),
               ),
               if (reminder != null)
                 ListTile(
-                  title: Text('Reminder time', style: text.bodyLarge),
+                  title: Text(
+                    say('Reminder time', 'وقت التذكير'),
+                    style: text.bodyLarge,
+                  ),
                   trailing: Text(
                     clockTime(context, reminder),
                     style: text.titleMedium,
@@ -125,10 +140,17 @@ class SettingsScreen extends ConsumerWidget {
               const Divider(color: Palette.card, height: 32),
               if (ref.watch(testBuildProvider)) ...[
                 ListTile(
-                  title: Text('Send my results', style: text.bodyLarge),
+                  title: Text(
+                    say('Send my results', 'أرسل نتائجي'),
+                    style: text.bodyLarge,
+                  ),
                   subtitle: Text(
-                    'For test players. The file holds your answers and times, '
-                    'and nothing about you.',
+                    say(
+                      'For test players. The file holds your answers and '
+                          'times, and nothing about you.',
+                      'للاعبين المختبِرين. '
+                          'يحمل الملف إجاباتك وأوقاتها، ولا شيء عنك.',
+                    ),
                     style: text.bodySmall!.copyWith(color: Palette.quietText),
                   ),
                   trailing: const Icon(Icons.ios_share_rounded),
@@ -137,12 +159,15 @@ class SettingsScreen extends ConsumerWidget {
                 const _MotionSpeed(),
               ],
               ListTile(
-                title: Text('Privacy policy', style: text.bodyLarge),
+                title: Text(
+                  say('Privacy policy', 'سياسة الخصوصية'),
+                  style: text.bodyLarge,
+                ),
                 trailing: const Icon(Icons.chevron_right_rounded),
                 onTap: () => context.go('/settings/privacy'),
               ),
               ListTile(
-                title: Text('Licences', style: text.bodyLarge),
+                title: Text(say('Licences', 'التراخيص'), style: text.bodyLarge),
                 trailing: const Icon(Icons.chevron_right_rounded),
                 onTap: () => showLicensePage(
                   context: context,
@@ -151,11 +176,14 @@ class SettingsScreen extends ConsumerWidget {
               ),
               ListTile(
                 title: Text(
-                  'Erase my data',
+                  say('Erase my data', 'مسح بياناتي'),
                   style: text.bodyLarge!.copyWith(color: Palette.wrong),
                 ),
                 subtitle: Text(
-                  'Everything is saved only on this phone.',
+                  say(
+                    'Everything is saved only on this phone.',
+                    'كل شيء محفوظ على هذا الهاتف فقط.',
+                  ),
                   style: text.bodySmall!.copyWith(color: Palette.quietText),
                 ),
                 onTap: () => _erase(context, ref),
@@ -223,21 +251,28 @@ class _EraseDialog extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            OneLine('Erase everything?', style: text.titleLarge),
+            OneLine(
+              say('Erase everything?', 'مسح كل شيء؟'),
+              style: text.titleLarge,
+            ),
             const SizedBox(height: 10),
             Text(
-              'Your brain, streak, medals, badges and settings will be gone. '
-              'This can’t be undone.',
+              say(
+                'Your brain, streak, medals, badges and settings will be gone. '
+                    'This can’t be undone.',
+                'سيزول عقلك وأيامك المتتالية وميدالياتك وشاراتك وإعداداتك. '
+                    'لا يمكن التراجع عن ذلك.',
+              ),
               style: text.bodyMedium!.copyWith(color: Palette.quietText),
             ),
             const SizedBox(height: 20),
             BigButton(
-              label: 'Keep my data',
+              label: say('Keep my data', 'أبقِ بياناتي'),
               onPressed: () => Navigator.pop(context, false),
             ),
             const SizedBox(height: 10),
             BigButton.quiet(
-              label: 'Erase',
+              label: say('Erase', 'امسح'),
               onPressed: () => Navigator.pop(context, true),
             ),
           ],

@@ -3,6 +3,15 @@
 The first number stays 0 until the game is in the stores. The second goes up
 with every stage or large change.
 
+## 0.9.0
+
+December 24, 2026.
+
+The game speaks Arabic as well as English.
+
+- A phone in Arabic starts the game in Arabic. Settings and the first page can switch at any time, and nothing you saved is lost.
+- Every page, puzzle, hint, reminder, shared picture and the privacy policy are in Arabic, and the pages run from right to left. Sums, number pads and the puzzles keep their direction.
+
 ## 0.8.1
 
 December 24, 2026.

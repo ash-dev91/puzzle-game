@@ -1,4 +1,6 @@
 import 'package:brain_crown/data/providers.dart';
+import 'package:brain_crown/language.dart';
+import 'package:brain_crown/screens/wording.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:brain_crown/widgets/growth_bar.dart';
 import 'package:brain_crown/widgets/motion.dart';
@@ -18,7 +20,7 @@ class PractiseScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final areas = ref.watch(progressProvider.select((one) => one.areas));
     return SimplePage(
-      title: 'Practise one area',
+      title: say('Practise one area', 'تدرّب على مجال واحد'),
       spacing: 16,
       children: [for (final area in Area.values) _AreaCard(areas[area]!)],
     );
@@ -61,13 +63,12 @@ class _AreaCard extends ConsumerWidget {
                               style: text.titleLarge,
                             ),
                             Text(
-                              '${progress.level.title} level, '
-                              '${progress.growth.floor()}% lit',
+                              levelAndLight(progress),
                               style: text.bodySmall,
                             ),
                             if (progress.openTrial != null)
                               Text(
-                                'Trial open',
+                                say('Trial open', 'اختبار الترقية مفتوح'),
                                 style: text.labelLarge!.copyWith(
                                   color: Palette.wrongOnPaper,
                                 ),

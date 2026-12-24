@@ -18,6 +18,8 @@ import 'support/game_tester.dart';
 /// evening the game is opened again from its save file, and compared with a
 /// second reckoning that is written from the plan alone.
 void main() {
+  // The game asks the phone for its language.
+  TestWidgetsFlutterBinding.ensureInitialized();
   for (final (name, skill, seed) in const [
     ('strong', 9.0, 1),
     ('average', 6.0, 2),

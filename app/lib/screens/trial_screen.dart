@@ -6,6 +6,7 @@ import 'package:brain_crown/drawing/brain_view.dart';
 import 'package:brain_crown/drawing/coach.dart';
 import 'package:brain_crown/flow/game.dart';
 import 'package:brain_crown/flow/trial_game.dart';
+import 'package:brain_crown/language.dart';
 import 'package:brain_crown/screens/game_screen.dart';
 import 'package:brain_crown/screens/puzzle/puzzle_header.dart';
 import 'package:brain_crown/screens/wording.dart';
@@ -31,8 +32,14 @@ class TrialScreen extends ConsumerWidget {
     return GameScreen(
       state: state,
       game: game,
-      introDetail: '${game.trial.target.title} trial: ${trialRule(game.trial)}',
-      quitWarning: 'A trial that you stop counts as failed.',
+      introDetail: say(
+        '${game.trial.target.title} trial: ${trialRule(game.trial)}',
+        '${trialName(game.trial)}: ${trialRule(game.trial)}',
+      ),
+      quitWarning: say(
+        'A trial that you stop counts as failed.',
+        'يُحسب الاختبار الذي توقفه فاشلًا.',
+      ),
       usesUpQuestion: false,
       exit: '/practise/${area.key}',
       finished: state.stage != GameStage.finished
@@ -144,7 +151,10 @@ class _LevelUpState extends ConsumerState<LevelUp>
         _afterLanding(
           0,
           Text(
-            '${area.title} ${widget.level.title}',
+            say(
+              '${area.title} ${widget.level.title}',
+              '${area.title}: ${widget.level.title}',
+            ),
             textAlign: TextAlign.center,
             style: text.headlineLarge!.copyWith(color: area.chalk),
           ),
@@ -154,8 +164,12 @@ class _LevelUpState extends ConsumerState<LevelUp>
         _afterLanding(
           160,
           Text(
-            'You passed the trial. ${area.title} can now fill up to '
-            '${widget.level.ceiling.round()}%.',
+            say(
+              'You passed the trial. ${area.title} can now fill up to '
+                  '${widget.level.ceiling.round()}%.',
+              'نجحت في الاختبار. الحد الجديد للنور في ${area.title}: '
+                  '${percent(widget.level.ceiling)}.',
+            ),
             textAlign: TextAlign.center,
             style: text.bodyLarge,
           ),
@@ -165,12 +179,18 @@ class _LevelUpState extends ConsumerState<LevelUp>
           260,
           overall != widget.overallBefore
               ? Text(
-                  'You are now a ${overall.title} overall.',
+                  say(
+                    'You are now a ${overall.title} overall.',
+                    'مستواك العام الآن: ${overall.title}.',
+                  ),
                   textAlign: TextAlign.center,
                   style: text.titleMedium,
                 )
               : Text(
-                  'Your overall level is the one you reach in three areas.',
+                  say(
+                    'Your overall level is the one you reach in three areas.',
+                    'مستواك العام هو المستوى الذي تبلغه في ثلاثة مجالات.',
+                  ),
                   textAlign: TextAlign.center,
                   style: text.bodyMedium!.copyWith(color: Palette.quietText),
                 ),
@@ -179,7 +199,7 @@ class _LevelUpState extends ConsumerState<LevelUp>
         _afterLanding(
           380,
           BigButton(
-            label: 'Continue',
+            label: say('Continue', 'متابعة'),
             colour: area.colour,
             onPressed: () => context.go('/practise/${area.key}'),
           ),
@@ -224,7 +244,10 @@ class _LevelUpState extends ConsumerState<LevelUp>
         crownDrop: partOf(_ms, _crownAt, _crownAt + _crownMs),
         flashes: {widget.area: flash},
         lessMotion: lessMotionOf(context),
-        label: 'Your brain, with ${widget.area.title} glowing brightly',
+        label: say(
+          'Your brain, with ${widget.area.title} glowing brightly',
+          'عقلك، ومجال ${widget.area.title} يتوهّج',
+        ),
       ),
     );
   }
@@ -248,7 +271,7 @@ class TrialFailed extends StatelessWidget {
     final rightCount = marks.where((right) => right).length;
     return PageBody(
       footer: BigButton(
-        label: 'Back to ${area.title}',
+        label: say('Back to ${area.title}', 'العودة إلى ${area.title}'),
         colour: area.colour,
         onPressed: () => context.go('/practise/${area.key}'),
       ),
@@ -259,20 +282,27 @@ class TrialFailed extends StatelessWidget {
         Center(child: AnswerDots(marks, colour: area.chalk, size: 40)),
         const SizedBox(height: 26),
         Text(
-          'Not this time',
+          say('Not this time', 'ليس هذه المرة'),
           textAlign: TextAlign.center,
           style: text.headlineLarge,
         ),
         const SizedBox(height: 12),
         Text(
-          '$rightCount of ${Trial.length} right. The ${trial.target.title} '
-          'trial needs ${Trial.rightNeeded}.',
+          say(
+            '$rightCount of ${Trial.length} right. The ${trial.target.title} '
+                'trial needs ${Trial.rightNeeded}.',
+            '$rightCount من ${Trial.length} صحيحة. المطلوب '
+                '${Trial.rightNeeded} للترقية إلى ${trial.target.title}.',
+          ),
           textAlign: TextAlign.center,
           style: text.bodyLarge,
         ),
         const SizedBox(height: 8),
         Text(
-          'It opens again after one more practice or daily test.',
+          say(
+            'It opens again after one more practice or daily test.',
+            'يُفتح مرة أخرى بعد تدريب واحد أو اختبار يومي.',
+          ),
           textAlign: TextAlign.center,
           style: text.bodyLarge!.copyWith(color: Palette.quietText),
         ),

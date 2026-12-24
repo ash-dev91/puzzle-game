@@ -1,3 +1,4 @@
+import 'package:brain_crown/language.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:brain_engine/brain_engine.dart';
 import 'package:material_ui/material_ui.dart';
@@ -14,7 +15,7 @@ class MedalView extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Semantics(
     image: true,
-    label: '${medal.title} medal',
+    label: say('${medal.title} medal', 'الميدالية ال${medal.title}'),
     child: CustomPaint(
       size: Size(size * 0.72, size),
       painter: _MedalPainter(medal),

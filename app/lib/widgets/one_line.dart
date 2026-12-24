@@ -7,13 +7,13 @@ class OneLine extends StatelessWidget {
   const new(
     this.words, {
     this.style,
-    this.alignment = Alignment.centerLeft,
+    this.alignment = AlignmentDirectional.centerStart,
     super.key,
   });
 
   final String words;
   final TextStyle? style;
-  final Alignment alignment;
+  final AlignmentGeometry alignment;
 
   @override
   Widget build(BuildContext context) => _Fitted(

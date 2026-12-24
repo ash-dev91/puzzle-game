@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:brain_crown/widgets/direction.dart';
 import 'package:flutter/widgets.dart';
 
 /// Whether to show still pictures, because the player or the phone asks for
@@ -109,6 +110,8 @@ class Arriving extends StatelessWidget {
 
   /// Follows [amount] when null.
   final double? opacity;
+
+  /// Where it comes from on a page that goes from left to right.
   final Offset from;
   final double scaleFrom;
   final Widget child;
@@ -117,7 +120,8 @@ class Arriving extends StatelessWidget {
   Widget build(BuildContext context) => Opacity(
     opacity: (opacity ?? amount).clamp(0, 1),
     child: Transform.translate(
-      offset: from * (1 - amount),
+      offset:
+          (isRightToLeft(context) ? from.scale(-1, 1) : from) * (1 - amount),
       child: Transform.scale(
         scale: scaleFrom + (1 - scaleFrom) * amount,
         child: child,

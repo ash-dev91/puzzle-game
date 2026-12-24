@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:brain_crown/drawing/outline.dart';
 import 'package:brain_crown/drawing/shapes.dart';
+import 'package:brain_crown/language.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:brain_crown/widgets/motion.dart';
 import 'package:brain_engine/brain_engine.dart';
@@ -59,17 +60,18 @@ String describeScales(Scales scales) {
   final left = _describePan(scales.left);
   final right = _describePan(scales.right);
   return switch (scales.tilt) {
-    Tilt.left => '$left is heavier than $right',
-    Tilt.level => '$left balances $right',
-    Tilt.right => '$left is lighter than $right',
+    Tilt.left => say('$left is heavier than $right', '$left أثقل من $right'),
+    Tilt.level => say('$left balances $right', '$left يعادل $right'),
+    Tilt.right => say('$left is lighter than $right', '$left أخف من $right'),
   };
 }
 
 String _describePan(Pan pan) => [
-  for (final shape in pan.shapes) shape.name,
-  if (pan.squares == 1) '1 square',
-  if (pan.squares > 1) '${pan.squares} squares',
-].join(' and ');
+  for (final shape in pan.shapes) shape.title,
+  if (pan.squares == 1) say('1 square', 'مربع واحد'),
+  if (pan.squares > 1)
+    say('${pan.squares} squares', 'مربعات عددها ${pan.squares}'),
+].join(say(' and ', ' و'));
 
 class _ScalesPainter extends CustomPainter {
   const new(this.scales, this.lean);

@@ -1,6 +1,7 @@
 import 'package:brain_crown/data/providers.dart';
 import 'package:brain_crown/drawing/area_icon.dart';
 import 'package:brain_crown/drawing/week_chart.dart';
+import 'package:brain_crown/language.dart';
 import 'package:brain_crown/screens/dates.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:brain_crown/widgets/buttons.dart';
@@ -24,14 +25,20 @@ class ReportScreen extends ConsumerWidget {
     final report = WeeklyReport.of(results, monday)!;
     final weakest = report.weakest;
     return SimplePage(
-      title: 'Weekly brain report',
+      title: say('Weekly brain report', 'تقرير العقل الأسبوعي'),
       spacing: 12,
       children: [
         Text(
           [
-            '${weekInWords(monday)}. Your average scores in the daily tests',
+            say(
+              '${weekInWords(monday)}. Your average scores in the daily tests',
+              '${weekInWords(monday)}. متوسط نتائجك في الاختبارات اليومية',
+            ),
             if (report.changes != null)
-              ', and the change since the week before',
+              say(
+                ', and the change since the week before',
+                '، والتغيّر منذ الأسبوع السابق',
+              ),
             '.',
           ].join(),
           style: text.bodyMedium!.copyWith(color: Palette.quietText),
@@ -45,13 +52,17 @@ class ReportScreen extends ConsumerWidget {
           ),
         const SizedBox(height: 4),
         Text(
-          '${weakest.title} was your lowest area that week. A practice there '
-          'helps the most.',
+          say(
+            '${weakest.title} was your lowest area that week. A practice there '
+                'helps the most.',
+            '${weakest.title} أضعف مجالاتك في ذلك الأسبوع. '
+                'التدريب عليه يفيدك أكثر من غيره.',
+          ),
           textAlign: TextAlign.center,
           style: text.bodyLarge,
         ),
         BigButton(
-          label: 'Practise ${weakest.title}',
+          label: say('Practise ${weakest.title}', 'تدرّب على ${weakest.title}'),
           colour: weakest.colour,
           onPressed: () => context.go('/practise/${weakest.key}'),
         ),
@@ -109,16 +120,16 @@ class _Change extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Semantics(
     label: switch (points) {
-      > 0 => 'up $points points',
-      < 0 => 'down ${-points} points',
-      _ => 'no change',
+      > 0 => say('up $points points', 'ارتفاع ${Arabic.points(points)}'),
+      < 0 => say('down ${-points} points', 'انخفاض ${Arabic.points(-points)}'),
+      _ => say('no change', 'بلا تغيير'),
     },
     excludeSemantics: true,
     child: Text(
       switch (points) {
-        > 0 => '+$points',
-        < 0 => '−${-points}',
-        _ => '±0',
+        > 0 => leftToRight('+$points'),
+        < 0 => leftToRight('−${-points}'),
+        _ => leftToRight('±0'),
       },
       style: Theme.of(context).textTheme.bodyMedium!
           .copyWith(color: Palette.quietText),

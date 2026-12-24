@@ -1,5 +1,6 @@
 import 'package:brain_crown/data/progress.dart';
 import 'package:brain_crown/data/settings.dart';
+import 'package:brain_crown/language.dart';
 import 'package:brain_engine/brain_engine.dart';
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
@@ -210,6 +211,7 @@ class AppDatabase extends _$AppDatabase {
   static const _reminder = 'reminder';
   static const _lastReminder = 'last_reminder';
   static const _isWelcomed = 'welcomed';
+  static const _language = 'language';
 
   @override
   int get schemaVersion => 4;
@@ -550,6 +552,7 @@ class AppDatabase extends _$AppDatabase {
           reminder ??
           usual.lastReminder,
       isWelcomed: read(_isWelcomed, byDefault: hasPlayed != null),
+      language: Language.fromCode(values[_language]) ?? Language.ofPhone(),
     );
   }
 
@@ -561,6 +564,7 @@ class AppDatabase extends _$AppDatabase {
     await _saveValue(_reminder, '${settings.reminder ?? 'off'}');
     await _saveValue(_lastReminder, '${settings.lastReminder}');
     await _saveValue(_isWelcomed, write(on: settings.isWelcomed));
+    await _saveValue(_language, settings.language.code);
   });
 
   Future<Map<String, String>> _loadValues() async => {
