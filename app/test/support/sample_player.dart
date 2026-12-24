@@ -29,7 +29,7 @@ Future<void> loadFonts() async {
   final bytes = roboto.readAsBytesSync();
   await (FontLoader(
     'Roboto',
-  )..addFont(Future.value(ByteData.sublistView(bytes)))).load();
+  )..addFont(Future.syncValue(ByteData.sublistView(bytes)))).load();
 }
 
 /// A player who has played for ten days, up to [lastDay] (January 5, 2027 in
