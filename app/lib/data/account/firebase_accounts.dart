@@ -15,14 +15,12 @@ final _log = Logger('Accounts');
 class FirebaseAccounts implements Accounts {
   new _(FirebaseOptions options) : _isReady = _start(options);
 
-  /// Null where the game has no accounts: without a Firebase project, and on
-  /// iPhones, where Apple also asks for its own way to sign in.
-  static FirebaseAccounts? open() {
-    const options = firebaseOptions;
-    return options == null || defaultTargetPlatform != TargetPlatform.android
-        ? null
-        : FirebaseAccounts._(options);
-  }
+  /// Null on iPhones, where the game has no accounts yet. Apple also asks for
+  /// its own way to sign in there.
+  static FirebaseAccounts? open() =>
+      defaultTargetPlatform == TargetPlatform.android
+      ? FirebaseAccounts._(firebaseOptions)
+      : null;
 
   final Future<void> _isReady;
 

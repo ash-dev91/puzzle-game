@@ -92,7 +92,7 @@ online and follows them to another phone. The game works fully without that.
 - `firebase/firestore.rules` lets players reach only their own save. After a
   change, publish it in the Firebase console, under Firestore > Rules.
 - `firebase_config.dart` names the Firebase project. Its values are in every copy
-  of the game and are not secret. Without them, accounts don't show.
+  of the game and are not secret.
 - Google sign-in works only in builds whose key has its SHA-1 fingerprint in the
   Firebase console. That includes the key that Google Play signs with.
 - `store/delete-account.md` is the page that Google Play links to for deleting an
