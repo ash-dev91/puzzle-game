@@ -262,13 +262,33 @@ void main() {
         await play(tester, const Duration(seconds: 6));
       });
 
-      testWidgets('welcome with accounts', (tester) async {
-        await open(
+      testWidgets('the name of the player', (tester) async {
+        final app = await open(
           tester,
           isWelcomed: false,
+          path: '/welcome/name',
           accounts: FakeAccounts(FakeCloud()),
+          progress: weekOfProgress(),
         );
-        await expectPicture('welcome_account');
+        await expectPicture('name_ask');
+        await tester.enterText(find.byType(TextField), 'Ada');
+        await tester.pump();
+        await press(tester, 'That’s me');
+        await settle(tester);
+        await expectPicture('name_home');
+        for (final (screen, path) in const [
+          ('name_result', '/result/2027-01-05'),
+          ('name_classic', '/classic'),
+        ]) {
+          app.read(routerProvider).go(path);
+          await settle(tester);
+          await expectPicture(screen);
+        }
+        app.read(routerProvider).go('/settings');
+        await settle(tester);
+        await tester.tap(find.text('Your name'));
+        await settle(tester);
+        await expectPicture('name_change');
       });
 
       testWidgets('privacy policy', (tester) async {

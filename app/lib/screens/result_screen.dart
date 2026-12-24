@@ -8,6 +8,7 @@ import 'package:brain_crown/drawing/coach.dart';
 import 'package:brain_crown/drawing/share_card.dart';
 import 'package:brain_crown/name.dart';
 import 'package:brain_crown/screens/dates.dart';
+import 'package:brain_crown/screens/wording.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:brain_crown/widgets/bar.dart';
 import 'package:brain_crown/widgets/buttons.dart';
@@ -256,12 +257,23 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
   /// What the professor says.
   Widget _words(BuildContext context, Area? crown, Level level) {
     final text = Theme.of(context).textTheme;
+    final name = ref.watch(progressProvider.select((one) => one.name));
     return PaperCard(
       cornerSize: 14,
-      padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
+      // The line with the name must not push the buttons off the page.
+      padding: EdgeInsets.symmetric(
+        horizontal: 20,
+        vertical: name == null ? 18 : 10,
+      ),
       child: Column(
-        spacing: 4,
+        spacing: name == null ? 4 : 0,
         children: [
+          if (name != null)
+            OneLine(
+              calling(name, crown == null ? 'Good try!' : 'Well done!'),
+              alignment: Alignment.center,
+              style: text.titleMedium,
+            ),
           FittedBox(
             fit: BoxFit.scaleDown,
             child: Text(

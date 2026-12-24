@@ -7,8 +7,8 @@ choice, and the whole game works without one. There are no ads and no tracking.
 
 ## What stays on your phone
 
-The game saves your answers, scores, brain growth, streak, badges and settings
-on your phone. Without an account, nobody else can see them, including us.
+The game saves your answers, scores, brain growth, streak, badges, settings and
+the name that you type on your phone. The name can be any word you like. Without an account, nobody else can see them, including us.
 
 They stay there until you erase them in Settings, under “Erase my data”, or
 remove the game from your phone.
@@ -20,7 +20,7 @@ that, we keep:
 
 - **From Google:** your name, your email address, the address of your profile
   picture and a number for your account. We never see your password.
-- **Your progress:** scores, brain growth, streak, medals, badges and the days
+- **Your progress:** the name that the professor calls you, scores, brain growth, streak, medals, badges and the days
   you played. Your single answers and your settings stay on your phone.
 
 We use this only to sign you in and to save your progress. We don’t sell it, and

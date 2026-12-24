@@ -18,6 +18,13 @@ Progress mergeProgress({
   final results = {...local.results, ...online.results};
   final classic = _mergeClassic(base?.classic, local.classic, online.classic);
   final merged = Progress(
+    // A name that was chosen for the account wins over a new phone's.
+    name: _changed(
+      base?.name,
+      local.name,
+      online.name,
+      (local, online) => online ?? local,
+    ),
     areas: {
       for (final area in Area.values)
         area: _mergeArea(

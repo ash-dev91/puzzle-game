@@ -45,7 +45,14 @@ class FirebaseAccounts implements Accounts {
     final google = await _askGoogle();
     if (google == null) return null;
     final signedIn = await FirebaseAuth.instance.signInWithCredential(google);
-    return _accountOf(signedIn.user);
+    final user = signedIn.user;
+    if (user == null) return null;
+    final profile = signedIn.additionalUserInfo?.profile;
+    return Account(
+      id: user.uid,
+      email: user.email ?? '',
+      name: profile?['given_name'] as String? ?? user.displayName,
+    );
   });
 
   /// Lets the player pick a Google account. Null if they close the page.

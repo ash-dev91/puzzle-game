@@ -6,6 +6,7 @@ import 'package:brain_crown/drawing/classic/medal_view.dart';
 import 'package:brain_crown/drawing/coach.dart';
 import 'package:brain_crown/flow/classic_game.dart';
 import 'package:brain_crown/screens/classic/exercise_words.dart';
+import 'package:brain_crown/screens/wording.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:brain_crown/widgets/buttons.dart';
 import 'package:brain_crown/widgets/motion.dart';
@@ -218,7 +219,7 @@ class _ScorePageState extends ConsumerState<ScorePage>
                 spacing: 4,
                 children: [
                   Text(
-                    _praise,
+                    calling(ref.read(progressProvider).name, _praise),
                     textAlign: TextAlign.center,
                     style: text.headlineSmall!.copyWith(
                       color: Palette.background,

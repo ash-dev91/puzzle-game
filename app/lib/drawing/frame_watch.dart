@@ -47,11 +47,6 @@ class FrameWatch {
     _gaps.add(gap);
   }
 
-  /// Frames a second, or null without a measurement.
-  double? get speed => _gaps.isEmpty
-      ? null
-      : 1e6 * _gaps.length / _gaps.reduce((sum, gap) => sum + gap);
-
   /// The part of the frames that came later than [limit] after the one
   /// before.
   double lateShare(Duration limit) => _gaps.isEmpty

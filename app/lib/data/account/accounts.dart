@@ -4,10 +4,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// Who is signed in.
 @immutable
 class Account {
-  const new({required this.id, required this.email});
+  const new({required this.id, required this.email, this.name});
 
   final String id;
   final String email;
+
+  /// The given name, known only right after signing in.
+  final String? name;
 }
 
 /// Why something with an account didn't work.

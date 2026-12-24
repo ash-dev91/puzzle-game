@@ -7,6 +7,7 @@ import 'package:brain_crown/drawing/coach.dart';
 import 'package:brain_crown/screens/classic/exercise_words.dart';
 import 'package:brain_crown/screens/classic/rating_card.dart';
 import 'package:brain_crown/screens/dates.dart';
+import 'package:brain_crown/screens/wording.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:brain_crown/widgets/buttons.dart';
 import 'package:brain_crown/widgets/motion.dart';
@@ -230,6 +231,13 @@ class _BrainPageState extends ConsumerState<BrainPage>
               child: Column(
                 spacing: 4,
                 children: [
+                  if (ref.watch(progressProvider.select((one) => one.name))
+                      case final name? when strongest != null)
+                    OneLine(
+                      calling(name, 'Well done!'),
+                      alignment: Alignment.center,
+                      style: text.titleMedium!.copyWith(color: Palette.ink),
+                    ),
                   Text(
                     strongest == null
                         ? 'No points this time'

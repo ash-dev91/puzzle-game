@@ -65,6 +65,7 @@ class TestRun {
 class Progress {
   const new({
     required this.areas,
+    this.name,
     this.bestPractice = const {},
     this.lastPractice = const {},
     this.results = const {},
@@ -82,6 +83,9 @@ class Progress {
   );
 
   final Map<Area, AreaProgress> areas;
+
+  /// What the professor calls the player, or null.
+  final String? name;
 
   /// Best practice points in each puzzle.
   final Map<Puzzle, double> bestPractice;
@@ -144,6 +148,7 @@ class Progress {
   TestRun? runOn(Day day) => run?.day == day ? run : null;
 
   Progress copyWith({
+    String? Function()? name,
     Map<Area, AreaProgress>? areas,
     Map<Puzzle, double>? bestPractice,
     Map<Area, Day>? lastPractice,
@@ -155,6 +160,7 @@ class Progress {
     TestRun? Function()? run,
     ClassicProgress? classic,
   }) => Progress(
+    name: name == null ? this.name : name(),
     areas: areas ?? this.areas,
     bestPractice: bestPractice ?? this.bestPractice,
     lastPractice: lastPractice ?? this.lastPractice,

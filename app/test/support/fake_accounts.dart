@@ -19,12 +19,15 @@ class FakeCloud {
 
 /// One phone that uses the [cloud].
 class FakeAccounts implements Accounts {
-  new(this.cloud, {this.pick = 'ada@example.com'});
+  new(this.cloud, {this.pick = 'ada@example.com', this.name});
 
   final FakeCloud cloud;
 
   /// The Google account the player picks, or null if they close the page.
   String? pick;
+
+  /// The given name in the Google account.
+  final String? name;
 
   bool isOffline = false;
 
@@ -57,7 +60,7 @@ class FakeAccounts implements Accounts {
     _needInternet();
     final email = pick;
     if (email == null) return null;
-    _set(Account(id: cloud._idOf(email), email: email));
+    _set(Account(id: cloud._idOf(email), email: email, name: name));
     return _account;
   }
 

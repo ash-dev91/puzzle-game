@@ -14,6 +14,7 @@ abstract final class ProgressText {
   static const int version = 1;
 
   static String write(Progress progress) => jsonEncode({
+    'name': ?progress.name,
     'areas': {
       for (final MapEntry(key: area, value: one) in progress.areas.entries)
         area.key: {
@@ -90,6 +91,7 @@ abstract final class ProgressText {
     final areas = part('areas').cast<String, Map<String, dynamic>>();
     final streak = part('streak');
     return Progress(
+      name: all['name'] as String?,
       areas: {
         for (final area in Area.values)
           area: switch (areas[area.key]) {

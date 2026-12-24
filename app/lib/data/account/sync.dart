@@ -128,6 +128,11 @@ class SyncKeeper extends Notifier<SyncState> {
     } on AccountProblem {
       // The state has it.
     }
+    // A name that the player typed or once chose stays.
+    if (account.name case final name?
+        when ref.read(progressProvider).name == null) {
+      _keeper.rename(name);
+    }
     return true;
   });
 

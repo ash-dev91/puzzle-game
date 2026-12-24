@@ -12,6 +12,7 @@ import 'package:brain_crown/screens/daily_test_screen.dart';
 import 'package:brain_crown/screens/duel_screen.dart';
 import 'package:brain_crown/screens/home_screen.dart';
 import 'package:brain_crown/screens/medals_screen.dart';
+import 'package:brain_crown/screens/name_screen.dart';
 import 'package:brain_crown/screens/practice_screen.dart';
 import 'package:brain_crown/screens/practise_screen.dart';
 import 'package:brain_crown/screens/privacy_page.dart';
@@ -41,7 +42,7 @@ ChallengeCode? _friendOf(GoRouterState state) =>
 /// Whether the page at [address] is a game that is being played, or leads
 /// straight into one.
 bool isGame(Uri address) => switch (address.pathSegments) {
-  ['welcome' || 'test' || 'classic', ...] => true,
+  ['welcome', 'try'] || ['test' || 'classic', ...] => true,
   ['practise', _, 'practice' || 'trial', ...] => true,
   ['challenge', 'play', ...] => true,
   _ => false,
@@ -62,6 +63,10 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: 'try',
             builder: (context, state) => const WelcomeTryScreen(),
+          ),
+          GoRoute(
+            path: 'name',
+            builder: (context, state) => const NameScreen(),
           ),
         ],
       ),

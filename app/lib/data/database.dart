@@ -213,6 +213,7 @@ class AppDatabase extends _$AppDatabase {
   static const _lastReminder = 'last_reminder';
   static const _isWelcomed = 'welcomed';
   static const _sync = 'sync';
+  static const _name = 'name';
 
   @override
   int get schemaVersion => 4;
@@ -249,6 +250,7 @@ class AppDatabase extends _$AppDatabase {
     final savedStreak = await select(streakRows).getSingleOrNull();
     final values = await _loadValues();
     return Progress(
+      name: values[_name],
       areas: {
         for (final area in Area.values)
           area: switch (savedAreas[area]) {
@@ -526,6 +528,7 @@ class AppDatabase extends _$AppDatabase {
       await saveSwap(exercise, day);
     }
     await saveProgress(after);
+    await saveName(after.name);
     await saveSync(memory);
   });
 
@@ -576,8 +579,11 @@ class AppDatabase extends _$AppDatabase {
       if (table != savedValues) await delete(table).go();
     }
     await _saveValue(_quickRun, '0');
+    await saveName(null);
     await saveSync(null);
   });
+
+  Future<void> saveName(String? name) => _saveOrForget(_name, name);
 
   Future<SyncMemory?> loadSync() async => switch (await (select(
     savedValues,
@@ -586,9 +592,12 @@ class AppDatabase extends _$AppDatabase {
     final row => SyncMemory.parse(row.value),
   };
 
-  Future<void> saveSync(SyncMemory? memory) => memory == null
-      ? (delete(savedValues)..where((row) => row.name.equals(_sync))).go()
-      : _saveValue(_sync, '$memory');
+  Future<void> saveSync(SyncMemory? memory) =>
+      _saveOrForget(_sync, memory?.toString());
+
+  Future<void> _saveOrForget(String name, String? value) => value == null
+      ? (delete(savedValues)..where((row) => row.name.equals(name))).go()
+      : _saveValue(name, value);
 
   /// Saves areas, best points, streak and badges.
   Future<void> saveProgress(Progress progress) => transaction(() async {

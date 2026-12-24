@@ -1,5 +1,3 @@
-import 'package:brain_crown/data/account/accounts.dart';
-import 'package:brain_crown/data/providers.dart';
 import 'package:brain_crown/drawing/brain_view.dart';
 import 'package:brain_crown/flow/game.dart';
 import 'package:brain_crown/flow/welcome_game.dart';
@@ -87,27 +85,15 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
       },
       child: PageBody(
         children: [
-          Row(
-            children: [
-              // Players with a new phone want their brain back first.
-              if (ref.watch(accountsProvider) != null)
-                TextButton(
-                  onPressed: () =>
-                      _finishWelcome(context, ref, then: '/settings/account'),
-                  child: Text(
-                    'Sign in',
-                    style: text.bodyLarge!.copyWith(color: Palette.quietText),
-                  ),
-                ),
-              const Spacer(),
-              TextButton(
-                onPressed: () => _finishWelcome(context, ref),
-                child: Text(
-                  'Skip',
-                  style: text.bodyLarge!.copyWith(color: Palette.quietText),
-                ),
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton(
+              onPressed: () => context.go('/welcome/name'),
+              child: Text(
+                'Skip',
+                style: text.bodyLarge!.copyWith(color: Palette.quietText),
               ),
-            ],
+            ),
           ),
           const PageGap(),
           LightGlide(
@@ -184,14 +170,6 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
   }
 }
 
-void _finishWelcome(BuildContext context, WidgetRef ref, {String then = '/'}) {
-  final settings = ref.read(settingsProvider);
-  ref
-      .read(settingsProvider.notifier)
-      .change(settings.copyWith(isWelcomed: true));
-  context.go(then);
-}
-
 /// One easy question from each area.
 class WelcomeTryScreen extends ConsumerWidget {
   const new({super.key});
@@ -242,7 +220,7 @@ class _Ready extends ConsumerWidget {
         const PageGap(),
         BigButton(
           label: 'Go to my brain',
-          onPressed: () => _finishWelcome(context, ref),
+          onPressed: () => context.go('/welcome/name'),
         ),
       ],
     );

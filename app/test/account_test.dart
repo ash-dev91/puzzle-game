@@ -427,6 +427,53 @@ void main() {
     });
   });
 
+  group('the name', () {
+    String? nameOf(ProviderContainer phone) =>
+        phone.read(progressProvider).name;
+
+    test('is tidy and stays in the save file', () async {
+      final phone = await openPhone(FakeAccounts(FakeCloud()));
+      final keeper = phone.read(progressProvider.notifier)
+        ..rename('  Ada \n King ');
+      expect(nameOf(phone), 'Ada King');
+      expect((await reload(phone)).name, 'Ada King');
+      keeper.rename('a' * 50);
+      expect(nameOf(phone), hasLength(20));
+      keeper.rename(' ');
+      expect(nameOf(phone), isNull);
+      expect((await reload(phone)).name, isNull);
+    });
+
+    test('comes from Google, unless the player typed one', () async {
+      final cloud = FakeCloud();
+      final a = await signedIn(FakeAccounts(cloud, name: 'Ada'));
+      expect(nameOf(a), 'Ada');
+      final typed = await openPhone(FakeAccounts(FakeCloud(), name: 'Ada'));
+      typed.read(progressProvider.notifier).rename('Countess');
+      await typed.read(syncProvider.notifier).signIn();
+      expect(nameOf(typed), 'Countess');
+    });
+
+    test('that was changed follows the player to other phones', () async {
+      final cloud = FakeCloud();
+      final a = await signedIn(FakeAccounts(cloud, name: 'Ada'));
+      final b = await signedIn(FakeAccounts(cloud, name: 'Ada'));
+      a.read(progressProvider.notifier).rename('Countess');
+      await sync(a);
+      await sync(b);
+      expect(nameOf(b), 'Countess');
+      final c = await signedIn(FakeAccounts(cloud, name: 'Ada'));
+      expect(nameOf(c), 'Countess');
+    });
+
+    test('leaves the phone when the player signs out', () async {
+      final phone = await signedIn(FakeAccounts(FakeCloud(), name: 'Ada'));
+      await phone.read(syncProvider.notifier).signOut();
+      expect(nameOf(phone), isNull);
+      expect((await reload(phone)).name, isNull);
+    });
+  });
+
   test('the database gets only the fields that its rules allow', () async {
     final store = FakeFirebaseFirestore();
     final saves = FirestoreSaves(store);

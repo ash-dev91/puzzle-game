@@ -7,6 +7,7 @@ import 'package:brain_crown/data/settings.dart';
 import 'package:brain_crown/data/sounds.dart';
 import 'package:brain_engine/brain_engine.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart' show StringCharacters;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// The saved game, opened before the first screen shows.
@@ -256,6 +257,17 @@ class ProgressKeeper extends Notifier<Progress> {
     final result = TestResult.of(run.outcomes);
     state = state.copyWith(challenges: {...state.challenges, run.seed: result});
     unawaited(_database.saveChallenge(run.seed, result));
+  }
+
+  /// The most letters that a name can have.
+  static const int longestName = 20;
+
+  /// Calls the player [name] from now on. An empty name takes it away.
+  void rename(String name) {
+    final tidy = name.trim().replaceAll(RegExp(r'\s+'), ' ');
+    final short = '${tidy.characters.take(longestName)}'.trim();
+    state = state.copyWith(name: () => short.isEmpty ? null : short);
+    unawaited(_database.saveName(state.name));
   }
 
   /// Takes over the progress [after] coming together with an account.
