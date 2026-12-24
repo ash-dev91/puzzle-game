@@ -4,6 +4,8 @@ library;
 import 'dart:math';
 
 import 'package:brain_crown/app.dart';
+import 'package:brain_crown/data/account/accounts.dart';
+import 'package:brain_crown/data/account/sync.dart';
 import 'package:brain_crown/data/progress.dart';
 import 'package:brain_crown/data/providers.dart';
 import 'package:brain_crown/drawing/share_card.dart';
@@ -29,6 +31,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' hide Badge;
 import 'package:package_info_plus/package_info_plus.dart';
 
+import 'support/fake_accounts.dart';
 import 'support/game_tester.dart';
 import 'support/sample_player.dart';
 
@@ -131,6 +134,7 @@ void main() {
         bool isWelcomed = true,
         bool isTestBuild = false,
         Random? random,
+        Accounts? accounts,
       }) async {
         final database = memoryDatabase();
         addTearDown(database.close);
@@ -144,6 +148,7 @@ void main() {
           isWelcomed: isWelcomed,
           isTestBuild: isTestBuild,
           random: random,
+          accounts: accounts,
         );
         if (path != null) {
           app.read(routerProvider).go(path);
@@ -234,6 +239,36 @@ void main() {
         await tester.tap(find.text('Erase my data'));
         await settle(tester);
         await expectPicture('erase');
+      });
+
+      testWidgets('account', (tester) async {
+        final app = await open(
+          tester,
+          path: '/settings',
+          accounts: FakeAccounts(FakeCloud()),
+        );
+        await expectPicture('settings_account');
+        app.read(routerProvider).go('/settings/account');
+        await settle(tester);
+        await expectPicture('account_signed_out');
+        await app.read(syncProvider.notifier).signIn();
+        await settle(tester);
+        await expectPicture('account_signed_in');
+        await tester.ensureVisible(find.text('Delete account'));
+        await tester.tap(find.text('Delete account'));
+        await settle(tester);
+        await expectPicture('account_delete');
+        // The last change goes out.
+        await play(tester, const Duration(seconds: 6));
+      });
+
+      testWidgets('welcome with accounts', (tester) async {
+        await open(
+          tester,
+          isWelcomed: false,
+          accounts: FakeAccounts(FakeCloud()),
+        );
+        await expectPicture('welcome_account');
       });
 
       testWidgets('privacy policy', (tester) async {

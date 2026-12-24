@@ -1,8 +1,10 @@
+import 'package:brain_crown/data/account/sync_memory.dart';
 import 'package:brain_crown/data/progress.dart';
 import 'package:brain_crown/data/settings.dart';
 import 'package:brain_engine/brain_engine.dart';
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:path_provider/path_provider.dart';
 
 part 'database.g.dart';
@@ -210,6 +212,7 @@ class AppDatabase extends _$AppDatabase {
   static const _reminder = 'reminder';
   static const _lastReminder = 'last_reminder';
   static const _isWelcomed = 'welcomed';
+  static const _sync = 'sync';
 
   @override
   int get schemaVersion => 4;
@@ -416,18 +419,22 @@ class AppDatabase extends _$AppDatabase {
   /// Saves the scores of a finished daily test and all progress.
   Future<void> saveResult(Day day, TestResult result, Progress progress) =>
       transaction(() async {
-        for (final area in Area.values) {
-          await into(dailyScores).insertOnConflictUpdate(
-            DailyScoresCompanion.insert(
-              day: day,
-              area: area,
-              score: result.scores[area]!,
-              usedMs: result.usedMs[area]!,
-            ),
-          );
-        }
+        await _saveScores(day, result);
         await saveProgress(progress);
       });
+
+  Future<void> _saveScores(Day day, TestResult result) async {
+    for (final area in Area.values) {
+      await into(dailyScores).insertOnConflictUpdate(
+        DailyScoresCompanion.insert(
+          day: day,
+          area: area,
+          score: result.scores[area]!,
+          usedMs: result.usedMs[area]!,
+        ),
+      );
+    }
+  }
 
   /// Saves the scores of a finished challenge test.
   Future<void> saveChallenge(TestSeed seed, TestResult result) =>
@@ -452,20 +459,24 @@ class AppDatabase extends _$AppDatabase {
     required bool ofDay,
     required Progress progress,
   }) => transaction(() async {
-    await into(classicRoundRows).insert(
-      ClassicRoundRowsCompanion.insert(
-        day: day,
-        ofDay: ofDay,
-        exercise: round.exercise.key,
-        level: round.level,
-        score: round.score,
-        rightCount: round.rightCount,
-        wrongCount: round.wrongCount,
-      ),
-    );
+    await into(classicRoundRows).insert(_roundRow(round, day, ofDay: ofDay));
     await saveClassicLevels(progress.classic);
     if (ofDay) await saveProgress(progress);
   });
+
+  static ClassicRoundRowsCompanion _roundRow(
+    RoundResult round,
+    Day day, {
+    required bool ofDay,
+  }) => ClassicRoundRowsCompanion.insert(
+    day: day,
+    ofDay: ofDay,
+    exercise: round.exercise.key,
+    level: round.level,
+    score: round.score,
+    rightCount: round.rightCount,
+    wrongCount: round.wrongCount,
+  );
 
   /// Saves which level the player chose for each Classic exercise.
   Future<void> saveClassicLevels(ClassicProgress classic) =>
@@ -494,6 +505,90 @@ class AppDatabase extends _$AppDatabase {
       await delete(table).go();
     }
   });
+
+  /// Replaces the progress [before] with [after], which came together with the
+  /// progress of an account.
+  Future<void> saveMerged({
+    required Progress before,
+    required Progress after,
+    required SyncMemory memory,
+  }) => transaction(() async {
+    for (final MapEntry(key: day, value: result) in after.results.entries) {
+      if (result != before.results[day]) await _saveScores(day, result);
+    }
+    for (final MapEntry(key: seed, value: result) in after.challenges.entries) {
+      if (result != before.challenges[seed]) await saveChallenge(seed, result);
+    }
+    await _saveMergedRounds(before.classic, after.classic);
+    await saveClassicLevels(after.classic);
+    for (final MapEntry(key: day, value: exercise)
+        in after.classic.swaps.entries) {
+      await saveSwap(exercise, day);
+    }
+    await saveProgress(after);
+    await saveSync(memory);
+  });
+
+  Future<void> _saveMergedRounds(
+    ClassicProgress before,
+    ClassicProgress after,
+  ) async {
+    List<Object> facts(List<RoundResult> rounds) => [
+      for (final round in rounds) ...[
+        round.exercise,
+        round.level,
+        round.score,
+        round.rightCount,
+        round.wrongCount,
+      ],
+    ];
+    for (final MapEntry(key: day, value: rounds) in after.days.entries) {
+      if (listEquals(facts(before.roundsOn(day)), facts(rounds))) continue;
+      await (delete(classicRoundRows)
+            ..where((row) => row.day.equalsValue(day) & row.ofDay.equals(true)))
+          .go();
+      for (final round in rounds) {
+        await into(classicRoundRows).insert(_roundRow(round, day, ofDay: true));
+      }
+    }
+    // The rounds that won the most points may be on another phone, or not
+    // count for their day any more. A round without answers stands for them.
+    final saved = (await _loadClassic()).best;
+    for (final MapEntry(key: (exercise, level), value: score)
+        in after.best.entries) {
+      if (score <= (saved[(exercise, level)] ?? -1)) continue;
+      final round = RoundResult(
+        exercise: exercise,
+        level: level,
+        score: score,
+        rightCount: 0,
+        wrongCount: 0,
+      );
+      await into(classicRoundRows)
+          .insert(_roundRow(round, const Day.fromNumber(0), ofDay: false));
+    }
+  }
+
+  /// Empties the progress and what is known about the account. The settings
+  /// stay.
+  Future<void> eraseProgress() => transaction(() async {
+    for (final table in allTables) {
+      if (table != savedValues) await delete(table).go();
+    }
+    await _saveValue(_quickRun, '0');
+    await saveSync(null);
+  });
+
+  Future<SyncMemory?> loadSync() async => switch (await (select(
+    savedValues,
+  )..where((row) => row.name.equals(_sync))).getSingleOrNull()) {
+    null => null,
+    final row => SyncMemory.parse(row.value),
+  };
+
+  Future<void> saveSync(SyncMemory? memory) => memory == null
+      ? (delete(savedValues)..where((row) => row.name.equals(_sync))).go()
+      : _saveValue(_sync, '$memory');
 
   /// Saves areas, best points, streak and badges.
   Future<void> saveProgress(Progress progress) => transaction(() async {

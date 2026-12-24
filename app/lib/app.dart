@@ -1,5 +1,7 @@
+import 'package:brain_crown/data/account/accounts.dart';
 import 'package:brain_crown/data/providers.dart';
 import 'package:brain_crown/name.dart';
+import 'package:brain_crown/screens/account_screen.dart';
 import 'package:brain_crown/screens/area_screen.dart';
 import 'package:brain_crown/screens/calendar_screen.dart';
 import 'package:brain_crown/screens/challenge_screen.dart';
@@ -35,6 +37,15 @@ Exercise? _exerciseOf(GoRouterState state) =>
 
 ChallengeCode? _friendOf(GoRouterState state) =>
     ChallengeCode.tryParse(state.uri.queryParameters['friend'] ?? '');
+
+/// Whether the page at [address] is a game that is being played, or leads
+/// straight into one.
+bool isGame(Uri address) => switch (address.pathSegments) {
+  ['welcome' || 'test' || 'classic', ...] => true,
+  ['practise', _, 'practice' || 'trial', ...] => true,
+  ['challenge', 'play', ...] => true,
+  _ => false,
+};
 
 final routerProvider = Provider<GoRouter>((ref) {
   final router = GoRouter(
@@ -195,6 +206,12 @@ final routerProvider = Provider<GoRouter>((ref) {
             path: 'settings',
             builder: (context, state) => const SettingsScreen(),
             routes: [
+              GoRoute(
+                path: 'account',
+                redirect: (context, state) =>
+                    ref.read(accountsProvider) == null ? '/settings' : null,
+                builder: (context, state) => const AccountScreen(),
+              ),
               GoRoute(
                 path: 'privacy',
                 builder: (context, state) => const PrivacyPage(),

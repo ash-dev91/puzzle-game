@@ -1,3 +1,5 @@
+import 'package:brain_crown/data/account/accounts.dart';
+import 'package:brain_crown/data/account/sync.dart';
 import 'package:brain_crown/data/providers.dart';
 import 'package:brain_crown/data/reminders.dart';
 import 'package:brain_crown/data/sharing.dart';
@@ -5,10 +7,10 @@ import 'package:brain_crown/data/version.dart';
 import 'package:brain_crown/drawing/brain_view.dart';
 import 'package:brain_crown/drawing/frame_watch.dart';
 import 'package:brain_crown/name.dart';
+import 'package:brain_crown/screens/account_screen.dart';
 import 'package:brain_crown/screens/dates.dart';
 import 'package:brain_crown/theme.dart';
-import 'package:brain_crown/widgets/buttons.dart';
-import 'package:brain_crown/widgets/one_line.dart';
+import 'package:brain_crown/widgets/ask_if_sure.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -57,13 +59,24 @@ class SettingsScreen extends ConsumerWidget {
   }
 
   Future<void> _erase(BuildContext context, WidgetRef ref) async {
-    final isSure = await showDialog<bool>(
-      context: context,
-      builder: (context) => const _EraseDialog(),
+    final hasAccount = ref.read(syncProvider).account != null;
+    final isSure = await askIfSure(
+      context,
+      title: 'Erase everything?',
+      warning:
+          'Your brain, streak, medals, badges and settings will be gone'
+          '${hasAccount ? ', here and in your account' : ''}. '
+          'This can’t be undone.',
+      no: 'Keep my data',
+      yes: 'Erase',
     );
-    if (!(isSure ?? false)) return;
-    await ref.read(progressProvider.notifier).eraseAll();
-    if (context.mounted) context.go('/welcome');
+    if (!isSure) return;
+    try {
+      await ref.read(syncProvider.notifier).eraseAll();
+      if (context.mounted) context.go('/welcome');
+    } on AccountProblem catch (problem) {
+      if (context.mounted) tellProblem(context, problem);
+    }
   }
 
   @override
@@ -72,6 +85,7 @@ class SettingsScreen extends ConsumerWidget {
     final settings = ref.watch(settingsProvider);
     final keeper = ref.read(settingsProvider.notifier);
     final reminder = settings.reminder;
+    final account = ref.watch(syncProvider.select((one) => one.account));
     return Scaffold(
       appBar: AppBar(
         title: Text('Settings', style: text.titleLarge),
@@ -123,6 +137,16 @@ class SettingsScreen extends ConsumerWidget {
                   onTap: () => _pickTime(context, ref, reminder),
                 ),
               const Divider(color: Palette.card, height: 32),
+              if (ref.watch(accountsProvider) != null)
+                ListTile(
+                  title: Text('Account', style: text.bodyLarge),
+                  subtitle: Text(
+                    account?.email ?? 'Sign in to keep your progress safe.',
+                    style: text.bodySmall!.copyWith(color: Palette.quietText),
+                  ),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => context.go('/settings/account'),
+                ),
               if (ref.watch(testBuildProvider)) ...[
                 ListTile(
                   title: Text('Send my results', style: text.bodyLarge),
@@ -155,7 +179,9 @@ class SettingsScreen extends ConsumerWidget {
                   style: text.bodyLarge!.copyWith(color: Palette.wrong),
                 ),
                 subtitle: Text(
-                  'Everything is saved only on this phone.',
+                  account == null
+                      ? 'Everything is saved only on this phone.'
+                      : 'On this phone and in your account.',
                   style: text.bodySmall!.copyWith(color: Palette.quietText),
                 ),
                 onTap: () => _erase(context, ref),
@@ -204,44 +230,6 @@ class _MotionSpeed extends ConsumerWidget {
       subtitle: Text(
         _describe(context, ref),
         style: text.bodySmall!.copyWith(color: Palette.quietText),
-      ),
-    );
-  }
-}
-
-class _EraseDialog extends StatelessWidget {
-  const new();
-
-  @override
-  Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    return Dialog(
-      backgroundColor: Palette.background,
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            OneLine('Erase everything?', style: text.titleLarge),
-            const SizedBox(height: 10),
-            Text(
-              'Your brain, streak, medals, badges and settings will be gone. '
-              'This can’t be undone.',
-              style: text.bodyMedium!.copyWith(color: Palette.quietText),
-            ),
-            const SizedBox(height: 20),
-            BigButton(
-              label: 'Keep my data',
-              onPressed: () => Navigator.pop(context, false),
-            ),
-            const SizedBox(height: 10),
-            BigButton.quiet(
-              label: 'Erase',
-              onPressed: () => Navigator.pop(context, true),
-            ),
-          ],
-        ),
       ),
     );
   }

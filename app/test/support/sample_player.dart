@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:brain_crown/data/database.dart';
 import 'package:brain_crown/data/progress.dart';
@@ -20,6 +21,15 @@ Future<void> loadFonts() async {
     }
     await loader.load();
   }
+  // The phone's own font, which the Google button uses.
+  final flutter = Platform.environment['FLUTTER_ROOT'];
+  final roboto = File(
+    '$flutter/bin/cache/artifacts/material_fonts/Roboto-Medium.ttf',
+  );
+  final bytes = roboto.readAsBytesSync();
+  await (FontLoader(
+    'Roboto',
+  )..addFont(Future.value(ByteData.sublistView(bytes)))).load();
 }
 
 /// A player who has played for ten days, up to [lastDay] (January 5, 2027 in

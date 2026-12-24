@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:brain_crown/data/account/sync_memory.dart';
 import 'package:brain_crown/data/database.dart';
 import 'package:brain_crown/data/progress.dart';
 import 'package:brain_crown/data/settings.dart';
@@ -255,6 +256,19 @@ class ProgressKeeper extends Notifier<Progress> {
     final result = TestResult.of(run.outcomes);
     state = state.copyWith(challenges: {...state.challenges, run.seed: result});
     unawaited(_database.saveChallenge(run.seed, result));
+  }
+
+  /// Takes over the progress [after] coming together with an account.
+  Future<void> takeOver(Progress after, SyncMemory memory) {
+    final before = state;
+    state = after;
+    return _database.saveMerged(before: before, after: after, memory: memory);
+  }
+
+  /// Starts as a new player, but keeps the settings.
+  Future<void> startAgain() async {
+    state = Progress.fresh();
+    await _database.eraseProgress();
   }
 
   /// Erases everything on this phone and starts as a new player.
