@@ -3,6 +3,17 @@
 The first number stays 0 until the game is in the stores. The second goes up
 with every stage or large change.
 
+## 0.10.0
+
+December 24, 2026.
+
+Accounts keep your progress safe, and the professor knows your name.
+
+- “Continue with Google” in Settings saves your progress and brings it to your other phones. The game still works without an account.
+- The professor calls you by your name. You choose it at the start or in Settings.
+- A turning circle shows when the game is busy, such as while you sign in.
+- Settings is shorter. The licences are now at the end of the privacy policy.
+
 ## 0.9.0
 
 December 24, 2026.
