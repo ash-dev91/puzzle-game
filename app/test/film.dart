@@ -154,6 +154,7 @@ void main() {
 
   for (final exercise in Exercise.values) {
     scene('classic_${exercise.key}', (tester, camera) async {
+      if (exercise.opensAt > 0) openAllExercises(camera.app);
       camera.app.read(routerProvider).go('/classic/exercises/${exercise.key}');
       await play(tester, const Duration(milliseconds: 900));
       await camera.roll(700);
@@ -170,6 +171,22 @@ void main() {
       }
     });
   }
+
+  scene('classic_unlocks', (tester, camera) async {
+    playClassicDays(camera.app, 4, score: 425);
+    final provider = classicGameProvider(null);
+    final game = camera.app.listen(provider.notifier, (_, _) {}).read()
+      ..start();
+    camera.app.read(routerProvider).go('/classic');
+    await play(tester, const Duration(milliseconds: 900));
+    for (final exercise in camera.app.read(provider).exercises) {
+      game.finish(classicRound(exercise, 30));
+    }
+    game.next();
+    await camera.roll(7500);
+    await tester.tap(find.text('See what you unlocked'));
+    await camera.roll(5000);
+  });
 
   scene('classic_end', (tester, camera) async {
     final provider = classicGameProvider(null);
