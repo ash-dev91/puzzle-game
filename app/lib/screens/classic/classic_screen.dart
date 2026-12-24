@@ -13,10 +13,12 @@ import 'package:brain_crown/screens/classic/score_page.dart';
 import 'package:brain_crown/screens/classic/swap_sheet.dart';
 import 'package:brain_crown/screens/classic/unlocked_page.dart';
 import 'package:brain_crown/screens/lesson_page.dart';
+import 'package:brain_crown/screens/wording.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:brain_crown/widgets/buttons.dart';
 import 'package:brain_crown/widgets/direction.dart';
 import 'package:brain_crown/widgets/motion.dart';
+import 'package:brain_crown/widgets/one_line.dart';
 import 'package:brain_crown/widgets/page_body.dart';
 import 'package:brain_crown/widgets/professor_says.dart';
 import 'package:brain_crown/widgets/quit_sheet.dart';
@@ -204,6 +206,12 @@ class ClassicStart extends ConsumerWidget {
                 say('Classic', 'الكلاسيكي'),
                 style: text.headlineMedium!.copyWith(color: Palette.ink),
               ),
+              if (ref.watch(progressProvider.select((one) => one.name))
+                  case final name?)
+                OneLine(
+                  calling(name, say('Ready?', 'مستعد؟')),
+                  style: text.titleMedium!.copyWith(color: Palette.ink),
+                ),
               Text(
                 say(
                   'Four rounds of 45 seconds, one for each part of your brain. '

@@ -12,6 +12,7 @@ import 'package:brain_crown/screens/dates.dart';
 import 'package:brain_crown/screens/wording.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:brain_crown/widgets/bar.dart';
+import 'package:brain_crown/widgets/busy.dart';
 import 'package:brain_crown/widgets/buttons.dart';
 import 'package:brain_crown/widgets/confetti.dart';
 import 'package:brain_crown/widgets/direction.dart';
@@ -274,12 +275,28 @@ class _ResultScreenState extends ConsumerState<ResultScreen>
   /// What the professor says.
   Widget _words(BuildContext context, Area? crown, Level level) {
     final text = Theme.of(context).textTheme;
+    final name = ref.watch(progressProvider.select((one) => one.name));
     return PaperCard(
       cornerSize: 14,
-      padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
+      // The line with the name must not push the buttons off the page.
+      padding: EdgeInsets.symmetric(
+        horizontal: 20,
+        vertical: name == null ? 18 : 10,
+      ),
       child: Column(
-        spacing: 4,
+        spacing: name == null ? 4 : 0,
         children: [
+          if (name != null)
+            OneLine(
+              calling(
+                name,
+                crown == null
+                    ? say('Good try!', 'محاولة جيدة!')
+                    : say('Well done!', 'أحسنت!'),
+              ),
+              alignment: Alignment.center,
+              style: text.titleMedium,
+            ),
           FittedBox(
             fit: BoxFit.scaleDown,
             child: Text(
@@ -375,17 +392,22 @@ class _Actions extends ConsumerWidget {
 
   Future<void> _sharePicture(WidgetRef ref) async {
     final today = ref.read(progressProvider.notifier).today;
-    final png = await drawShareCard(
-      result: result,
-      level: ref.read(progressProvider).level,
-      date: (seed.day ?? today).inFull,
-    );
-    await ref
-        .read(sharerProvider)
-        .sharePicture(
-          png,
-          text: say('My brain in $gameName', 'عقلي في $gameName'),
+    final sharer = ref.read(sharerProvider);
+    final level = ref.read(progressProvider).level;
+    final png = await ref
+        .read(busyProvider.notifier)
+        .during(
+          say('Drawing your picture…', 'نرسم صورتك…'),
+          () => drawShareCard(
+            result: result,
+            level: level,
+            date: (seed.day ?? today).inFull,
+          ),
         );
+    await sharer.sharePicture(
+      png,
+      text: say('My brain in $gameName', 'عقلي في $gameName'),
+    );
   }
 
   @override

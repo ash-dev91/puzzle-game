@@ -253,7 +253,7 @@ class _LevelUpState extends ConsumerState<LevelUp>
   }
 }
 
-class TrialFailed extends StatelessWidget {
+class TrialFailed extends ConsumerWidget {
   const new({
     required this.area,
     required this.trial,
@@ -266,7 +266,7 @@ class TrialFailed extends StatelessWidget {
   final List<bool> marks;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final text = Theme.of(context).textTheme;
     final rightCount = marks.where((right) => right).length;
     return PageBody(
@@ -282,7 +282,10 @@ class TrialFailed extends StatelessWidget {
         Center(child: AnswerDots(marks, colour: area.chalk, size: 40)),
         const SizedBox(height: 26),
         Text(
-          say('Not this time', 'ليس هذه المرة'),
+          calling(
+            ref.watch(progressProvider).name,
+            say('Not this time', 'ليس هذه المرة'),
+          ),
           textAlign: TextAlign.center,
           style: text.headlineLarge,
         ),

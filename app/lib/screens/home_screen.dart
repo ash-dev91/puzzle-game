@@ -183,12 +183,44 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               ),
             ),
             // Large words need more of his room.
-            SizedBox(width: growth > 1.1 ? 118 : 160, child: const Coach()),
+            SizedBox(
+              width: growth > 1.1 ? 118 : 160,
+              child: Column(
+                children: [
+                  if (progress.name case final name?) _Greeting(name),
+                  const Coach(),
+                ],
+              ),
+            ),
           ],
         ),
       ],
     );
   }
+}
+
+/// What the professor says above his head.
+class _Greeting extends StatelessWidget {
+  const new(this.name);
+
+  final String name;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    children: [
+      PaperCard(
+        hasCorners: false,
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+        child: OneLine(
+          calling(name, say('Hi!', 'مرحبًا!')),
+          alignment: Alignment.center,
+          style: Theme.of(context).textTheme.titleMedium!
+              .copyWith(color: Palette.ink),
+        ),
+      ),
+      const CustomPaint(size: Size(20, 14), painter: SpeechTail()),
+    ],
+  );
 }
 
 /// The brain, and what it has come to.

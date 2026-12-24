@@ -1,5 +1,6 @@
 import 'package:brain_crown/data/providers.dart';
 import 'package:brain_crown/language.dart';
+import 'package:brain_crown/name.dart';
 import 'package:brain_crown/widgets/simple_page.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -25,6 +26,15 @@ class PrivacyPage extends ConsumerWidget {
       if (ref.watch(_privacyProvider).value case final words?)
         // The first part is the title.
         for (final part in words.trim().split('\n\n').skip(1)) ..._draw(part),
+      // The fonts and packages in the game ask for this.
+      Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: TextButton(
+          onPressed: () =>
+              showLicensePage(context: context, applicationName: gameName),
+          child: _Paragraph(say('Licences', 'التراخيص')),
+        ),
+      ),
     ],
   );
 

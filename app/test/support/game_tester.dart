@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'dart:ui' show FragmentProgram;
 
 import 'package:brain_crown/app.dart';
+import 'package:brain_crown/data/account/accounts.dart';
 import 'package:brain_crown/data/database.dart';
 import 'package:brain_crown/data/providers.dart';
 import 'package:brain_crown/data/sharing.dart';
@@ -76,6 +77,7 @@ Future<ProviderContainer> openApp(
   bool isTestBuild = false,
   FragmentProgram? brainShader,
   Random? random,
+  Accounts? accounts,
 }) async {
   tester.view
     ..physicalSize = size
@@ -95,6 +97,7 @@ Future<ProviderContainer> openApp(
     database,
     clock: clock,
     brainShader: brainShader,
+    accounts: accounts,
     extraOverrides: [
       sharerProvider.overrideWithValue(sharer),
       testBuildProvider.overrideWithValue(isTestBuild),

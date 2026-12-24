@@ -4,6 +4,7 @@ library;
 import 'dart:math';
 
 import 'package:brain_crown/app.dart';
+import 'package:brain_crown/data/account/accounts.dart';
 import 'package:brain_crown/data/progress.dart';
 import 'package:brain_crown/data/providers.dart';
 import 'package:brain_crown/drawing/share_card.dart';
@@ -17,17 +18,20 @@ import 'package:brain_crown/screens/practice_screen.dart';
 import 'package:brain_crown/screens/puzzle/question_view.dart';
 import 'package:brain_crown/screens/trial_screen.dart';
 import 'package:brain_crown/screens/wording.dart';
+import 'package:brain_crown/widgets/google_button.dart';
 import 'package:brain_engine/brain_engine.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' hide Badge;
 
+import 'support/fake_accounts.dart';
 import 'support/game_tester.dart';
 import 'support/sample_player.dart';
 
 /// Words that stay in Latin letters: names, and the shape of a code.
 final _latinNames = RegExp(
-  '$gameName|English|Google|Apple|[A-Z0-9]{4}(-[A-Z0-9]{4})+',
+  '$gameName|English|Google|Apple|Firebase|firebase.google.com/support/privacy|'
+  r'\S+@\S+|[A-Z0-9]{4}(-[A-Z0-9]{4})+',
 );
 
 /// Fails when anything on the screen is still in English, both what players
@@ -145,6 +149,7 @@ void main() {
         Progress? progress,
         String? path,
         bool isWelcomed = true,
+        Accounts? accounts,
       }) async {
         final database = memoryDatabase();
         addTearDown(database.close);
@@ -158,6 +163,7 @@ void main() {
           isWelcomed: isWelcomed,
           language: Language.arabic,
           random: Random(12),
+          accounts: accounts,
         );
         if (path != null) app.read(routerProvider).go(path);
         await play(tester, const Duration(milliseconds: 1800));
@@ -222,6 +228,63 @@ void main() {
           await play(tester, const Duration(milliseconds: 1800));
           await look(tester, 'welcome_$page');
         }
+      });
+
+      testWidgets('account', (tester) async {
+        final accounts = FakeAccounts(FakeCloud());
+        final app = await open(
+          tester,
+          path: '/settings/account',
+          accounts: accounts,
+        );
+        await look(tester, 'account_signed_out');
+        accounts.delay = const Duration(seconds: 1);
+        await tester.ensureVisible(find.textContaining('Google').last);
+        await tester.tap(find.byType(GoogleButton));
+        await play(tester, const Duration(milliseconds: 600));
+        await look(tester, 'account_busy');
+        await play(tester, const Duration(seconds: 3));
+        await look(tester, 'account_signed_in');
+        for (final button in ['تسجيل الخروج', 'حذف الحساب']) {
+          await press(tester, button);
+          _expectArabic(tester);
+          Navigator.of(
+            tester.element(find.byType(Dialog)),
+            rootNavigator: true,
+          ).pop();
+          await play(tester, const Duration(milliseconds: 600));
+        }
+        app.read(routerProvider).go('/settings');
+        await play(tester, const Duration(seconds: 6));
+        await look(tester, 'settings_account');
+      });
+
+      testWidgets('the name of the player', (tester) async {
+        final app = await open(
+          tester,
+          isWelcomed: false,
+          path: '/welcome/name',
+          accounts: FakeAccounts(FakeCloud()),
+          progress: weekOfProgress(),
+        );
+        await look(tester, 'name_ask');
+        await tester.enterText(find.byType(TextField), 'آدم');
+        await tester.pump();
+        await press(tester, 'هذا أنا');
+        await play(tester, const Duration(milliseconds: 1800));
+        await look(tester, 'name_home');
+        for (final (screen, path) in const [
+          ('name_result', '/result/2027-01-05'),
+          ('name_classic', '/classic'),
+        ]) {
+          app.read(routerProvider).go(path);
+          await play(tester, const Duration(milliseconds: 1800));
+          await look(tester, screen);
+        }
+        app.read(routerProvider).go('/settings');
+        await play(tester, const Duration(milliseconds: 600));
+        await press(tester, 'اسمك');
+        await look(tester, 'name_change');
       });
 
       testWidgets('two brains after a challenge', (tester) async {

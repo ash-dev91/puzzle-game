@@ -1,0 +1,25 @@
+rules_version = '2';
+
+// Each player can open, change and delete only their own save.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /saves/{player} {
+      function isOwner() {
+        return request.auth != null && request.auth.uid == player;
+      }
+      function isSave(save) {
+        return save.keys().hasOnly(['id', 'version', 'progress', 'savedAt'])
+          && save.id is string && save.id.size() <= 64
+          && save.version is int
+          && save.progress is string && save.progress.size() <= 900000
+          && save.savedAt == request.time;
+      }
+
+      allow get, delete: if isOwner();
+      allow create: if isOwner() && isSave(request.resource.data);
+      // An older game must not write over the save of a newer one.
+      allow update: if isOwner() && isSave(request.resource.data)
+        && request.resource.data.version >= resource.data.version;
+    }
+  }
+}

@@ -40,6 +40,7 @@ void main() {
       await playQuestion(() => app.read(welcomeGameProvider));
     }
     await press(tester, 'Go to my brain');
+    await press(tester, 'Go on without a name');
 
     await press(tester, 'Start today’s test');
     await answerDaily(

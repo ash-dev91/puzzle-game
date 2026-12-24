@@ -240,6 +240,13 @@ class _BrainPageState extends ConsumerState<BrainPage>
               child: Column(
                 spacing: 4,
                 children: [
+                  if (ref.watch(progressProvider.select((one) => one.name))
+                      case final name? when strongest != null)
+                    OneLine(
+                      calling(name, say('Well done!', 'أحسنت!')),
+                      alignment: Alignment.center,
+                      style: text.titleMedium!.copyWith(color: Palette.ink),
+                    ),
                   Text(
                     strongest == null
                         ? say('No points this time', 'لا نقاط هذه المرة')
