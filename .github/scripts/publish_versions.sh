@@ -10,6 +10,11 @@ set -euo pipefail
 runs="repos/$GITHUB_REPOSITORY/actions/workflows/checks.yml/runs"
 runs+="?branch=$GITHUB_REF_NAME&per_page=100"
 
+# A stranger's copy of this repository can have a branch with the same name, and
+# its pull request a build of its own. Such a build must never be released.
+ours=".workflow_runs[] | select(.event != \"pull_request\""
+ours+=" and .head_repository.full_name == \"$GITHUB_REPOSITORY\")"
+
 # The text below the title of a version.
 notes_of() {
   awk -v title="## $1" '
@@ -28,9 +33,9 @@ for version in $(sed -n 's/^## //p' CHANGELOG.md | tac); do
   notes=$(notes_of "$version")
   build=$(sed -nE 's/^Builds? ([0-9]+ to )?([0-9]+),.*/\2/p' <<< "$notes")
   if [[ -n "$build" ]]; then
-    query=".workflow_runs[] | select(.run_number == $build)"
+    query="$ours | select(.run_number == $build)"
   else
-    query="[.workflow_runs[] | select(.conclusion == \"success\")][0]"
+    query="[$ours | select(.conclusion == \"success\")][0]"
   fi
   read -r run build commit < <(
     gh api "$runs" \

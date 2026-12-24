@@ -175,8 +175,8 @@ jobs:
         run: |
           mv emulator.log phone.tsv results/ || true
           sudo dmesg | tail -100 > results/computer.log
-          # If the virtual phone itself crashed, these files say where.
-          cp -r /tmp/android-*/emu-crash-*.db results/ || true
+          # Crash files of the virtual phone stay here, because everyone can read
+          # the report and they could hold the key.
           zip -qr "testers-$TESTER.zip" results
           gh release upload test-build "testers-$TESTER.zip" --clobber
         working-directory: tool

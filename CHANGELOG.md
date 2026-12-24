@@ -70,7 +70,7 @@ Eight AI testers and a robot played the whole game. These are the things they fo
 
 December 23, 2026.
 
-- "Play Classic" on the home page: a first day to try of a remake of Brain Champion.
+- "Play Classic" on the home page: a first day to try of our own take on old phone brain games.
 - Four rounds of 45 seconds: Highest ball, Lit windows, Quick sums and Spider web. All four are new to the game.
 - The questions get harder while you are right, and easier after a mistake.
 - The day ends with a brain in four parts that fill up with your points. Your strongest part lifts out.
