@@ -12,6 +12,7 @@ class TypedBoard extends StatefulWidget {
     required this.clock,
     required this.onAnswer,
     required this.picture,
+    this.keepsZeros = false,
     super.key,
   });
 
@@ -21,6 +22,9 @@ class TypedBoard extends StatefulWidget {
   final String answer;
   final RoundClock clock;
   final ValueChanged<bool> onAnswer;
+
+  /// Whether a zero at the start stays, as in a phone number.
+  final bool keepsZeros;
 
   /// Builds the picture with what is typed so far, and with whether that was
   /// right, which is null while the player can still answer.
@@ -55,6 +59,7 @@ class _TypedBoardState extends State<TypedBoard> {
     area: widget.task.exercise.area,
     typed: () => _typed,
     mostDigits: widget.answer.length,
+    keepsZeros: widget.keepsZeros,
     isOpen: widget.clock.phase == RoundPhase.answer && _wasRight == null,
     onTyped: _type,
     child: widget.picture(_typed, _wasRight),
@@ -71,12 +76,14 @@ class OverKeypad extends StatelessWidget {
     required this.onTyped,
     required this.child,
     this.mostDigits = 3,
+    this.keepsZeros = false,
     super.key,
   });
 
   final Area area;
   final ValueGetter<String> typed;
   final int mostDigits;
+  final bool keepsZeros;
   final bool isOpen;
   final ValueChanged<String> onTyped;
   final Widget child;
@@ -93,6 +100,7 @@ class OverKeypad extends StatelessWidget {
             area: area,
             typed: typed,
             mostDigits: mostDigits,
+            keepsZeros: keepsZeros,
             isOpen: isOpen,
             onTyped: onTyped,
           ),

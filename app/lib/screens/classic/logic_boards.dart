@@ -374,7 +374,8 @@ class _WeightsBoardState extends State<WeightsBoard> {
   }
 }
 
-/// The shape that is asked for, with its weight once that is known.
+/// The shape that is asked for. After the answer it has its weight, next to
+/// the weights that lead to it.
 class _Weight extends StatelessWidget {
   const new(this.task, {required this.isShown});
 
@@ -386,35 +387,61 @@ class _Weight extends StatelessWidget {
     final style = plainStyle(28, Palette.ink);
     return Semantics(
       label: isShown
-          ? 'One ${task.asked.name} weighs ${task.answer}'
+          ? [
+              for (final MapEntry(key: shape, value: weight)
+                  in task.weights.entries)
+                'One ${shape.name} weighs $weight',
+            ].join(', ')
           : 'How much does one ${task.asked.name} weigh?',
       excludeSemantics: true,
       child: PaperCard(
         hasCorners: false,
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 5),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          spacing: 12,
-          children: [
-            ShapeIcon(
-              task.asked,
-              size: 46,
-              colour: task.asked.colour,
-              hasEdge: true,
+        child: SizedBox(
+          width: double.infinity,
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: 12,
+              children: [
+                if (isShown)
+                  for (final MapEntry(key: shape, value: weight)
+                      in task.weights.entries)
+                    if (shape != task.asked) ...[
+                      ShapeIcon(
+                        shape,
+                        size: 34,
+                        colour: shape.colour,
+                        hasEdge: true,
+                      ),
+                      Text(
+                        '= $weight',
+                        style: plainStyle(20, Palette.quietInk),
+                      ),
+                      const SizedBox(width: 4),
+                    ],
+                ShapeIcon(
+                  task.asked,
+                  size: 46,
+                  colour: task.asked.colour,
+                  hasEdge: true,
+                ),
+                Text('=', style: style),
+                Pop(
+                  trigger: isShown ? true : null,
+                  size: 0.3,
+                  child: Text(isShown ? '${task.answer}' : '?', style: style),
+                ),
+                ShapeIcon(
+                  Shape.square,
+                  size: 40,
+                  colour: Shape.square.colour,
+                  hasEdge: true,
+                ),
+              ],
             ),
-            Text('=', style: style),
-            Pop(
-              trigger: isShown ? true : null,
-              size: 0.3,
-              child: Text(isShown ? '${task.answer}' : '?', style: style),
-            ),
-            ShapeIcon(
-              Shape.square,
-              size: 40,
-              colour: Shape.square.colour,
-              hasEdge: true,
-            ),
-          ],
+          ),
         ),
       ),
     );

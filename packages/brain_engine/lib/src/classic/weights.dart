@@ -95,6 +95,29 @@ class WeightsTask extends ClassicTask {
   /// Its weight in squares, from 1 to 12.
   final int answer;
 
+  /// The weight of every shape on the scales, with the asked one at the end.
+  Map<Shape, int> get weights {
+    final others = {
+      for (final one in scales) ...[...one.left.shapes, ...one.right.shapes],
+    }..remove(asked);
+    Map<Shape, int>? fill(Map<Shape, int> known, List<Shape> open) {
+      if (open.isEmpty) {
+        final all = {...known, asked: answer};
+        final isLevel = scales.every(
+          (one) => one.left.weight(all) == one.right.weight(all),
+        );
+        return isLevel ? all : null;
+      }
+      for (var weight = 1; weight <= 12; weight++) {
+        final all = fill({...known, open.first: weight}, open.sublist(1));
+        if (all != null) return all;
+      }
+      return null;
+    }
+
+    return fill(const {}, [...others])!;
+  }
+
   @override
   Exercise get exercise => Exercise.weights;
 

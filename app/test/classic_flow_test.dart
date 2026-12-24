@@ -5,6 +5,7 @@ import 'package:brain_crown/data/database.dart';
 import 'package:brain_crown/data/progress.dart';
 import 'package:brain_crown/data/providers.dart';
 import 'package:brain_crown/drawing/classic/medal_view.dart';
+import 'package:brain_crown/drawing/classic/phone_view.dart';
 import 'package:brain_crown/drawing/classic/slider_view.dart';
 import 'package:brain_crown/flow/classic_game.dart';
 import 'package:brain_crown/screens/classic/classic_board.dart';
@@ -198,6 +199,13 @@ void main() {
     await play(tester, const Duration(seconds: 3));
     expect(find.text('Star count, Master'), findsOneWidget);
     expect(find.textContaining('160 more points for silver'), findsOneWidget);
+    // A worse round doesn't talk about medals that the player has.
+    await press(tester, 'Play again');
+    await press(tester, 'Go');
+    game.finish(result(Exercise.stars, score: 120, level: Level.master));
+    await play(tester, const Duration(seconds: 3));
+    expect(find.textContaining('Your best is 400'), findsOneWidget);
+    expect(find.textContaining('Silver takes 560 points'), findsOneWidget);
     await press(tester, 'All exercises');
     expect(find.text('Master, best 400'), findsOneWidget);
     await press(tester, 'Star count');
@@ -415,6 +423,22 @@ void main() {
       if (before != null) expect(tiles(), before);
     });
   }
+
+  testWidgets('a phone number may be typed with zeros first', (tester) async {
+    final app = await open(tester, newDatabase());
+    openAllExercises(app);
+    app.read(routerProvider).go('/classic/exercises/phone');
+    await play(tester, const Duration(milliseconds: 600));
+    await press(tester, 'Go');
+    await play(
+      tester,
+      Duration(milliseconds: classicTask(tester).showMs + 900),
+    );
+    for (final digit in ['0', '0', '5']) {
+      await tapSoon(tester, find.bySemanticsLabel(digit));
+    }
+    expect(tester.widget<PhoneView>(find.byType(PhoneView)).typed, '005');
+  });
 
   testWidgets('two fast digits both count', (tester) async {
     final app = await open(tester, newDatabase());

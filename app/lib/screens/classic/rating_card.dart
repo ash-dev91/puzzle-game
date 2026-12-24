@@ -16,6 +16,10 @@ class RatingCard extends ConsumerWidget {
   /// Leaves out what the next step opens.
   final bool isShort;
 
+  static const _howItGrows =
+      'Every finished day moves it a part of the way to the average of that '
+      'day. It never drops.';
+
   /// How many days the line shows at most.
   static const _mostDays = 30;
 
@@ -63,6 +67,7 @@ class RatingCard extends ConsumerWidget {
     final isLarge = MediaQuery.textScalerOf(context).scale(16) > 16 * 1.4;
     return MergeSemantics(
       child: InfoCard(
+        padding: EdgeInsets.all(isShort ? 12 : 16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: 10,
@@ -83,13 +88,12 @@ class RatingCard extends ConsumerWidget {
             if (!isShort)
               Text(
                 [
-                  if (ratings.isEmpty)
-                    'It grows on every day with four finished rounds.',
+                  _howItGrows,
                   if (next == null)
                     'All exercises are open. Higher levels still lift it.'
                   else
                     'Four new exercises open at $next.',
-                ].join(' '),
+                ].join('\n'),
                 style: quiet,
               ),
           ],

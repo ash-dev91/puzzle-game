@@ -10,6 +10,7 @@ import 'package:brain_crown/screens/dates.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:brain_crown/widgets/buttons.dart';
 import 'package:brain_crown/widgets/motion.dart';
+import 'package:brain_crown/widgets/one_line.dart';
 import 'package:brain_crown/widgets/page_body.dart';
 import 'package:brain_crown/widgets/professor_says.dart';
 import 'package:brain_engine/brain_engine.dart';
@@ -53,10 +54,8 @@ class _BrainPageState extends ConsumerState<BrainPage>
   static const _newDays = 3;
 
   static final String _whatPointsMean =
-      'A full part is 1,000 points. '
-      '${Level.junior.title} gives up to ${Level.junior.mostPoints}, '
-      '${Level.master.title} ${Level.master.mostPoints} and '
-      '${Level.genius.title} ${withComma(Level.genius.mostPoints)}.';
+      'Each part holds ${withComma(ClassicBrain.fullPart)}.\n'
+      '${Level.junior.title} gives up to ${Level.junior.mostPoints}.';
 
   late final BrainShow _show = BrainShow(widget.brain);
   final ValueNotifier<double> _ms = ValueNotifier(0);
@@ -176,7 +175,7 @@ class _BrainPageState extends ConsumerState<BrainPage>
             textAlign: TextAlign.center,
             style: text.titleLarge!.copyWith(color: Palette.quietText),
           ),
-          const PageGap(least: 10),
+          const PageGap(least: 6),
           Entrance(
             duration: const Duration(milliseconds: 620),
             from: const Offset(0, 60),
@@ -223,7 +222,7 @@ class _BrainPageState extends ConsumerState<BrainPage>
           ),
           const SizedBox(height: 14),
           const _Names(),
-          const PageGap(least: 10),
+          const PageGap(least: 6),
           _afterShow(
             0,
             ProfessorSays(
@@ -241,9 +240,9 @@ class _BrainPageState extends ConsumerState<BrainPage>
                       height: 1.15,
                     ),
                   ),
-                  Text(
+                  OneLine(
                     '${withComma(brain.total)} of 4,000 points',
-                    textAlign: TextAlign.center,
+                    alignment: Alignment.center,
                     style: text.bodyMedium!.copyWith(
                       color: Palette.ink,
                       fontWeight: FontWeight.w500,
@@ -262,9 +261,9 @@ class _BrainPageState extends ConsumerState<BrainPage>
             ),
             pops: true,
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 10),
           _afterShow(180, RatingCard(day: day, isShort: true)),
-          const PageGap(least: 10),
+          const PageGap(least: 6),
         ],
       ),
     );

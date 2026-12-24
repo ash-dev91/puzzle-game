@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:brain_crown/data/providers.dart';
 import 'package:brain_crown/drawing/classic/four_part_brain.dart';
 import 'package:brain_crown/drawing/classic/medal_view.dart';
@@ -134,14 +136,19 @@ class _ScorePageState extends ConsumerState<ScorePage>
   String get _meaning {
     final RoundResult(:level, :score) = _round;
     final best = widget.state.news.bestBefore;
-    final next = level.medalAfter(score);
+    // The player keeps the medal of the best round.
+    final next = level.medalAfter(max(score, best));
     final total = ClassicBrain(widget.state.finished).total;
     return [
       if (score > best && best > 0) 'Your new best! Before it was $best.',
       if (score < best) 'Your best is $best.',
-      if (next == null) 'That is gold, the highest medal.',
-      if (next != null)
-        '${level.pointsFor(next) - score} more points for ${next.name}.',
+      switch (next) {
+        null when score < best => 'You have gold here.',
+        null => 'That is gold, the highest medal.',
+        _ when score < best =>
+          '${next.title} takes ${level.pointsFor(next)} points.',
+        _ => '${level.pointsFor(next) - score} more points for ${next.name}.',
+      },
       if (!widget.isSingle && widget.state.finished.length > 1)
         'You have ${withComma(total)} so far today.',
     ].join('\n');
@@ -179,7 +186,7 @@ class _ScorePageState extends ConsumerState<ScorePage>
       children: [
         const SizedBox(height: 8),
         if (!widget.isSingle) _RoundDots(state),
-        const PageGap(),
+        const PageGap(least: 12),
         Text(
           '${exercise.title}, ${_round.level.title}',
           textAlign: TextAlign.center,
@@ -235,10 +242,10 @@ class _ScorePageState extends ConsumerState<ScorePage>
             ),
           ),
         ),
-        const PageGap(),
+        const PageGap(least: 12),
         if (state.news.opened case final opened?) ...[
           _OpenedLevel(opened),
-          const PageGap(),
+          const PageGap(least: 12),
         ],
       ],
     );
@@ -272,8 +279,7 @@ class _OpenedLevel extends StatelessWidget {
               children: [
                 Text('${level.title} is open', style: text.titleMedium),
                 Text(
-                  'It is harder, and gives up to '
-                  '${withComma(level.mostPoints)} points.',
+                  'It gives up to ${withComma(level.mostPoints)} points.',
                   style: text.bodyMedium!.copyWith(color: Palette.quietText),
                 ),
               ],

@@ -383,9 +383,10 @@ void main() {
                 (one) => one.left.weight(weights) == one.right.weight(weights),
               ),
             )
-            .map((weights) => weights[task.asked])
-            .toSet();
-        expect(fits, {task.answer}, reason: '$task');
+            .toList();
+        expect(fits, [task.weights], reason: '$task');
+        expect(task.weights.keys.last, task.asked);
+        expect(task.weights.values.last, task.answer);
       }
     }
   });

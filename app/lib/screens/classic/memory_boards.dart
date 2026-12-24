@@ -253,6 +253,7 @@ class _PhoneBoardState extends ConsumerState<PhoneBoard> {
   Widget build(BuildContext context) => TypedBoard(
     task: widget.task,
     answer: widget.task.digits,
+    keepsZeros: true,
     clock: widget.clock,
     onAnswer: widget.onAnswer,
     picture: (typed, wasRight) => PhoneView(
