@@ -12,6 +12,11 @@ the progress in it.
 The account and its progress are deleted at once. The progress on your phone
 stays there until you choose **Erase my data** in Settings or remove the game.
 
+## Only the progress, not the account
+
+Open **Settings** and choose **Erase my data**. It empties the progress on your
+phone and in your account. The account stays.
+
 ## Without the game
 
 Write to the email address on the game’s page on Google Play, from the address of
