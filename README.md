@@ -109,8 +109,8 @@ online and follows them to another phone. The game works fully without that.
   of the game and are not secret.
 - Google sign-in works only in builds whose key has its SHA-1 fingerprint in the
   Firebase console. That includes the key that Google Play signs with.
-- `store/delete-account.md` is the page that Google Play links to for deleting an
-  account.
+- `store/delete-account.md` is the text of the page that Google Play links to for
+  deleting an account. See [Public pages](#public-pages).
 
 There are no accounts on iPhones yet. Apple also asks for "Sign in with Apple"
 there.
@@ -158,8 +158,12 @@ cd app && flutter test --update-goldens test/screens_test.dart
 
 ## Try it on an Android phone
 
-Every change builds an install file. Open the Releases page and download
-`brain-crown.apk` from "Newest test build". It needs Android 11 or newer.
+Every change that is merged builds an install file. Open the Releases page and
+download `brain-crown.apk` from "Newest test build". It needs Android 11 or newer.
+The repository is private, so only people with access to it can open that page.
+
+For an install file of another branch, start the "Checks" workflow by hand on it.
+Its file is kept for three days.
 
 The builds on the Releases page share a private key, so a new one installs over
 the last one and keeps your progress. GitHub has it in two secrets, under
@@ -192,9 +196,22 @@ Google Play gets `test`, and the shop gets `public`.
 Google Play signs the game again with its own key, so it can't install over a
 test build from the Releases page. Remove the test build first.
 
-`app/assets/privacy.md` is both the page in the game and the public
-[privacy policy](https://github.com/ash-dev91/puzzle-game/blob/HEAD/app/assets/privacy.md)
-that Google Play links to.
+## Public pages
+
+Google Play needs two pages that everybody can open without signing in:
+
+- the [privacy policy](https://ash-dev91.github.io/brain-crown/privacy/), from
+  `app/assets/privacy.md`, which is also the page in the game
+- the page for [deleting an
+  account](https://ash-dev91.github.io/brain-crown/delete-account/), from
+  `store/delete-account.md`
+
+They are in the public repository `ash-dev91/brain-crown`. After you change one of
+the texts, build the pages into a copy of it and push that:
+
+```sh
+python3 store/site/build.py ../brain-crown
+```
 
 ## Languages
 
