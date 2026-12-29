@@ -60,11 +60,12 @@ for version in $(sed -n 's/^## //p' CHANGELOG.md | tac); do
   gh run download "$run" --name brain-crown-android --dir "$folder"
   file="$folder/brain-crown-$version.apk"
   mv "$folder/brain-crown.apk" "$file"
+  .github/scripts/check_key.sh "$file"
   gh release create "v$version" "$file" \
     --target "$target" \
     --title "Brain Crown ${version%.0} (build $build)" \
     --notes "$notes
 
-For testing only. Needs Android 11 or newer. Installs over an older version and keeps your progress. Built from $commit."
+For testing only. Needs Android 11 or newer. Installs over an older version and keeps your progress, but versions up to 1.0.0 have another key, so remove those first. Built from $commit."
   echo "Published $version, build $build." | tee -a "$GITHUB_STEP_SUMMARY"
 done

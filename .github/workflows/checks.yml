@@ -50,6 +50,26 @@ jobs:
           distribution: temurin
           java-version: 21
           cache: gradle
+      # Players install only the builds of the default branch. Without this key,
+      # anyone could make a false update for them.
+      - name: Get the private key
+        if: github.ref_name == github.event.repository.default_branch
+        env:
+          KEY: ${{ secrets.TESTERS_KEY }}
+          PASSWORD: ${{ secrets.TESTERS_KEY_PASSWORD }}
+        run: |
+          if [ -z "$KEY" ] || [ -z "$PASSWORD" ]; then
+            echo "::error::Save the secrets TESTERS_KEY and TESTERS_KEY_PASSWORD, see README.md"
+            exit 1
+          fi
+          base64 --decode --ignore-garbage <<< "$KEY" > "$RUNNER_TEMP/testers.jks"
+          cat > app/android/key.properties <<END
+          storeFile=$RUNNER_TEMP/testers.jks
+          storePassword=$PASSWORD
+          keyAlias=testers
+          keyPassword=$PASSWORD
+          END
+          echo "ORG_GRADLE_PROJECT_signPrivately=true" >> "$GITHUB_ENV"
       - name: Build the install file
         run: >-
           flutter build apk --release
@@ -64,6 +84,9 @@ jobs:
           echo "The install file is $((size / 1000000)) MB." | tee -a "$GITHUB_STEP_SUMMARY"
           test "$size" -lt 40000000
           mv "$file" brain-crown.apk
+      - name: Check that its key is private
+        if: github.ref_name == github.event.repository.default_branch
+        run: .github/scripts/check_key.sh brain-crown.apk
       - uses: actions/upload-artifact@v7
         with:
           name: brain-crown-android
@@ -76,7 +99,8 @@ jobs:
           NOTES: >-
             Build ${{ github.run_number }} from ${{ github.sha }}. For testing
             only. Needs Android 11 or newer. A newer build installs over an
-            older one and keeps your progress.
+            older one and keeps your progress. Builds up to 1.0.0 have another
+            key, so remove those first.
         run: |
           gh release view test-build > /dev/null 2>&1 ||
             gh release create test-build --prerelease --target "$GITHUB_SHA" \

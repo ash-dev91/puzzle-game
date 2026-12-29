@@ -30,10 +30,26 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-Area _areaOf(GoRouterState state) =>
-    Area.fromKey(state.pathParameters['area']!);
+// Another app on the phone can open the game at any address. So each part of an
+// address is null here if it makes no sense, and its page then sends the player
+// to the page above it.
 
-Day _dayOf(GoRouterState state) => Day.parse(state.pathParameters['day']!);
+Area? _areaOf(GoRouterState state) => Area.values
+    .where((area) => area.key == state.pathParameters['area'])
+    .firstOrNull;
+
+Puzzle? _puzzleOf(GoRouterState state) => Puzzle.values
+    .where(
+      (puzzle) =>
+          puzzle.key == state.pathParameters['puzzle'] &&
+          puzzle.area == _areaOf(state),
+    )
+    .firstOrNull;
+
+Day? _dayOf(GoRouterState state) => Day.tryParse(state.pathParameters['day']!);
+
+TestSeed? _seedOf(GoRouterState state) =>
+    TestSeed.tryParse(state.pathParameters['seed']!);
 
 Exercise? _exerciseOf(GoRouterState state) =>
     Exercise.fromKey(state.pathParameters['exercise']!);
@@ -54,6 +70,7 @@ bool isGame(Uri address) => switch (address.pathSegments) {
 final routerProvider = Provider<GoRouter>((ref) {
   ref.watch(settingsProvider.select((settings) => settings.language));
   final router = GoRouter(
+    onException: (context, state, router) => router.go('/'),
     redirect: (context, state) {
       final isWelcomed = ref.read(settingsProvider).isWelcomed;
       final isWelcome = state.uri.path.startsWith('/welcome');
@@ -90,7 +107,7 @@ final routerProvider = Provider<GoRouter>((ref) {
                 ? null
                 : '/',
             builder: (context, state) =>
-                ResultScreen(seed: TestSeed.day(_dayOf(state))),
+                ResultScreen(seed: TestSeed.day(_dayOf(state)!)),
           ),
           GoRoute(
             path: 'practise',
@@ -98,24 +115,28 @@ final routerProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: ':area',
-                builder: (context, state) => AreaScreen(_areaOf(state)),
+                redirect: (context, state) =>
+                    _areaOf(state) == null ? '/practise' : null,
+                builder: (context, state) => AreaScreen(_areaOf(state)!),
                 routes: [
                   GoRoute(
                     path: 'practice/:puzzle',
-                    builder: (context, state) => PracticeScreen(
-                      Puzzle.fromKey(state.pathParameters['puzzle']!),
-                    ),
+                    redirect: (context, state) => _puzzleOf(state) == null
+                        ? '/practise/${_areaOf(state)!.key}'
+                        : null,
+                    builder: (context, state) =>
+                        PracticeScreen(_puzzleOf(state)!),
                   ),
                   GoRoute(
                     path: 'trial',
                     redirect: (context, state) {
-                      final area = _areaOf(state);
+                      final area = _areaOf(state)!;
                       final progress = ref.read(progressProvider);
                       return progress.areas[area]!.openTrial == null
                           ? '/practise/${area.key}'
                           : null;
                     },
-                    builder: (context, state) => TrialScreen(_areaOf(state)),
+                    builder: (context, state) => TrialScreen(_areaOf(state)!),
                   ),
                 ],
               ),
@@ -127,24 +148,26 @@ final routerProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: 'report/:day',
-                redirect: (context, state) =>
-                    WeeklyReport.of(
-                          ref.read(progressProvider).results,
-                          _dayOf(state),
-                        ) ==
-                        null
-                    ? '/calendar'
-                    : null,
-                builder: (context, state) => ReportScreen(_dayOf(state)),
+                redirect: (context, state) {
+                  final day = _dayOf(state);
+                  final results = ref.read(progressProvider).results;
+                  return day == null || WeeklyReport.of(results, day) == null
+                      ? '/calendar'
+                      : null;
+                },
+                builder: (context, state) => ReportScreen(_dayOf(state)!),
               ),
               GoRoute(
                 path: 'classic/:day',
-                redirect: (context, state) =>
-                    ref.read(progressProvider).classic.isFinished(_dayOf(state))
-                    ? null
-                    : '/calendar',
-                builder: (context, state) {
+                redirect: (context, state) {
                   final day = _dayOf(state);
+                  final classic = ref.read(progressProvider).classic;
+                  return day != null && classic.isFinished(day)
+                      ? null
+                      : '/calendar';
+                },
+                builder: (context, state) {
+                  final day = _dayOf(state)!;
                   final classic = ref.read(progressProvider).classic;
                   return BrainPage(
                     brain: ClassicBrain(classic.roundsOn(day)),
@@ -165,8 +188,10 @@ final routerProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: 'play/:seed',
+                redirect: (context, state) =>
+                    _seedOf(state) == null ? '/challenge' : null,
                 builder: (context, state) => ChallengePlayScreen(
-                  seed: TestSeed.parse(state.pathParameters['seed']!),
+                  seed: _seedOf(state)!,
                   friend: _friendOf(state),
                 ),
               ),

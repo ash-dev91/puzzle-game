@@ -23,6 +23,15 @@ class Day implements Comparable<Day> {
     return Day(year, month, day);
   }
 
+  static final _date = RegExp(r'^\d{4}-\d{2}-\d{2}$');
+
+  /// Reads a date as [Day.parse] does, or gives null if there is no such day.
+  static Day? tryParse(String text) {
+    if (!_date.hasMatch(text)) return null;
+    final day = Day.parse(text);
+    return '$day' == text ? day : null;
+  }
+
   /// Days since January 1, 1970.
   final int number;
 

@@ -35,6 +35,25 @@ void main() {
     }
   });
 
+  test('reads only days and tests that exist', () {
+    for (final good in ['2027-01-05', '2028-02-29', 'challenge-0']) {
+      expect('${TestSeed.tryParse(good)}', good);
+    }
+    for (final bad in [
+      '',
+      '2027-1-5',
+      '2027-02-29',
+      '2027-13-01',
+      '99999999999-01-01',
+      'challenge-',
+      'challenge-x',
+      'challenge--1',
+      'challenge-${TestSeed.numberCount}',
+    ]) {
+      expect(TestSeed.tryParse(bad), isNull, reason: bad);
+    }
+  });
+
   test('a code is short, and stays the same in every version', () {
     expect('$example', hasLength(14));
     expect('$example', matches(RegExp(r'^\w{4}-\w{4}-\w{4}$')));

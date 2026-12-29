@@ -49,6 +49,19 @@ class TestSeed {
 
   const new _(this.day, this.number);
 
+  /// Reads a seed as [TestSeed.parse] does, or gives null if there is no such
+  /// test.
+  static TestSeed? tryParse(String text) {
+    if (text.startsWith(_challenge)) {
+      final number = int.tryParse(text.substring(_challenge.length));
+      return number != null && number >= 0 && number < numberCount
+          ? TestSeed.random(number)
+          : null;
+    }
+    final day = Day.tryParse(text);
+    return day == null ? null : TestSeed.day(day);
+  }
+
   static const _challenge = 'challenge-';
   static final Day _firstDay = Day(2020, 1, 1);
 

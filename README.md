@@ -161,9 +161,23 @@ cd app && flutter test --update-goldens test/screens_test.dart
 Every change builds an install file. Open the Releases page and download
 `brain-crown.apk` from "Newest test build". It needs Android 11 or newer.
 
-Test builds share the key in `app/android/app/testing.keystore`, so a new one
-installs over the last one and keeps your progress. This key is public to anyone
-with the code. Google Play has a separate, private key.
+The builds on the Releases page share a private key, so a new one installs over
+the last one and keeps your progress. GitHub has it in two secrets, under
+Settings > Secrets and variables > Actions:
+
+- `TESTERS_KEY` is the key file as text: `base64 -w0 testers.jks`. The key in it
+  is called `testers`.
+- `TESTERS_KEY_PASSWORD` is its password.
+
+Without them, the checks of the default branch fail and nothing is published.
+Keep a copy of both somewhere safe. With another key, every tester would have to
+remove the game first. Google sign-in needs the SHA-1 fingerprint of this key in
+the Firebase console.
+
+Builds of other branches, and the ones you make yourself, use the key in
+`app/android/app/testing.keystore`. It is public to anyone with the code, so
+never give such a build to players. Versions up to 1.0.0 on the Releases page
+still have it. Google Play has a separate, private key.
 
 ## Build the file for Google Play
 
