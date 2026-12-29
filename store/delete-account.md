@@ -31,4 +31,4 @@ account and its progress within 30 days and tell you when it is done.
 We keep nothing. Google, which runs the sign-in for us, removes the last copies of
 the sign-in data within 180 days.
 
-The [privacy policy](../app/assets/privacy.md) says more.
+The [privacy policy](https://ash-dev91.github.io/brain-crown/privacy/) says more.
