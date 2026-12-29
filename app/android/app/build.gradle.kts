@@ -6,9 +6,10 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
-// Only the file for Google Play has the private key, see
-// app/tool/build_for_play.sh.
-val signForPlay = providers.gradleProperty("signForPlay").isPresent
+// Every file that leaves for players needs a private key: the one for Google
+// Play, see app/tool/build_for_play.sh, and the one for the Releases page, see
+// .github/workflows/checks.yml. Both name their key in key.properties.
+val signPrivately = providers.gradleProperty("signPrivately").isPresent
 
 android {
     namespace = "com.braincrown.brain_crown"
@@ -35,17 +36,17 @@ android {
     }
 
     signingConfigs {
-        // Not a secret. One shared key lets each test build install over the
-        // last one and keep its progress. The Google Play key must never be in
-        // the repository.
+        // Not a secret, so anyone can sign with it. Only for builds that stay
+        // with a developer or on a virtual phone. A private key must never be
+        // in the repository.
         create("testing") {
             storeFile = file("testing.keystore")
             storePassword = "android"
             keyAlias = "testing"
             keyPassword = "android"
         }
-        if (signForPlay) {
-            create("play") {
+        if (signPrivately) {
+            create("private") {
                 val key = Properties()
                 rootProject.file("key.properties").inputStream().use(key::load)
                 storeFile = file(key.getProperty("storeFile"))
@@ -62,7 +63,7 @@ android {
         }
         release {
             signingConfig =
-                signingConfigs.getByName(if (signForPlay) "play" else "testing")
+                signingConfigs.getByName(if (signPrivately) "private" else "testing")
         }
     }
 

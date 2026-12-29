@@ -24,6 +24,6 @@ esac
 version=$(sed -n 's/^version: \([0-9.]*\).*/\1/p' pubspec.yaml)
 build=$(echo "$version" | awk -F. '{ print $1 * 10000 + $2 * 100 + $3 }')
 
-ORG_GRADLE_PROJECT_signForPlay=true flutter build appbundle --release \
+ORG_GRADLE_PROJECT_signPrivately=true flutter build appbundle --release \
   --dart-define "TEST_BUILD=$is_test" --build-number "$build"
 echo "Version $version, build $build, is ready to upload."

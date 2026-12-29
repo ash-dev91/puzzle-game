@@ -13,5 +13,5 @@ key.properties
 **/*.keystore
 **/*.jks
 
-# Only signs test builds, see app/build.gradle.kts.
+# Not a secret, see app/build.gradle.kts.
 !/app/testing.keystore
