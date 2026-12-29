@@ -3,6 +3,16 @@
 1.0 is the first version for Google Play. The second number goes up with every
 large change, and the third with every small one.
 
+## 1.1.0
+
+December 29, 2026.
+
+The game vibrates again.
+
+- Taps and answers can be felt even when the phone's own touch vibration is off, on Android 13 and newer. On Android 11 and 12, the phone's setting still counts.
+- A right answer is two quick vibrations, and a wrong one is one long one. They are longer on phones with a simple motor.
+- Turning on “Vibration” in Settings lets you feel it at once.
+
 ## 1.0.0
 
 December 24, 2026.

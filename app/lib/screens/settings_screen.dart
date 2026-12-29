@@ -147,8 +147,11 @@ class SettingsScreen extends ConsumerWidget {
               _Choice(
                 title: say('Vibration', 'الاهتزاز'),
                 value: settings.vibration,
-                onChanged: (on) =>
-                    keeper.change(settings.copyWith(vibration: on)),
+                onChanged: (on) {
+                  keeper.change(settings.copyWith(vibration: on));
+                  // Lets the player feel it at once. Off, it stays silent.
+                  if (on) ref.read(feedbackProvider).tap();
+                },
               ),
               _Choice(
                 title: say('Less motion', 'حركة أقل'),
