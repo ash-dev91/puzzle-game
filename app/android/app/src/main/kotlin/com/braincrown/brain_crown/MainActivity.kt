@@ -2,11 +2,26 @@ package com.braincrown.brain_crown
 
 import android.os.Bundle
 import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         askForFastestScreen()
+    }
+
+    override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
+        super.configureFlutterEngine(flutterEngine)
+        val vibration = Vibration(this)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "brain_crown/vibration")
+            .setMethodCallHandler { call, result ->
+                if (vibration.start(call.method)) {
+                    result.success(null)
+                } else {
+                    result.notImplemented()
+                }
+            }
     }
 
     // The player may have changed the screen's speed in the phone's settings.

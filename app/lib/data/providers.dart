@@ -5,9 +5,9 @@ import 'package:brain_crown/data/database.dart';
 import 'package:brain_crown/data/progress.dart';
 import 'package:brain_crown/data/settings.dart';
 import 'package:brain_crown/data/sounds.dart';
+import 'package:brain_crown/data/vibration.dart';
 import 'package:brain_crown/language.dart';
 import 'package:brain_engine/brain_engine.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart' show StringCharacters;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -339,45 +339,45 @@ class Feedback {
     if (_settings.sound) _ref.read(soundPlayerProvider)?.play(sound);
   }
 
-  void _vibrate(Future<void> Function() pattern) {
-    if (_settings.vibration) unawaited(pattern());
+  void _vibrate(Vibration vibration) {
+    if (_settings.vibration) unawaited(vibration.start());
   }
 
   void tap() {
     play(Sound.tap);
-    _vibrate(HapticFeedback.selectionClick);
+    _vibrate(Vibration.tap);
   }
 
   /// A tap on a shape, which plays the note of that shape.
   void shapeTap(Shape shape) {
     play(Sound.ofShape(shape));
-    _vibrate(HapticFeedback.selectionClick);
+    _vibrate(Vibration.tap);
   }
 
   /// Something heavy that lands.
   void thud() {
     play(Sound.thud);
-    _vibrate(HapticFeedback.mediumImpact);
+    _vibrate(Vibration.thud);
   }
 
   void right() {
     play(Sound.right);
-    _vibrate(HapticFeedback.successNotification);
+    _vibrate(Vibration.right);
   }
 
   void wrong() {
     play(Sound.wrong);
-    _vibrate(HapticFeedback.errorNotification);
+    _vibrate(Vibration.wrong);
   }
 
   /// One area of the brain lighting up. [place] counts from 0.
   void lightUp(int place) {
     play(Sound.values[place]);
-    _vibrate(HapticFeedback.lightImpact);
+    _vibrate(Vibration.tap);
   }
 
   void crown() {
     play(Sound.crown);
-    _vibrate(HapticFeedback.heavyImpact);
+    _vibrate(Vibration.thud);
   }
 }
