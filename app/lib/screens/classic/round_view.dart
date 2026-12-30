@@ -126,12 +126,15 @@ class _RoundViewState extends ConsumerState<RoundView>
     _clock.open(showMs: _task.showMs);
   }
 
-  /// Counts an answer. The sparks fly at [at], or else at the finger.
+  /// Counts an answer. The sparks fly at [at] on the screen, or else at the
+  /// finger.
   void _answer(bool right, [Offset? at]) {
     if (_clock.phase != RoundPhase.answer) return;
+    final page = context.findRenderObject()! as RenderBox;
+    final here = at == null ? null : page.globalToLocal(at);
     setState(() {
       _round = _round.after(right: right);
-      _sparksAt = at ?? _finger ?? MediaQuery.sizeOf(context).center(.zero);
+      _sparksAt = here ?? _finger ?? MediaQuery.sizeOf(context).center(.zero);
     });
     _clock.finish(
       lengthMs: ClassicBoard.feedbackMs(_task, right: right),

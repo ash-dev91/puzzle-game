@@ -6,10 +6,19 @@ import 'package:brain_engine/brain_engine.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-final SystemUiOverlayStyle _onBoard = SystemUiOverlayStyle.light.copyWith(
+/// How the phone draws its own bars in front of the board. The game goes on
+/// behind them, up to the edges of the screen.
+final SystemUiOverlayStyle barsOnBoard = SystemUiOverlayStyle.light.copyWith(
   statusBarColor: Colors.transparent,
+  systemNavigationBarColor: Colors.transparent,
+  systemNavigationBarContrastEnforced: false,
 );
-final SystemUiOverlayStyle _onWall = _onBoard.copyWith(
+
+/// The same with the metal tray at the lower edge.
+final SystemUiOverlayStyle barsOnTray = barsOnBoard.copyWith(
+  systemNavigationBarIconBrightness: Brightness.dark,
+);
+final SystemUiOverlayStyle _barsOnWall = barsOnTray.copyWith(
   statusBarIconBrightness: Brightness.dark,
   statusBarBrightness: Brightness.light,
 );
@@ -22,8 +31,7 @@ class Ground extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => AnnotatedRegion(
-    // The clock at the top of the phone.
-    value: context.isOnWall ? _onWall : _onBoard,
+    value: context.isOnWall ? _barsOnWall : barsOnBoard,
     child: CustomPaint(
       painter: context.isOnWall ? const _WallPainter() : const _BoardPainter(),
       // What moves in front doesn't paint the wall again.
@@ -127,7 +135,7 @@ class ChalkBar extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     mainAxisSize: MainAxisSize.min,
     children: [
-      AnnotatedRegion(value: _onBoard, child: _bar(context)),
+      AnnotatedRegion(value: barsOnBoard, child: _bar(context)),
       const _Metal(height: 9),
     ],
   );

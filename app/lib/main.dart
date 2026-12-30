@@ -12,6 +12,7 @@ import 'package:brain_crown/data/sounds.dart';
 import 'package:brain_crown/drawing/blend.dart';
 import 'package:brain_crown/drawing/brain_view.dart';
 import 'package:brain_crown/language.dart';
+import 'package:brain_crown/upright.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -22,7 +23,7 @@ import 'package:material_ui/material_ui.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   LicenseRegistry.addLicense(_fontLicence);
-  await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+  keepPhonesUpright();
   await Blend.load();
   final sounds = SoundPlayer(SoLoud.instance);
   final game = await openGame(

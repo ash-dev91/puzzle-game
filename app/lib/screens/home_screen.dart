@@ -398,10 +398,15 @@ class _Tray extends StatelessWidget {
   const new();
 
   @override
-  Widget build(BuildContext context) => const Mirrored(
-    child: CustomPaint(
-      size: Size(double.infinity, 26),
-      painter: _TrayPainter(),
+  Widget build(BuildContext context) => AnnotatedRegion(
+    value: barsOnTray,
+    // The phone's bar lies below the tray's own room.
+    sized: false,
+    child: const Mirrored(
+      child: CustomPaint(
+        size: Size(double.infinity, 26),
+        painter: _TrayPainter(),
+      ),
     ),
   );
 }
@@ -412,7 +417,7 @@ class _TrayPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     // It runs on to the edges of the screen, also below the safe area.
-    final metal = Rect.fromLTRB(-600, 0, size.width + 600, size.height + 80);
+    final metal = Rect.fromLTRB(-3000, 0, size.width + 3000, size.height + 160);
     final line = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2

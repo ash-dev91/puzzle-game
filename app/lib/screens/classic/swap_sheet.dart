@@ -3,6 +3,7 @@ import 'package:brain_crown/language.dart';
 import 'package:brain_crown/screens/classic/exercise_card.dart';
 import 'package:brain_crown/screens/classic/exercise_words.dart';
 import 'package:brain_crown/theme.dart';
+import 'package:brain_crown/widgets/board_sheet.dart';
 import 'package:brain_crown/widgets/buttons.dart';
 import 'package:brain_engine/brain_engine.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -14,11 +15,9 @@ Future<Exercise?> askToSwap(
   BuildContext context, {
   required Exercise exercise,
   required List<Exercise> choices,
-}) => showModalBottomSheet<Exercise>(
-  context: context,
-  backgroundColor: Palette.background,
-  isScrollControlled: true,
-  barrierLabel: say('Keep ${exercise.title}', 'أبقِ ${exercise.title}'),
+}) => showBoardSheet<Exercise>(
+  context,
+  closing: say('Keep ${exercise.title}', 'أبقِ ${exercise.title}'),
   builder: (context) => _SwapSheet(exercise, choices),
 );
 

@@ -1,16 +1,15 @@
 import 'package:brain_crown/language.dart';
 import 'package:brain_crown/theme.dart';
+import 'package:brain_crown/widgets/board_sheet.dart';
 import 'package:brain_crown/widgets/buttons.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Asks whether the player wants to stop the game. The [warning] says what
 /// they lose.
 Future<bool> askToStop(BuildContext context, String warning) async =>
-    await showModalBottomSheet<bool>(
-      context: context,
-      backgroundColor: Palette.background,
-      isScrollControlled: true,
-      barrierLabel: say('Keep playing', 'واصل اللعب'),
+    await showBoardSheet<bool>(
+      context,
+      closing: say('Keep playing', 'واصل اللعب'),
       builder: (context) => _QuitSheet(warning),
     ) ??
     false;
