@@ -46,7 +46,7 @@ def bars(name, img):
     """The page goes on behind the bars, and the signs on them can be read."""
     w, h = img.size
     found = [('status bar', f) for f in frames('StatusBar') if f[3] - f[1] < h / 6]
-    found += [('navigation bar', f) for f in frames('NavigationBar') + frames('Taskbar') if f[3] - f[1] < h / 6 and f[2] - f[0] > w / 2]
+    found += [('navigation bar', f) for f in frames('NavigationBar') if f[3] - f[1] < h / 6 and f[2] - f[0] > w / 2]
     must(any(k == 'status bar' for k, _ in found), f'{name}: found the status bar')
     if kind.startswith('phone'):
         must(any(k == 'navigation bar' for k, _ in found), f'{name}: found the navigation bar')
@@ -60,6 +60,8 @@ def bars(name, img):
         px = [img.getpixel((x, y)) for y in range(t, b, 2) for x in range(l, r, 2)]
         back = light(middle(px))
         seen = sorted(((max(light(p), back) + .05) / (min(light(p), back) + .05) for p in px), reverse=True)
+        ranked = sorted(px, key=lambda p: -(max(light(p), back) + .05) / (min(light(p), back) + .05))
+        say('sign', ranked[40], 'on', middle(px))
         must(seen[40] >= 3, f'{name}: signs on the {k} can be read ({seen[40]:.1f} to 1)')
 
 def shot(name, wait=1.5, way=None, page=True, full=True):
@@ -72,7 +74,9 @@ def shot(name, wait=1.5, way=None, page=True, full=True):
     game = [b for _, b, c in nodes() if c == 'android.view.View']
     if not game: must(False, f'{name}: the game is on the screen'); return img.size
     g = max(game, key=lambda b: (b[2] - b[0]) * (b[3] - b[1]))
-    if full: must(g == [0, 0, w, h], f'{name}: the game fills the screen ({g} of {w}x{h})')
+    # Android 11 leaves the bars out of these numbers, so there only the
+    # colours behind the bars count.
+    if full and kind != 'phone11': must(g == [0, 0, w, h], f'{name}: the game fills the screen ({g} of {w}x{h})')
     if way: must((g[3] - g[1] > g[2] - g[0]) == (way == 'upright'), f'{name}: the game is {way} ({g})')
     if page: bars(name, img)
     return img.size
