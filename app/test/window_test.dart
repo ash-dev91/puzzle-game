@@ -45,21 +45,33 @@ void main() {
       },
     );
     addTearDown(tester.view.reset);
+    addTearDown(tester.view.display.reset);
+    // The game's window can be narrower than the screen.
+    void show(Size screen, [Size? window]) {
+      tester.view.display
+        ..devicePixelRatio = 2
+        ..size = screen * 2;
+      tester.view.physicalSize = (window ?? screen) * 2;
+    }
+
     const upright = ['DeviceOrientation.portraitUp'];
     // The size is not known yet.
-    tester.view
-      ..devicePixelRatio = 2
-      ..physicalSize = Size.zero;
+    tester.view.devicePixelRatio = 2;
+    show(Size.zero);
     keepPhonesUpright();
     expect(asked, isEmpty);
-    tester.view.physicalSize = _phone.flipped * 2;
+    show(_phone.flipped);
     expect(asked, [upright]);
-    tester.view.physicalSize = _phone * 2;
+    show(_phone);
     expect(asked, [upright]);
-    // The phone unfolds and folds again.
-    tester.view.physicalSize = const Size(673, 841) * 2;
+    // The phone unfolds. Android first shows a game that wants to be upright in
+    // a narrow window, with black on both sides.
+    show(const Size(884, 851), const Size(568, 851));
     expect(asked, [upright, isEmpty]);
-    tester.view.physicalSize = _phone * 2;
+    show(const Size(884, 851));
+    expect(asked, [upright, isEmpty]);
+    // The phone folds again.
+    show(_phone);
     expect(asked, [upright, isEmpty, upright]);
   });
 

@@ -21,12 +21,18 @@ class _Upright with WidgetsBindingObserver {
   bool? _isPhone;
 
   /// Also when a phone folds or unfolds.
+  ///
+  /// This measures the screen and not the game's window. When a phone unfolds,
+  /// Android can put a game that wants to be upright in a narrow window, and by
+  /// that window it would look like a phone for ever.
   @override
   void didChangeMetrics() {
-    final view = WidgetsBinding.instance.platformDispatcher.implicitView;
+    final dispatcher = WidgetsBinding.instance.platformDispatcher;
     // The size can come a little after the start.
-    if (view == null || view.physicalSize.isEmpty) return;
-    final width = view.physicalSize.shortestSide / view.devicePixelRatio;
+    if (dispatcher.displays.isEmpty) return;
+    final screen = dispatcher.implicitView?.display;
+    if (screen == null || screen.size.isEmpty) return;
+    final width = screen.size.shortestSide / screen.devicePixelRatio;
     final isPhone = width < _large;
     if (isPhone == _isPhone) return;
     _isPhone = isPhone;
