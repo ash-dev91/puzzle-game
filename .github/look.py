@@ -117,8 +117,8 @@ say(adb('install', '-r', apk))
 sh('settings put global window_animation_scale 0')
 # Which way is up differs: a tablet's own way is on its side.
 turn(0)
-tall = sh("dumpsys window displays | grep -m1 -o 'cur=[0-9x]*'").strip()[4:]
-tall = (lambda s: int(s[1]) > int(s[0]))(tall.split('x'))
+cur = re.search(r'cur=(\d+)x(\d+)', sh('dumpsys window displays'))
+tall = int(cur[2]) > int(cur[1])
 UP, SIDE = (0, 1) if tall else (1, 0)
 side = 'upright' if phone else 'on its side'
 turn(SIDE)
