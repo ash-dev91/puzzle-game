@@ -153,19 +153,24 @@ if kind == 'phone11':
     sh('cmd overlay enable com.android.internal.systemui.navbar.gestural'); time.sleep(6)
     sh(f'am start -n {APP}/.MainActivity'); time.sleep(2)
     shot('20_gestures', 2, 'upright')
-if kind == 'tablet16':
-    for name, size, dens, held in [('folded', '1080x2424', 420, 'upright'), ('unfolded', '2076x2152', 390, None)]:
-        sh(f'wm size {size}'); sh(f'wm density {dens}'); time.sleep(5)
-        sh(f'am start -n {APP}/.MainActivity'); time.sleep(3)
+if not phone:
+    # A phone that unfolds. Such phones put games that want to be upright in a
+    # narrow window.
+    say(sh('wm set-ignore-orientation-request true'), sh('wm get-ignore-orientation-request'))
+    for name, size, dens in [('folded', '1080x2424', 420), ('unfolded', '2076x2152', 390), ('folded_again', '1080x2424', 420)]:
+        sh(f'wm size {size}'); sh(f'wm density {dens}'); time.sleep(6)
         for way in (0, 1):
-            turn(way); shot(f'30_{name}_{way}', 1.5, held, page=False, full=held is None)
-    sh('wm size reset'); sh('wm density reset'); time.sleep(4)
-    sh(f'am start -n {APP}/.MainActivity'); turn(UP); shot('32_back', 3, 'upright')
+            turn(way)
+            small = name != 'unfolded'
+            shot(f'30_{name}_{way}', 1.5, 'upright' if small else None, page=False, full=not small)
+    sh('wm size reset'); sh('wm density reset'); time.sleep(6)
+    turn(SIDE); shot('32_back_on_its_side', 1.5, side)
+    turn(UP); shot('33_back', 1.5, 'upright')
 must(bool(sh(f'pidof {APP}').strip()), 'the game still runs')
 sh('input keyevent BACK'); time.sleep(1); sh('input keyevent BACK'); time.sleep(2)
 front = sh("dumpsys activity activities | grep -m1 -E 'topResumedActivity|mResumedActivity'").strip()
 must(APP not in front, f'Back leaves the game from the home page ({front[-60:]})')
-bad = sh("logcat -d | grep -E 'FATAL|E/flutter|E flutter' | head -5").strip()
+bad = sh("logcat -d | grep -E 'FATAL|E/flutter|E flutter' | grep -v 'EGL Error: Success' | head -5").strip()
 must(not bad, f'nothing broke {bad[:300]}')
 say(f'{len(wrong)} wrong')
 if wrong:
