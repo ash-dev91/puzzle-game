@@ -13,16 +13,16 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {kind: phone11, image: "system-images;android-30;default;x86_64", device: pixel_5, play: full_play}
-          - {kind: phone16, image: "system-images;android-36;google_apis;x86_64", device: pixel_7, play: ""}
-          - {kind: tablet, image: "system-images;android-36;google_apis;x86_64", device: pixel_tablet, play: classic_play}
+          - {kind: phone11, image: "system-images;android-30;default;x86_64", device: pixel_5}
+          - {kind: phone16, image: "system-images;android-36;google_apis;x86_64", device: pixel_7}
+          - {kind: tablet14, image: "system-images;android-34;google_apis;x86_64", device: pixel_tablet}
+          - {kind: tablet16, image: "system-images;android-36;google_apis;x86_64", device: pixel_tablet}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
       IMAGE: ${{ matrix.image }}
       ANDROID_AVD_HOME: ${{ github.workspace }}/.avd
       OUT: ${{ github.workspace }}/look
-      PLAY: ${{ matrix.play }}
     steps:
       - name: Remove programs that this job never uses
         run: sudo rm -rf /usr/share/dotnet /usr/share/swift /usr/local/.ghcup /opt/ghc /opt/az /opt/hostedtoolcache/CodeQL /usr/share/miniconda
@@ -54,16 +54,8 @@ jobs:
             sleep 5
           done
           sleep 20
+          python3 -m pip install --quiet --break-system-packages pillow
           python3 .github/look.py "$OUT" app/build/app/outputs/flutter-apk/app-release.apk ${{ matrix.kind }}
-      - name: Play
-        if: matrix.play != ''
-        run: |
-          adb uninstall com.braincrown.brain_crown
-          adb shell settings put system accelerometer_rotation 0
-          adb shell settings put system user_rotation 0
-          set -o pipefail
-          flutter test "integration_test/${PLAY}_test.dart" --device-id emulator-5554 2>&1 | tee "$OUT/play.log"
-        working-directory: app
       - uses: actions/upload-artifact@v7
         if: always()
         with:

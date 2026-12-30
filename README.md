@@ -196,6 +196,20 @@ test build from the Releases page. Remove the test build first.
 [privacy policy](https://github.com/ash-dev91/puzzle-game/blob/HEAD/app/assets/privacy.md)
 that Google Play links to.
 
+## Screen sizes
+
+A page is never wider than 520 (`maxContentWidth`), and stands in the middle of
+a tablet. In a window with less room than a small phone, `enough_room.dart` draws
+the whole game smaller. `screens_test.dart` opens every page in such windows.
+
+Google Play seems to look for two things in the finished file. Without them, it
+warned that the game doesn't fit all screens:
+
+- No `screenOrientation` in the Android manifest, because it would also hold
+  tablets. `upright.dart` keeps only phones upright.
+- A call of `EdgeToEdge.enable`, which is in `MainActivity.kt`. The rules in
+  `app/android/app/proguard-rules.pro` keep it in the file.
+
 ## Languages
 
 The game is in English and Arabic. Both texts stand next to each other in the

@@ -3,6 +3,16 @@
 1.0 is the first version for Google Play. The second number goes up with every
 large change, and the third with every small one.
 
+## 1.1.2
+
+December 30, 2026.
+
+The game fits tablets, folding phones and split screens.
+
+- On a tablet and on an unfolded phone, the game turns with the screen. Phones stay upright as before.
+- In a small window, such as one half of the screen, everything is drawn smaller, so that you see the whole puzzle.
+- The game fills the screen up to its edges on every phone, also behind the phone's own buttons.
+
 ## 1.1.1
 
 December 30, 2026.

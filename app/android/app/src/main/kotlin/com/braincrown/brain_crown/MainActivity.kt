@@ -6,8 +6,8 @@ import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
-// Only this kind of activity can draw up to the edges of the screen before
-// Android 15, which does it by itself.
+// Only this kind of activity has enableEdgeToEdge. From Android 15 on, every
+// game goes up to the edges of the screen by itself.
 class MainActivity : FlutterFragmentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

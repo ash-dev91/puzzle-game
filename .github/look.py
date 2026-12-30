@@ -1,5 +1,6 @@
 """Looks at the game on a virtual phone, upright and on its side."""
-import re, subprocess, sys, time, os
+import io, re, subprocess, sys, time, os
+from PIL import Image
 import xml.etree.ElementTree as ET
 
 out = sys.argv[1]
@@ -19,12 +20,62 @@ def adb(*a, raw=False, check=False):
 
 def sh(c): return adb('shell', c)
 
-def shot(name, wait=1.5):
+wrong = []
+def must(ok, words):
+    say('ok   ' if ok else 'WRONG', words)
+    if not ok and words not in wrong: wrong.append(words)
+
+def frames(words):
+    """The places of the windows whose title holds these words."""
+    found = []
+    for part in re.split(r'\n\s*Window #\d+ ', sh('dumpsys window windows'))[1:]:
+        title = part.split('\n', 1)[0]
+        f = re.search(r'\b[mM]?[fF]rame=\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]', part)
+        if words in title and f and 'isOnScreen=true' in part: found.append(tuple(map(int, f.groups())))
+    return found
+
+def light(c):
+    v = [x / 255 for x in c[:3]]
+    v = [x / 12.92 if x <= .04045 else ((x + .055) / 1.055) ** 2.4 for x in v]
+    return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]
+
+def middle(colors):
+    return tuple(sorted(c[i] for c in colors)[len(colors) // 2] for i in range(3))
+
+def bars(name, img):
+    """The page goes on behind the bars, and the signs on them can be read."""
+    w, h = img.size
+    found = [('status bar', f) for f in frames('StatusBar') if f[3] - f[1] < h / 6]
+    found += [('navigation bar', f) for f in frames('NavigationBar') + frames('Taskbar') if f[3] - f[1] < h / 6 and f[2] - f[0] > w / 2]
+    must(any(k == 'status bar' for k, _ in found), f'{name}: found the status bar')
+    if kind.startswith('phone'):
+        must(any(k == 'navigation bar' for k, _ in found), f'{name}: found the navigation bar')
+    for k, (l, t, r, b) in found:
+        edge = b if k == 'status bar' else t
+        if not 8 < edge < h - 8: continue
+        over = middle([img.getpixel((x, edge - 4)) for x in range(l + 2, r - 2, 3)])
+        under = middle([img.getpixel((x, edge + 4)) for x in range(l + 2, r - 2, 3)])
+        far = max(abs(x - y) for x, y in zip(over, under))
+        must(far < 24, f'{name}: the page goes on behind the {k} (step {far}, {over} {under})')
+        px = [img.getpixel((x, y)) for y in range(t, b, 2) for x in range(l, r, 2)]
+        back = light(middle(px))
+        seen = sorted(((max(light(p), back) + .05) / (min(light(p), back) + .05) for p in px), reverse=True)
+        must(seen[40] >= 3, f'{name}: signs on the {k} can be read ({seen[40]:.1f} to 1)')
+
+def shot(name, wait=1.5, way=None, page=True, full=True):
+    """way: 'upright', or 'as held' with the size of the screen before."""
     time.sleep(wait)
     png = adb('exec-out', 'screencap', '-p', raw=True)
     open(f'{out}/{name}.png', 'wb').write(png)
-    asked = re.findall(r'mLastOrientation=\S+|requestedOrientation=\S+|mOrientationRequest\S*', sh('dumpsys activity activities'))
-    say(name, sorted(set(asked))[:4], sh("dumpsys window displays | grep -m1 -o 'cur=[0-9x]*'").strip())
+    img = Image.open(io.BytesIO(png)).convert('RGB')
+    w, h = img.size
+    game = [b for _, b, c in nodes() if c == 'android.view.View']
+    if not game: must(False, f'{name}: the game is on the screen'); return img.size
+    g = max(game, key=lambda b: (b[2] - b[0]) * (b[3] - b[1]))
+    if full: must(g == [0, 0, w, h], f'{name}: the game fills the screen ({g} of {w}x{h})')
+    if way: must((g[3] - g[1] > g[2] - g[0]) == (way == 'upright'), f'{name}: the game is {way} ({g})')
+    if page: bars(name, img)
+    return img.size
 
 def nodes():
     for _ in range(6):
@@ -40,17 +91,19 @@ def nodes():
         return found
     return []
 
-def tap(words, must=True):
+def tap(words):
     for _ in range(8):
         seen = nodes()
         for w, b, _c in [n for n in seen if n[0] == words] + seen:
             if w.startswith(words):
+                hidden = [f for f in frames('StatusBar') + frames('NavigationBar') + frames('Taskbar')
+                          if f[3] - f[1] < 400 and b[1] < f[3] and f[1] < b[3] and b[0] < f[2] and f[0] < b[2]]
+                must(not hidden, f'"{words}" is clear of the bars ({b} {hidden})')
                 sh(f'input tap {(b[0]+b[2])//2} {(b[1]+b[3])//2}')
                 time.sleep(1.5)
                 return True
         time.sleep(1.5)
-    say('NOT FOUND', words, [n[0] for n in nodes() if n[0]][:30])
-    if must: shot('missing_' + words.replace(' ', '_'), 0)
+    must(False, f'"{words}" is on the screen, not only {[n[0] for n in nodes() if n[0]][:12]}')
     return False
 
 def turn(way):
@@ -58,57 +111,63 @@ def turn(way):
     sh(f'settings put system user_rotation {way}')
     time.sleep(3)
 
+phone = kind.startswith('phone')
 say(sh('getprop ro.build.version.release'), sh('wm size'), sh('wm density'))
 say(adb('install', '-r', apk))
 sh('settings put global window_animation_scale 0')
+# Which way is up differs: a tablet's own way is on its side.
 turn(0)
-# Started with the phone held on its side.
-turn(1)
+tall = sh("dumpsys window displays | grep -m1 -o 'cur=[0-9x]*'").strip()[4:]
+tall = (lambda s: int(s[1]) > int(s[0]))(tall.split('x'))
+UP, SIDE = (0, 1) if tall else (1, 0)
+side = 'upright' if phone else 'on its side'
+turn(SIDE)
 sh(f'am start -W -n {APP}/.MainActivity')
-for i in range(6): shot(f'00_start_on_its_side_{i}', 0.2)
-shot('01_welcome_on_its_side', 8)
-turn(0)
-shot('02_welcome')
-tap('Skip')
-shot('03_name')
+shot('01_welcome_on_its_side', 10, side)
+turn(UP); shot('02_welcome', 1.5, 'upright')
+tap('Skip'); shot('03_name', 1.5, 'upright')
 for w, b, c in nodes():
     if c and c.endswith('EditText'):
-        sh(f'input tap {(b[0]+b[2])//2} {(b[1]+b[3])//2}')
-        shot('04_name_keyboard', 3)
-        sh('input keyevent BACK')
-        time.sleep(1)
+        sh(f'input tap {(b[0]+b[2])//2} {(b[1]+b[3])//2}'); time.sleep(3)
+        field = [n[1] for n in nodes() if n[2] and n[2].endswith('EditText')]
+        keys = frames('InputMethod')
+        say('field', field, 'keyboard', keys)
+        must(bool(field), 'the name can be typed with the keyboard open')
+        shot('04_name_keyboard', 0, page=False, full=False)
+        sh('input keyevent BACK'); time.sleep(1)
         break
-tap('Go on without a name')
-shot('05_home')
-turn(1); shot('06_home_on_its_side'); turn(0)
-tap('Settings'); shot('07_settings')
-turn(1); shot('08_settings_on_its_side'); turn(0)
+else: must(False, 'the name page has a field')
+tap('Go on without a name'); shot('05_home', 1.5, 'upright')
+turn(SIDE); shot('06_home_on_its_side', 1.5, side); turn(UP)
+tap('Settings'); shot('07_settings', 1.5, 'upright')
+turn(SIDE); shot('08_settings_on_its_side', 1.5, side); turn(UP)
 sh('input keyevent BACK'); time.sleep(2)
-say('back to home:', any(n[0].startswith('Start today') for n in nodes()))
-tap('Start today'); shot('09_test_intro')
-tap('Go'); shot('10_puzzle', 2)
-turn(1); shot('11_puzzle_on_its_side', 1)
-tap('Stop'); shot('12_stop_on_its_side', 2)
-turn(0); shot('13_stop', 1)
-tap('Stop'); time.sleep(2)
-shot('14_after_stop')
+must(any(n[0].startswith('Start today') for n in nodes()), 'Back goes from the settings to the home page')
+tap('Start today'); shot('09_test_intro', 1.5, 'upright')
+tap('Go'); shot('10_puzzle', 2, 'upright')
+turn(SIDE); shot('11_puzzle_on_its_side', 1, side)
+tap('Stop'); shot('12_stop_on_its_side', 2, side, page=False)
+turn(UP); shot('13_stop', 1, 'upright', page=False)
+tap('Stop'); time.sleep(2); shot('14_after_stop', 1.5, 'upright')
 if kind == 'phone11':
-    sh('cmd overlay enable com.android.internal.systemui.navbar.gestural')
-    time.sleep(6)
+    sh('cmd overlay enable com.android.internal.systemui.navbar.gestural'); time.sleep(6)
     sh(f'am start -n {APP}/.MainActivity'); time.sleep(2)
-    shot('20_gestures', 2)
-    tap('Settings', must=False); shot('21_gestures_settings', 2)
-    sh('input keyevent BACK')
-if kind == 'tablet':
-    # Smaller windows: a phone, half a screen, and an unfolded phone.
-    for name, size, dens in [('folded', '1080x2424', 420), ('unfolded', '2076x2152', 390), ('half', '1080x1200', 420)]:
+    shot('20_gestures', 2, 'upright')
+if kind == 'tablet16':
+    for name, size, dens, held in [('folded', '1080x2424', 420, 'upright'), ('unfolded', '2076x2152', 390, None)]:
         sh(f'wm size {size}'); sh(f'wm density {dens}'); time.sleep(5)
         sh(f'am start -n {APP}/.MainActivity'); time.sleep(3)
-        shot(f'30_{name}')
-        turn(1); shot(f'31_{name}_on_its_side'); turn(0)
+        for way in (0, 1):
+            turn(way); shot(f'30_{name}_{way}', 1.5, held, page=False, full=held is None)
     sh('wm size reset'); sh('wm density reset'); time.sleep(4)
-    sh(f'am start -n {APP}/.MainActivity'); shot('32_back', 3)
+    sh(f'am start -n {APP}/.MainActivity'); turn(UP); shot('32_back', 3, 'upright')
+must(bool(sh(f'pidof {APP}').strip()), 'the game still runs')
 sh('input keyevent BACK'); time.sleep(1); sh('input keyevent BACK'); time.sleep(2)
-say('in front after back:', sh("dumpsys activity activities | grep -m1 -E 'topResumedActivity|mResumedActivity'").strip())
-say('still runs:', sh(f'pidof {APP}').strip())
-say(sh(f"logcat -d | grep -E 'FATAL|AndroidRuntime|E/flutter|E flutter' | head -20"))
+front = sh("dumpsys activity activities | grep -m1 -E 'topResumedActivity|mResumedActivity'").strip()
+must(APP not in front, f'Back leaves the game from the home page ({front[-60:]})')
+bad = sh("logcat -d | grep -E 'FATAL|E/flutter|E flutter' | head -5").strip()
+must(not bad, f'nothing broke {bad[:300]}')
+say(f'{len(wrong)} wrong')
+if wrong:
+    print('::error::' + '%0A'.join(w[:220] for w in wrong[:25]))
+    sys.exit(1)
