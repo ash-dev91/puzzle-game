@@ -5,6 +5,7 @@ import 'package:brain_crown/language.dart';
 import 'package:brain_crown/screens/dates.dart';
 import 'package:brain_crown/screens/wording.dart';
 import 'package:brain_crown/theme.dart';
+import 'package:brain_crown/widgets/board_sheet.dart';
 import 'package:brain_crown/widgets/buttons.dart';
 import 'package:brain_crown/widgets/simple_page.dart';
 import 'package:brain_engine/brain_engine.dart';
@@ -41,11 +42,9 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
     final classicPath = '/calendar/classic/$day';
     final path = test == null || rounds == null
         ? (test == null ? classicPath : testPath)
-        : await showModalBottomSheet<String>(
-            context: context,
-            backgroundColor: Palette.background,
-            isScrollControlled: true,
-            barrierLabel: say('Close', 'إغلاق'),
+        : await showBoardSheet<String>(
+            context,
+            closing: say('Close', 'إغلاق'),
             builder: (context) => _DaySheet(
               title: day.inFull,
               choices: [

@@ -21,6 +21,7 @@ import 'package:brain_crown/screens/puzzle/question_view.dart';
 import 'package:brain_crown/screens/trial_screen.dart';
 import 'package:brain_crown/screens/wording.dart';
 import 'package:brain_crown/theme.dart';
+import 'package:brain_crown/widgets/enough_room.dart';
 import 'package:brain_crown/widgets/one_line.dart';
 import 'package:brain_crown/widgets/school.dart';
 import 'package:brain_engine/brain_engine.dart';
@@ -108,15 +109,33 @@ void main() {
   const sizes = {
     'phone': (Size(390, 844), 1.0),
     'small_large_text': (Size(360, 640), 2.0),
+    'small_tablet_on_its_side': (Size(960, 600), 1.0),
+    'half_screen': (Size(390, 420), 1.0),
+  };
+  // In these, every page has to fit, and only a few have a picture.
+  const windows = {'small_tablet_on_its_side', 'half_screen'};
+  const inWindows = {
+    'home_later',
+    'result',
+    'logic_hard',
+    'calculation',
+    'spotlight_hard',
+    'classic_clocks',
+    'classic_swap_choice',
   };
   final clock = TestClock(DateTime(2027, 1, 5, 20));
 
   for (final MapEntry(key: name, value: (size, textScale)) in sizes.entries) {
     group(name, () {
-      Future<void> expectPicture(String screen) => expectLater(
-        find.byType(MaterialApp),
-        matchesGoldenFile('pictures/$name/$screen.png'),
-      );
+      final isWindow = windows.contains(name);
+
+      Future<void> expectPicture(String screen) async {
+        if (isWindow && !inWindows.contains(screen)) return;
+        await expectLater(
+          find.byType(MaterialApp),
+          matchesGoldenFile('pictures/$name/$screen.png'),
+        );
+      }
 
       Future<ProviderContainer> open(
         WidgetTester tester, {
@@ -130,6 +149,12 @@ void main() {
         final database = memoryDatabase();
         addTearDown(database.close);
         if (progress != null) await saveProgress(database, progress);
+        if (isWindow) {
+          const bars = FakeViewPadding(top: 24, bottom: 48);
+          tester.view
+            ..viewPadding = bars
+            ..padding = bars;
+        }
         final app = await openApp(
           tester,
           database,
@@ -161,6 +186,7 @@ void main() {
               debugShowCheckedModeBanner: false,
               theme: Theme.of(tester.element(find.byType(Scaffold))),
               home: screen,
+              builder: (context, child) => EnoughRoom(child: child!),
             ),
           ),
         );
