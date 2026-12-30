@@ -31,6 +31,21 @@ class LogicBoard extends StatelessWidget {
   /// What to do now.
   final Widget ask;
 
+  /// Below each other or, in low and wide [room], side by side. Whichever
+  /// makes the scales larger.
+  Axis _directionIn(Size room) {
+    final count = question.scales.length;
+    final stacked = min(
+      room.width,
+      room.height / count * ScalesView.aspectRatio,
+    );
+    final beside = min(
+      room.width / count,
+      room.height * ScalesView.aspectRatio,
+    );
+    return beside > stacked ? Axis.horizontal : Axis.vertical;
+  }
+
   @override
   Widget build(BuildContext context) => Column(
     spacing: 12,
@@ -38,11 +53,14 @@ class LogicBoard extends StatelessWidget {
       Expanded(
         child: PictureFrame(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-          child: Column(
-            children: [
-              for (final scales in question.scales)
-                Expanded(child: Center(child: SwingingScales(scales))),
-            ],
+          child: LayoutBuilder(
+            builder: (context, limits) => Flex(
+              direction: _directionIn(limits.biggest),
+              children: [
+                for (final scales in question.scales)
+                  Expanded(child: Center(child: SwingingScales(scales))),
+              ],
+            ),
           ),
         ),
       ),

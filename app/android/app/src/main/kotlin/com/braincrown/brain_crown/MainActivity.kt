@@ -1,13 +1,17 @@
 package com.braincrown.brain_crown
 
 import android.os.Bundle
-import io.flutter.embedding.android.FlutterActivity
+import androidx.activity.enableEdgeToEdge
+import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
-class MainActivity : FlutterActivity() {
+// Only this kind of activity can draw up to the edges of the screen before
+// Android 15, which does it by itself.
+class MainActivity : FlutterFragmentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
         askForFastestScreen()
     }
 

@@ -25,6 +25,7 @@ import 'package:brain_crown/screens/welcome_screen.dart';
 import 'package:brain_crown/theme.dart';
 import 'package:brain_crown/widgets/british_words.dart';
 import 'package:brain_crown/widgets/busy.dart';
+import 'package:brain_crown/widgets/enough_room.dart';
 import 'package:brain_engine/brain_engine.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -291,7 +292,7 @@ class BrainCrownApp extends ConsumerWidget {
         // Screens fade into this colour, not into black.
         child: ColoredBox(
           color: Palette.background,
-          child: BusyCover(child: screen!),
+          child: EnoughRoom(child: BusyCover(child: screen!)),
         ),
       ),
     );
