@@ -3,6 +3,15 @@
 1.0 is the first version for Google Play. The second number goes up with every
 large change, and the third with every small one.
 
+## 1.1.1
+
+December 30, 2026.
+
+The game says why a sign-in with Google didn't work.
+
+- If Google doesn't know the copy of the game on your phone, a message says so and shows the code that is missing in Firebase. Before, nothing happened.
+- If you close Google's page, the game says that you are not signed in.
+
 ## 1.1.0
 
 December 29, 2026.
