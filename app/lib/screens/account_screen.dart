@@ -1,4 +1,5 @@
 import 'package:brain_crown/data/account/accounts.dart';
+import 'package:brain_crown/data/account/copy_code.dart';
 import 'package:brain_crown/data/account/sync.dart';
 import 'package:brain_crown/language.dart';
 import 'package:brain_crown/theme.dart';
@@ -12,30 +13,79 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Tells the player at the bottom of the screen what went wrong.
-void tellProblem(BuildContext context, AccountProblem problem) =>
-    _tell(context, switch (problem) {
-      AccountProblem.offline => say(
-        'This needs the internet. Try again when you are online.',
-        'يحتاج هذا إلى الإنترنت. حاول مجددًا عندما تكون متصلًا.',
+void tellProblem(BuildContext context, AccountProblem problem) {
+  if (problem == AccountProblem.strangeCopy) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        // Long enough to take a picture of the code.
+        duration: Duration(seconds: 20),
+        content: _StrangeCopy(),
       ),
-      AccountProblem.oldGame => _oldGame,
-      AccountProblem.otherAccount => say(
-        'The progress on this phone belongs to another account. Use that '
-            'one, or erase your data in Settings first.',
-        'التقدّم على هذا الهاتف يخص حسابًا آخر. استخدم ذلك الحساب، '
-            'أو امسح بياناتك من الإعدادات أولًا.',
-      ),
-      AccountProblem.noGoogle => say(
-        'This phone can’t sign in with Google. The game works without an '
-            'account too.',
-        'لا يستطيع هذا الهاتف تسجيل الدخول عبر Google. '
-            'تعمل اللعبة بلا حساب أيضًا.',
-      ),
-      AccountProblem.unknown => say(
-        'That didn’t work. Please try again later.',
-        'لم ينجح ذلك. حاول مجددًا لاحقًا.',
-      ),
-    });
+    );
+  } else {
+    _tell(context, _describeProblem(problem));
+  }
+}
+
+String _describeProblem(AccountProblem problem) => switch (problem) {
+  AccountProblem.offline => say(
+    'This needs the internet. Try again when you are online.',
+    'يحتاج هذا إلى الإنترنت. حاول مجددًا عندما تكون متصلًا.',
+  ),
+  AccountProblem.oldGame => _oldGame,
+  AccountProblem.otherAccount => say(
+    'The progress on this phone belongs to another account. Use that '
+        'one, or erase your data in Settings first.',
+    'التقدّم على هذا الهاتف يخص حسابًا آخر. استخدم ذلك الحساب، '
+        'أو امسح بياناتك من الإعدادات أولًا.',
+  ),
+  AccountProblem.noGoogle => say(
+    'This phone can’t sign in with Google. The game works without an '
+        'account too.',
+    'لا يستطيع هذا الهاتف تسجيل الدخول عبر Google. '
+        'تعمل اللعبة بلا حساب أيضًا.',
+  ),
+  AccountProblem.strangeCopy => _strangeCopy,
+  AccountProblem.unknown => say(
+    'That didn’t work. Please try again later.',
+    'لم ينجح ذلك. حاول مجددًا لاحقًا.',
+  ),
+};
+
+String get _strangeCopy => say(
+  'Google doesn’t know this copy of the game yet, so you can’t sign in. '
+      'Your progress is safe on this phone.',
+  'لا تعرف Google هذه النسخة من اللعبة بعد، لذلك لا يمكنك تسجيل الدخول. '
+      'تقدّمك محفوظ على هذا الهاتف.',
+);
+
+/// Shows the code that has to be added to Firebase.
+class _StrangeCopy extends ConsumerWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final code = ref.watch(copyCodeProvider).value;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 6,
+      children: [
+        Text(_strangeCopy),
+        if (code != null) Text(code, textDirection: TextDirection.ltr),
+      ],
+    );
+  }
+}
+
+/// Tells the player that nobody is signed in after they closed Google's page.
+void tellNotSignedIn(BuildContext context) => _tell(
+  context,
+  say(
+    'You are not signed in. Google’s page closed before it was done.',
+    'لم تسجّل الدخول. أُغلقت صفحة Google قبل أن تنتهي.',
+  ),
+);
 
 /// Tells the player that the sign-in worked.
 void tellSignedIn(BuildContext context, SyncState sync) => _tell(
@@ -91,7 +141,12 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
   Future<void> _signIn() async {
     try {
       final isIn = await signInWithGoogle(ref);
-      if (isIn && mounted) tellSignedIn(context, ref.read(syncProvider));
+      if (!mounted) return;
+      if (isIn) {
+        tellSignedIn(context, ref.read(syncProvider));
+      } else {
+        tellNotSignedIn(context);
+      }
     } on AccountProblem catch (problem) {
       if (mounted) tellProblem(context, problem);
     }
@@ -142,7 +197,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
       say('Deleting your account…', 'نحذف حسابك…'),
       () async => await _keeper.deleteAccount()
           ? say('Your account is deleted.', 'حُذف حسابك.')
-          : null,
+          : say('Nothing was deleted.', 'لم يُحذف شيء.'),
     );
   }
 

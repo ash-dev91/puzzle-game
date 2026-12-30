@@ -31,6 +31,9 @@ class FakeAccounts implements Accounts {
 
   bool isOffline = false;
 
+  /// Whether Google refuses this copy of the game.
+  bool isStrange = false;
+
   /// How long Google and the database need.
   Duration delay = Duration.zero;
 
@@ -63,6 +66,7 @@ class FakeAccounts implements Accounts {
   Future<Account?> signIn() async {
     await _needInternet();
     final email = pick;
+    if (isStrange) throw AccountProblem.strangeCopy;
     if (email == null) return null;
     _set(Account(id: cloud._idOf(email), email: email, name: name));
     return _account;

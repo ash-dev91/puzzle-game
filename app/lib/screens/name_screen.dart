@@ -48,7 +48,8 @@ class _NameScreenState extends ConsumerState<NameScreen> {
     FocusScope.of(context).unfocus();
     try {
       final isIn = await signInWithGoogle(ref);
-      if (!isIn || !mounted) return;
+      if (!mounted) return;
+      if (!isIn) return tellNotSignedIn(context);
       tellSignedIn(context, ref.read(syncProvider));
       _finish();
     } on AccountProblem catch (problem) {
