@@ -414,10 +414,12 @@ class _Tray extends StatelessWidget {
 class _TrayPainter extends CustomPainter {
   const new();
 
+  /// How far the tray goes down before its front begins.
+  static const double _depth = 14;
+
   @override
   void paint(Canvas canvas, Size size) {
-    // It runs on to the edges of the screen, also below the safe area.
-    final metal = Rect.fromLTRB(-3000, 0, size.width + 3000, size.height + 160);
+    final (left, right) = (-3000.0, size.width + 3000);
     final line = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2
@@ -431,15 +433,26 @@ class _TrayPainter extends CustomPainter {
 
     canvas
       ..drawRect(
-        metal,
+        Rect.fromLTRB(left, 0, right, _depth),
         Paint()
-          ..shader = Blend.linear(Offset.zero, Offset(0, size.height), const [
-            Palette.lightMetal,
+          ..shader = Blend.linear(Offset.zero, const Offset(0, _depth), const [
+            Color(0xFFC4C4D6),
             Color(0xFF9C9CB5),
           ]),
       )
+      // The front runs on to the edges of the screen, also below the safe area.
+      // It is light, so that the phone's own buttons are easy to see on it.
       ..drawRect(
-        Rect.fromLTRB(metal.left, 0, metal.right, 3),
+        Rect.fromLTRB(left, _depth, right, size.height + 160),
+        Paint()
+          ..shader = Blend.linear(
+            const Offset(0, _depth),
+            Offset(0, size.height + 48),
+            const [Palette.lightMetal, Color(0xFFD2D1E0)],
+          ),
+      )
+      ..drawRect(
+        Rect.fromLTRB(left, 0, right, 3),
         Paint()..color = const Color(0xFF17332B),
       );
     block(const Rect.fromLTWH(8, -12, 62, 11), const Color(0xFFF6F1E2), 3);
