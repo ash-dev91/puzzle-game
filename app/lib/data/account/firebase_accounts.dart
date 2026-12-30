@@ -11,6 +11,15 @@ import 'package:logging/logging.dart';
 
 final _log = Logger('Accounts');
 
+/// Whether Google refused this copy of the game. It then says that the player
+/// closed the page, and only its words tell the difference: "[16] Account
+/// reauth failed." or "[28444] Developer console is not set up correctly."
+@visibleForTesting
+bool isStrangeCopy(GoogleSignInException error) => RegExp(
+  r'reauth failed|\[28444\]',
+  caseSensitive: false,
+).hasMatch(error.description ?? '');
+
 /// Google accounts, with the saves in Firestore.
 class FirebaseAccounts implements Accounts {
   new _(FirebaseOptions options) : _isReady = _start(options);
@@ -67,8 +76,8 @@ class FirebaseAccounts implements Accounts {
       );
     } on GoogleSignInException catch (error) {
       if (error.code == GoogleSignInExceptionCode.canceled) {
-        // A wrong key fingerprint ends up here too.
         _log.info('Google sign-in was closed: ${error.description}');
+        if (isStrangeCopy(error)) throw AccountProblem.strangeCopy;
         return null;
       }
       rethrow;

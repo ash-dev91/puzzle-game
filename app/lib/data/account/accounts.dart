@@ -27,6 +27,9 @@ enum AccountProblem implements Exception {
   /// Google can't sign anybody in on this phone.
   noGoogle,
 
+  /// Firebase doesn't have the key that signed this copy of the game.
+  strangeCopy,
+
   /// Anything else.
   unknown,
 }

@@ -22,6 +22,14 @@ class MainActivity : FlutterActivity() {
                     result.notImplemented()
                 }
             }
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "brain_crown/copy")
+            .setMethodCallHandler { call, result ->
+                if (call.method == "code") {
+                    result.success(copyCode(this))
+                } else {
+                    result.notImplemented()
+                }
+            }
     }
 
     // The player may have changed the screen's speed in the phone's settings.

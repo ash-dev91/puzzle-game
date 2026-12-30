@@ -14,9 +14,10 @@ import 'package:brain_crown/widgets/busy.dart';
 import 'package:brain_engine/brain_engine.dart';
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
-import 'package:flutter/painting.dart' show Size;
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 import 'package:material_ui/material_ui.dart' show BackButton;
 
 import 'support/fake_accounts.dart';
@@ -619,6 +620,43 @@ void main() {
       expect(app.read(busyProvider), isNull);
       expect(find.textContaining('You are offline'), findsOneWidget);
       await play(tester, const Duration(seconds: 6));
+    });
+
+    testWidgets('says why nobody is signed in', (tester) async {
+      const code =
+          'C2:42:0C:59:9B:99:42:44:F5:D2:C0:44:D9:76:17:89:A3:B9:DC:51';
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        const MethodChannel('brain_crown/copy'),
+        (call) async => code,
+      );
+      final (_, accounts) = await open(tester);
+      await press(tester, 'Account');
+      accounts.pick = null;
+      await press(tester, 'Continue with Google');
+      expect(find.textContaining('You are not signed in.'), findsOneWidget);
+      await play(tester, const Duration(seconds: 6));
+
+      accounts.isStrange = true;
+      await press(tester, 'Continue with Google');
+      expect(find.textContaining('this copy of the game'), findsOneWidget);
+      expect(find.text(code), findsOneWidget);
+      await play(tester, const Duration(seconds: 22));
+    });
+
+    test('Google’s words tell a refused copy from a closed page', () {
+      bool isStrange(String words) => isStrangeCopy(
+        GoogleSignInException(
+          code: GoogleSignInExceptionCode.canceled,
+          description: words,
+        ),
+      );
+      expect(isStrange('[16] Account reauth failed.'), isTrue);
+      expect(
+        isStrange('[28444] Developer console is not set up correctly.'),
+        isTrue,
+      );
+      expect(isStrange('activity is cancelled by the user.'), isFalse);
+      expect(isStrange('[16] Cancelled by user.'), isFalse);
     });
 
     testWidgets('a new player sees that the sign-in worked', (tester) async {
