@@ -179,15 +179,36 @@ Builds of other branches, and the ones you make yourself, use the key in
 never give such a build to players. Versions up to 1.0.0 on the Releases page
 still have it. Google Play has a separate, private key.
 
-## Build the file for Google Play
+## Google Play
 
-```sh
-app/tool/build_for_play.sh test
-```
+The "Google Play" workflow builds the signed file and uploads it. Start it by
+hand, after the checks of the default branch have passed:
 
-It makes `app/build/app/outputs/bundle/release/app-release.aab`, signed with the
-private upload key. The script says where the key has to be. The closed test on
-Google Play gets `test`, and the shop gets `public`.
+- **only check the connection** uploads nothing and lists what is on Google Play.
+- **internal** and **alpha** are testing tracks. The new version waits there as a
+  draft, unless you choose to give it to the testers now.
+
+The closed test gets the `test` build, and the shop gets `public`. The workflow
+can't publish to everybody. Upload the `public` build to the internal track, and
+then promote that release to production in the Play Console.
+
+Google Play takes each version number only once, so raise it in
+`app/pubspec.yaml` before each upload. The first sentence about the version in
+`CHANGELOG.md` becomes its "What's new".
+
+It was set up once like this:
+
+- `store/connect_google_play.sh`, run in Google Cloud Shell, made a robot account
+  that only this workflow can use. There is no password or key file for it. Run
+  it again with the new name if the default branch is ever renamed.
+- In the Play Console, under "Users and permissions", that account may view Brain
+  Crown and release it to testing tracks, and nothing else.
+- Two secrets on GitHub hold the upload key: `PLAY_UPLOAD_KEY` is the key file as
+  text, and `PLAY_UPLOAD_KEY_PASSWORD` is its password.
+
+To build the file yourself, run `app/tool/build_for_play.sh test`. It makes
+`app/build/app/outputs/bundle/release/app-release.aab`. The script says where the
+key has to be.
 
 Google Play signs the game again with its own key, so it can't install over a
 test build from the Releases page. Remove the test build first.
