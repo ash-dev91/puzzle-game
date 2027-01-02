@@ -1,0 +1,151 @@
+name: Google Play
+
+# Builds the signed file for Google Play and uploads it to a testing track. Start
+# it by hand. The first choice uploads nothing: it only checks the connection and
+# lists what is on Google Play. See "Google Play" in README.md.
+#
+# It can't publish to everybody. The Google account that uploads may only release
+# to testing tracks, and a person moves a release on to production.
+on:
+  workflow_dispatch:
+    inputs:
+      track:
+        description: Where the new version goes
+        type: choice
+        options: [only check the connection, internal, alpha]
+      build:
+        description: Which build. In "test", players can send their results
+        type: choice
+        options: [test, public]
+      send:
+        description: Give it to the testers now. Otherwise it waits as a draft
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: google-play
+
+env:
+  # None of these is a secret. store/connect_google_play.sh makes them, and lets
+  # only this workflow on the default branch use them.
+  PROVIDER: projects/681457348/locations/global/workloadIdentityPools/github/providers/puzzle-game
+  ROBOT: play-uploader@brain-crown-cc0fb.iam.gserviceaccount.com
+  PACKAGE: com.braincrown.brain_crown
+
+jobs:
+  check:
+    if: github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Sign in to Google
+        id: google
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        with:
+          workload_identity_provider: ${{ env.PROVIDER }}
+          service_account: ${{ env.ROBOT }}
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/androidpublisher
+          create_credentials_file: false
+      - name: See what is on Google Play
+        env:
+          TOKEN: ${{ steps.google.outputs.access_token }}
+          TRACK: ${{ inputs.track }}
+        run: .github/scripts/check_play.sh
+      - name: See that this version passed all checks
+        if: inputs.track != 'only check the connection'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          passed=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/checks.yml/runs?head_sha=$GITHUB_SHA&status=success" --jq .total_count)
+          if [ "$passed" = 0 ]; then
+            echo "::error::The Checks workflow has not passed for this version yet."
+            exit 1
+          fi
+
+  # This job has the signing key, and no way to reach Google Play.
+  build:
+    needs: check
+    if: inputs.track != 'only check the connection'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/flutter
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Get the upload key
+        env:
+          KEY: ${{ secrets.PLAY_UPLOAD_KEY }}
+          PASSWORD: ${{ secrets.PLAY_UPLOAD_KEY_PASSWORD }}
+        run: .github/scripts/get_upload_key.sh
+      - name: Build the file
+        env:
+          BUILD: ${{ inputs.build }}
+        run: app/tool/build_for_play.sh "$BUILD"
+      - name: Remove the key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/upload.jks" app/android/key.properties
+      - name: Check who signed it
+        run: .github/scripts/check_bundle.sh app/build/app/outputs/bundle/release/app-release.aab
+      - uses: actions/upload-artifact@v7
+        with:
+          name: google-play
+          path: app/build/app/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
+          retention-days: 1
+
+  # This job can reach Google Play, and never sees the signing key.
+  upload:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: google-play
+          path: bundle
+      - name: Write what's new
+        run: .github/scripts/whats_new.sh whatsnew
+      - name: Sign in to Google
+        id: google
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        with:
+          workload_identity_provider: ${{ env.PROVIDER }}
+          service_account: ${{ env.ROBOT }}
+      # Fixed to the version that was read before it got access. Read what changed
+      # before you move it.
+      - name: Upload it
+        uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1.1.5
+        with:
+          serviceAccountJson: ${{ steps.google.outputs.credentials_file_path }}
+          packageName: ${{ env.PACKAGE }}
+          releaseFiles: bundle/app-release.aab
+          tracks: ${{ inputs.track }}
+          status: ${{ inputs.send && 'completed' || 'draft' }}
+          whatsNewDirectory: whatsnew
+      - name: Say where it is
+        env:
+          WHERE: ${{ inputs.track }}
+          STATE: ${{ inputs.send && 'on its way to the testers' || 'waiting as a draft' }}
+        run: echo "The new version is in the track $WHERE, $STATE." >> "$GITHUB_STEP_SUMMARY"
